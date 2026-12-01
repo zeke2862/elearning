@@ -56,6 +56,8 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === "jb2") return jb2Report_(e);
   if (e && e.parameter && e.parameter.action === "games") return gamesReport_(e);
   if (e && e.parameter && e.parameter.action === "game") return gameReport_(e);
+  if (e && e.parameter && e.parameter.action === "mkcode") return mkCode_(e);     // 產生 10 分鐘有效的一次性登入碼
+  if (e && e.parameter && e.parameter.action === "redeem") return redeemCode_(e);  // 用登入碼換回密碼
   if (e && e.parameter && e.parameter.action === "roster") return rosterGet_(e);   // 讀雲端班級名單（任何有效密碼）
   if (e && e.parameter && e.parameter.action === "works") return wList_(e);      // 作品投稿：清單
   if (e && e.parameter && e.parameter.action === "work") return wGet_(e);
@@ -719,4 +721,27 @@ function rosterGet_(e) {
     });
   }
   return jsonOut_({ success: true, roster: out });
+}
+
+
+// ============================================================
+// 一次性登入碼：舊電腦產生 6 位數字（10 分鐘內有效、只能用一次），新電腦輸入後自動取得密碼，
+// 這樣密碼本身不用出現在連結或聊天訊息裡。猜錯太多次會暫時鎖住。
+// ============================================================
+function mkCode_(e) {
+  var tok = String(e.parameter.token || "");
+  if (!tokenScope_(tok)) return jsonOut_({ success: false, message: "forbidden" });
+  var code = ("000000" + Math.floor(Math.random() * 1000000)).slice(-6);
+  CacheService.getScriptCache().put("lc_" + code, tok, 600);
+  return jsonOut_({ success: true, code: code, minutes: 10 });
+}
+function redeemCode_(e) {
+  var cache = CacheService.getScriptCache();
+  var fails = Number(cache.get("lc_fails") || 0);
+  if (fails >= 10) return jsonOut_({ success: false, message: "嘗試次數太多，請 10 分鐘後再試" });
+  var code = String(e.parameter.code || "").replace(/\D/g, "");
+  var tok = code.length === 6 ? cache.get("lc_" + code) : null;
+  if (!tok) { cache.put("lc_fails", String(fails + 1), 600); return jsonOut_({ success: false, message: "登入碼不對或已過期" }); }
+  cache.remove("lc_" + code);
+  return jsonOut_({ success: true, token: tok });
 }

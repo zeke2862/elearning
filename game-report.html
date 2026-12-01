@@ -62,8 +62,8 @@ td.hh{cursor:pointer;text-decoration:underline dotted}td.hh:hover{outline:2px so
 <div class="row"><label>後台密碼</label><input type="password" id="tok" placeholder="老師給你的密碼（看得到哪些遊戲，由密碼決定）" autocomplete="off"></div>
 <div class="row"><label>班級名單</label><input type="file" id="rost" accept=".xlsx,.xls,.csv"><span id="rostInfo" class="msg"></span></div>
 <div class="msg">名單欄位：班級、座號、學號、姓名。<b>沒有名單也能用</b>，只是看不到姓名和班級（會顯示學號）。名單與密碼預設只存在「這台電腦的這個瀏覽器」；想換電腦也能用，請按下面的「存到雲端」與「一鍵登入連結」。</div>
-<div class="row"><button class="b ghost" id="rUp">☁️ 把這份名單存到雲端（換電腦免再匯入）</button><button class="b ghost" id="rLink">🔗 複製「一鍵登入連結」</button></div>
-<div class="msg">雲端名單只有「總管密碼」能更新；其他密碼只能讀取。一鍵登入連結包含密碼，請只傳給自己信任的人，用完不要貼在公開的地方。</div>
+<div class="row"><button class="b ghost" id="rUp">☁️ 把這份名單存到雲端（換電腦免再匯入）</button><button class="b ghost" id="rLink">🔑 產生登入碼（給別台電腦用）</button><button class="b ghost" id="rCode">用登入碼登入</button></div>
+<div class="msg">雲端名單只有「總管密碼」能更新；其他密碼只能讀取。登入碼 10 分鐘內有效、只能用一次，密碼本身不會出現在連結裡。</div>
 <div class="row"><button class="b" id="save">儲存並載入</button><button class="b ghost" id="clr">清除這台電腦存的名單與密碼</button></div>
 </details>
 </div>
@@ -155,9 +155,21 @@ $('#rUp').onclick = async () => {
 };
 $('#rLink').onclick = async () => {
   if (needSet()) return alert('請先填入接收網址與後台密碼');
-  const u = $('#url').value.trim();
-  const link = location.origin + location.pathname + '#' + (u === DEFAULT_URL ? '' : 'u=' + encodeURIComponent(u) + '&') + 't=' + encodeURIComponent($('#tok').value.trim());
-  try { await navigator.clipboard.writeText(link); alert('已複製！在任何電腦開啟這個連結，就會自動登入並載入名單。'); } catch (e) { prompt('請手動複製這個連結：', link); }
+  try {
+    const d = await api('action=mkcode');
+    if (!d.success) throw new Error(d.message === 'forbidden' ? '密碼不對，或 Apps Script 還沒更新成新版本' : d.message);
+    prompt(`登入碼：${d.code}（${d.minutes} 分鐘內有效，只能用一次）\n在新電腦打開這個網頁，按「用登入碼登入」輸入它；或直接複製下面的連結：`, location.origin + location.pathname + '#c=' + d.code);
+  } catch (err) { alert('產生失敗：' + err.message); }
+};
+async function redeem(code) {
+  const url = $('#url').value.trim() || DEFAULT_URL;
+  const d = await fetch(url + '?action=redeem&code=' + encodeURIComponent(code)).then(r => r.json());
+  if (!d.success) throw new Error(d.message || '登入失敗');
+  put(LS.url, url); put(LS.tok, d.token); $('#url').value = url; $('#tok').value = d.token;
+}
+$('#rCode').onclick = async () => {
+  const c = prompt('請輸入舊電腦產生的 6 位數登入碼：'); if (!c) return;
+  try { await redeem(c); loadGames(); } catch (err) { alert(err.message); }
 };
 const api = (q) => { const url = $('#url').value.trim(); return fetch(url + (url.includes('?') ? '&' : '?') + q + '&token=' + encodeURIComponent($('#tok').value.trim())).then(r => r.json()); };
 const needSet = () => !$('#url').value.trim() || !$('#tok').value.trim();
@@ -511,9 +523,12 @@ try {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('t')) { put(LS.url, h.get('u') || DEFAULT_URL); put(LS.tok, h.get('t')); history.replaceState(null, '', location.pathname + location.search); }
 } catch (e) {}
+let PENDING_CODE = '';
+try { const h2 = new URLSearchParams(location.hash.slice(1)); if (h2.get('c')) { PENDING_CODE = h2.get('c'); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
 $('#url').value = get(LS.url) || get(COMPAT.url) || DEFAULT_URL; $('#tok').value = get(LS.tok);
 loadRoster(); build(); render();
-if ($('#url').value && $('#tok').value) loadGames(); else $('#set').open = true;
+if (PENDING_CODE) redeem(PENDING_CODE).then(loadGames).catch(err => { $('#set').open = true; alert(err.message); });
+else if ($('#url').value && $('#tok').value) loadGames(); else $('#set').open = true;
 </script>
 </body>
 </html>
