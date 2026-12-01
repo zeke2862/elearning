@@ -73,6 +73,7 @@ td.hh{cursor:pointer;text-decoration:underline dotted}td.hh:hover{outline:2px so
   <button class="b on" data-t="prog">班級進度表</button>
   <button class="b" data-t="weak">題型弱點</button>
   <button class="b" data-t="one">個別學生</button>
+  <button class="b" data-t="fb">💬 學生回饋</button>
   <button class="b ghost" id="reload">🔄 重新載入</button>
   <span class="msg" id="msg"></span>
 </div>
@@ -80,6 +81,7 @@ td.hh{cursor:pointer;text-decoration:underline dotted}td.hh:hover{outline:2px so
 <section id="v-prog" class="card"></section>
 <section id="v-weak" class="card hide"></section>
 <section id="v-one" class="card hide"></section>
+<section id="v-fb" class="card hide"></section>
 <p class="msg">「已玩」＝練習次數大於 0，或有作答過題目。「練習時間」由各遊戲自己計算（數學 JB2：玩完一局、或答了題目才中途離開，都算 1 次，時間照算；一題都沒答就離開不算）。「答對率」是該學生在這一關累積作答的答對題數 ÷ 作答題數。表格會依各遊戲實際送來的欄位自動調整，沒有的欄位不會顯示。</p>
 </main>
 
@@ -151,7 +153,7 @@ async function loadGame() {
     const d = await api('action=game&game=' + encodeURIComponent(g));
     if (!d.success) throw new Error(d.message === 'forbidden' ? '這把密碼看不到這款遊戲' : (d.message || '回應錯誤'));
     DATA = {}; d.students.forEach(s => DATA[String(s.studentNumber)] = s.rec);
-    discoverStages(); view = ''; build(); render(); say(`已載入「${g}」${Object.keys(DATA).length} 位學生的紀錄`);
+    FB.key = ''; discoverStages(); view = ''; build(); render(); say(`已載入「${g}」${Object.keys(DATA).length} 位學生的紀錄`);
   } catch (err) { say('❌ 讀取失敗：' + err.message); }
 }
 /* 關卡欄位：不事先固定，由資料裡出現過的關卡自動決定（名稱用資料裡的 n） */
@@ -425,10 +427,47 @@ function renderOne() {
 }
 function bindWho(L) { const w = $('#who'); if (w) w.onchange = () => { oneNo = L[+w.value].no; renderOne(); }; }
 
+/* ===== 💬 學生回饋（玩完遊戲留下的星級與建議；跟成績用同一組網址和密碼）===== */
+const FB = {key: '', list: [], all: false, anon: false, busy: false};
+const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+function fbWho(f) {
+  const r = ROSTER.find(x => String(x.no) === String(f.studentNumber));
+  return r ? `${r.cls} ${r.seat}號 ${r.name}` : (f.studentNumber || '');
+}
+function fbVisible() { return FB.all ? FB.list : FB.list.filter(f => f.game === $('#game').value); }
+async function renderFb() {
+  const g = $('#game').value, key = (FB.all ? '*' : g);
+  if (FB.key !== key && !FB.busy) {
+    FB.busy = true; $('#v-fb').innerHTML = '<p>載入中…</p>';
+    try {
+      const d = await api('action=feedbacks' + (FB.all || !g ? '' : '&game=' + encodeURIComponent(g)));
+      if (!d.success) throw new Error(d.message === 'forbidden' ? '密碼不對，或這把密碼看不到回饋' : (d.message || '回應錯誤'));
+      FB.list = d.feedbacks; FB.key = key;
+    } catch (err) { FB.busy = false; $('#v-fb').innerHTML = '<p>❌ 讀取失敗：' + esc(err.message) + '（請確認 Apps Script 已重新部署為最新版本）</p>'; return; }
+    FB.busy = false;
+  }
+  const L = fbVisible();
+  const head = `<div class="bar"><label><input type="checkbox" id="fb-all" ${FB.all ? 'checked' : ''}> 看全部遊戲</label><label><input type="checkbox" id="fb-anon" ${FB.anon ? 'checked' : ''}> 隱藏學號與姓名（要轉給作者時勾選）</label><button class="b" id="fb-copy">複製成文字</button><button class="b ghost" id="fb-csv">匯出 CSV</button></div>`;
+  let body = '';
+  if (!L.length) body = '<p>這款遊戲目前還沒有學生回饋。（遊戲有接「送出回饋」的才會有；學生按「提交回饋」後就會出現在這裡。）</p>';
+  else {
+    const avg = L.reduce((a, f) => a + f.stars, 0) / L.length;
+    const dist = [5, 4, 3, 2, 1].map(n => [n, L.filter(f => f.stars === n).length]);
+    body = `<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:8px 0"><div><div style="font-size:2rem;font-weight:700">${avg.toFixed(1)}</div><div style="color:#e0a000">${starStr(Math.round(avg))}</div><div class="msg">${L.length} 則回饋</div></div><div style="flex:1;min-width:200px;display:grid;gap:3px">${dist.map(([n, c]) => `<div style="display:grid;grid-template-columns:2.6em 1fr 2em;gap:6px;align-items:center;font-size:.8rem"><span>${n} ★</span><div><i style="display:block;height:8px;border-radius:4px;background:#e0a000;width:${c / L.length * 100}%"></i></div><span>${c}</span></div>`).join('')}</div></div>` +
+      L.map(f => `<div class="card" style="margin:8px 0"><div class="msg"><span style="color:#e0a000">${starStr(f.stars)}</span> ${esc(f.fun)} ${FB.all ? '｜' + esc(f.game) : ''} ${FB.anon ? '' : '｜' + esc(fbWho(f))} ｜ ${fmtAt(f.at)}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(f.reason)}</div></div>`).join('');
+  }
+  $('#v-fb').innerHTML = head + body;
+  $('#fb-all').onchange = e => { FB.all = e.target.checked; FB.key = ''; renderFb(); };
+  $('#fb-anon').onchange = e => { FB.anon = e.target.checked; renderFb(); };
+  const txt = () => fbVisible().map(f => starStr(f.stars) + (f.fun ? '｜' + f.fun : '') + (FB.all ? '｜' + f.game : '') + (FB.anon ? '' : '｜' + fbWho(f)) + '\n' + f.reason).join('\n\n');
+  $('#fb-copy').onclick = () => { const t = txt(); if (!t) return say('沒有可複製的內容'); navigator.clipboard.writeText(t).then(() => say('已複製 ' + fbVisible().length + ' 則回饋'), () => say('複製失敗，請改用匯出 CSV')); };
+  $('#fb-csv').onclick = () => download((FB.all ? '全部遊戲' : (g || '遊戲')) + '_學生回饋.csv', toCSV([['遊戲', '學號', '星級', '好不好玩', '建議理由', '時間'], ...fbVisible().map(f => [f.game, FB.anon ? '' : f.studentNumber, f.stars, f.fun, f.reason, f.at ? new Date(f.at).toLocaleString('zh-TW') : ''])]));
+}
+
 /* ===== 切換、事件 ===== */
 function render() {
-  ({prog: renderProg, weak: renderWeak, one: renderOne})[tab]();
-  ['prog', 'weak', 'one'].forEach(t => $('#v-' + t).classList.toggle('hide', t !== tab));
+  ({prog: renderProg, weak: renderWeak, one: renderOne, fb: renderFb})[tab]();
+  ['prog', 'weak', 'one', 'fb'].forEach(t => $('#v-' + t).classList.toggle('hide', t !== tab));
   document.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
 }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
