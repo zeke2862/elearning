@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作品回饋（老師用）</title>
+<style>
+:root{--bg:#f4f3ef;--card:#fff;--tx:#25262b;--mu:#6c6a63;--ac:#3b6fd4;--bd:#d9d5ca;--star:#e0a000;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181c;--card:#22242a;--tx:#eceae4;--mu:#a9a69d;--bd:#383b43;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}
+main{max-width:900px;margin:0 auto;padding:16px 16px 60px}
+h1{margin:6px 0 2px;font-size:24px}
+.mu{color:var(--mu);font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1.5px solid var(--bd);border-radius:8px;padding:8px 12px}
+input[type=text],input[type=password]{flex:1 1 220px;min-width:0}
+button{cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}
+.sum{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.big{font-size:32px;font-weight:700}
+.st{color:var(--star);letter-spacing:2px}
+.bars{display:grid;gap:3px;min-width:200px;flex:1}
+.b{display:grid;grid-template-columns:2.6em 1fr 2em;gap:6px;align-items:center;font-size:13px}
+.b i{display:block;height:8px;border-radius:4px;background:var(--star)}
+.fb .h{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.fb p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+#msg{margin:8px 0;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>💬 作品回饋</h1>
+  <div class="mu">學生玩完遊戲留下的星級和建議會集中在這裡。可以按遊戲查看，也可以「隱藏學號」後複製，轉給遊戲作者看。</div>
+  <div class="bar">
+    <input id="url" type="text" placeholder="接收網址（Apps Script 的 /exec 網址）">
+    <input id="tok" type="password" placeholder="後台密碼">
+    <button class="p" id="load">載入</button>
+  </div>
+  <div class="bar">
+    <select id="game"><option value="">全部遊戲</option></select>
+    <label><input type="checkbox" id="anon"> 隱藏學號（要轉給作者時勾選）</label>
+    <button id="copy">複製成文字</button>
+  </div>
+  <div id="msg" class="mu"></div>
+  <div id="sum" class="card" hidden></div>
+  <div id="list"></div>
+</main>
+<script src="./sync-client.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var LS = { url: 'gamerep-url', tok: 'gamerep-token' };   // 跟成績後台共用，不用重打
+  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  $('#url').value = get(LS.url) || (typeof CLOUD_RELAY_URL !== 'undefined' ? CLOUD_RELAY_URL : '');
+  $('#tok').value = get(LS.tok);
+  var ALL = [];
+  function say(t) { $('#msg').textContent = t; }
+  function fmt(ms) { if (!ms) return ''; var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function stars(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  function current() { var g = $('#game').value; return ALL.filter(function (f) { return !g || f.game === g; }); }
+
+  function render() {
+    var list = current(), box = $('#list'); box.textContent = '';
+    var sum = $('#sum');
+    if (!list.length) { sum.hidden = true; say('目前沒有回饋'); return; }
+    var avg = list.reduce(function (a, f) { return a + f.stars; }, 0) / list.length;
+    var dist = [5, 4, 3, 2, 1].map(function (n) { return [n, list.filter(function (f) { return f.stars === n; }).length]; });
+    sum.textContent = '';
+    var s1 = document.createElement('div'); s1.className = 'sum';
+    var a = document.createElement('div'); var big = document.createElement('div'); big.className = 'big'; big.textContent = avg.toFixed(1);
+    var st = document.createElement('div'); st.className = 'st'; st.textContent = stars(Math.round(avg));
+    var c = document.createElement('div'); c.className = 'mu'; c.textContent = list.length + ' 則回饋';
+    a.appendChild(big); a.appendChild(st); a.appendChild(c); s1.appendChild(a);
+    var bars = document.createElement('div'); bars.className = 'bars';
+    dist.forEach(function (d) {
+      var r = document.createElement('div'); r.className = 'b';
+      var l = document.createElement('span'); l.textContent = d[0] + ' ★';
+      var t = document.createElement('div'); var i = document.createElement('i'); i.style.width = (d[1] / list.length * 100) + '%'; t.appendChild(i);
+      var n = document.createElement('span'); n.textContent = d[1];
+      r.appendChild(l); r.appendChild(t); r.appendChild(n); bars.appendChild(r);
+    });
+    s1.appendChild(bars); sum.appendChild(s1); sum.hidden = false;
+    var anon = $('#anon').checked;
+    list.forEach(function (f) {                                   // 一律用 textContent：學生寫的字不會被當成網頁執行
+      var d = document.createElement('div'); d.className = 'card fb';
+      var h = document.createElement('div'); h.className = 'h';
+      [stars(f.stars), f.fun, f.game, anon ? '' : f.studentNumber, fmt(f.at)].forEach(function (v, i) {
+        if (!v) return; var s = document.createElement('span'); s.textContent = v; if (i === 0) s.className = 'st'; h.appendChild(s);
+      });
+      var p = document.createElement('p'); p.textContent = f.reason;
+      d.appendChild(h); d.appendChild(p); box.appendChild(d);
+    });
+    say('顯示 ' + list.length + ' / ' + ALL.length + ' 則');
+  }
+  function load() {
+    put(LS.url, $('#url').value.trim()); put(LS.tok, $('#tok').value.trim());
+    say('載入中…');
+    var u = $('#url').value.trim();
+    fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'action=feedbacks&token=' + encodeURIComponent($('#tok').value.trim())).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.success) { say('❌ ' + (r.message === 'forbidden' ? '密碼不對' : (r.message || '失敗'))); return; }
+      ALL = r.feedbacks;
+      var keep = $('#game').value, games = {};
+      ALL.forEach(function (f) { games[f.game] = (games[f.game] || 0) + 1; });
+      var sel = $('#game'); sel.textContent = '';
+      var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '全部遊戲'; sel.appendChild(o0);
+      Object.keys(games).sort().forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g + '（' + games[g] + '）'; sel.appendChild(o); });
+      sel.value = games[keep] ? keep : ''; render();
+    }).catch(function () { say('❌ 連不上，請檢查網址'); });
+  }
+  $('#load').onclick = load; $('#game').onchange = render; $('#anon').onchange = render;
+  $('#copy').onclick = function () {
+    var anon = $('#anon').checked, t = current().map(function (f) {
+      return stars(f.stars) + (f.fun ? '｜' + f.fun : '') + '｜' + f.game + (anon || !f.studentNumber ? '' : '｜' + f.studentNumber) + '\n' + f.reason;
+    }).join('\n\n');
+    if (!t) { say('沒有可複製的內容'); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { say('已複製 ' + current().length + ' 則回饋'); }, function () { say('複製失敗，請手動選取'); });
+  };
+  if ($('#url').value && $('#tok').value) load();
+})();
+</script>
+</body>
+</html>
