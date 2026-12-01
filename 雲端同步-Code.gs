@@ -31,6 +31,7 @@ function doPost(e) {
     if (data.action === "gLogin" || data.action === "gPull" || data.action === "gPush") return jsonOut_(gHandle_(data));
     if (data.action === "submitWork") return jsonOut_(wSubmit_(data));        // 作品投稿
     if (data.action === "feedback") return jsonOut_(fbSubmit_(data));        // 回饋區：學生給遊戲的建議
+    if (data.action === "rosterSet") return jsonOut_(rosterSet_(data));      // 班級名單存雲端（只有總管密碼能寫）
     if (data.action === "workStatus") return jsonOut_(wSetStatus_(data));
     if (data.action === "feedback") return jsonOut_(fSubmit_(data));          // 作品回饋   // Google 帳號綁定（選用）
 
@@ -55,6 +56,7 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === "jb2") return jb2Report_(e);
   if (e && e.parameter && e.parameter.action === "games") return gamesReport_(e);
   if (e && e.parameter && e.parameter.action === "game") return gameReport_(e);
+  if (e && e.parameter && e.parameter.action === "roster") return rosterGet_(e);   // 讀雲端班級名單（任何有效密碼）
   if (e && e.parameter && e.parameter.action === "works") return wList_(e);      // 作品投稿：清單
   if (e && e.parameter && e.parameter.action === "work") return wGet_(e);
   if (e && e.parameter && e.parameter.action === "feedbacks") return fList_(e);   // 作品回饋：清單        // 作品投稿：取一份程式碼
@@ -685,4 +687,36 @@ function fList_(e) {
     list.push({ at: r[0] instanceof Date ? r[0].getTime() : 0, game: g, studentNumber: anon ? "" : String(r[2]), stars: Number(r[3]) || 0, fun: String(r[4]), reason: String(r[5]) });
   }
   return jsonOut_({ success: true, feedbacks: list });
+}
+
+
+// ============================================================
+// 班級名單存雲端（game-report.html 用）：換電腦、換瀏覽器都不用再匯入名單
+//   寫入：只有總管密碼（JB2_TOKEN）可以；讀取：任何有效的後台密碼都可以。
+//   存在試算表的「班級名單」分頁（欄位：班級、座號、學號、姓名）。
+// ============================================================
+const R_SHEET_ = "班級名單";
+function rosterSet_(data) {
+  var master = PropertiesService.getScriptProperties().getProperty("JB2_TOKEN");
+  if (!master || String(data.token || "") !== master) return { success: false, message: "forbidden" };
+  var list = Array.isArray(data.roster) ? data.roster : [];
+  if (list.length > 5000) return { success: false, message: "名單太長（上限 5000 人）" };
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(R_SHEET_) || ss.insertSheet(R_SHEET_);
+  sh.clear();
+  var rows = [["班級", "座號", "學號", "姓名"]];
+  list.forEach(function (r) { rows.push([String(r.cls || ""), Number(r.seat) || 0, String(r.no || ""), String(r.name || "")]); });
+  sh.getRange(1, 1, rows.length, 4).setNumberFormat("@").setValues(rows.map(function (r, i) { return i === 0 ? r : [r[0], String(r[1]), r[2], r[3]]; }));
+  return { success: true, count: list.length };
+}
+function rosterGet_(e) {
+  if (!tokenScope_(e.parameter.token)) return jsonOut_({ success: false, message: "forbidden" });
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(R_SHEET_);
+  var out = [];
+  if (sh && sh.getLastRow() > 1) {
+    sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (v) {
+      if (String(v[2]).trim()) out.push({ cls: String(v[0]).trim(), seat: Number(v[1]) || 0, no: String(v[2]).trim(), name: String(v[3]).trim() });
+    });
+  }
+  return jsonOut_({ success: true, roster: out });
 }

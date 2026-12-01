@@ -61,7 +61,9 @@ td.hh{cursor:pointer;text-decoration:underline dotted}td.hh:hover{outline:2px so
 <div class="row"><label>接收網址</label><input type="text" id="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
 <div class="row"><label>後台密碼</label><input type="password" id="tok" placeholder="老師給你的密碼（看得到哪些遊戲，由密碼決定）" autocomplete="off"></div>
 <div class="row"><label>班級名單</label><input type="file" id="rost" accept=".xlsx,.xls,.csv"><span id="rostInfo" class="msg"></span></div>
-<div class="msg">名單欄位：班級、座號、學號、姓名。<b>沒有名單也能用</b>，只是看不到姓名和班級（會顯示學號）。名單與密碼只存在「這台電腦的這個瀏覽器」，不會上傳到網路。</div>
+<div class="msg">名單欄位：班級、座號、學號、姓名。<b>沒有名單也能用</b>，只是看不到姓名和班級（會顯示學號）。名單與密碼預設只存在「這台電腦的這個瀏覽器」；想換電腦也能用，請按下面的「存到雲端」與「一鍵登入連結」。</div>
+<div class="row"><button class="b ghost" id="rUp">☁️ 把這份名單存到雲端（換電腦免再匯入）</button><button class="b ghost" id="rLink">🔗 複製「一鍵登入連結」</button></div>
+<div class="msg">雲端名單只有「總管密碼」能更新；其他密碼只能讀取。一鍵登入連結包含密碼，請只傳給自己信任的人，用完不要貼在公開的地方。</div>
 <div class="row"><button class="b" id="save">儲存並載入</button><button class="b ghost" id="clr">清除這台電腦存的名單與密碼</button></div>
 </details>
 </div>
@@ -132,12 +134,36 @@ $('#rost').addEventListener('change', async e => {
 });
 
 /* ===== 從 Google 讀資料 ===== */
+/* 雲端名單：有存過就自動載入，不用每台電腦再匯入 */
+async function loadCloudRoster() {
+  try {
+    const d = await api('action=roster');
+    if (d.success && d.roster && d.roster.length) { ROSTER = d.roster; put(LS.rost, JSON.stringify(ROSTER)); rostInfo(); $('#rostInfo').textContent += '（雲端）'; return true; }
+  } catch (e) {}
+  return false;
+}
+$('#rUp').onclick = async () => {
+  if (needSet()) return alert('請先填入接收網址與後台密碼');
+  if (!ROSTER.length) return alert('請先匯入名單檔');
+  if (!confirm(`要把 ${ROSTER.length} 位的名單存到雲端嗎？會取代雲端原有的名單。`)) return;
+  try {
+    const r = await fetch($('#url').value.trim(), {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'rosterSet', token: $('#tok').value.trim(), roster: ROSTER})}).then(x => x.json());
+    if (!r.success) throw new Error(r.message === 'forbidden' ? '要用「總管密碼」才能更新雲端名單（或 Apps Script 還沒更新成新版本）' : r.message);
+    alert(`已存到雲端：${r.count} 位。之後其他電腦登入就會自動載入。`);
+  } catch (err) { alert('存到雲端失敗：' + err.message); }
+};
+$('#rLink').onclick = async () => {
+  if (needSet()) return alert('請先填入接收網址與後台密碼');
+  const link = location.origin + location.pathname + '#u=' + encodeURIComponent($('#url').value.trim()) + '&t=' + encodeURIComponent($('#tok').value.trim());
+  try { await navigator.clipboard.writeText(link); alert('已複製！在任何電腦開啟這個連結，就會自動登入並載入名單。'); } catch (e) { prompt('請手動複製這個連結：', link); }
+};
 const api = (q) => { const url = $('#url').value.trim(); return fetch(url + (url.includes('?') ? '&' : '?') + q + '&token=' + encodeURIComponent($('#tok').value.trim())).then(r => r.json()); };
 const needSet = () => !$('#url').value.trim() || !$('#tok').value.trim();
 async function loadGames() {
   if (needSet()) { $('#set').open = true; say('請先填入接收網址與後台密碼'); return; }
   say('載入中…');
   try {
+    if (!ROSTER.length) await loadCloudRoster();
     const d = await api('action=games');
     if (!d.success) throw new Error(d.message === 'forbidden' ? '密碼不對，或 Apps Script 還沒更新成新版本' : (d.message || '回應錯誤'));
     const sel = $('#game'), cur = sel.value || get(LS.game);
@@ -478,6 +504,11 @@ $('#save').onclick = () => { put(LS.url, $('#url').value.trim()); put(LS.tok, $(
 $('#reload').onclick = () => { if ($('#game').value) loadGame(); else loadGames(); };
 $('#clr').onclick = () => { if (!confirm('確定清除這台電腦存的名單、網址和密碼嗎？')) return; [LS.url, LS.tok, LS.rost, LS.grade, LS.game, COMPAT.url, COMPAT.rost].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); location.reload(); };
 
+/* 一鍵登入連結：#u=網址&t=密碼 → 存起來後立刻把網址列清乾淨 */
+try {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('u') && h.get('t')) { put(LS.url, h.get('u')); put(LS.tok, h.get('t')); history.replaceState(null, '', location.pathname + location.search); }
+} catch (e) {}
 $('#url').value = get(LS.url) || get(COMPAT.url); $('#tok').value = get(LS.tok);
 loadRoster(); build(); render();
 if ($('#url').value && $('#tok').value) loadGames(); else $('#set').open = true;
