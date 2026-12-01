@@ -158,7 +158,7 @@ $('#rLink').onclick = async () => {
   try {
     const d = await api('action=mkcode');
     if (!d.success) throw new Error(d.message === 'forbidden' ? '密碼不對，或 Apps Script 還沒更新成新版本' : d.message);
-    prompt(`登入碼：${d.code}（${d.minutes} 分鐘內有效，只能用一次）\n在新電腦打開這個網頁，按「用登入碼登入」輸入它；或直接複製下面的連結：`, location.origin + location.pathname + '#c=' + d.code);
+    prompt(`登入碼：${d.code}（${d.minutes} 分鐘內有效，只能用一次）\n在新電腦打開這個網頁，按「用登入碼登入」輸入它；或直接複製下面的連結：`, location.origin + location.pathname + '#c=' + d.code + ($('#url').value.trim() === DEFAULT_URL ? '' : '&u=' + encodeURIComponent($('#url').value.trim())));
   } catch (err) { alert('產生失敗：' + err.message); }
 };
 async function redeem(code) {
@@ -179,6 +179,7 @@ async function loadGames() {
   try {
     if (!ROSTER.length) await loadCloudRoster();
     const d = await api('action=games');
+    if (d.success && !Array.isArray(d.games)) throw new Error('這個接收網址的 Apps Script 不是新版（沒有後台功能）。請確認「接收網址」填的是您部署新版的那一個網址');
     if (!d.success) throw new Error(d.message === 'forbidden' ? '密碼不對，或 Apps Script 還沒更新成新版本' : (d.message || '回應錯誤'));
     const sel = $('#game'), cur = sel.value || get(LS.game);
     sel.innerHTML = d.games.length ? d.games.map(g => `<option value="${esc(g.game)}">${esc(g.game)}（${g.students} 人）</option>`).join('') : '<option value="">（這把密碼還沒有任何遊戲的紀錄）</option>';
@@ -524,7 +525,7 @@ try {
   if (h.get('t')) { put(LS.url, h.get('u') || DEFAULT_URL); put(LS.tok, h.get('t')); history.replaceState(null, '', location.pathname + location.search); }
 } catch (e) {}
 let PENDING_CODE = '';
-try { const h2 = new URLSearchParams(location.hash.slice(1)); if (h2.get('c')) { PENDING_CODE = h2.get('c'); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
+try { const h2 = new URLSearchParams(location.hash.slice(1)); if (h2.get('c')) { PENDING_CODE = h2.get('c'); if (h2.get('u')) put(LS.url, h2.get('u')); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
 $('#url').value = get(LS.url) || get(COMPAT.url) || DEFAULT_URL; $('#tok').value = get(LS.tok);
 loadRoster(); build(); render();
 if (PENDING_CODE) redeem(PENDING_CODE).then(loadGames).catch(err => { $('#set').open = true; alert(err.message); });
