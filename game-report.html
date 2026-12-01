@@ -90,7 +90,7 @@ td.hh{cursor:pointer;text-decoration:underline dotted}td.hh:hover{outline:2px so
 <div id="hmodal" class="hide" style="position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)this.classList.add('hide')"><div style="background:#fff;color:#222;max-width:640px;width:100%;max-height:85vh;overflow:auto;border-radius:12px;padding:16px"><button class="b" style="float:right" onclick="document.getElementById('hmodal').classList.add('hide')">✖ 關閉</button><div id="hbody"></div></div></div>
 <script src="math/JB2/xlsx.full.min.js"></script>
 <script>
-const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbwVsNUmhpicvrNRmqcsZhIl2TMuImIMBwO40P9Oxma0fWPgT_j2sEDu4IPegXjr4K9c/exec';   // 學校的接收網址（連結裡省略它，連結就短很多）
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycby0gPAcUXDetyyNRgaBkWkPCU7wgXh_LE0O5FjeSgoNQpILUf4oLYzf9gsdKK_M5paS/exec';   // 學校的接收網址（連結裡省略它，連結就短很多）
 const LS = {url: 'gamerep-url', tok: 'gamerep-token', rost: 'gamerep-roster', grade: 'gamerep-grade', game: 'gamerep-game'};
 const COMPAT = {url: 'jb2rep-url', rost: 'jb2rep-roster'};   // 之前在 JB2 報表存過的，沿用
 const MODE = {easy: '練兵', real: '實戰', hard: '修羅', end: '無極限'};
