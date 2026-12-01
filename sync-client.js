@@ -429,3 +429,18 @@ function keyagentGoogleBackupSoon() {
   _keyagentGoogleLast = Date.now();
   keyagentGooglePush();
 }
+
+
+// ============ 作品回饋（星級＋建議文字）送到老師的試算表 ============
+// 用法（遊戲在學生按「提交回饋」時呼叫；不會擋住遊戲，送不出去也不影響）：
+//   keyagentSendFeedback("chi-g12-34", { stars: 4, fun: "很好玩", reason: "題目很有趣" });
+// 只送：遊戲代號、學號（老師看得到，轉給作者時會被隱藏）、星級、好不好玩、理由。不送姓名。
+function keyagentSendFeedback(gameKey, fb) {
+  if (!CLOUD_RELAY_URL) return Promise.resolve({ success: false });
+  fb = fb || {};
+  return fetch(CLOUD_RELAY_URL, {
+    method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "feedback", gameKey: gameKey, studentNumber: keyagentGetActiveStudentNumber() || "",
+                           stars: fb.stars, fun: fb.fun || "", reason: fb.reason || "" })
+  }).then(function (r) { return r.json(); }).catch(function () { return { success: false }; });
+}

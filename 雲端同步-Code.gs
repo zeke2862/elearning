@@ -31,7 +31,8 @@ function doPost(e) {
     if (data.action === "gLogin" || data.action === "gPull" || data.action === "gPush") return jsonOut_(gHandle_(data));
     if (data.action === "submitWork") return jsonOut_(wSubmit_(data));        // 作品投稿
     if (data.action === "feedback") return jsonOut_(fbSubmit_(data));        // 回饋區：學生給遊戲的建議
-    if (data.action === "workStatus") return jsonOut_(wSetStatus_(data));   // Google 帳號綁定（選用）
+    if (data.action === "workStatus") return jsonOut_(wSetStatus_(data));
+    if (data.action === "feedback") return jsonOut_(fSubmit_(data));          // 作品回饋   // Google 帳號綁定（選用）
 
     try { notifyGuess_(data); } catch (e0) {}   // 學生被「亂猜重開」鎖定時，寄通知給老師（失敗不影響收件）
 
@@ -55,7 +56,8 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === "games") return gamesReport_(e);
   if (e && e.parameter && e.parameter.action === "game") return gameReport_(e);
   if (e && e.parameter && e.parameter.action === "works") return wList_(e);      // 作品投稿：清單
-  if (e && e.parameter && e.parameter.action === "work") return wGet_(e);        // 作品投稿：取一份程式碼
+  if (e && e.parameter && e.parameter.action === "work") return wGet_(e);
+  if (e && e.parameter && e.parameter.action === "feedbacks") return fList_(e);   // 作品回饋：清單        // 作品投稿：取一份程式碼
   try {
     const sheet = getSheet_();
     const rows = sheet.getDataRange().getValues();
@@ -639,4 +641,48 @@ function fbDailyDigest() {
 function fbInstallTrigger() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "fbDailyDigest") ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("fbDailyDigest").timeBased().everyDays(1).atHour(20).create();
+}
+
+
+// =====================================================================
+// ===== 作品回饋（學生玩完遊戲後留下的星級與建議，老師這邊同步收到）=====
+// 分工：破關進度／答對率 → 走原本的成績後台（數字）；星級與建議文字 → 存在這裡的「作品回饋」分頁（文字）。
+// 遊戲作者自己也可以另外把回饋送到自己的 Google 表單，兩邊互不影響。
+// 試算表欄位：A 時間｜B 遊戲代號｜C 學號｜D 星級(1~5)｜E 好不好玩｜F 建議理由
+// 老師看回饋：用跟成績後台同一把密碼；範圍同樣用遊戲代號（例如 chi-* 只看國文科的遊戲）。
+// =====================================================================
+const F_SHEET_ = "作品回饋";
+function fSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(F_SHEET_);
+  if (!sh) { sh = ss.insertSheet(F_SHEET_); sh.appendRow(["時間", "遊戲代號", "學號", "星級", "好不好玩", "建議理由"]); sh.setFrozenRows(1); }
+  return sh;
+}
+function fSubmit_(data) {
+  const key = String(data.gameKey || "").trim().toLowerCase();
+  if (!/^[a-z0-9_-]{2,31}$/.test(key)) return { success: false, message: "遊戲代號不正確" };
+  const stars = Math.round(Number(data.stars));
+  if (!(stars >= 1 && stars <= 5)) return { success: false, message: "請選擇 1～5 顆星" };
+  const reason = wClean_(data.reason, 500);
+  if (!reason) return { success: false, message: "請寫下理由或建議" };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    fSheet_().appendRow([new Date(), key, wClean_(data.studentNumber, 20), stars, wClean_(data.fun, 10), reason]);
+    return { success: true };
+  } finally { lock.releaseLock(); }
+}
+// ?action=feedbacks&token=…[&game=代號][&anon=1]   anon=1 → 不回傳學號（要轉給遊戲作者看時用）
+function fList_(e) {
+  const scope = tokenScope_(e.parameter.token);
+  if (!scope) return jsonOut_({ success: false, message: "forbidden" });
+  const sh = fSheet_(), n = sh.getLastRow();
+  const rows = n < 2 ? [] : sh.getRange(Math.max(2, n - 1999), 1, Math.min(n - 1, 2000), 6).getValues();
+  const only = String(e.parameter.game || ""), anon = e.parameter.anon === "1";
+  const list = [];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i], g = String(r[1]);
+    if (!scopeAllows_(scope, g) || (only && g !== only)) continue;
+    list.push({ at: r[0] instanceof Date ? r[0].getTime() : 0, game: g, studentNumber: anon ? "" : String(r[2]), stars: Number(r[3]) || 0, fun: String(r[4]), reason: String(r[5]) });
+  }
+  return jsonOut_({ success: true, feedbacks: list });
 }
