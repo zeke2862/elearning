@@ -24,6 +24,21 @@ input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px;
 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .tip{color:var(--mu);font-size:13px;margin:4px 0 0}
 #game,#result{display:none}
+#fbo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:49}
+#fb{position:fixed;left:0;top:0;z-index:50}
+#fbb{width:52px;height:52px;border-radius:50%;font-size:24px;padding:0;background:var(--ac);color:#fff;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:none}
+#fbp{display:none;width:min(310px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.4);padding:8px;box-sizing:border-box}
+#fbh{display:flex;justify-content:space-between;align-items:center;cursor:move;touch-action:none;padding:2px 2px 6px;color:var(--ac)}
+#fbh button{padding:2px 10px;font-size:14px}
+#fbr{display:flex;gap:3px}#fbr button{flex:1;font-size:21px;padding:4px 0}
+#fbg{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}#fbg button{font-size:13px;padding:5px 9px;border-radius:14px;border-width:2px}
+#fbp textarea{width:100%;box-sizing:border-box;height:72px;font:inherit;font-size:15px;border:2px solid var(--ac);border-radius:10px;background:var(--card);color:var(--tx);padding:8px;margin:4px 0}
+#fbp select{width:100%;font:inherit;font-size:15px;padding:8px;margin:4px 0;border-radius:10px;border:2px solid var(--ac);background:var(--card);color:var(--tx)}
+#fbp .fbb2{display:flex;gap:6px}#fbp .fbb2 button{flex:1;font-size:15px;padding:8px 2px}
+#fba button,.fba{display:block;width:100%;box-sizing:border-box;text-align:center;font-size:15px;padding:9px;margin:5px 0;border:2px solid var(--ac);border-radius:12px;color:var(--tx);text-decoration:none;background:transparent}
+#fbm{font-size:13px;color:var(--mu);margin-top:4px;min-height:16px}
+#fbl{max-height:200px;overflow:auto}.fbi{border-left:4px solid var(--ac);background:var(--bg);border-radius:8px;padding:6px 8px;margin:6px 0;font-size:13px;line-height:1.5;word-break:break-all}
+.lock{filter:blur(7px);pointer-events:none;user-select:none}
 #stage{position:relative}#mb{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;width:48%}
 .mbar{height:7px;background:#555;border-radius:4px;overflow:hidden;margin-top:3px}.mbar i{display:block;height:100%;width:100%}
 .c{text-align:center}
@@ -76,6 +91,17 @@ input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px;
 <p class="tip c" id="cm"></p>
 </div>
 </div>
+<div id="fbo" style="display:none"></div>
+<div id="fb"><button id="fbb" aria-label="意見回饋">💬</button>
+<div id="fbp"><div id="fbh"><b id="fbtt">意見回饋（可拖動）</b><button id="fbx">✕</button></div>
+<div id="fbr"></div>
+<select id="fbc"></select><div id="fbg"></div>
+<input id="fbn" placeholder="姓名" maxlength="20"><input id="fbs" placeholder="學號" maxlength="12">
+<textarea id="fbt" placeholder="寫下你的想法（至少 5 個字）：哪裡好玩、哪裡有問題、想改什麼～" maxlength="500"></textarea>
+<div class="fbb2"><button id="fbsend" style="background:var(--ac);color:#fff">送出回饋</button><button id="fbv" style="display:none">📋 看回饋</button></div>
+<div id="fbm"></div>
+<div id="fba" style="display:none"><a id="fbgm" class="fba" target="_blank" rel="noopener" style="display:none">📧 用 Gmail 寄給老師</a><a id="fbmt" class="fba" style="display:none">📱 用手機郵件寄給老師</a><button id="fbcopy">📋 複製回饋內容</button><button id="fbdone" style="display:none;background:var(--ok);border-color:var(--ok);color:#fff" disabled>完成，看成績 ▶</button></div>
+<div id="fbl"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../../sync-client.js"></script>
 <script>
@@ -415,7 +441,7 @@ function finish(win){active=false;sfx.end(win);$('game').style.display='none';$(
  $('weak').textContent=weak.length?'📌 需要加強：'+weak.join('、'):(tot?'👍 每個題型都很穩，繼續保持！':'');
  $('detail').innerHTML=log.map((x,i)=>`<div class="it ${x.ok?'':'no'}"><b>第 ${i+1} 題 ${x.ok?'✅ 答對':'❌ 答錯'}</b>　<span style="color:var(--mu)">${x.cat}</span><br>${x.q}${x.ok?`<br>答案：${x.ans}`:`<br>你的答案：${x.my}　正確答案：<b>${x.ans}</b>`}</div>`).join('');
  window._rep=`【數學怪獸大作戰成績】\n姓名：${info.n}　學號：${info.id}\n結果：${win?'打敗所有怪獸':'挑戰失敗'}\n武器：${wname()} Lv${lv}　境界：${realm()}（累計修為 ${txp}）\n總題數 ${tot}，答對 ${right}，答錯 ${tot-right}，正確率 ${rate}%\n`+cats.map(k=>{const a=log.filter(x=>x.cat==k);return a.length?`${k}：${a.filter(x=>x.ok).length}/${a.length}`:''}).filter(Boolean).join('\n')+'\n\n'+log.map((x,i)=>`第${i+1}題 ${x.ok?'○':'×'} ${x.cat}｜${plain(x.q)}｜你答 ${x.my}｜正解 ${x.ans}`).join('\n');
- $('cm').textContent=''}
+ $('cm').textContent='';fbRequire()}
 $('again').onclick=()=>{$('result').style.display='none';$('setup').style.display='block';build()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(window._rep);$('cm').textContent='已複製成績！'}catch(e){const t=document.createElement('textarea');t.value=window._rep;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('cm').textContent='已複製成績！'}catch(e2){$('cm').textContent='複製失敗，請截圖保存'}t.remove()}};
 const sfx=(()=>{let ac,mg,mus,nb,tm,on=true,nt=0,st=0,idx=4,pat=[];
@@ -459,7 +485,49 @@ const sfx=(()=>{let ac,mg,mus,nb,tm,on=true,nt=0,st=0,idx=4,pat=[];
  document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
  return R})();
 $('snd').onclick=()=>{$('snd').textContent=sfx.toggle()?'🔊':'🔇'};
+/* ---------- 回饋浮窗 ---------- */
+const TO='radajit179@gmail.com';/* 老師的 Gmail 信箱：填在這裡，玩家寄信時就會自動帶入收件人 */
+const OPT={'題目內容':['函數判斷（○／✕）','函數值（代入算 y）','函數應用題','斜率與圖形題','題目太難','題目太簡單','提示看不懂','選項怪怪的／答案有錯'],'遊戲玩法':['答題選 A B C D 的時候','打怪戰鬥的時候','選武器／升級商店','選角色與裝飾','操作按鈕不好按','怪獸太強或太弱'],'畫面與音樂':['角色與怪獸','場景','背景音樂','打擊音效','畫面卡卡的'],'其他':['發現錯誤（bug）','想要新功能','其他']};
+let fbRequire=()=>{};
+(function(){const el=$('fb'),bub=$('fbb'),pan=$('fbp'),hd=$('fbh'),cs=$('fbc'),faces=['🤮','😔','😑','🤓','😝','😘'];
+ let pos={x:Math.max(8,innerWidth-64),y:Math.max(8,innerHeight-190)},rating=0,tags=new Set(),forced=false,delivered=false,dbh=null,usr=null,uid=null,rep='';
+ const msg=t=>{$('fbm').textContent=t},enc=encodeURIComponent;
+ $('fbr').innerHTML=faces.map((f,i)=>`<button data-r="${i+1}">${f}</button>`).join('');
+ $('fbr').onclick=e=>{const b=e.target.closest('button');if(!b)return;rating=+b.dataset.r;[...$('fbr').children].forEach(x=>x.classList.toggle('sel',x===b))};
+ cs.innerHTML=Object.keys(OPT).map(k=>`<option>${k}</option>`).join('');
+ function chips(){$('fbg').innerHTML=OPT[cs.value].map(t=>`<button data-t="${t}" class="${tags.has(cs.value+'｜'+t)?'sel':''}">${t}</button>`).join('')}
+ $('fbg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=cs.value+'｜'+b.dataset.t;tags.has(k)?tags.delete(k):tags.add(k);b.classList.toggle('sel',tags.has(k))};
+ cs.onchange=chips;chips();
+ function put(){const w=el.offsetWidth||52,h=el.offsetHeight||52;pos.x=Math.min(Math.max(4,pos.x),Math.max(4,innerWidth-w-4));pos.y=Math.min(Math.max(4,pos.y),Math.max(4,innerHeight-h-4));el.style.left=pos.x+'px';el.style.top=pos.y+'px'}
+ function setOpen(o){if(forced&&!o)return;pan.style.display=o?'block':'none';bub.style.display=o?'none':'block';if(o&&info&&info.n){$('fbn').value=info.n;$('fbs').value=info.id||''}put()}
+ function drag(h,isB){let sx=0,sy=0,ox=0,oy=0,mv=0,on2=false;
+  h.addEventListener('pointerdown',e=>{if(e.target.closest('#fbx'))return;on2=true;mv=0;sx=e.clientX;sy=e.clientY;ox=pos.x;oy=pos.y;h.setPointerCapture(e.pointerId)});
+  h.addEventListener('pointermove',e=>{if(!on2)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)mv=1;if(mv){pos.x=ox+dx;pos.y=oy+dy;put()}});
+  h.addEventListener('pointerup',()=>{if(on2&&isB&&!mv)setOpen(true);on2=false});h.addEventListener('pointercancel',()=>{on2=false})}
+ drag(bub,true);drag(hd,false);$('fbx').onclick=()=>setOpen(false);addEventListener('resize',put);put();
+ fbRequire=()=>{forced=true;delivered=false;rating=0;tags.clear();chips();[...$('fbr').children].forEach(x=>x.classList.remove('sel'));$('fbt').value='';$('fba').style.display='none';$('fbdone').style.display='inline-block';$('fbdone').disabled=true;$('fbl').textContent='';
+  $('fbtt').textContent='🎉 遊戲結束！請先寫下回饋';$('fbx').style.display='none';$('fbo').style.display='block';$('result').classList.add('lock');msg('請選：① 表情　② 至少一個細項　③ 寫至少 5 個字');
+  pan.style.display='block';bub.style.display='none';if(info&&info.n){$('fbn').value=info.n;$('fbs').value=info.id||''}pos.x=Math.max(4,(innerWidth-(pan.offsetWidth||300))/2);pos.y=10;put()};
+ $('fbdone').onclick=()=>{forced=false;$('result').classList.remove('lock');$('fbo').style.display='none';$('fbx').style.display='';$('fbtt').textContent='意見回饋（可拖動）';$('fbdone').style.display='none';$('fba').style.display='none';pan.style.display='none';bub.style.display='block';put()};
+ const okD=()=>{delivered=true;$('fbdone').disabled=false};
+ async function getDb(){if(dbh)return dbh;try{const c=typeof claude!=='undefined'?claude:null;if(!c)return null;const d=await c.use('db');usr=await c.use('user');uid=usr?await usr.id():null;dbh=d&&uid?d:null}catch(e){dbh=null}return dbh}
+ $('fbsend').onclick=async()=>{const text=$('fbt').value.trim(),nm=$('fbn').value.trim().slice(0,20);
+  if(!rating||!tags.size||text.length<5||!nm){msg('請選：① 表情　② 至少一個細項　③ 寫至少 5 個字（別忘了姓名）');return}
+  const e={t:Date.now(),name:nm,sid:$('fbs').value.trim().slice(0,12),rating,tags:[...tags],text:text.slice(0,500),stage:typeof mi=='number'?mi+1:0,forced,res:(window._rep||'').split('\n\n')[0].slice(0,600)};
+  rep=`【數學怪獸大作戰 回饋】\n姓名：${e.name}　學號：${e.sid}\n評分：${faces[rating-1]}（${rating}/6）\n細項：${e.tags.join('、')}\n意見：${e.text}\n\n--- 成績摘要 ---\n${e.res}`;
+  $('fbsend').disabled=true;msg('送出中…');let saved=false;
+  try{const d=await getDb();if(!d)throw 0;const ref=d.doc('feedback/'+uid),sn=await ref.get(),old=sn.exists?(sn.data().items||[]):[];old.push(e);await ref.set({name:e.name,sid:e.sid,items:old.slice(-30),updated:e.t});saved=true}catch(err){saved=false}
+  const sub='數學怪獸大作戰回饋 '+e.name+' '+e.sid,body=rep.slice(0,1400);
+  $('fba').style.display='block';
+  const gm=$('fbgm'),mt=$('fbmt');if(TO){gm.style.display='block';mt.style.display='block';gm.href=`https://mail.google.com/mail/?view=cm&fs=1&to=${enc(TO)}&su=${enc(sub)}&body=${enc(body)}`;mt.href=`mailto:${TO}?subject=${enc(sub)}&body=${enc(body)}`;gm.onclick=mt.onclick=okD}
+  $('fbcopy').onclick=async()=>{try{await navigator.clipboard.writeText(rep)}catch(e2){const t=document.createElement('textarea');t.value=rep;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e3){}t.remove()}msg('已複製！請貼給老師');okD()};
+  if(saved){msg('✅ 已存到老師的回饋箱，謝謝你！'+(TO?'（也可以再用下面的按鈕寄給老師）':''));okD()}
+  else msg('⚠️ 沒辦法直接存到回饋箱（權限限制）。請用下面的方式把回饋寄給老師，才能繼續。');
+  $('fbsend').disabled=false};
+ $('fbv').onclick=async()=>{const l=$('fbl');l.textContent='';try{const d=await getDb(),qs=await d.collection('feedback').get(),all=[];qs.docs.forEach(x=>{((x.data()||{}).items||[]).forEach(i=>all.push(i))});all.sort((a,b)=>b.t-a.t);
+  if(!all.length){l.textContent='還沒有收到回饋';return}
+  all.forEach(i=>{const dv=document.createElement('div'),h2=document.createElement('b'),p2=document.createElement('div');dv.className='fbi';h2.textContent=`${faces[(i.rating||0)-1]||''} ${i.name||'未填姓名'} ${i.sid||''}　${new Date(i.t).toLocaleString()}`;p2.textContent=(i.tags||[]).join('、')+'：'+(i.text||'');dv.append(h2,p2)});}catch(e){l.textContent='讀取失敗'}};
+ (async()=>{const d=await getDb();if(d&&usr&&await usr.canEdit())$('fbv').style.display='inline-block'})()})();
 init3D();initPv();build();loop();
-</script>
-<script src="../../home-fab.js"></script>
+</script><script src="../../home-fab.js"></script>
 </body></html>
