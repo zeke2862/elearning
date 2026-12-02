@@ -782,3 +782,31 @@ function fbRecoverFromQueue() {
   Logger.log(msg);
   return msg;
 }
+
+
+// =====================================================================
+// 救援：把「Apps Script 還是舊版時」被誤收進 sync_queue 的作品投稿，搬到「作品投稿」分頁
+// 症狀：學生按送出後看到「投稿成功」，但「作品投稿」分頁沒有資料（或根本沒長出來）。
+// 用法：先把最新版貼上並「重新部署新版本」→ 在 Apps Script 編輯器上方選函式 wRecoverFromQueue → 按「執行」。
+// 只搬 action 是 submitWork 的列，學習紀錄不會動；搬過的列狀態會改成 moved，重複執行不會重複搬。
+// =====================================================================
+function wRecoverFromQueue() {
+  const sh = getSheet_(), last = sh.getLastRow();
+  if (last < 2) return "sync_queue 是空的";
+  const vals = sh.getRange(2, 1, last - 1, 4).getValues();
+  let moved = 0, failed = 0;
+  const why = [];
+  for (let i = 0; i < vals.length; i++) {
+    if (vals[i][3] === "moved") continue;
+    const raw = String(vals[i][2] || "");
+    if (raw.indexOf('"action":"submitWork"') < 0) continue;     // 只挑作品投稿
+    let d; try { d = JSON.parse(raw); } catch (e) { failed++; why.push("第 " + (i + 2) + " 列：JSON 壞掉（可能超過一格字數上限被截斷）"); continue; }
+    if (d.action !== "submitWork") continue;
+    const r = wSubmit_(d);
+    if (r && r.success) { sh.getRange(i + 2, 4).setValue("moved"); moved++; }
+    else { failed++; why.push("第 " + (i + 2) + " 列：" + (r && r.message || "未知原因")); }
+  }
+  const msg = "已搬 " + moved + " 份作品，失敗 " + failed + " 份" + (why.length ? "\n" + why.join("\n") : "");
+  Logger.log(msg);
+  return msg;
+}
