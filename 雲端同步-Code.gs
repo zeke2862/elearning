@@ -757,3 +757,28 @@ function redeemCode_(e) {
   cache.remove("lc_" + code);
   return jsonOut_({ success: true, token: tok });
 }
+
+
+// ============================================================
+// 一次性補救：舊版 Apps Script 把「回饋」誤收進 sync_queue 時，執行這個函式把它們搬到正確的分頁。
+// 用法：Apps Script 編輯器上方選「fbRecoverFromQueue」→ 按「執行」。可以重複執行（已搬過的會標記成 moved，不會重複）。
+// 注意：搬過去的時間會是「執行當下」，原本的送出時間不保留。
+// ============================================================
+function fbRecoverFromQueue() {
+  const sh = getSheet_(), last = sh.getLastRow();
+  if (last < 2) return "sync_queue 是空的";
+  const vals = sh.getRange(2, 1, last - 1, 4).getValues();
+  let moved = 0, failed = 0;
+  for (let i = 0; i < vals.length; i++) {
+    if (vals[i][3] === "moved") continue;
+    const raw = String(vals[i][2] || "");
+    if (raw.indexOf('"action":"feedback"') < 0) continue;     // 只挑回饋，不碰學習紀錄
+    let d; try { d = JSON.parse(raw); } catch (e) { failed++; continue; }
+    if (d.action !== "feedback") continue;
+    const r = d.gameKey ? fSubmit_(d) : fbSubmit_(d);
+    if (r && r.success) { sh.getRange(i + 2, 4).setValue("moved"); moved++; } else { failed++; }
+  }
+  const msg = "已搬 " + moved + " 則回饋，失敗 " + failed + " 則";
+  Logger.log(msg);
+  return msg;
+}
