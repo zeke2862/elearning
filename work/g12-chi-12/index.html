@@ -1,24 +1,22 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>高三國文12-馬雅雯（道劍雙修・神鵰解牛錄）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #1a120b;
-      --card: #2a1f15;
-      --gold: #e8c17a;
-      --gold-dark: #c9a05a;
-      --cream: #f5e6c8;
-      --red: #c45c48;
-      --green: #6b8e5a;
-      --blue: #5a7d8e;
-      --text: #f8f0e3;
-      --muted: #b8a890;
+      --bg: #e8f4fc;
+      --card: #ffffff;
+      --gold: #5b8fa8;
+      --gold-dark: #4a7a92;
+      --cream: #2c3e50;
+      --red: #e07a68;
+      --green: #6b9e7a;
+      --blue: #7ab0d0;
+      --text: #2c3e50;
+      --muted: #7a9aad;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,8 +27,8 @@
       min-height: 100vh;
       overflow-x: hidden;
       background-image:
-        radial-gradient(ellipse at 20% 20%, #3a2a1a 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 80%, #2a1f30 0%, transparent 50%);
+        radial-gradient(ellipse at 20% 20%, #c5e4f5 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, #d0eaf8 0%, transparent 55%);
     }
 
     /* ===== Screens ===== */
@@ -45,7 +43,7 @@
     .logo {
       font-size: clamp(2.2rem, 8vw, 3.8rem);
       font-weight: 900;
-      background: linear-gradient(135deg, #f5e6c8, #e8c17a, #c9a05a);
+      background: linear-gradient(135deg, #3a6b8a, #5b9ec8, #e8c17a);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       letter-spacing: 0.08em;
@@ -76,7 +74,7 @@
     }
     .btn-primary {
       background: linear-gradient(135deg, #e8c17a, #c9a05a);
-      color: #2a1f15;
+      color: #ffffff;
       box-shadow: 0 4px 16px rgba(232,193,122,0.35);
     }
     .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(232,193,122,0.5); }
@@ -85,12 +83,12 @@
       color: var(--gold);
       border: 2px solid var(--gold-dark);
     }
-    .btn-secondary:hover { background: rgba(232,193,122,0.1); }
+    .btn-secondary:hover { background: rgba(91,143,168,0.12); }
 
     /* Status bar */
     .status-bar {
       position: fixed; top: 0; left: 0; right: 0;
-      background: rgba(26,18,11,0.92);
+      background: rgba(232,244,252,0.92);
       backdrop-filter: blur(8px);
       padding: 10px 16px;
       display: flex; gap: 20px; align-items: center; justify-content: center;
@@ -101,7 +99,7 @@
     .stat { display: flex; align-items: center; gap: 6px; }
     .stat-label { color: var(--muted); }
     .bar {
-      width: 80px; height: 8px; background: #3a2f25; border-radius: 4px; overflow: hidden;
+      width: 80px; height: 8px; background: #d8eaf5; border-radius: 4px; overflow: hidden;
     }
     .bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
     .bar-hp { background: linear-gradient(90deg, #c45c48, #e07a68); }
@@ -125,7 +123,7 @@
       width: 140px; height: 140px;
       margin: 0 auto 20px;
       border-radius: 50%;
-      background: linear-gradient(145deg, #3a2f25, #2a1f15);
+      background: linear-gradient(145deg, #d8eaf5, #ffffff);
       display: flex; align-items: center; justify-content: center;
       font-size: 4.5rem;
       border: 3px solid var(--gold-dark);
@@ -135,14 +133,14 @@
     .form-group label { display: block; color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
     input[type="text"] {
       width: 100%; padding: 10px 14px;
-      background: #1a120b; border: 1px solid #4a3f35;
+      background: #e8f4fc; border: 1px solid #b8d4e8;
       border-radius: 10px; color: var(--text); font-size: 1rem;
       font-family: inherit;
     }
     .option-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .opt {
       padding: 8px 16px; border-radius: 999px;
-      background: #1a120b; border: 2px solid #4a3f35;
+      background: #e8f4fc; border: 2px solid #b8d4e8;
       cursor: pointer; font-size: 0.9rem; transition: all 0.15s;
     }
     .opt.selected { border-color: var(--gold); background: rgba(232,193,122,0.15); color: var(--gold); }
@@ -165,9 +163,9 @@
       overflow: hidden;
       border: 1px solid rgba(232,193,122,0.2);
     }
-    .scene-kitchen { background: linear-gradient(160deg, #3a2a1a 0%, #2a1f15 60%, #1a120b 100%); }
-    .scene-tomb { background: linear-gradient(160deg, #1a2a3a 0%, #1a1f2a 60%, #0f1218 100%); }
-    .scene-final { background: linear-gradient(160deg, #2a1f3a 0%, #1a1525 60%, #0f0c18 100%); }
+    .scene-kitchen { /* warm kitchen with cow vibe */ background: linear-gradient(160deg, #c5e4f5 0%, #ffffff 60%, #e8f4fc 100%); }
+    .scene-tomb { background: linear-gradient(160deg, #d0e8f5 0%, #b8d8ec 60%, #a0c8e0 100%); }
+    .scene-final { background: linear-gradient(160deg, #e0f0fa 0%, #c8e4f5 60%, #b0d8f0 100%); }
     .scene-label {
       position: absolute; bottom: 10px; left: 14px;
       font-size: 0.8rem; color: rgba(245,230,200,0.7);
@@ -198,8 +196,8 @@
     .choice-btn {
       text-align: left;
       padding: 12px 16px;
-      background: #1a120b;
-      border: 1px solid #4a3f35;
+      background: #e8f4fc;
+      border: 1px solid #b8d4e8;
       border-radius: 12px;
       color: var(--text);
       cursor: pointer;
@@ -258,8 +256,86 @@
       color: var(--muted);
       text-align: center;
     }
+  
+    /* ===== Battle HUD ===== */
+    .battle-hud {
+      position: fixed; top: 48px; left: 0; right: 0; z-index: 120;
+      padding: 8px 12px; pointer-events: none;
+      display: none; flex-direction: column; gap: 6px;
+      max-width: 520px; margin: 0 auto;
+    }
+    .battle-hud.show { display: flex; }
+    .battle-row {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.92); border-radius: 12px;
+      padding: 6px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .battle-icon { font-size: 1.4rem; width: 1.6rem; text-align: center; }
+    .battle-name { font-size: 0.75rem; font-weight: 700; color: #64748b; min-width: 42px; }
+    .battle-bar-wrap {
+      flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+    .battle-bar-fill {
+      height: 100%; border-radius: 999px; transition: width 0.35s ease;
+    }
+    .battle-bar-player { background: linear-gradient(90deg, #34d399, #10b981); }
+    .battle-bar-enemy { background: linear-gradient(90deg, #f87171, #ef4444); }
+    .battle-hp-num { font-size: 0.75rem; font-weight: 800; color: #334155; min-width: 48px; text-align: right; }
+    .battle-combo {
+      text-align: center; font-weight: 900; font-size: 1.1rem; color: #f59e0b;
+      text-shadow: 0 0 12px rgba(245,158,11,0.5); min-height: 1.4rem;
+      animation: popIn 0.3s;
+    }
+    .battle-stage {
+      position: relative; height: 110px; margin: 0 auto 8px; max-width: 320px;
+      display: none; align-items: flex-end; justify-content: space-between;
+      padding: 0 24px;
+    }
+    .battle-stage.show { display: flex; }
+    .battle-fighter {
+      font-size: 3.2rem; transition: transform 0.25s, filter 0.2s;
+      display: inline-block; line-height: 1;
+    }
+    .battle-fighter.attack-right { animation: atkRight 0.45s ease; }
+    .battle-fighter.attack-left { animation: atkLeft 0.45s ease; }
+    .battle-fighter.hit { animation: hitShake 0.4s ease; filter: brightness(1.4) saturate(2) hue-rotate(-20deg); }
+    .battle-fighter.ko { animation: koFall 0.6s forwards; opacity: 0.5; }
+    @keyframes atkRight {
+      0% { transform: translateX(0); }
+      40% { transform: translateX(28px) scale(1.1); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes atkLeft {
+      0% { transform: translateX(0); }
+      40% { transform: translateX(-28px) scale(1.1); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes hitShake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-5deg); }
+      40% { transform: translateX(6px) rotate(5deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes koFall {
+      0% { transform: translateY(0) rotate(0); opacity: 1; }
+      100% { transform: translateY(20px) rotate(70deg); opacity: 0.3; }
+    }
+    .dmg-num {
+      position: absolute; font-weight: 900; font-size: 1.3rem;
+      animation: dmgFloat 0.8s forwards; pointer-events: none; z-index: 5;
+    }
+    @keyframes dmgFloat {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-40px) scale(1.2); }
+    }
+    .battle-fx {
+      position: absolute; font-size: 1.5rem; animation: sparkPop 0.6s forwards; pointer-events: none;
+    }
+
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="three.min.js"></script>
 </head>
 <body>
   <!-- Status -->
@@ -282,7 +358,19 @@
       <span class="stat-label">悟道</span>
       <span id="daoText" style="color:var(--gold)">0</span>
     </div>
-    <button id="muteBtn" onclick="toggleMute()" style="background:none;border:1px solid #4a3f35;border-radius:8px;padding:2px 8px;cursor:pointer;font-size:1rem;margin-left:8px;">🔊</button>
+    <div class="stat">
+      <span class="stat-label">🪙</span>
+      <span id="coinText" style="color:#d97706;font-weight:700;">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">⭐</span>
+      <span id="starText" style="color:#eab308;font-weight:700;">0</span>
+    </div>
+    <div class="stat" onclick="showCollection()" style="cursor:pointer;" title="查看刀劍收藏">
+      <span class="stat-label">🗡️</span>
+      <span id="swordCountText" style="color:#7c3aed;font-weight:700;">0/5</span>
+    </div>
+    <button id="muteBtn" onclick="toggleMute()" style="background:none;border:1px solid #b8d4e8;border-radius:8px;padding:2px 8px;cursor:pointer;font-size:1rem;margin-left:8px;">🔊</button>
   </div>
 
   <!-- TITLE -->
@@ -320,22 +408,47 @@
 
   <!-- CREATE -->
   <div class="screen" id="screen-create">
-    <div class="create-card">
+    <div class="create-card" style="max-width:480px;">
       <div class="create-title">設計你的少年俠客</div>
-      <div class="avatar-preview" id="avatarPreview">🧑</div>
+      <div id="avatar3dContainer" style="width:180px; height:200px; margin:0 auto 8px; border-radius:16px; overflow:hidden; background:linear-gradient(180deg,#d0eaf8 0%,#e8f4fc 100%); border:2px solid rgba(91,158,200,0.3);"></div>
+      <div id="avatarDesc" style="text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:16px;">短髮 · 藍色衣服</div>
 
       <div class="form-group">
         <label>名字（最多 6 字）</label>
-        <input type="text" id="playerName" maxlength="6" placeholder="例如：小過、阿丁、少年" value="小過" />
+        <input type="text" id="playerName" maxlength="6" placeholder="例如：小過、阿丁、少年" value="小過">
       </div>
 
       <div class="form-group">
-        <label>外貌</label>
+        <label>角色類型</label>
         <div class="option-row" id="lookOpts">
-          <div class="opt selected" data-v="🧑">少年武者</div>
-          <div class="opt" data-v="👧">少女俠客</div>
-          <div class="opt" data-v="🧒">年輕書生</div>
-          <div class="opt" data-v="🧔">鬍子大叔</div>
+          <div class="opt selected" data-v="🧑" data-type="boy">少年武者</div>
+          <div class="opt" data-v="👧" data-type="girl">少女俠客</div>
+          <div class="opt" data-v="🧒" data-type="scholar">年輕書生</div>
+          <div class="opt" data-v="🧔" data-type="uncle">鬍子大叔</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>髮型</label>
+        <div class="option-row" id="hairOpts">
+          <div class="opt selected" data-v="short">短髮</div>
+          <div class="opt" data-v="long">長髮</div>
+          <div class="opt" data-v="ponytail">馬尾</div>
+          <div class="opt" data-v="bun">丸子頭</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>衣服顏色</label>
+        <div class="option-row" id="colorOpts" style="flex-wrap:wrap; gap:10px;">
+          <div class="opt selected" data-v="0x5b9ec8" data-name="藍" style="background:#5b9ec8; color:white; min-width:52px;">藍</div>
+          <div class="opt" data-v="0xe07a68" data-name="紅" style="background:#e07a68; color:white; min-width:52px;">紅</div>
+          <div class="opt" data-v="0x6b9e7a" data-name="綠" style="background:#6b9e7a; color:white; min-width:52px;">綠</div>
+          <div class="opt" data-v="0x9b7ec8" data-name="紫" style="background:#9b7ec8; color:white; min-width:52px;">紫</div>
+          <div class="opt" data-v="0xe8c17a" data-name="金" style="background:#e8c17a; color:#333; min-width:52px;">金</div>
+          <div class="opt" data-v="0x4a5568" data-name="黑" style="background:#4a5568; color:white; min-width:52px;">黑</div>
+          <div class="opt" data-v="0xf0c0c8" data-name="粉" style="background:#f0c0c8; color:#333; min-width:52px;">粉</div>
+          <div class="opt" data-v="0xffffff" data-name="白" style="background:#ffffff; color:#333; border:1px solid #ccc; min-width:52px;">白</div>
         </div>
       </div>
 
@@ -363,7 +476,13 @@
         <div style="color:var(--muted);font-size:0.9rem;margin-top:4px;">通關後解鎖下一關</div>
       </div>
       <div id="chapterList" style="display:flex;flex-direction:column;gap:12px;"></div>
-      <div class="btn-row" style="margin-top:24px;">
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 8px;">
+        <button class="btn btn-secondary" onclick="talkNPC('paoding')" style="padding:8px 14px;font-size:0.9rem;">👨‍🍳 問庖丁</button>
+        <button class="btn btn-secondary" onclick="talkNPC('diao')" style="padding:8px 14px;font-size:0.9rem;">🦅 問神鵰</button>
+        <button class="btn btn-secondary" onclick="talkNPC('xiaotong')" style="padding:8px 14px;font-size:0.9rem;">🧒 小童</button>
+        <button class="btn btn-secondary" onclick="showAchievementBook()" style="padding:8px 14px;font-size:0.9rem;">🏆 成就</button>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
         <button class="btn btn-primary" onclick="enter3D()">🏰 進入 3D 場景</button>
         <button class="btn btn-secondary" onclick="showCollection()">🗡️ 我的兵器</button>
         <button class="btn btn-secondary" onclick="backToTitle()">回標題</button>
@@ -390,12 +509,20 @@
   <!-- 3D WORLD -->
   <div class="screen" id="screen-3d" style="padding:0;position:relative;">
     <div id="threeContainer" style="width:100%;height:100vh;position:relative;"></div>
-    <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none;">
-      <div style="background:rgba(26,18,11,0.85);padding:8px 14px;border-radius:10px;font-size:0.85rem;color:#e8c17a;pointer-events:auto;">
-        WASD / 方向鍵移動 · 手機請用下方搖桿
+    <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:10;pointer-events:none;">
+      <div id="questPanel" style="background:rgba(255,255,255,0.92);padding:10px 12px;border-radius:12px;font-size:0.8rem;color:#334155;pointer-events:auto;max-width:220px;border:1px solid rgba(91,158,200,0.35);box-shadow:0 4px 14px rgba(0,0,0,0.08);">
+        <div style="font-weight:800;color:#5b8fa8;margin-bottom:4px;" id="questTitle">任務</div>
+        <div id="questList" style="line-height:1.45;color:#475569;"></div>
+        <div style="margin-top:6px;font-size:0.75rem;color:#94a3b8;" id="questHint">靠近人物或牛後點「互動」</div>
       </div>
-      <button onclick="exit3D()" class="btn btn-secondary" style="pointer-events:auto;padding:8px 16px;font-size:0.85rem;">離開 3D</button>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:auto;">
+        <button onclick="exit3D()" class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem;">返回關卡</button>
+        <button onclick="openCoinShop()" class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem;">🪙 商店</button>
+        <button onclick="showCollection()" class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem;">🗡️ 刀劍收藏</button>
+      </div>
     </div>
+    <button id="interactBtn" onclick="doInteract3D()" class="btn btn-primary" style="display:none;position:absolute;bottom:160px;left:50%;transform:translateX(-50%);z-index:12;padding:12px 28px;font-size:1rem;box-shadow:0 6px 20px rgba(0,0,0,0.2);">💬 互動</button>
+    <div id="interactLabel" style="display:none;position:absolute;bottom:210px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(255,255,255,0.9);padding:6px 12px;border-radius:999px;font-size:0.85rem;font-weight:700;color:#334155;"></div>
     <div id="joyPad" style="display:none;position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:120px;height:120px;border-radius:50%;background:rgba(232,193,122,0.15);border:2px solid rgba(232,193,122,0.4);z-index:10;touch-action:none;">
       <div id="joyKnob" style="position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(232,193,122,0.7);left:36px;top:36px;"></div>
     </div>
@@ -404,12 +531,31 @@
   <!-- STORY -->
   <div class="screen" id="screen-story" style="padding:0;position:relative;justify-content:flex-end;">
     <div id="story3d" style="position:absolute;inset:0;z-index:0;"></div>
+    <div class="battle-hud" id="battleHud">
+      <div class="battle-row">
+        <span class="battle-icon" id="playerBattleIcon">🧑</span>
+        <span class="battle-name">你</span>
+        <div class="battle-bar-wrap"><div class="battle-bar-fill battle-bar-player" id="playerHpBar" style="width:100%"></div></div>
+        <span class="battle-hp-num" id="playerHpNum">100</span>
+      </div>
+      <div class="battle-row">
+        <span class="battle-icon" id="enemyBattleIcon">🐄</span>
+        <span class="battle-name" id="enemyBattleName">牛</span>
+        <div class="battle-bar-wrap"><div class="battle-bar-fill battle-bar-enemy" id="enemyHpBar" style="width:100%"></div></div>
+        <span class="battle-hp-num" id="enemyHpNum">100</span>
+      </div>
+      <div class="battle-combo" id="battleCombo"></div>
+    </div>
     <div style="position:relative;z-index:2;width:100%;max-width:720px;margin:0 auto;padding:12px;padding-top:50px;">
-    <div class="scene-bg" id="sceneBg" style="background:rgba(26,18,11,0.55);backdrop-filter:blur(4px);">
+    <div class="battle-stage" id="battleStage">
+      <span class="battle-fighter" id="fighterPlayer">🧑</span>
+      <span class="battle-fighter" id="fighterEnemy">🐄</span>
+    </div>
+    <div class="scene-bg" id="sceneBg" style="background:rgba(232,244,252,0.55);backdrop-filter:blur(4px);">
       <span id="sceneEmoji">🔪</span>
       <div class="scene-label" id="sceneLabel">場景</div>
     </div>
-    <div class="dialogue-box" style="background:rgba(42,31,21,0.92);">
+    <div class="dialogue-box" style="background:rgba(255,255,255,0.92);">
       <div class="speaker" id="speaker">旁白</div>
       <div class="dialogue-text" id="dialogueText"></div>
       <div class="choices" id="choices"></div>
@@ -422,10 +568,52 @@
   </div>
 
   <!-- ENDING -->
+  
+  <!-- FIND SWORD MINI-GAME -->
+  <div class="screen" id="screen-find-sword">
+    <div style="max-width:440px;width:100%;text-align:center;padding:8px;">
+      <div style="font-size:1.4rem;font-weight:800;color:var(--gold);margin-bottom:6px;">🗡️ 猜杯子找寶劍</div>
+      <div id="shellHint" style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">先看清楚寶劍在哪個杯子下，再追蹤那個杯子移動到哪裡！</div>
+      <div id="shellDiffRow" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="btn btn-secondary" style="padding:8px 14px;font-size:0.9rem;" onclick="shellStart('easy')">簡單（換3次）</button>
+        <button class="btn btn-primary" style="padding:8px 14px;font-size:0.9rem;" onclick="shellStart('normal')">普通（換6次）</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;font-size:0.9rem;" onclick="shellStart('hard')">困難（換10次）</button>
+      </div>
+      <div id="shellStage" style="position:relative;height:150px;max-width:400px;margin:0 auto 12px;"></div>
+      <div id="shellMsg" style="min-height:32px;font-weight:700;margin-bottom:10px;font-size:1rem;"></div>
+      <button class="btn btn-primary" id="shellContinueBtn" style="display:none;" onclick="finishFindSword()">繼續冒險</button>
+    </div>
+  </div>
+
   <div class="screen" id="screen-ending">
     <div class="ending-card">
       <div class="ending-title" id="endingTitle">道劍合一</div>
       <div class="ending-text" id="endingText"></div>
+
+      <!-- 回饋表單（只在好結局顯示） -->
+      <div id="feedbackArea" style="display:none; margin-top: 24px; text-align: left;">
+        <div style="font-size: 1.05rem; color: var(--gold); margin-bottom: 12px; text-align: center;">
+          想給作者一點建議嗎？
+        </div>
+        <form method="post" id="feedbackForm" style="display: flex; flex-direction: column; gap: 12px;">
+          <textarea name="建議" rows="4" placeholder="你覺得哪裡可以改得更好？關卡難度、劇情、問題、3D場景……都可以寫～" required
+            style="width:100%; padding:12px; border-radius:10px; border:1px solid rgba(232,193,122,0.4); background:#f0f8fc; color:var(--cream); font-family:inherit; resize:vertical; font-size:0.95rem;"></textarea>
+          
+          <input type="text" name="暱稱" placeholder="暱稱（可選）"
+            style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(232,193,122,0.3); background:#f0f8fc; color:var(--cream); font-family:inherit; font-size:0.95rem;">
+          
+          <input type="email" name="email" placeholder="Email（可選，方便回覆）"
+            style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(232,193,122,0.3); background:#f0f8fc; color:var(--cream); font-family:inherit; font-size:0.95rem;">
+          
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">
+            送出建議
+          </button>
+        </form>
+        <div id="feedbackThanks" style="display:none; text-align:center; color:var(--green); margin-top:14px; font-size:1.05rem;">
+          感謝你的建議！我會認真看的 ✨
+        </div>
+      </div>
+
       <div class="btn-row">
         <button class="btn btn-primary" onclick="location.reload()">再玩一次</button>
         <button class="btn btn-secondary" onclick="backToTitle()">回標題</button>
@@ -499,6 +687,10 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
     const state = {
       name: '小過',
       look: '🧑',
+      lookType: 'boy',
+      hair: 'short',
+      clothesColor: 0x5b9ec8,
+      clothesName: '藍',
       weapon: 'knife',
       hp: 100,
       exp: 0,
@@ -506,26 +698,173 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       level: 0,
       step: 0,
       chapter: 0,
-      unlocked: [0], // 0=序+解牛, 1=劍塚, 2=融合
+      unlocked: [0],
       currentChapter: 0,
-      swords: [] // 已收集的劍 id
+      swords: [],
+      correctInChapter: 0,
+      totalInChapter: 0,
+      coins: 0,
+      stars: 0,
+      achievements: [],
+      npcMet: {},
+      quests: {
+        talkedPaoding: false,
+        talkedDiao: false,
+        answeredMin: false,
+        clearedBattle: false,
+        playedShell: false
+      },
+      shop: { hintOwned: 0, aura: false },
+      chapterCleared: {}
     };
 
     const swordData = [
-      { id: 'li', name: '利劍', stage: '弱冠前', desc: '凌厲剛猛，無堅不摧。與河朔群雄爭鋒。', emoji: '⚔️' },
-      { id: 'ruan', name: '紫薇軟劍', stage: '三十歲前', desc: '誤傷義士不祥，悔恨無已，乃棄之深谷。', emoji: '🗡️' },
-      { id: 'zhong', name: '玄鐵重劍', stage: '四十歲前', desc: '重劍無鋒，大巧不工。恃之橫行天下。', emoji: '🔪' },
-      { id: 'mu', name: '木劍', stage: '四十歲後', desc: '不滯於物，草木竹石均可為劍。', emoji: '🪵' },
-      { id: 'wu', name: '無劍', stage: '最高境界', desc: '無劍勝有劍。心中有劍，萬物皆可為劍。', emoji: '✨' }
+      { id: 'li', name: '利劍', stage: '弱冠前', desc: '凌厲剛猛，無堅不摧。與河朔群雄爭鋒。', emoji: '⚔️', color: '#ff6b6b' },
+      { id: 'ruan', name: '紫薇軟劍', stage: '三十歲前', desc: '誤傷義士不祥，悔恨無已，乃棄之深谷。', emoji: '🗡️', color: '#c084fc' },
+      { id: 'zhong', name: '玄鐵重劍', stage: '四十歲前', desc: '重劍無鋒，大巧不工。恃之橫行天下。', emoji: '🔪', color: '#60a5fa' },
+      { id: 'mu', name: '木劍', stage: '四十歲後', desc: '不滯於物，草木竹石均可為劍。', emoji: '🪵', color: '#4ade80' },
+      { id: 'wu', name: '無劍', stage: '最高境界', desc: '無劍勝有劍。心中有劍，萬物皆可為劍。', emoji: '✨', color: '#fbbf24' }
     ];
 
     const chapters = [
-      { id: 0, name: '第一關・解牛三境', desc: '字音字形 + 庖丁解牛核心', start: 0, end: 18 },
-      { id: 1, name: '第二關・劍塚重劍', desc: '獨孤求敗與神鵰試煉', start: 18, end: 27 },
-      { id: 2, name: '最終關・道劍合一', desc: '融會貫通', start: 27, end: 999 }
+      { id: 0, name: '第一關・解牛三境', desc: '字音字形 + 庖丁解牛核心', start: 0, end: 28 },
+      { id: 1, name: '第二關・劍塚重劍', desc: '獨孤求敗與神鵰試煉', start: 28, end: 40 },
+      { id: 2, name: '最終關・道劍合一', desc: '融會貫通', start: 40, end: 42 }
     ];
 
+    
     const levels = ['初入江湖', '略有小成', '技進乎道', '大巧不工', '無劍勝有劍'];
+
+    // ===== Progress Save / Load =====
+    const SAVE_KEY = 'daojian_progress_v1';
+    function saveProgress() {
+      try {
+        const data = {
+          unlocked: state.unlocked,
+          swords: state.swords,
+          coins: state.coins,
+          stars: state.stars,
+          exp: state.exp,
+          dao: state.dao,
+          achievements: state.achievements,
+          quests: state.quests,
+          shop: state.shop,
+          name: state.name,
+          look: state.look,
+          lookType: state.lookType,
+          hair: state.hair,
+          clothesColor: state.clothesColor,
+          clothesName: state.clothesName,
+          weapon: state.weapon,
+          chapterCleared: state.chapterCleared || {},
+          allSwordsClaimed: !!state._allSwordsClaimed
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.unlocked) state.unlocked = data.unlocked;
+        if (data.swords) state.swords = data.swords;
+        if (typeof data.coins === 'number') state.coins = data.coins;
+        if (typeof data.stars === 'number') state.stars = data.stars;
+        if (typeof data.exp === 'number') state.exp = data.exp;
+        if (typeof data.dao === 'number') state.dao = data.dao;
+        if (data.achievements) state.achievements = data.achievements;
+        if (data.quests) state.quests = Object.assign(state.quests || {}, data.quests);
+        if (data.shop) state.shop = Object.assign(state.shop || {}, data.shop);
+        if (data.name) state.name = data.name;
+        if (data.look) state.look = data.look;
+        if (data.lookType) state.lookType = data.lookType;
+        if (data.hair) state.hair = data.hair;
+        if (data.clothesColor) state.clothesColor = data.clothesColor;
+        if (data.clothesName) state.clothesName = data.clothesName;
+        if (data.weapon) state.weapon = data.weapon;
+        state.chapterCleared = data.chapterCleared || {};
+        state._allSwordsClaimed = !!data.allSwordsClaimed;
+      } catch (e) {}
+    }
+    function unlockChapter(id) {
+      if (!state.unlocked.includes(id)) {
+        state.unlocked.push(id);
+      }
+      saveProgress();
+    }
+    function markChapterCleared(id, meta) {
+      reportChapter(id);
+      state.chapterCleared = state.chapterCleared || {};
+      state.chapterCleared[id] = Object.assign({ cleared: true, at: Date.now() }, meta || {});
+      // unlock next
+      const nextId = id + 1;
+      if (nextId < chapters.length) unlockChapter(nextId);
+      saveProgress();
+      checkAchievements();
+    }
+    /** Unified clear screen with real next-chapter button */
+    function showChapterClear(chapterId, opts) {
+      opts = opts || {};
+      const names = ['第一關・解牛三境', '第二關・劍塚重劍', '最終關・道劍合一'];
+      const nextId = chapterId + 1;
+      const hasNext = nextId < chapters.length;
+      markChapterCleared(chapterId, { score: opts.score, stars: opts.stars });
+
+      let ov = document.getElementById('chapterClearOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'chapterClearOverlay';
+        document.body.appendChild(ov);
+      }
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:420;display:flex;align-items:center;justify-content:center;padding:16px;';
+      let body = '<div style="text-align:center;background:linear-gradient(160deg,#ecfdf5,#d1fae5);padding:28px 24px;border-radius:22px;border:3px solid #34d399;max-width:360px;width:100%;animation:popIn 0.4s;">';
+      body += '<div style="font-size:1.8rem;font-weight:900;color:#059669;">通關成功！</div>';
+      body += '<div style="font-size:2.8rem;margin:10px 0;">🎉</div>';
+      body += '<div style="color:#065f46;font-weight:700;margin-bottom:6px;">' + (names[chapterId] || ('第'+(chapterId+1)+'關')) + '</div>';
+      if (opts.score != null) body += '<div style="color:#334155;margin-bottom:4px;">本關得分：' + opts.score + '</div>';
+      body += '<div style="color:#334155;font-size:0.95rem;margin-bottom:8px;">🪙 +' + (opts.coins||0) + '　⭐ +' + (opts.starGain||0) + '　經驗 +' + (opts.exp||0) + '</div>';
+      if (hasNext) {
+        body += '<div style="background:#fff;border-radius:10px;padding:10px;margin:12px 0;color:#047857;font-size:0.9rem;">已解鎖：' + (names[nextId] || ('第'+(nextId+1)+'關')) + '</div>';
+      } else {
+        body += '<div style="background:#fff;border-radius:10px;padding:10px;margin:12px 0;color:#047857;font-size:0.9rem;">你已完成全部主線關卡！</div>';
+      }
+      body += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">';
+      if (hasNext) {
+        body += '<button class="btn btn-primary" style="width:100%;" onclick="goNextChapterFromClear(' + nextId + ')">進入下一關 ➜</button>';
+      }
+      body += '<button class="btn btn-secondary" style="width:100%;" onclick="closeChapterClear()">返回關卡列表</button>';
+      body += '</div></div>';
+      ov.innerHTML = body;
+    }
+    function closeChapterClear() {
+      const ov = document.getElementById('chapterClearOverlay');
+      if (ov) ov.style.display = 'none';
+      endBattleUI();
+      if (state.currentChapter >= 2 || (state.chapterCleared && state.chapterCleared[2])) {
+        showEnding();
+      } else {
+        showChapters();
+      }
+    }
+    function goNextChapterFromClear(nextId) {
+      const ov = document.getElementById('chapterClearOverlay');
+      if (ov) ov.style.display = 'none';
+      endBattleUI();
+      // ensure unlocked
+      unlockChapter(nextId);
+      state.currentChapter = nextId;
+      // go to chapter select first so player sees unlock, then can enter
+      showChapters();
+      // auto highlight / start 3D explore of next
+      setTimeout(function() {
+        if (confirm('是否立刻進入下一關的 3D 探索？')) {
+          state.currentChapter = nextId;
+          enter3D();
+        }
+      }, 200);
+    }
+
 
     // ===== Audio =====
     let audioCtx = null;
@@ -584,155 +923,379 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
     // ========== STORY DATA ==========
     // Each step: { scene, emoji, label, speaker, text, choices?: [{text, correct, feedback, dao?}], next? }
     const story = [
-      { scene:'final', emoji:'🪶', label:'神秘山谷', speaker:'旁白', text:'你本是青年習武者，卻在意外中心神大損。\n\n昏迷裡，兩道聲音同時響起——一把溫厚如刀工，一把清越如鷹嘯。' },
-      { scene:'final', emoji:'👨‍🍳', label:'神秘山谷', speaker:'庖丁之靈', text:'「年輕人，你的刀太急了。若不能依乎天理、因其固然，再利的刀也會很快磨損。」' },
-      { scene:'final', emoji:'🦅', label:'神秘山谷', speaker:'神鵰', text:'（咕——！）\n重劍無鋒，大巧不工。你還差得遠。' },
-      { scene:'final', emoji:'✨', label:'神秘山谷', speaker:'系統', text:'準備以闖關修煉，走過解牛與重劍兩境。答題會解鎖寶劍、提升悟道。',
-        choices:[{ text:'我準備好了！', correct:true, feedback:'兩道靈同時點頭。山谷霧氣散開一角。', dao:1 }] },
+      // === 序章 ===
+      {
+        scene: 'final', emoji: '🪶', label: '神秘山谷',
+        speaker: '旁白',
+        text: '你本是一名青年習武者，卻在一次意外中受了重傷，心神大損。\n\n昏迷中，你隱約聽見兩道聲音——一把平靜溫厚，一把清越如鷹嘯。'
+      },
+      {
+        scene: 'final', emoji: '👨‍🍳', label: '神秘山谷',
+        speaker: '庖丁之靈',
+        text: '「年輕人，你的刀太急了。世上事務繁雜，若不能依乎天理、因其固然，再利的刀也會很快磨損。」'
+      },
+      {
+        scene: 'final', emoji: '🦅', label: '神秘山谷',
+        speaker: '神鵰',
+        text: '（咕——！）\n牠用翅膀輕輕點了點你手邊的兵器，意思很清楚：重劍無鋒，大巧不工。你還差得遠。'
+      },
+      {
+        scene: 'final', emoji: '🪶', label: '神秘山谷',
+        speaker: '旁白',
+        text: '兩道靈同時出現，要你以「闖關修煉」的方式，親身走過「解牛之道」與「重劍之境」。\n\n唯有將兩者融會貫通，才能真正療癒心神，達到「無劍無刀」的逍遙之境。'
+      },
+      {
+        scene: 'final', emoji: '✨', label: '神秘山谷',
+        speaker: '系統',
+        text: '準備好了嗎？先從「庖丁解牛」開始。這次會考較多字音、注釋與文意，請專心。',
+        choices: [
+          { text: '好，我願意認真學習', correct: true, feedback: '庖丁之靈微微頷首：「很好。記住，道進乎技。」', dao: 1 }
+        ]
+      },
 
-      // 字音密集
-      { scene:'kitchen', emoji:'📖', label:'字音試煉', speaker:'庖丁之靈', text:'先過字音關。\n「奏刀『騞』然」的「騞」讀？',
-        choices:[
-          { text:'ㄏㄨㄛˋ', correct:true, feedback:'對！刀割物的聲音。', dao:1 },
-          { text:'ㄏㄨㄚˋ', correct:false, feedback:'錯，是 ㄏㄨㄛˋ。' },
-          { text:'ㄏㄨㄟˋ', correct:false, feedback:'錯。' }
-        ]},
-      { scene:'kitchen', emoji:'📖', label:'字音試煉', speaker:'庖丁之靈', text:'「膝之所『踦』」讀音？',
-        choices:[
-          { text:'ㄧˇ', correct:true, feedback:'正確，踦＝抵住。', dao:1 },
-          { text:'ㄐㄧˋ', correct:false, feedback:'是 ㄧˇ。' },
-          { text:'ㄑㄧˊ', correct:false, feedback:'錯。' }
-        ]},
-      { scene:'kitchen', emoji:'📖', label:'字音試煉', speaker:'庖丁之靈', text:'「莫不『中』音」的「中」此處讀？',
-        choices:[
-          { text:'ㄓㄨㄥˋ（符合）', correct:true, feedback:'對！符合音律。', dao:1 },
-          { text:'ㄓㄨㄥ（中間）', correct:false, feedback:'這裡是「符合」。' },
-          { text:'ㄓㄨㄥˇ', correct:false, feedback:'不對。' }
-        ]},
-      { scene:'kitchen', emoji:'📖', label:'字音試煉', speaker:'庖丁之靈', text:'「批大『郤』」通「隙」，讀？',
-        choices:[
-          { text:'ㄒㄧˋ', correct:true, feedback:'正確！從空隙下刀。', dao:1 },
-          { text:'ㄑㄩㄝˋ', correct:false, feedback:'那是「卻」。' },
-          { text:'ㄒㄧㄝˊ', correct:false, feedback:'錯。' }
-        ]},
-      { scene:'kitchen', emoji:'📖', label:'字音試煉', speaker:'庖丁之靈', text:'「導大『窾』」讀？',
-        choices:[
-          { text:'ㄎㄨㄢˇ', correct:true, feedback:'對！窾＝空隙。', dao:1 },
-          { text:'ㄎㄨㄢ', correct:false, feedback:'要第三聲。' },
-          { text:'ㄎㄨㄢˋ', correct:false, feedback:'錯。' }
-        ]},
-      { scene:'kitchen', emoji:'📖', label:'字音試煉', speaker:'庖丁之靈', text:'「技經肯『綮』之未嘗」的「綮」？',
-        choices:[
-          { text:'ㄑㄧㄥˋ', correct:true, feedback:'肯綮＝筋骨結合處。', dao:1 },
-          { text:'ㄑㄧˋ', correct:false, feedback:'是 ㄑㄧㄥˋ。' },
-          { text:'ㄐㄧㄥˋ', correct:false, feedback:'錯。' }
-        ]},
-      { scene:'kitchen', emoji:'📖', label:'字音試煉', speaker:'庖丁之靈', text:'「新發於『硎』」的硎是？',
-        choices:[
-          { text:'磨刀石', correct:true, feedback:'刀刃若新發於硎＝剛磨好。', dao:1 },
-          { text:'刀鞘', correct:false, feedback:'是磨刀石。' },
-          { text:'刀柄', correct:false, feedback:'錯。' }
-        ]},
-      { scene:'kitchen', emoji:'📖', label:'字音試煉', speaker:'庖丁之靈', text:'「『怵』然為戒」的怵？',
-        choices:[
-          { text:'驚懼、小心', correct:true, feedback:'遇難處要戒慎。', dao:1 },
-          { text:'開心', correct:false, feedback:'相反。' },
-          { text:'快速', correct:false, feedback:'不是。' }
-        ]},
+      // === 字音字形關 ===
+      {
+        scene: 'kitchen', emoji: '🐄', label: '解牛試煉',
+        speaker: '庖丁之靈',
+        text: '先來確認基本功。下列「奏刀『騞』然」的「騞」正確讀音是？',
+        choices: [
+          { text: 'ㄏㄨㄛˋ', correct: true, feedback: '正確！騞然是形容刀割物的聲音。', dao: 1 },
+          { text: 'ㄏㄨㄚˋ', correct: false, feedback: '不對，是 ㄏㄨㄛˋ。' },
+          { text: 'ㄏㄨㄟˋ', correct: false, feedback: '不對，正確是 ㄏㄨㄛˋ。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '字音字形試煉',
+        speaker: '庖丁之靈',
+        text: '「膝之所『踦』」的「踦」讀音是？',
+        choices: [
+          { text: 'ㄧˇ', correct: true, feedback: '正確！踦是抵住的意思。', dao: 1 },
+          { text: 'ㄐㄧˋ', correct: false, feedback: '錯。正確讀音是 ㄧˇ。' },
+          { text: 'ㄑㄧˊ', correct: false, feedback: '錯。是 ㄧˇ。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '字音字形試煉',
+        speaker: '庖丁之靈',
+        text: '「莫不『中』音」的「中」這裡讀作？',
+        choices: [
+          { text: 'ㄓㄨㄥˋ（符合）', correct: true, feedback: '對！這裡是「符合」的意思，讀 ㄓㄨㄥˋ。', dao: 1 },
+          { text: 'ㄓㄨㄥ（中間）', correct: false, feedback: '這裡不是中間，而是「符合」。' },
+          { text: 'ㄓㄨㄥˇ', correct: false, feedback: '不對。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '字音字形試煉',
+        speaker: '庖丁之靈',
+        text: '「批大『郤』」的「郤」通「隙」，正確讀音是？',
+        choices: [
+          { text: 'ㄒㄧˋ', correct: true, feedback: '正確！批大郤就是從筋骨空隙處剖開。', dao: 1 },
+          { text: 'ㄑㄩㄝˋ', correct: false, feedback: '那是「卻」的讀音。這裡是 ㄒㄧˋ。' },
+          { text: 'ㄒㄧㄝˊ', correct: false, feedback: '不對。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '字音字形試煉',
+        speaker: '庖丁之靈',
+        text: '「導大『窾』」的「窾」讀音是？',
+        choices: [
+          { text: 'ㄎㄨㄢˇ', correct: true, feedback: '正確！窾是空隙的意思。', dao: 1 },
+          { text: 'ㄎㄨㄢ', correct: false, feedback: '要讀第三聲 ㄎㄨㄢˇ。' },
+          { text: 'ㄎㄨㄢˋ', correct: false, feedback: '錯。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '字音字形試煉',
+        speaker: '庖丁之靈',
+        text: '「技經肯『綮』」的「綮」讀音是？',
+        choices: [
+          { text: 'ㄑㄧㄥˋ', correct: true, feedback: '正確！肯綮指骨頭和筋肉結合的部位。', dao: 1 },
+          { text: 'ㄑㄧˋ', correct: false, feedback: '不對，是 ㄑㄧㄥˋ。' },
+          { text: 'ㄐㄧㄥˋ', correct: false, feedback: '錯。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '字音字形試煉',
+        speaker: '庖丁之靈',
+        text: '「新發於『硎』」的「硎」是指？',
+        choices: [
+          { text: '磨刀石', correct: true, feedback: '正確！刀刃若新發於硎，就是剛從磨刀石上磨出來一樣鋒利。', dao: 1 },
+          { text: '刀鞘', correct: false, feedback: '不是刀鞘，是磨刀石。' },
+          { text: '刀柄', correct: false, feedback: '錯。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '字音字形試煉',
+        speaker: '庖丁之靈',
+        text: '「『怵』然為戒」的「怵」意思是？',
+        choices: [
+          { text: '驚懼、小心謹慎', correct: true, feedback: '對！遇到難解處要怵然為戒。', dao: 1 },
+          { text: '開心', correct: false, feedback: '剛好相反。' },
+          { text: '快速', correct: false, feedback: '不是。' }
+        ]
+      },
 
-      // 解牛文意
-      { scene:'kitchen', emoji:'🐂', label:'解牛場', speaker:'庖丁之靈', text:'「始臣之解牛之時，所見無非牛者。」為什麼？',
-        choices:[
-          { text:'技術不足，只被「整頭牛」的困難壓住', correct:true, feedback:'對。看不見結構。', dao:1 },
-          { text:'牛本來就該先看整體', correct:false, feedback:'重點在還不會看空隙。' },
-          { text:'要用眼看每一塊肉', correct:false, feedback:'未見間隙。' }
-        ]},
-      { scene:'kitchen', emoji:'🧩', label:'解牛場', speaker:'庖丁之靈', text:'「三年之後，未嘗見全牛也」代表？',
-        choices:[
-          { text:'已把牛拆光', correct:false, feedback:'不是字面。' },
-          { text:'能見結構與空隙，不再被整體嚇住', correct:true, feedback:'依乎天理的開始。', dao:1 },
-          { text:'閉眼亂砍', correct:false, feedback:'那是後面以神遇。' }
-        ]},
-      { scene:'kitchen', emoji:'🗡️', label:'解牛場', speaker:'庖丁之靈', text:'「以無厚入有間，恢恢乎其於游刃必有餘地」核心是？',
-        choices:[
-          { text:'刀要極利才能硬劈骨頭', correct:false, feedback:'硬劈是族庖。' },
-          { text:'以薄刃入本有空隙，不必硬碰硬', correct:true, feedback:'依乎天理、因其固然！', dao:2 },
-          { text:'要配樂解牛', correct:false, feedback:'那是結果。' }
-        ]},
-      { scene:'kitchen', emoji:'⚠️', label:'解牛場', speaker:'庖丁之靈', text:'「每至於族……怵然為戒，視為止，行為遲」正確態度？',
-        choices:[
-          { text:'一刀劈下去', correct:false, feedback:'魯莽。' },
-          { text:'警戒、專注、放慢、小心處理', correct:true, feedback:'才能謋然已解。', dao:1 },
-          { text:'換厚刀硬砍', correct:false, feedback:'族庖做法。' }
-        ]},
-      { scene:'kitchen', emoji:'📊', label:'解牛場', speaker:'庖丁之靈', text:'技藝由低到高：',
-        choices:[
-          { text:'族庖 → 良庖 → 庖丁', correct:true, feedback:'月更刀→歲更刀→十九年若新發於硎。', dao:1 },
-          { text:'良庖 → 族庖 → 庖丁', correct:false, feedback:'順序反。' },
-          { text:'庖丁 → 良庖 → 族庖', correct:false, feedback:'反了。' }
-        ]},
-      { scene:'kitchen', emoji:'💡', label:'解牛場', speaker:'庖丁之靈', text:'文惠君「得養生焉」領悟到？',
-        choices:[
-          { text:'把刀藏好避免爭執', correct:false, feedback:'太表面。' },
-          { text:'不硬碰硬、順自然，以養護身心', correct:true, feedback:'養生之道。', dao:2 },
-          { text:'刀夠利就行', correct:false, feedback:'重點在方法。' }
-        ]},
-      { scene:'kitchen', emoji:'🎯', label:'解牛場', speaker:'庖丁之靈', text:'刀刃與牛體在文中的象徵？',
-        choices:[
-          { text:'刀刃＝個人；牛體＝紛雜人世', correct:true, feedback:'以無厚入有間＝在複雜中找空隙。', dao:2 },
-          { text:'刀刃＝技術；牛＝食物', correct:false, feedback:'太字面。' },
-          { text:'刀刃＝官；牛＝民', correct:false, feedback:'那是種樹篇思路。' }
-        ]},
-      { scene:'kitchen', emoji:'✨', label:'解牛場', speaker:'庖丁之靈', text:'解牛篇通過！\n心神微微安定。下一關——劍塚。' },
+      // === 解牛三境 + 更多文意 ===
+      {
+        scene: 'kitchen', emoji: '🔪', label: '古老廚房・解牛場',
+        speaker: '庖丁之靈',
+        text: '「始臣之解牛之時，所見無非牛者。」\n\n為什麼一開始「所見無非牛者」？',
+        choices: [
+          { text: '因為刀法還不熟，只能硬砍，所以只看到整體的困難', correct: true, feedback: '對了。技術不足時，事物以「整體」壓過來。', dao: 1 },
+          { text: '因為牛太大了，本來就該先看整體', correct: false, feedback: '重點不在牛大，而在「你還沒掌握結構」。' },
+          { text: '因為要用眼睛仔細觀察每一塊肉', correct: false, feedback: '「所見無非牛者」是指還看不出間隙與紋理。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🧩', label: '古老廚房・解牛場',
+        speaker: '庖丁之靈',
+        text: '「三年之後，未嘗見全牛也。」這代表什麼？',
+        choices: [
+          { text: '已經把牛拆得四分五裂', correct: false, feedback: '不是這個意思。' },
+          { text: '能看出牛體的天然結構與空隙，不再把牛當成不可分割的整塊', correct: true, feedback: '正是！開始「依乎天理」。', dao: 1 },
+          { text: '眼睛累了，乾脆閉著眼睛砍', correct: false, feedback: '閉眼是後面「以神遇」的事。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🗡️', label: '古老廚房・解牛場',
+        speaker: '庖丁之靈',
+        text: '「以無厚入有間，恢恢乎其於游刃必有餘地」的核心是？',
+        choices: [
+          { text: '刀一定要磨得極薄極利，才能硬劈開骨頭', correct: false, feedback: '硬劈正是「族庖月更刀，折也」。' },
+          { text: '用極薄的刀刃進入本就存在的空隙，自然有餘地，不必硬碰硬', correct: true, feedback: '完全正確！這就是「依乎天理、因其固然」。', dao: 2 },
+          { text: '解牛時要配樂', correct: false, feedback: '那是結果，不是方法。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '⚠️', label: '古老廚房・解牛場',
+        speaker: '庖丁之靈',
+        text: '「每至於族，吾見其難為，怵然為戒，視為止，行為遲。」遇到難解之處時，正確態度是？',
+        choices: [
+          { text: '自信滿滿，一刀劈下去', correct: false, feedback: '那是魯莽。' },
+          { text: '心生警戒，目光專注，動作放慢，小心處理', correct: true, feedback: '對。戒慎恐懼，才能真正「謋然已解」。', dao: 1 },
+          { text: '乾脆換一把更厚的刀來砍', correct: false, feedback: '那是族庖的做法。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '📚', label: '古老廚房・解牛場',
+        speaker: '庖丁之靈',
+        text: '「良庖歲更刀，割也；族庖月更刀，折也。今臣之刀十九年矣……而刀刃若新發於硎。」\n\n依技藝純熟度由低至高是？',
+        choices: [
+          { text: '族庖 → 良庖 → 庖丁', correct: true, feedback: '正確！族庖最差（月更刀），良庖次之（歲更刀），庖丁最高。', dao: 1 },
+          { text: '良庖 → 族庖 → 庖丁', correct: false, feedback: '順序反了。' },
+          { text: '庖丁 → 良庖 → 族庖', correct: false, feedback: '反了。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '💡', label: '古老廚房・解牛場',
+        speaker: '庖丁之靈',
+        text: '文惠君聽完後說「吾聞庖丁之言，得養生焉。」他領悟到的養生之道最接近？',
+        choices: [
+          { text: '妥善藏刀，避免與人爭執', correct: false, feedback: '太表面。' },
+          { text: '審慎運刀，不過度勉強，以養護生命、保全身心', correct: true, feedback: '對。順應自然、不硬碰硬，才能養生。', dao: 2 },
+          { text: '善用利刃，就能游刃有餘', correct: false, feedback: '重點不在利刃，而在方法。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🎯', label: '古老廚房・解牛場',
+        speaker: '庖丁之靈',
+        text: '本文用「刀刃」象徵什麼？「牛體結構」又象徵什麼？',
+        choices: [
+          { text: '刀刃＝個人；牛體＝紛雜人世', correct: true, feedback: '完全正確！以無厚入有間，就是在複雜人世中找到空隙。', dao: 2 },
+          { text: '刀刃＝技術；牛體＝食物', correct: false, feedback: '太字面了。' },
+          { text: '刀刃＝官員；牛體＝百姓', correct: false, feedback: '這是〈種樹郭橐駝傳〉的思路。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '解牛試煉',
+        speaker: '庖丁之靈',
+        text: '「依乎天理」最接近的意思是？',
+        choices: [
+          { text: '順著事物本來的規律去做', correct: true, feedback: '對！不強求、不硬來，順著自然紋理。', dao: 1 },
+          { text: '靠天吃飯，不用努力', correct: false, feedback: '不是消極，而是順應規律。' },
+          { text: '只相信天意', correct: false, feedback: '重點是「理」，不是盲目。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '解牛試煉',
+        speaker: '庖丁之靈',
+        text: '「以無厚入有間」比喻什麼處世智慧？',
+        choices: [
+          { text: '用柔軟、精準的方式切入複雜問題的空隙', correct: true, feedback: '正是！刀刃雖薄，找對空隙就能遊刃有餘。', dao: 2 },
+          { text: '什麼都不管，隨遇而安', correct: false, feedback: '太消極了。' },
+          { text: '用暴力強行突破', correct: false, feedback: '剛好相反。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '解牛試煉',
+        speaker: '庖丁之靈',
+        text: '庖丁說他「所好者道也，進乎技矣」。意思是？',
+        choices: [
+          { text: '他追求的是「道」，已經超越單純的技術', correct: true, feedback: '正確！技是基礎，道是昇華。', dao: 1 },
+          { text: '他只喜歡技術，不在乎道理', correct: false, feedback: '剛好相反。' },
+          { text: '他覺得技術沒用', correct: false, feedback: '他不是否定技，而是超越技。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '解牛試煉',
+        speaker: '庖丁之靈',
+        text: '為什麼庖丁的刀用了十九年還像剛磨過一樣？',
+        choices: [
+          { text: '因為他總是從筋骨空隙下刀，幾乎不碰到硬物', correct: true, feedback: '對！「彼節者有間，而刀刃者無厚」。', dao: 1 },
+          { text: '因為刀特別鋒利', correct: false, feedback: '重點不是刀本身，是用法。' },
+          { text: '因為他很少用', correct: false, feedback: '他解了數千頭牛。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🐄', label: '解牛試煉',
+        speaker: '庖丁之靈',
+        text: '「官知止而神欲行」是什麼意思？',
+        choices: [
+          { text: '感官知覺停下來，讓心神自然運作', correct: true, feedback: '正確！達到一種「忘我」又精準的狀態。', dao: 2 },
+          { text: '官員停止指揮，讓神靈來做', correct: false, feedback: '「官」這裡指感官。' },
+          { text: '什麼都不要想', correct: false, feedback: '不是空白，而是心神主導。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '📖', label: '解牛心得',
+        speaker: '庖丁之靈',
+        text: '回想一下你剛才學到的。\n\n解牛最核心的三個字可以概括為？',
+        choices: [
+          { text: '依乎天理', correct: true, feedback: '很好！順著規律，找對空隙，就能遊刃有餘。', dao: 1 },
+          { text: '用力砍劈', correct: false, feedback: '那是普通人的做法。' },
+          { text: '越快越好', correct: false, feedback: '速度不是重點，精準與順應才是。' }
+        ]
+      },
+      {
+        scene: 'kitchen', emoji: '🌟', label: '解牛心得',
+        speaker: '系統',
+        text: '【你學到了什麼】\n\n1. 做事要「依乎天理」，順著事物本來的規律。\n2. 「以無厚入有間」——用精準柔軟的方式切入複雜問題。\n3. 真正的高手是「官知止而神欲行」，心神自然運作。\n\n把這些用在讀書、人際、處事上，就是現代的「解牛之道」。'
+      },
+      {
+        scene: 'kitchen', emoji: '🎉', label: '古老廚房・解牛場',
+        speaker: '庖丁之靈',
+        text: '很好。你已通過解牛篇的主要試煉。\n\n接下來進入劍塚，面對神鵰與獨孤求敗的遺產。'
+      },
 
-      // 劍塚
-      { scene:'tomb', emoji:'⛰️', label:'劍塚', speaker:'旁白', text:'衝天峭壁上，「劍塚」二字隱約可見。神鵰立於平臺。' },
-      { scene:'tomb', emoji:'⚔️', label:'劍塚', speaker:'石刻', text:'「弱冠前以之與河朔群雄爭鋒。」弱冠是？',
-        choices:[
-          { text:'二十歲', correct:true, feedback:'男子二十加冠。', dao:1, sword:'li' },
-          { text:'三十歲', correct:false, feedback:'三十而立。' },
-          { text:'四十歲', correct:false, feedback:'四十不惑。' }
-        ]},
-      { scene:'tomb', emoji:'🗡️', label:'劍塚', speaker:'石刻', text:'紫薇軟劍為何棄之深谷？',
-        choices:[
-          { text:'劍太輕不好用', correct:false, feedback:'不是。' },
-          { text:'誤傷義士不祥，悔恨而棄', correct:true, feedback:'軟劍之悔。', dao:1, sword:'ruan' },
-          { text:'被敵人搶走', correct:false, feedback:'是自己丟的。' }
-        ]},
-      { scene:'tomb', emoji:'🔪', label:'劍塚', speaker:'石刻', text:'「重劍無鋒，大巧不工」意思？',
-        choices:[
-          { text:'劍越重越好', correct:false, feedback:'重點不在重量。' },
-          { text:'真正精巧反而不刻意造作，順其自然', correct:true, feedback:'大巧不工。', dao:2, sword:'zhong' },
-          { text:'不要學任何技巧', correct:false, feedback:'不是這個意思。' }
-        ]},
-      { scene:'tomb', emoji:'🪵', label:'劍塚', speaker:'石刻', text:'「不滯於物，草木竹石均可為劍」？',
-        choices:[
-          { text:'不要停留任何地方', correct:false, feedback:'滯＝執著。' },
-          { text:'不執著外在兵器，萬物皆可為劍', correct:true, feedback:'心中有劍。', dao:2, sword:'mu' },
-          { text:'完全不要武器', correct:false, feedback:'是不執著形式。' }
-        ]},
-      { scene:'tomb', emoji:'📜', label:'劍塚', speaker:'系統', text:'獨孤求敗用劍順序大致是？',
-        choices:[
-          { text:'利劍→軟劍→重劍→木劍→無劍', correct:true, feedback:'由有形到無形。', dao:1 },
-          { text:'木劍→重劍→利劍', correct:false, feedback:'反了。' },
-          { text:'重劍→利劍→軟劍', correct:false, feedback:'不對。' }
-        ]},
-      { scene:'tomb', emoji:'🦅', label:'劍塚', speaker:'神鵰', text:'「重劍無鋒」與「無劍勝有劍」共通點？',
-        choices:[
-          { text:'劍越沒鋒越好', correct:false, feedback:'形式不是重點。' },
-          { text:'高明不靠外在鋒利，而在內在掌握與不執著', correct:true, feedback:'由有入無！', dao:2, sword:'wu' },
-          { text:'因為劍都壞了', correct:false, feedback:'是刻意的境界。' }
-        ]},
-      { scene:'tomb', emoji:'💪', label:'劍塚', speaker:'旁白', text:'你試著揮動玄鐵重劍——起初使不開，後來體會：不必花巧，力道扎實送出，重劍自有其「鋒」。' },
+      // === 劍塚篇 + 更多 ===
+      {
+        scene: 'tomb', emoji: '⛰️', label: '峭壁・劍塚',
+        speaker: '旁白',
+        text: '你來到一座衝天峭壁前。壁上隱約可見「劍塚」二字。\n\n神鵰已在平臺上等你。'
+      },
+      {
+        scene: 'tomb', emoji: '🗡️', label: '峭壁・劍塚',
+        speaker: '石刻',
+        text: '「凌厲剛猛，無堅不摧，弱冠前以之與河朔群雄爭鋒。」\n\n這是獨孤求敗年輕時用的利劍。弱冠是指？',
+        choices: [
+          { text: '二十歲', correct: true, feedback: '正確！古代男子二十歲加冠。', dao: 1, sword: 'li' },
+          { text: '三十歲', correct: false, feedback: '三十是而立。' },
+          { text: '四十歲', correct: false, feedback: '四十是不惑。' }
+        ]
+      },
+      {
+        scene: 'tomb', emoji: '⚔️', label: '峭壁・劍塚',
+        speaker: '石刻',
+        text: '「重劍無鋒，大巧不工。四十歲前恃之橫行天下。」\n\n「大巧不工」是什麼意思？',
+        choices: [
+          { text: '真正精巧的技藝，是順其自然，不需要刻意打造', correct: true, feedback: '對！大巧反而看起來不工巧。', dao: 2, sword: 'zhong' },
+          { text: '越重的劍越好用', correct: false, feedback: '重點不在重量，而在「無鋒」。' },
+          { text: '不要學習任何技巧', correct: false, feedback: '不是這個意思。' }
+        ]
+      },
+      {
+        scene: 'tomb', emoji: '🪵', label: '峭壁・劍塚',
+        speaker: '石刻',
+        text: '「四十歲後，不滯於物，草木竹石均可為劍。自此精修，漸進於無劍勝有劍之境。」\n\n「不滯於物」最接近？',
+        choices: [
+          { text: '不執著於外在的兵器或形式', correct: true, feedback: '正確！心中有劍，萬物皆可為劍。', dao: 2, sword: 'mu' },
+          { text: '不要停留在任何地方', correct: false, feedback: '「滯」是執著、停滯的意思。' },
+          { text: '不要使用任何武器', correct: false, feedback: '重點是不執著，而不是完全不用。' }
+        ]
+      },
+      {
+        scene: 'tomb', emoji: '🦅', label: '峭壁・劍塚',
+        speaker: '神鵰',
+        text: '（咕！）牠把玄鐵重劍推到你面前。\n\n「重劍無鋒，大巧不工」與「無劍勝有劍」最核心的共同點是？',
+        choices: [
+          { text: '劍越重越好，越沒有鋒刃越強', correct: false, feedback: '形式不是重點。' },
+          { text: '真正的高明不依賴外在鋒利的兵器，而在於內在的掌握與不執著', correct: true, feedback: '正是！由「有」入「無」。', dao: 2, sword: 'wu' },
+          { text: '因為劍都壞了，只好用木頭', correct: false, feedback: '木劍是刻意的選擇。' }
+        ]
+      },
+      {
+        scene: 'tomb', emoji: '💪', label: '峭壁・劍塚',
+        speaker: '旁白',
+        text: '你拿起重劍，與神鵰過招。一開始完全使不開，後來慢慢體會：不必花巧招式，只要把力道扎扎實實送出去，重劍自然有它的「鋒」。'
+      },
+      {
+        scene: 'tomb', emoji: '📜', label: '峭壁・劍塚',
+        speaker: '系統',
+        text: '補充一題：獨孤求敗使用的劍，順序大致是？',
+        choices: [
+          { text: '利劍 → 軟劍 → 重劍 → 木劍 → 無劍', correct: true, feedback: '正確！由有形到無形，由剛猛到圓融。', dao: 1, sword: 'ruan' },
+          { text: '木劍 → 重劍 → 利劍 → 軟劍', correct: false, feedback: '順序反了。' },
+          { text: '重劍 → 利劍 → 木劍', correct: false, feedback: '不完整也不對。' }
+        ]
+      },
 
-      // 融合
-      { scene:'final', emoji:'☯️', label:'道劍合一', speaker:'雙靈', text:'「以無厚入有間」與「無劍勝有劍」在處世上的共通？',
-        choices:[
-          { text:'永遠走最輕鬆的路', correct:false, feedback:'不是逃避。' },
-          { text:'認清本質與空隙，不硬碰、不執著外物，讓心神自然運作', correct:true, feedback:'道劍雙修，融會了！', dao:3 },
-          { text:'刀夠利、劍夠重就行', correct:false, feedback:'正是要放下的執著。' }
-        ]},
-      { scene:'final', emoji:'🌟', label:'道劍合一', speaker:'旁白', text:'心神豁然。傷口不再隱痛。\n\n庖丁與神鵰身影淡去——你已至「無劍無刀・游刃逍遙」。' }
+      {
+        scene: 'tomb', emoji: '⚔️', label: '劍塚試煉',
+        speaker: '神鵰',
+        text: '（咕！）「重劍無鋒，大巧不工」真正在說什麼？',
+        choices: [
+          { text: '真正高明的技藝看起來不刻意、不華麗，卻最有力量', correct: true, feedback: '對！大巧反而顯得「不工」。', dao: 1 },
+          { text: '劍越重越好用', correct: false, feedback: '重點不是重量，是境界。' },
+          { text: '不要把劍磨利', correct: false, feedback: '字面理解了。' }
+        ]
+      },
+      {
+        scene: 'tomb', emoji: '⚔️', label: '劍塚試煉',
+        speaker: '石刻',
+        text: '「不滯於物」是什麼意思？',
+        choices: [
+          { text: '不執著於外在的兵器或形式', correct: true, feedback: '正確！心中有劍，萬物皆可為劍。', dao: 1 },
+          { text: '不要停留在任何地方', correct: false, feedback: '比較接近字面，但重點是「不執著」。' },
+          { text: '東西都不要用', correct: false, feedback: '不是不用，是不執著。' }
+        ]
+      },
+      {
+        scene: 'tomb', emoji: '⚔️', label: '劍塚試煉',
+        speaker: '神鵰',
+        text: '為什麼獨孤求敗最後能「無劍勝有劍」？',
+        choices: [
+          { text: '因為他已經把劍意融入身心，不再依賴外在兵器', correct: true, feedback: '正是！由「有」入「無」。', dao: 2 },
+          { text: '因為劍都壞了，只好用木頭', correct: false, feedback: '不是被迫，是境界提升。' },
+          { text: '因為他打不過別人了', correct: false, feedback: '剛好相反，他更強了。' }
+        ]
+      },
+      {
+        scene: 'tomb', emoji: '📖', label: '劍塚心得',
+        speaker: '系統',
+        text: '【你學到了什麼】\n\n1. 利劍 → 軟劍 → 重劍 → 木劍 → 無劍，是從剛猛到圓融的過程。\n2. 「重劍無鋒，大巧不工」：真正的高明不靠外表鋒利。\n3. 「不滯於物」「無劍勝有劍」：不執著外在形式，心中有劍即可。\n\n這與解牛的「以無厚入有間」其實相通。'
+      },
+      {
+        scene: 'tomb', emoji: '🦅', label: '劍塚',
+        speaker: '神鵰',
+        text: '（咕——）你已走過劍塚。\n\n現在，把解牛與重劍合在一起吧。'
+      },
+
+      // === 融合最終 ===
+      {
+        scene: 'final', emoji: '☯️', label: '道劍合一',
+        speaker: '雙靈',
+        text: '最後一問：\n\n庖丁的「以無厚入有間」與獨孤求敗的「重劍無鋒／無劍勝有劍」，在人生處世上有什麼共通之處？',
+        choices: [
+          { text: '要盡量避免所有困難，永遠走最輕鬆的路', correct: false, feedback: '逃避不是「游刃有餘」。' },
+          { text: '認清事物的本質與空隙，不硬碰硬，也不執著於外在工具或形式，讓心神自然運作', correct: true, feedback: '完全融會了！這就是「道劍雙修」的真正含義。', dao: 3 },
+          { text: '只要刀夠利、劍夠重，什麼問題都能解決', correct: false, feedback: '這正是兩位導師要你放下的執著。' }
+        ]
+      },
+      {
+        scene: 'final', emoji: '🌈', label: '道劍合一',
+        speaker: '旁白',
+        text: '心神豁然開朗。你感覺那道傷口不再隱隱作痛。\n\n庖丁之靈與神鵰同時點頭，身影漸漸淡去。\n\n你已達成「無劍無刀・游刃逍遙」的境界。'
+      }
     ];
 
     // ========== UI HELPERS ==========
@@ -740,6 +1303,12 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       document.getElementById('statusBar').style.display = (id === 'screen-story') ? 'flex' : 'none';
+      // live avatar preview
+      if (id === 'screen-create') {
+        setTimeout(initAvatarPreview, 50);
+      } else {
+        stopAvatarPreview();
+      }
     }
 
     function updateStatus() {
@@ -749,9 +1318,13 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       document.getElementById('expBar').style.width = expPct + '%';
       document.getElementById('expText').textContent = state.exp;
       document.getElementById('daoText').textContent = state.dao;
-      const lv = Math.min(levels.length - 1, Math.floor(state.exp / 40));
-      state.level = lv;
-      document.getElementById('levelText').textContent = levels[lv];
+      const coinEl = document.getElementById('coinText');
+      const starEl = document.getElementById('starText');
+      if (coinEl) coinEl.textContent = state.coins;
+      if (starEl) starEl.textContent = state.stars;
+      const sc = document.getElementById('swordCountText');
+      if (sc) sc.textContent = (state.swords ? state.swords.length : 0) + '/5';
+      state.level = Math.min(4, Math.floor(state.exp / 50));
     }
 
     function startCreate() {
@@ -766,13 +1339,41 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       showScreen('screen-title');
     }
 
+    loadProgress();
+    updateStatus();
     // create options
+    function updateAvatarPreview() {
+      const desc = document.getElementById('avatarDesc');
+      const hairNames = { short:'短髮', long:'長髮', ponytail:'馬尾', bun:'丸子頭' };
+      if (desc) desc.textContent = (hairNames[state.hair] || '短髮') + ' · ' + (state.clothesName || '藍') + '色衣服';
+      // refresh live 3D character
+      if (previewScene) updateAvatar3D();
+    }
+
     document.querySelectorAll('#lookOpts .opt').forEach(el => {
       el.onclick = () => {
         document.querySelectorAll('#lookOpts .opt').forEach(o => o.classList.remove('selected'));
         el.classList.add('selected');
         state.look = el.dataset.v;
-        document.getElementById('avatarPreview').textContent = state.look;
+        state.lookType = el.dataset.type || 'boy';
+        updateAvatarPreview();
+      };
+    });
+    document.querySelectorAll('#hairOpts .opt').forEach(el => {
+      el.onclick = () => {
+        document.querySelectorAll('#hairOpts .opt').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        state.hair = el.dataset.v;
+        updateAvatarPreview();
+      };
+    });
+    document.querySelectorAll('#colorOpts .opt').forEach(el => {
+      el.onclick = () => {
+        document.querySelectorAll('#colorOpts .opt').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        state.clothesColor = parseInt(el.dataset.v);
+        state.clothesName = el.dataset.name || '藍';
+        updateAvatarPreview();
       };
     });
     document.querySelectorAll('#weaponOpts .opt').forEach(el => {
@@ -793,34 +1394,84 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       state.step = 0;
       state.unlocked = [0];
       state.currentChapter = 0;
-      state.swords = [];
+      // 保留已解鎖進度（重新整理／再玩角色不掉進度）
+      loadProgress();
+      state.correctInChapter = 0;
+      state.totalInChapter = 0;
+      state.hp = 100;
       updateStatus();
+      saveProgress();
       showChapters();
       startBgm();
     }
 
     function showChapters() {
       stopAmbient3D();
+      endBattleUI();
+      // 依通關紀錄自動補解鎖（避免進度不同步導致第三關進不去）
+      state.chapterCleared = state.chapterCleared || {};
+      if (!state.unlocked.includes(0)) state.unlocked.push(0);
+      if (state.chapterCleared[0] && !state.unlocked.includes(1)) state.unlocked.push(1);
+      if (state.chapterCleared[1] && !state.unlocked.includes(2)) state.unlocked.push(2);
+      // 若已解鎖第二關且已打過劍相關，也允許進第三關（相容舊存檔）
+      if (state.unlocked.includes(1) && (state.swords || []).length >= 3 && !state.unlocked.includes(2)) {
+        state.unlocked.push(2);
+        state.chapterCleared[1] = state.chapterCleared[1] || { cleared: true, legacy: true };
+      }
+      saveProgress();
       showScreen('screen-chapters');
       const list = document.getElementById('chapterList');
       list.innerHTML = '';
+      const progressNote = document.createElement('div');
+      progressNote.style.cssText = 'background:rgba(91,158,200,0.12);border-radius:12px;padding:12px;margin-bottom:12px;font-size:0.9rem;color:#334155;';
+      progressNote.innerHTML = '<b>目前進度</b>：經驗 ' + state.exp + '　🪙 ' + state.coins + '　⭐ ' + state.stars +
+        '<br><span style="color:#64748b;font-size:0.85rem;">流程：探索 3D → 找 NPC／牛 → 答題戰鬥 → 猜杯子 → 解鎖下一關</span>';
+      list.appendChild(progressNote);
       chapters.forEach(ch => {
         const unlocked = state.unlocked.includes(ch.id);
         const div = document.createElement('div');
-        div.style.cssText = 'background:var(--card);border-radius:14px;padding:16px;border:1px solid ' + (unlocked ? 'rgba(232,193,122,0.4)' : '#3a2f25') + ';opacity:' + (unlocked ? '1' : '0.5');
+        div.style.cssText = 'background:var(--card);border-radius:14px;padding:16px;border:1px solid ' + (unlocked ? 'rgba(91,158,200,0.45)' : '#d8eaf5') + ';opacity:' + (unlocked ? '1' : '0.55');
+        let need = '完成上一關即可解鎖';
+        const cleared = (state.chapterCleared || {});
+        if (ch.id === 1) {
+          need = cleared[0]
+            ? '已可進入'
+            : '🔒 解鎖條件：完成第一關（解牛答題得分 ≥ 70，或戰鬥勝利後完成猜杯子）';
+        }
+        if (ch.id === 2) {
+          need = cleared[1]
+            ? '已可進入'
+            : '🔒 解鎖條件：完成第二關〈劍塚重劍〉戰鬥與猜杯子試煉';
+        }
+        const stars = Math.min(3, Math.floor((state.stars || 0) / (ch.id + 1)));
         div.innerHTML = '<div style="font-weight:700;color:var(--gold);margin-bottom:4px;">' + ch.name + (unlocked ? '' : ' 🔒') + '</div>' +
-                        '<div style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;">' + ch.desc + '</div>';
+          '<div style="font-size:0.85rem;color:var(--muted);margin-bottom:6px;">' + ch.desc + '</div>' +
+          '<div style="font-size:0.8rem;color:#64748b;margin-bottom:10px;">' + (unlocked ? ('可進入　⭐'.repeat(Math.max(1, Math.min(3, 1+ch.id)))) : need) + '</div>';
         if (unlocked) {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
           const btn = document.createElement('button');
           btn.className = 'btn btn-primary';
           btn.style.fontSize = '0.9rem';
-          btn.textContent = '進入關卡';
-          btn.onclick = () => startChapter(ch.id);
-          div.appendChild(btn);
+          btn.textContent = '🗺️ 進入 3D 探索';
+          btn.onclick = function() {
+            state.currentChapter = ch.id;
+            // reset chapter quests lightly when entering
+            state.quests = state.quests || {};
+            enter3D();
+          };
+          row.appendChild(btn);
+          const btn2 = document.createElement('button');
+          btn2.className = 'btn btn-secondary';
+          btn2.style.fontSize = '0.85rem';
+          btn2.textContent = '直接答題';
+          btn2.onclick = function() { startChapter(ch.id); };
+          row.appendChild(btn2);
+          div.appendChild(row);
         } else {
           const span = document.createElement('div');
-          span.style.cssText = 'font-size:0.8rem;color:var(--muted);';
-          span.textContent = '需先通關前一關';
+          span.style.cssText = 'font-size:0.8rem;color:#94a3b8;';
+          span.textContent = need;
           div.appendChild(span);
         }
         list.appendChild(div);
@@ -838,12 +1489,24 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       } catch (e) {}
     }
     function startChapter(id) {
-      RC = { id: id, ok: 0, total: 0, done: false }; tStart();
+      if (!state.unlocked.includes(id)) {
+        alert('此關尚未解鎖！請先完成上一關。');
+        showChapters();
+        return;
+      }
       state.currentChapter = id;
       const ch = chapters.find(c => c.id === id);
+      if (!ch) return;
       state.step = ch.start;
+      state.correctInChapter = 0;
+      state.totalInChapter = 0;
+      state.hp = 100;
+      RC = { id: id, ok: 0, total: 0, done: false }; tStart();
       updateStatus();
       showScreen('screen-story');
+      if (id === 0) initBattle('ox');
+      else if (id === 1) initBattle('bird');
+      else endBattleUI();
       renderStep();
       setTimeout(startAmbient3D, 100);
     }
@@ -851,9 +1514,12 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
     function unlockSword(sid) {
       if (state.swords.includes(sid)) return;
       state.swords.push(sid);
+      saveProgress();
+      updateStatus();
       const s = swordData.find(x => x.id === sid);
       if (!s) return;
       sfxUnlock();
+      checkAchievements();
       // Dramatic reveal overlay
       let ov = document.getElementById('unlockOverlay');
       if (!ov) {
@@ -862,15 +1528,16 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
         document.body.appendChild(ov);
       }
       ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.3s;';
+      const col = s.color || '#e8c17a';
       ov.innerHTML = `
-        <div style="text-align:center;animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);">
-          <div style="font-size:5rem;margin-bottom:14px;animation:floatY 2s ease-in-out infinite, glowPulse 2s ease-in-out infinite;">${s.emoji}</div>
-          <div style="font-size:0.9rem;color:#c9a05a;letter-spacing:0.15em;margin-bottom:6px;">解鎖寶劍</div>
-          <div style="font-size:1.8rem;font-weight:900;color:#e8c17a;margin-bottom:8px;text-shadow:0 0 20px rgba(232,193,122,0.4);">${s.name}</div>
-          <div style="font-size:0.85rem;color:#b8a890;margin-bottom:4px;">${s.stage}</div>
-          <div style="font-size:0.9rem;color:#f5e6c8;max-width:280px;line-height:1.5;margin:0 auto 20px;">${s.desc}</div>
+        <div style="text-align:center;animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); background:linear-gradient(160deg, #ffffff 0%, #f0f9ff 100%); padding:32px 28px; border-radius:24px; border:3px solid ${col}; box-shadow:0 0 40px ${col}66;">
+          <div style="font-size:5.5rem;margin-bottom:12px;animation:floatY 2s ease-in-out infinite, glowPulse 2s ease-in-out infinite; filter:drop-shadow(0 0 16px ${col});">${s.emoji}</div>
+          <div style="font-size:0.95rem;color:${col};letter-spacing:0.2em;margin-bottom:6px;font-weight:700;">✦ 解鎖寶劍 ✦</div>
+          <div style="font-size:2rem;font-weight:900;color:${col};margin-bottom:8px;text-shadow:0 0 24px ${col}88;">${s.name}</div>
+          <div style="font-size:0.9rem;color:#64748b;margin-bottom:6px;">${s.stage}</div>
+          <div style="font-size:0.95rem;color:#334155;max-width:280px;line-height:1.55;margin:0 auto 22px;">${s.desc}</div>
           <button onclick="document.getElementById('unlockOverlay').style.display='none'" 
-            style="padding:10px 28px;border:none;border-radius:999px;background:linear-gradient(135deg,#e8c17a,#c9a05a);color:#2a1f15;font-weight:700;font-size:0.95rem;cursor:pointer;font-family:inherit;">收下</button>
+            style="padding:12px 32px;border:none;border-radius:999px;background:linear-gradient(135deg,${col},#fbbf24);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px ${col}66;">收下寶劍</button>
         </div>
       `;
       // add keyframes if not exist
@@ -886,6 +1553,30 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
         `;
         document.head.appendChild(st);
       }
+      if (state.swords.length >= 5) {
+        setTimeout(showAllSwordsComplete, 600);
+      }
+    }
+
+    function showAllSwordsComplete() {
+      let ov = document.getElementById('allSwordsOverlay');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'allSwordsOverlay'; document.body.appendChild(ov); }
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:450;display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML = '<div style="text-align:center;background:linear-gradient(160deg,#faf5ff,#f3e8ff);padding:28px;border-radius:22px;border:3px solid #c084fc;max-width:340px;animation:popIn 0.45s;">' +
+        '<div style="font-size:1.6rem;font-weight:900;color:#7c3aed;">五劍齊聚！</div>' +
+        '<div style="font-size:2rem;margin:12px 0;">⚔️🗡️🔪🪵✨</div>' +
+        '<div style="color:#334155;margin-bottom:12px;line-height:1.5;">你已集齊獨孤求敗一生的五把劍境：<br>利劍、紫薇軟劍、玄鐵重劍、木劍、無劍</div>' +
+        '<div style="color:#d97706;font-weight:700;margin-bottom:14px;">獎勵：🪙 +50　⭐ +5　經驗 +80</div>' +
+        '<button class="btn btn-primary" style="width:100%;" onclick="claimAllSwordsReward()">收下終極獎勵</button></div>';
+    }
+    function claimAllSwordsReward() {
+      const ov = document.getElementById('allSwordsOverlay');
+      if (ov) ov.style.display = 'none';
+      if (state._allSwordsClaimed) return;
+      state._allSwordsClaimed = true;
+      state.coins += 50; state.stars += 5; state.exp += 80;
+      updateStatus(); saveProgress();
+      unlockAchievement('sword_all');
     }
 
     function showCollection() {
@@ -898,8 +1589,8 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
         const div = document.createElement('div');
         div.style.cssText = `
           background: ${has 
-            ? 'linear-gradient(160deg, #3a2a18 0%, #2a1f15 50%, #1a120b 100%)' 
-            : 'linear-gradient(160deg, #1a1510, #120e0a)'};
+            ? 'linear-gradient(160deg, #3a2a18 0%, #ffffff 50%, #e8f4fc 100%)' 
+            : 'linear-gradient(160deg, #d8ecf8, #c0e0f0)'};
           border-radius: 18px;
           padding: 22px 14px 16px;
           border: 2px solid ${has ? 'rgba(232,193,122,0.65)' : '#2a2218'};
@@ -912,9 +1603,9 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
         div.innerHTML = `
           ${has ? '<div style="position:absolute;top:-20px;right:-20px;width:60px;height:60px;background:radial-gradient(circle,rgba(232,193,122,0.25),transparent);border-radius:50%;"></div>' : ''}
           <div style="font-size:3.2rem;margin-bottom:10px;filter:${has ? 'drop-shadow(0 0 12px rgba(232,193,122,0.5))' : 'grayscale(1)'};">${has ? s.emoji : '❓'}</div>
-          <div style="font-weight:800;font-size:1.05rem;color:${has ? '#e8c17a' : '#6a5a4a'};margin-bottom:3px;letter-spacing:0.03em;">${has ? s.name : '???'}</div>
-          <div style="font-size:0.72rem;color:${has ? '#c9a05a' : '#5a4a3a'};margin-bottom:6px;">${has ? s.stage : '尚未解鎖'}</div>
-          ${has ? `<div style="font-size:0.7rem;color:#b8a890;line-height:1.4;padding:0 4px;">${s.desc}</div>` : ''}
+          <div style="font-weight:800;font-size:1.05rem;color:${has ? (s.color || '#5b8fa8') : '#8aa8b8'};margin-bottom:3px;letter-spacing:0.03em;">${has ? s.name : '???'}</div>
+          <div style="font-size:0.72rem;color:${has ? (s.color || '#4a7a92') : '#8aa8b8'};margin-bottom:6px;">${has ? s.stage : '尚未解鎖'}</div>
+          ${has ? `<div style="font-size:0.7rem;color:#7a9aad;line-height:1.4;padding:0 4px;">${s.desc}</div>` : ''}
         `;
         list.appendChild(div);
       });
@@ -965,48 +1656,137 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
         sfxCorrect();
         state.exp += 15;
         if (c.dao) state.dao += c.dao;
-        if (c.sword) unlockSword(c.sword);
-        // surprise flash
-        const flash = document.createElement('div');
-        flash.style.cssText = 'position:fixed;inset:0;background:rgba(232,193,122,0.15);z-index:250;pointer-events:none;animation:fadeIn 0.15s';
-        document.body.appendChild(flash);
-        setTimeout(() => flash.remove(), 280);
+        if (state.currentChapter === 0) {
+          state.correctInChapter++;
+          state.totalInChapter++;
+        }
+        // Rewards
+        const addCoin = 3 + Math.floor(Math.random() * 5);
+        state.coins += addCoin;
+        showFloatText('+' + addCoin + ' 🪙', '#d97706');
+        if (Math.random() < 0.35) {
+          state.stars += 1;
+          setTimeout(() => showFloatText('+1 ⭐', '#eab308'), 200);
+        }
+        if (!state.achievements.includes('first_correct')) unlockAchievement('first_correct');
+        // 約 18% 機率開寶箱
+        if (Math.random() < 0.18) {
+          setTimeout(() => openChest(5, 15, 0.5), 400);
+        }
+        checkAchievements();
+        // Visual feedback: cow dance or sword fight
+        playAnswerVisual();
+        // Battle: player attacks enemy
+        if (battle.active && !battle.ended) {
+          battle.combo += 1;
+          let dmg = 12 + Math.floor(Math.random() * 6);
+          if (battle.combo >= 3) {
+            dmg += 8;
+            const cc = document.getElementById('battleCombo');
+            if (cc) cc.textContent = 'COMBO x' + battle.combo + '！';
+            if (battle.combo === 3 || battle.combo === 5) {
+              state.coins += 5;
+              showFloatText('COMBO 獎勵 +5 🪙', '#f59e0b');
+            }
+          } else {
+            const cc = document.getElementById('battleCombo');
+            if (cc) cc.textContent = battle.combo > 1 ? ('連擊 x' + battle.combo) : '';
+          }
+          battlePlayerAttack(dmg);
+        }
+        if (c.sword) {
+          unlockSword(c.sword);
+          // also show small toast
+          const toast = document.createElement('div');
+          toast.textContent = '🗡️ 獲得寶劍！';
+          toast.style.cssText = 'position:fixed;top:80px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#fbbf24,#f59e0b);color:white;padding:10px 22px;border-radius:999px;font-weight:700;z-index:250;animation:popIn 0.4s;box-shadow:0 4px 20px rgba(251,191,36,0.5);';
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 2200);
+        }
       } else {
         btn.classList.add('wrong');
         feedback.className = 'feedback show bad';
         feedback.textContent = '✘ ' + c.feedback;
         sfxWrong();
-        state.hp = Math.max(0, state.hp - 20);
-        if (state.hp <= 0) {
-          feedback.textContent += '　心神耗盡，本關需重新來過……';
-          setTimeout(() => {
-            state.hp = 60;
-            state.step = Math.max(0, state.step - 2);
-            updateStatus();
-            renderStep();
-          }, 1800);
+        if (state.currentChapter === 0) state.totalInChapter++;
+        // Battle: enemy attacks player
+        if (battle.active && !battle.ended) {
+          battle.combo = 0;
+          const cc = document.getElementById('battleCombo');
+          if (cc) cc.textContent = '';
+          const dmg = 15 + Math.floor(Math.random() * 8);
+          battleEnemyAttack(dmg);
+          // if battle ends in defeat, don't continue old hp logic
           updateStatus();
-          return;
+          if (battle.ended) {
+            document.getElementById('nextWrap').classList.remove('show');
+            return;
+          }
+        } else {
+          state.hp = Math.max(0, state.hp - 20);
+          if (state.hp <= 0) {
+            feedback.textContent += '　心神耗盡，本關需重新來過……';
+            setTimeout(() => {
+              state.hp = 60;
+              state.step = Math.max(0, state.step - 2);
+              updateStatus();
+              renderStep();
+            }, 1800);
+            updateStatus();
+            return;
+          }
         }
       }
       updateStatus();
-      document.getElementById('nextWrap').classList.add('show');
+      if (!(battle.ended)) {
+        document.getElementById('nextWrap').classList.add('show');
+      }
     }
 
     function nextStep() {
+      if (battle.ended && battle.playerHp <= 0) return;
+      if (battle.ended && battle.enemyHp <= 0) {
+        // wait for victory UI
+        return;
+      }
       state.step++;
       const ch = chapters.find(c => c.id === state.currentChapter);
       if (ch && state.step >= ch.end) {
         // chapter complete
-        reportChapter(state.currentChapter);
-        const nextId = state.currentChapter + 1;
-        if (nextId < chapters.length && !state.unlocked.includes(nextId)) {
-          state.unlocked.push(nextId);
-        }
         if (state.currentChapter === chapters.length - 1) {
-          showEnding();
+          endBattleUI();
+          markChapterCleared(2, {});
+          state.coins += 30;
+          state.stars += 3;
+          state.exp += 50;
+          updateStatus();
+          saveProgress();
+          showChapterClear(2, { coins: 30, starGain: 3, exp: 50 });
+          // 結局在通關畫面「返回」或下一動作後可再看
+          setTimeout(function() { /* keep ending available from clear */ }, 100);
+        } else if (battle.active && !battle.ended && battle.enemyHp > 0) {
+          // 題目答完但敵人未倒：最後一擊清掉剩餘血量並播勝利
+          battle.enemyHp = 0;
+          updateBattleBars();
+          battle.ended = true;
+          showBattleVictory();
+        } else if (battle.active && battle.ended && battle.enemyHp <= 0) {
+          // 已在戰鬥中勝利過，afterBattleVictory 會處理
+          return;
+        } else if (state.currentChapter === 0) {
+          endBattleUI();
+          startFindSword(3, function() {
+            showOxResult();
+          });
+        } else if (state.currentChapter === 1) {
+          endBattleUI();
+          startFindSword(3, function() {
+            alert('本關通關！已解鎖下一關，可在關卡列表進入。');
+            showChapters();
+          });
         } else {
-          alert('本關通關！已解鎖下一關。');
+          endBattleUI();
+          alert('本關通關！已解鎖下一關，可在關卡列表進入。');
           showChapters();
         }
         return;
@@ -1014,12 +1794,697 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       renderStep();
     }
 
+    
+    function playAnswerVisual() {
+      const emojiEl = document.getElementById('sceneEmoji');
+      if (!emojiEl) return;
+      const ch = state.currentChapter;
+      emojiEl.classList.remove('cow-dancing', 'sword-fighting');
+      void emojiEl.offsetWidth;
+
+      if (ch === 0) {
+        // 解牛：大隻牛跳舞 + 提示文字
+        emojiEl.innerHTML = '<div style="text-align:center;"><span class="cow-dancing" style="font-size:4.5rem;display:inline-block;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.2));">🐄</span><div style="font-size:0.95rem;color:#16a34a;font-weight:700;margin-top:6px;">♪ 牛在跳舞！答對了～</div></div>';
+      } else if (ch === 1) {
+        emojiEl.innerHTML = '<div style="text-align:center;"><span class="sword-fighting" style="font-size:3.2rem;display:inline-block;">⚔️</span> <span class="sword-fighting" style="font-size:2.8rem;display:inline-block;">🗡️</span><div style="font-size:0.95rem;color:#7c3aed;font-weight:700;margin-top:6px;">劍招對決！</div></div>';
+      } else {
+        emojiEl.innerHTML = '<div style="text-align:center;"><span class="cow-dancing" style="font-size:3rem;">✨</span><div style="font-size:0.9rem;color:#d97706;font-weight:700;">道劍合一！</div></div>';
+      }
+    }
+
+    
+    // ===== Shell Game (猜杯子找寶劍) — fixed tracking =====
+    let findCallback = null;
+    let shellBusy = false;
+    let shellCanPick = false;
+    // slotOfCup[cupId] = which slot (0-4) this cup currently sits in
+    // swordCupId = which cup (element id 0-4) hides the sword — never changes mid-round
+    let shellSlotOf = [];
+    let shellSwordCup = 0;
+    const SHELL_N = 5;
+    const SHELL_DIFF = {
+      easy:   { swaps: 3,  speed: 600 },
+      normal: { swaps: 6,  speed: 420 },
+      hard:   { swaps: 10, speed: 300 }
+    };
+
+    function startFindSword(need, callback) {
+      findCallback = callback;
+      shellBusy = false;
+      shellCanPick = false;
+      document.getElementById('shellDiffRow').style.display = 'flex';
+      document.getElementById('shellContinueBtn').style.display = 'none';
+      document.getElementById('shellMsg').textContent = '請選擇難度開始';
+      document.getElementById('shellHint').textContent = '先看清楚寶劍在哪個杯子下，再追蹤「那個杯子」移動到哪！';
+      document.getElementById('shellStage').innerHTML = '';
+      showScreen('screen-find-sword');
+    }
+
+    function finishFindSword() {
+      if (findCallback) findCallback();
+      else showChapters();
+    }
+
+    function shellPositions() {
+      const stage = document.getElementById('shellStage');
+      const w = Math.max(stage.clientWidth || 360, 280);
+      const cupW = Math.min(58, (w - 20) / SHELL_N - 4);
+      const total = cupW * SHELL_N;
+      const startX = (w - total) / 2;
+      const pos = [];
+      for (let i = 0; i < SHELL_N; i++) pos.push(startX + i * cupW);
+      return { cupW: cupW - 4, pos: pos, stageW: w };
+    }
+
+    function shellBuild(showSword) {
+      const stage = document.getElementById('shellStage');
+      const { cupW, pos } = shellPositions();
+      stage.innerHTML = '';
+      for (let cupId = 0; cupId < SHELL_N; cupId++) {
+        const slot = shellSlotOf[cupId];
+        const el = document.createElement('div');
+        el.className = 'shell-cup';
+        el.dataset.cupId = String(cupId);
+        el.style.cssText = 'position:absolute;top:18px;width:' + cupW + 'px;height:110px;left:' + pos[slot] + 'px;' +
+          'transition:left 0.01s linear;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:1;';
+        const body = document.createElement('div');
+        body.className = 'shell-cup-body';
+        body.style.cssText = 'width:100%;height:78px;border-radius:10px 10px 8px 8px;border:2px solid #b45309;' +
+          'box-shadow:0 4px 12px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;font-size:1.6rem;' +
+          'background:linear-gradient(180deg,#fbbf24,#d97706);';
+        if (showSword && cupId === shellSwordCup) {
+          body.textContent = '🗡️';
+          body.style.background = 'linear-gradient(180deg,#fef3c7,#fde68a)';
+        } else if (showSword) {
+          body.textContent = '';
+        } else {
+          body.textContent = '🥣';
+        }
+        el.appendChild(body);
+        el.addEventListener('click', function() {
+          shellPick(parseInt(this.dataset.cupId, 10));
+        });
+        stage.appendChild(el);
+      }
+    }
+
+    function shellCupEl(cupId) {
+      return document.querySelector('.shell-cup[data-cup-id="' + cupId + '"]');
+    }
+
+    function shellStart(diffKey) {
+      if (shellBusy) return;
+      const conf = SHELL_DIFF[diffKey] || SHELL_DIFF.normal;
+      document.getElementById('shellDiffRow').style.display = 'none';
+      document.getElementById('shellContinueBtn').style.display = 'none';
+      // each cup starts in its own slot; sword under random cup
+      shellSlotOf = [];
+      for (let i = 0; i < SHELL_N; i++) shellSlotOf[i] = i;
+      shellSwordCup = Math.floor(Math.random() * SHELL_N);
+      shellBusy = true;
+      shellCanPick = false;
+      document.getElementById('shellMsg').textContent = '看清楚！寶劍在這個杯子下面';
+      document.getElementById('shellHint').textContent = '記住「杯子」本身，不要只看位置';
+      shellBuild(true);
+
+      setTimeout(function() {
+        shellBuild(false);
+        document.getElementById('shellMsg').textContent = '開始交換……盯緊有劍的那一個！';
+        shellRunSwaps(conf.swaps, conf.speed);
+      }, 1800);
+    }
+
+    function shellRunSwaps(times, speed) {
+      let done = 0;
+      function oneSwap() {
+        if (done >= times) {
+          shellBusy = false;
+          shellCanPick = true;
+          document.getElementById('shellMsg').textContent = '請點選有寶劍的杯子';
+          document.getElementById('shellHint').textContent = '點杯子揭曉';
+          document.querySelectorAll('.shell-cup').forEach(function(c) { c.style.cursor = 'pointer'; });
+          return;
+        }
+        // two random different SLOTS
+        let sa = Math.floor(Math.random() * SHELL_N);
+        let sb = Math.floor(Math.random() * SHELL_N);
+        while (sb === sa) sb = Math.floor(Math.random() * SHELL_N);
+
+        // find which cups sit in those slots
+        let cupA = -1, cupB = -1;
+        for (let id = 0; id < SHELL_N; id++) {
+          if (shellSlotOf[id] === sa) cupA = id;
+          if (shellSlotOf[id] === sb) cupB = id;
+        }
+        if (cupA < 0 || cupB < 0) {
+          done++;
+          oneSwap();
+          return;
+        }
+
+        const { pos } = shellPositions();
+        const elA = shellCupEl(cupA);
+        const elB = shellCupEl(cupB);
+        if (!elA || !elB) {
+          done++;
+          setTimeout(oneSwap, 50);
+          return;
+        }
+
+        const dur = (speed / 1000) + 's';
+        elA.style.transition = 'left ' + dur + ' ease-in-out';
+        elB.style.transition = 'left ' + dur + ' ease-in-out';
+        elA.style.zIndex = '5';
+        elB.style.zIndex = '5';
+        // move to each other's slot positions
+        elA.style.left = pos[sb] + 'px';
+        elB.style.left = pos[sa] + 'px';
+        // update logical slots (sword stays with same cupId)
+        shellSlotOf[cupA] = sb;
+        shellSlotOf[cupB] = sa;
+
+        done++;
+        setTimeout(function() {
+          elA.style.zIndex = '1';
+          elB.style.zIndex = '1';
+          oneSwap();
+        }, speed + 30);
+      }
+      oneSwap();
+    }
+
+    function shellPick(cupId) {
+      if (!shellCanPick || shellBusy) return;
+      shellCanPick = false;
+      shellBusy = true;
+
+      // reveal every cup: only sword cup shows sword
+      for (let id = 0; id < SHELL_N; id++) {
+        const el = shellCupEl(id);
+        if (!el) continue;
+        const body = el.querySelector('.shell-cup-body');
+        if (!body) continue;
+        if (id === shellSwordCup) {
+          body.textContent = '🗡️';
+          body.style.background = 'linear-gradient(180deg,#fef3c7,#fde68a)';
+          el.style.transform = 'translateY(-10px)';
+        } else {
+          body.textContent = '';
+          body.style.opacity = '0.7';
+        }
+      }
+
+      const correct = (cupId === shellSwordCup);
+      if (correct) {
+        state.quests.playedShell = true;
+        document.getElementById('shellMsg').innerHTML = '<span style="color:#16a34a;font-size:1.15rem;">🎉 找對了！主線試煉完成</span>';
+        document.getElementById('shellHint').textContent = '眼力真好！';
+        if (typeof sfxCorrect === 'function') sfxCorrect();
+        if (typeof state !== 'undefined') {
+          state.coins = (state.coins || 0) + 12;
+          state.stars = (state.stars || 0) + 1;
+          if (typeof updateStatus === 'function') updateStatus();
+          if (typeof showFloatText === 'function') {
+            showFloatText('+12 🪙', '#d97706');
+            setTimeout(function() { showFloatText('+1 ⭐', '#eab308'); }, 200);
+          }
+        }
+      } else {
+        document.getElementById('shellMsg').innerHTML = '<span style="color:#dc2626;">沒猜中，寶劍在你看到亮起的那個杯子下</span>';
+        document.getElementById('shellHint').textContent = '下次跟著「杯子」移動，不要只盯位置';
+        if (typeof sfxWrong === 'function') sfxWrong();
+      }
+      document.getElementById('shellContinueBtn').style.display = 'inline-block';
+      shellBusy = false;
+    }
+
+    // ===== Rewards / Achievements / NPC =====
+    const ACHIEVEMENTS = [
+      { id: 'first_correct', name: '初試啼聲', desc: '第一次答對題目', icon: '🌟' },
+      { id: 'ox_pass', name: '遊刃有餘', desc: '解牛關得分 ≥ 70', icon: '🐄' },
+      { id: 'sword_3', name: '劍客初成', desc: '收集 3 把劍', icon: '⚔️' },
+      { id: 'sword_all', name: '劍塚主人', desc: '收集全部 5 把劍', icon: '🗡️' },
+      { id: 'coins_50', name: '小有積蓄', desc: '累積 50 金幣', icon: '🪙' },
+      { id: 'stars_10', name: '星光閃閃', desc: '累積 10 顆星', icon: '⭐' },
+      { id: 'npc_all', name: '人緣不錯', desc: '與所有 NPC 對話過', icon: '💬' },
+      { id: 'chapter_all', name: '道劍雙修', desc: '解鎖全部關卡', icon: '☯️' }
+    ];
+
+    const NPCS = [
+      { id: 'paoding', name: '庖丁之靈', emoji: '👨‍🍳', lines: [
+        '年輕人，解牛不是蠻力，要依乎天理。',
+        '提示：遇到「以無厚入有間」，想想「找空隙」而不是硬砍。',
+        '刀用了十九年還像新的，是因為從不硬碰硬。',
+        '答題時慢慢想，心神比速度重要。'
+      ]},
+      { id: 'diao', name: '神鵰', emoji: '🦅', lines: [
+        '（咕——）重劍無鋒，大巧不工。',
+        '提示：獨孤求敗的劍，是從有形走到無形。',
+        '不滯於物，心中有劍即可。',
+        '（用翅膀點了點你）去劍塚證明自己吧。'
+      ]},
+      { id: 'xiaotong', name: '小童', emoji: '🧒', lines: [
+        '聽說山谷裡藏著寶箱，答對題目就有機會開到！',
+        '星星和金幣可以在上面狀態欄看到哦。',
+        '找劍小遊戲要仔細點每一叢草！',
+        '加油！你一定可以道劍雙修的。'
+      ]}
+    ];
+
+    function gainCoins(n) {
+      state.coins += n;
+      showFloatText('+' + n + ' 🪙', '#d97706');
+      checkAchievements();
+      updateStatus();
+    }
+    function gainStars(n) {
+      state.stars += n;
+      showFloatText('+' + n + ' ⭐', '#eab308');
+      checkAchievements();
+      updateStatus();
+    }
+    function showFloatText(text, color) {
+      const el = document.createElement('div');
+      el.textContent = text;
+      el.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:1.4rem;font-weight:900;color:' + color + ';z-index:400;pointer-events:none;animation:floatUpFade 1.2s forwards;text-shadow:0 2px 8px rgba(0,0,0,0.15);';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+    function unlockAchievement(id) {
+      if (state.achievements.includes(id)) return;
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (!a) return;
+      state.achievements.push(id);
+      const toast = document.createElement('div');
+      toast.innerHTML = '<div style="font-size:1.6rem;">' + a.icon + '</div><div style="font-weight:800;margin-top:4px;">成就解鎖</div><div style="font-size:0.95rem;">' + a.name + '</div>';
+      toast.style.cssText = 'position:fixed;top:70px;right:16px;background:#fff;border:2px solid #fbbf24;border-radius:14px;padding:12px 16px;z-index:400;box-shadow:0 8px 24px rgba(0,0,0,0.12);animation:popIn 0.4s;text-align:center;max-width:160px;';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2800);
+      sfxUnlock();
+    }
+    function checkAchievements() {
+      if (state.swords.length >= 3) unlockAchievement('sword_3');
+      if (state.swords.length >= 5) unlockAchievement('sword_all');
+      if (state.coins >= 50) unlockAchievement('coins_50');
+      if (state.stars >= 10) unlockAchievement('stars_10');
+      if (state.unlocked.length >= 3) unlockAchievement('chapter_all');
+      if (NPCS.every(n => state.npcMet[n.id])) unlockAchievement('npc_all');
+    }
+    function openChest(coinMin, coinMax, starChance) {
+      const coins = coinMin + Math.floor(Math.random() * (coinMax - coinMin + 1));
+      const gotStar = Math.random() < (starChance || 0.4);
+      let ov = document.getElementById('chestOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'chestOverlay';
+        document.body.appendChild(ov);
+      }
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:350;display:flex;align-items:center;justify-content:center;';
+      ov.innerHTML = '<div style="text-align:center;animation:popIn 0.45s;"><div id="chestEmoji" style="font-size:5rem;animation:chestBounce 0.6s ease;">🎁</div><div style="color:#fff;font-size:1.1rem;margin:12px 0 8px;">寶箱開啟中…</div></div>';
+      setTimeout(() => {
+        const chest = document.getElementById('chestEmoji');
+        if (chest) chest.textContent = '📦';
+        let rewardHtml = '<div style="font-size:1.3rem;font-weight:800;color:#fbbf24;margin-bottom:8px;">獲得獎勵！</div>';
+        rewardHtml += '<div style="font-size:1.1rem;color:#fff;margin:6px;">🪙 金幣 +' + coins + '</div>';
+        if (gotStar) rewardHtml += '<div style="font-size:1.1rem;color:#fff;margin:6px;">⭐ 星星 +1</div>';
+        ov.innerHTML = '<div style="text-align:center;background:linear-gradient(160deg,#fff7ed,#ffedd5);padding:28px 32px;border-radius:20px;border:3px solid #fbbf24;animation:popIn 0.4s;max-width:300px;">' +
+          '<div style="font-size:4rem;margin-bottom:8px;">✨📦✨</div>' + rewardHtml +
+          '<button onclick="document.getElementById(\'chestOverlay\').style.display=\'none\'" style="margin-top:16px;padding:10px 24px;border:none;border-radius:999px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;">收下</button></div>';
+        state.coins += coins;
+        if (gotStar) state.stars += 1;
+        updateStatus();
+        checkAchievements();
+        sfxUnlock();
+      }, 700);
+    }
+    function talkNPC(id) {
+      const npc = NPCS.find(n => n.id === id);
+      if (!npc) return;
+      state.npcMet[id] = true;
+      const line = npc.lines[Math.floor(Math.random() * npc.lines.length)];
+      let ov = document.getElementById('npcOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'npcOverlay';
+        document.body.appendChild(ov);
+      }
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:340;display:flex;align-items:flex-end;justify-content:center;padding:20px;';
+      ov.innerHTML = '<div style="background:#fff;border-radius:18px 18px 12px 12px;padding:18px 20px;max-width:400px;width:100%;box-shadow:0 -4px 24px rgba(0,0,0,0.12);animation:popIn 0.3s;">' +
+        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">' +
+        '<div style="font-size:2.4rem;">' + npc.emoji + '</div>' +
+        '<div><div style="font-weight:800;color:#334155;">' + npc.name + '</div><div style="font-size:0.8rem;color:#94a3b8;">點擊繼續</div></div></div>' +
+        '<div style="font-size:1rem;color:#334155;line-height:1.65;margin-bottom:14px;">「' + line + '」</div>' +
+        '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">' +
+        '<button onclick="talkNPC(\'' + id + '\')" class="btn btn-secondary" style="padding:8px 16px;font-size:0.9rem;">再聽一句</button>' +
+        '<button onclick="document.getElementById(\'npcOverlay\').style.display=\'none\'; checkAchievements();" class="btn btn-primary" style="padding:8px 16px;font-size:0.9rem;">謝謝</button>' +
+        '</div></div>';
+      checkAchievements();
+    }
+    function showAchievementBook() {
+      let ov = document.getElementById('achOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'achOverlay';
+        document.body.appendChild(ov);
+      }
+      let cards = ACHIEVEMENTS.map(a => {
+        const unlocked = state.achievements.includes(a.id);
+        return '<div style="background:' + (unlocked ? '#fff' : '#f1f5f9') + ';border-radius:12px;padding:12px;border:1px solid ' + (unlocked ? '#fbbf24' : '#e2e8f0') + ';opacity:' + (unlocked ? '1' : '0.55') + ';">' +
+          '<div style="font-size:1.6rem;">' + (unlocked ? a.icon : '🔒') + '</div>' +
+          '<div style="font-weight:700;font-size:0.9rem;margin-top:4px;">' + (unlocked ? a.name : '???') + '</div>' +
+          '<div style="font-size:0.75rem;color:#64748b;margin-top:2px;">' + (unlocked ? a.desc : '尚未解鎖') + '</div></div>';
+      }).join('');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:360;display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML = '<div style="background:var(--bg);border-radius:18px;padding:20px;max-width:420px;width:100%;max-height:85vh;overflow:auto;">' +
+        '<div style="font-size:1.3rem;font-weight:800;color:var(--gold);text-align:center;margin-bottom:6px;">🏆 成就圖鑑</div>' +
+        '<div style="text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:14px;">已解鎖 ' + state.achievements.length + ' / ' + ACHIEVEMENTS.length + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' + cards + '</div>' +
+        '<button onclick="document.getElementById(\'achOverlay\').style.display=\'none\'" class="btn btn-primary" style="width:100%;margin-top:16px;">關閉</button></div>';
+    }
+
+    
+    // ===== Battle System =====
+    const battle = {
+      active: false,
+      playerHp: 100,
+      playerMax: 100,
+      enemyHp: 100,
+      enemyMax: 100,
+      enemyType: 'ox', // ox | bird
+      combo: 0,
+      ended: false
+    };
+
+    function initBattle(type) {
+      battle.active = true;
+      battle.ended = false;
+      battle.combo = 0;
+      battle.playerMax = 100;
+      battle.playerHp = 100;
+      if (type === 'ox') {
+        battle.enemyType = 'ox';
+        battle.enemyMax = 100;
+        battle.enemyHp = 100;
+      } else {
+        battle.enemyType = 'bird';
+        battle.enemyMax = 120;
+        battle.enemyHp = 120;
+      }
+      const hud = document.getElementById('battleHud');
+      const stage = document.getElementById('battleStage');
+      if (hud) hud.classList.add('show');
+      if (stage) stage.classList.add('show');
+      document.getElementById('playerBattleIcon').textContent = state.look || '🧑';
+      document.getElementById('fighterPlayer').textContent = state.look || '🧑';
+      if (type === 'ox') {
+        document.getElementById('enemyBattleIcon').textContent = '🐄';
+        document.getElementById('enemyBattleName').textContent = '牛';
+        document.getElementById('fighterEnemy').textContent = '🐄';
+        document.getElementById('fighterEnemy').className = 'battle-fighter';
+      } else {
+        document.getElementById('enemyBattleIcon').textContent = '🦅';
+        document.getElementById('enemyBattleName').textContent = '神鵰';
+        document.getElementById('fighterEnemy').textContent = '🦅';
+        document.getElementById('fighterEnemy').className = 'battle-fighter';
+      }
+      document.getElementById('fighterPlayer').className = 'battle-fighter';
+      document.getElementById('battleCombo').textContent = '';
+      updateBattleBars();
+    }
+
+    function endBattleUI() {
+      battle.active = false;
+      const hud = document.getElementById('battleHud');
+      const stage = document.getElementById('battleStage');
+      if (hud) hud.classList.remove('show');
+      if (stage) stage.classList.remove('show');
+    }
+
+    function updateBattleBars() {
+      const pPct = Math.max(0, battle.playerHp / battle.playerMax * 100);
+      const ePct = Math.max(0, battle.enemyHp / battle.enemyMax * 100);
+      const pb = document.getElementById('playerHpBar');
+      const eb = document.getElementById('enemyHpBar');
+      if (pb) pb.style.width = pPct + '%';
+      if (eb) eb.style.width = ePct + '%';
+      const pn = document.getElementById('playerHpNum');
+      const en = document.getElementById('enemyHpNum');
+      if (pn) pn.textContent = Math.max(0, battle.playerHp);
+      if (en) en.textContent = Math.max(0, battle.enemyHp);
+    }
+
+    function showDmgNum(targetEl, dmg, color) {
+      if (!targetEl) return;
+      const rect = targetEl.getBoundingClientRect();
+      const el = document.createElement('div');
+      el.className = 'dmg-num';
+      el.textContent = '-' + dmg;
+      el.style.color = color || '#ef4444';
+      el.style.left = (rect.left + rect.width / 2) + 'px';
+      el.style.top = (rect.top + 10) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+
+    function spawnSparks(targetEl) {
+      if (!targetEl) return;
+      const rect = targetEl.getBoundingClientRect();
+      const sparks = ['✨', '⭐', '💥', '🌟'];
+      for (let i = 0; i < 4; i++) {
+        const el = document.createElement('div');
+        el.className = 'battle-fx';
+        el.textContent = sparks[i % sparks.length];
+        el.style.left = (rect.left + Math.random() * rect.width) + 'px';
+        el.style.top = (rect.top + Math.random() * rect.height) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 600);
+      }
+    }
+
+    function playToneBattle(freq, dur, type='square', vol=0.07) {
+      if (typeof muted !== 'undefined' && muted) return;
+      try {
+        ensureAudio();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.value = vol;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.stop(audioCtx.currentTime + dur);
+      } catch(e) {}
+    }
+
+    function battlePlayerAttack(dmg) {
+      const fp = document.getElementById('fighterPlayer');
+      const fe = document.getElementById('fighterEnemy');
+      if (fp) {
+        fp.classList.remove('attack-right');
+        void fp.offsetWidth;
+        fp.classList.add('attack-right');
+      }
+      playToneBattle(520, 0.08);
+      setTimeout(() => {
+        if (fe) {
+          fe.classList.remove('hit');
+          void fe.offsetWidth;
+          fe.classList.add('hit');
+          showDmgNum(fe, dmg, '#ef4444');
+          spawnSparks(fe);
+        }
+        playToneBattle(180, 0.12, 'sawtooth', 0.06);
+        battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+        updateBattleBars();
+        if (battle.enemyHp <= battle.enemyMax * 0.25 && battle.enemyHp > 0) {
+          const c = document.getElementById('battleCombo');
+          if (c) c.innerHTML = '<span style="color:#ef4444;">⚠ BOSS 即將被擊敗！</span>';
+        }
+        if (battle.enemyHp <= 0) {
+          battle.ended = true;
+          if (fe) {
+            fe.classList.remove('hit');
+            fe.classList.add('ko');
+          }
+          setTimeout(() => showBattleVictory(), 500);
+        }
+      }, 280);
+    }
+
+    function battleEnemyAttack(dmg) {
+      const fp = document.getElementById('fighterPlayer');
+      const fe = document.getElementById('fighterEnemy');
+      if (fe) {
+        fe.classList.remove('attack-left');
+        void fe.offsetWidth;
+        fe.classList.add('attack-left');
+      }
+      playToneBattle(200, 0.1, 'sawtooth');
+      setTimeout(() => {
+        if (fp) {
+          fp.classList.remove('hit');
+          void fp.offsetWidth;
+          fp.classList.add('hit');
+          showDmgNum(fp, dmg, '#f97316');
+          spawnSparks(fp);
+        }
+        playToneBattle(120, 0.15, 'sawtooth', 0.07);
+        battle.playerHp = Math.max(0, battle.playerHp - dmg);
+        // sync story hp a bit
+        state.hp = Math.max(0, Math.min(100, battle.playerHp));
+        updateBattleBars();
+        updateStatus();
+        if (battle.playerHp <= 0) {
+          battle.ended = true;
+          if (fp) fp.classList.add('ko');
+          setTimeout(() => showBattleDefeat(), 500);
+        }
+      }, 280);
+    }
+
+    function showBattleVictory() {
+      const nw = document.getElementById('nextWrap');
+      if (nw) nw.classList.remove('show');
+      endBattleUI();
+      sfxUnlock();
+      const bonusCoin = 15 + Math.floor(Math.random() * 15);
+      const bonusStar = 1 + (battle.combo >= 3 ? 1 : 0);
+      state.coins += bonusCoin;
+      state.stars += bonusStar;
+      state.exp += 30;
+      updateStatus();
+      let ov = document.getElementById('battleResultOv');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'battleResultOv'; document.body.appendChild(ov); }
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:380;display:flex;align-items:center;justify-content:center;padding:16px;';
+      const enemyName = battle.enemyType === 'ox' ? '牛' : '神鵰';
+      ov.innerHTML = '<div style="text-align:center;background:linear-gradient(160deg,#ecfdf5,#d1fae5);padding:32px;border-radius:24px;border:3px solid #34d399;max-width:340px;animation:popIn 0.4s;">' +
+        '<div style="font-size:2.4rem;font-weight:900;color:#059669;letter-spacing:0.1em;">VICTORY!</div>' +
+        '<div style="font-size:3.5rem;margin:10px 0;">🏆</div>' +
+        '<div style="color:#065f46;margin-bottom:8px;">你擊敗了' + enemyName + '！</div>' +
+        '<div style="color:#334155;font-size:0.95rem;margin-bottom:16px;">🪙 +' + bonusCoin + '　⭐ +' + bonusStar + '　經驗 +30</div>' +
+        '<button class="btn btn-primary" style="width:100%;" onclick="document.getElementById(\'battleResultOv\').style.display=\'none\'; afterBattleVictory();">繼續</button></div>';
+    }
+
+    function showBattleDefeat() {
+      const nw = document.getElementById('nextWrap');
+      if (nw) nw.classList.remove('show');
+      endBattleUI();
+      playToneBattle(100, 0.4, 'sawtooth', 0.08);
+      let ov = document.getElementById('battleResultOv');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'battleResultOv'; document.body.appendChild(ov); }
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:380;display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML = '<div style="text-align:center;background:linear-gradient(160deg,#fef2f2,#fee2e2);padding:32px;border-radius:24px;border:3px solid #f87171;max-width:340px;animation:popIn 0.4s;">' +
+        '<div style="font-size:2.4rem;font-weight:900;color:#dc2626;letter-spacing:0.1em;">DEFEAT</div>' +
+        '<div style="font-size:3.5rem;margin:10px 0;">😵</div>' +
+        '<div style="color:#991b1b;margin-bottom:16px;">心神耗盡，挑戰失敗……</div>' +
+        '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;background:linear-gradient(135deg,#f87171,#ef4444);" onclick="document.getElementById(\'battleResultOv\').style.display=\'none\'; retryBattleChapter();">重新挑戰</button>' +
+        '<button class="btn btn-secondary" style="width:100%;" onclick="document.getElementById(\'battleResultOv\').style.display=\'none\'; endBattleUI(); showChapters();">返回關卡</button></div>';
+    }
+
+    function afterBattleVictory() {
+      state.quests.clearedBattle = true;
+      state.quests.answeredMin = true;
+      updateQuestPanel();
+      const chId = state.currentChapter;
+      if (battle.enemyType === 'ox') {
+        startFindSword(3, function() {
+          state.quests.playedShell = true;
+          showOxResult();
+        });
+      } else {
+        startFindSword(3, function() {
+          state.quests.playedShell = true;
+          // 確保五劍收集：通關劍塚時補發尚未獲得的劍
+          ['li','ruan','zhong','mu','wu'].forEach(function(id) {
+            if (!state.swords.includes(id)) unlockSword(id);
+          });
+          const bonusCoin = 20;
+          const bonusStar = 2;
+          state.coins += bonusCoin;
+          state.stars += bonusStar;
+          state.exp += 40;
+          updateStatus();
+          saveProgress();
+          showChapterClear(chId, { coins: bonusCoin, starGain: bonusStar, exp: 40 });
+        });
+      }
+    }
+
+    function retryBattleChapter() {
+      const id = state.currentChapter;
+      state.hp = 100;
+      startChapter(id);
+    }
+
+    function showOxResult() {
+      const total = Math.max(state.totalInChapter, 1);
+      const score = Math.round((state.correctInChapter / total) * 100);
+      const passed = score >= 70;
+
+      let ov = document.getElementById('oxResultOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'oxResultOverlay';
+        document.body.appendChild(ov);
+      }
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:300;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.3s;';
+
+      if (passed) {
+        unlockAchievement('ox_pass');
+        state.coins += 20;
+        state.stars += 2;
+        updateStatus();
+        ov.innerHTML = `
+          <div style="text-align:center;background:linear-gradient(160deg,#f0fdf4,#dcfce7);padding:36px 32px;border-radius:24px;border:3px solid #4ade80;max-width:340px;box-shadow:0 0 40px rgba(74,222,128,0.4);">
+            <div style="font-size:5rem;margin-bottom:12px;">🐄✨</div>
+            <div style="font-size:1.5rem;font-weight:900;color:#16a34a;margin-bottom:8px;">遊刃有餘！</div>
+            <div style="font-size:1rem;color:#166534;margin-bottom:6px;">得分：${score} 分</div>
+            <div style="font-size:0.95rem;color:#334155;line-height:1.6;margin-bottom:20px;">
+              你依乎天理，以無厚入有間。<br>
+              牛在你的刀下被完美分解，<br>
+              庖丁之靈欣然點頭。
+            </div>
+            <button onclick="document.getElementById('oxResultOverlay').style.display='none'; finishOxChapterPass(${score});"
+              style="padding:12px 28px;border:none;border-radius:999px;background:linear-gradient(135deg,#4ade80,#22c55e);color:white;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit;">
+              通關並繼續
+            </button>
+          </div>`;
+      } else {
+        ov.innerHTML = `
+          <div style="text-align:center;background:linear-gradient(160deg,#fef2f2,#fee2e2);padding:36px 32px;border-radius:24px;border:3px solid #f87171;max-width:340px;box-shadow:0 0 40px rgba(248,113,113,0.4);">
+            <div style="font-size:5rem;margin-bottom:12px;">🐄💀</div>
+            <div style="font-size:1.5rem;font-weight:900;color:#dc2626;margin-bottom:8px;">尚未通關</div>
+            <div style="font-size:1rem;color:#991b1b;margin-bottom:6px;">得分：${score} 分（需 ≥ 70 才能通關）</div>
+            <div style="font-size:0.95rem;color:#334155;line-height:1.6;margin-bottom:20px;">
+              還差一點就能解鎖下一關。<br>
+              請再挑戰一次，答對更多題目！
+            </div>
+            <button onclick="document.getElementById('oxResultOverlay').style.display='none'; startChapter(0);"
+              style="padding:12px 28px;border:none;border-radius:999px;background:linear-gradient(135deg,#f87171,#ef4444);color:white;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit;margin-bottom:8px;">
+              重新挑戰本關
+            </button>
+            <button onclick="document.getElementById('oxResultOverlay').style.display='none'; showChapters();"
+              style="padding:10px 24px;border:none;border-radius:999px;background:#e2e8f0;color:#334155;font-weight:700;font-size:0.95rem;cursor:pointer;font-family:inherit;">
+              返回關卡列表
+            </button>
+          </div>`;
+      }
+    }
+
+    function finishOxChapterPass(score) {
+      state.exp += 40;
+      updateStatus();
+      saveProgress();
+      showChapterClear(0, { score: score, coins: 20, starGain: 2, exp: 40 });
+    }
+
     function showEnding() {
-      reportChapter(state.currentChapter);
       stopAmbient3D();
       showScreen('screen-ending');
       const title = document.getElementById('endingTitle');
       const text = document.getElementById('endingText');
+      const feedbackArea = document.getElementById('feedbackArea');
       if (state.dao >= 6 && state.hp > 40) {
         title.textContent = '無劍無刀・游刃逍遙';
         text.innerHTML = `恭喜 ${state.name}！<br><br>
@@ -1027,13 +2492,29 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
           心神恢復，境界達到最高。<br>
           悟道點：${state.dao}　經驗：${state.exp}<br><br>
           這就是莊子與劍魔共同指向的逍遙之境。`;
+        if (feedbackArea) feedbackArea.style.display = 'block';
       } else {
         title.textContent = '道劍初成';
         text.innerHTML = `${state.name}，你已走過兩條路，但還有些地方可以更通透。<br><br>
           悟道點：${state.dao}　經驗：${state.exp}<br><br>
           再玩一次，試著更精準地抓住「空隙」與「不滯於物」吧。`;
+        if (feedbackArea) feedbackArea.style.display = 'none';
       }
     }
+
+    // 回饋表單送出後顯示感謝
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('feedbackForm');
+      if (form) {
+        form.addEventListener('submit', function() {
+          setTimeout(function() {
+            form.style.display = 'none';
+            const thanks = document.getElementById('feedbackThanks');
+            if (thanks) thanks.style.display = 'block';
+          }, 200);
+        });
+      }
+    });
 
     // init
     updateStatus();
@@ -1047,28 +2528,127 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
 
     function makeLowPolyPerson(color) {
       const g = new THREE.Group();
-      // body
+      const clothesColor = color || state.clothesColor || 0x5b9ec8;
+      const hairType = state.hair || 'short';
+      const lookType = state.lookType || 'boy';
+
+      // Body proportions based on type
+      let bodyW = 0.5, bodyH = 0.7, bodyD = 0.35;
+      let headScale = 1.0;
+      let skinColor = 0xffdbac;
+      let legColor = 0x4a5568;
+
+      if (lookType === 'girl') {
+        bodyW = 0.45; bodyH = 0.68; bodyD = 0.32;
+        headScale = 0.95;
+        skinColor = 0xffe0c0;
+      } else if (lookType === 'scholar') {
+        bodyW = 0.46; bodyH = 0.72; bodyD = 0.32;
+        headScale = 0.98;
+      } else if (lookType === 'uncle') {
+        bodyW = 0.58; bodyH = 0.75; bodyD = 0.4;
+        headScale = 1.08;
+        skinColor = 0xe8c8a0;
+        legColor = 0x3a3a4a;
+      }
+
+      // body (clothes)
       const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.5, 0.7, 0.35),
-        new THREE.MeshLambertMaterial({ color })
+        new THREE.BoxGeometry(bodyW, bodyH, bodyD),
+        new THREE.MeshLambertMaterial({ color: clothesColor })
       );
-      body.position.y = 0.7;
+      body.position.y = bodyH * 0.5 + 0.35;
       g.add(body);
+
       // head
+      const headR = 0.28 * headScale;
       const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.28, 8, 6),
-        new THREE.MeshLambertMaterial({ color: 0xffdbac })
+        new THREE.SphereGeometry(headR, 8, 6),
+        new THREE.MeshLambertMaterial({ color: skinColor })
       );
-      head.position.y = 1.25;
+      head.position.y = bodyH + 0.35 + headR * 0.85;
       g.add(head);
+
+      const headY = head.position.y;
+
       // eyes
       const eyeM = new THREE.MeshLambertMaterial({ color: 0x222222 });
-      const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), eyeM);
-      e1.position.set(-0.1, 1.3, 0.24);
-      const e2 = e1.clone(); e2.position.x = 0.1;
+      const eyeSize = lookType === 'girl' ? 0.055 : 0.06;
+      const e1 = new THREE.Mesh(new THREE.SphereGeometry(eyeSize, 6, 4), eyeM);
+      e1.position.set(-0.1 * headScale, headY + 0.04, headR * 0.85);
+      const e2 = e1.clone(); e2.position.x = 0.1 * headScale;
       g.add(e1); g.add(e2);
+
+      // eyebrows for uncle / thicker for boy
+      if (lookType === 'uncle' || lookType === 'boy') {
+        const browM = new THREE.MeshLambertMaterial({ color: 0x2a1a10 });
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.03), browM);
+        b1.position.set(-0.1, headY + 0.1, headR * 0.82);
+        const b2 = b1.clone(); b2.position.x = 0.1;
+        g.add(b1); g.add(b2);
+      }
+
+      // beard for uncle
+      if (lookType === 'uncle') {
+        const beardM = new THREE.MeshLambertMaterial({ color: 0x3a2a1a });
+        const beard = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), beardM);
+        beard.position.set(0, headY - 0.18, headR * 0.5);
+        beard.scale.set(1.1, 0.7, 0.7);
+        g.add(beard);
+      }
+
+      // blush for girl
+      if (lookType === 'girl') {
+        const blushM = new THREE.MeshLambertMaterial({ color: 0xffb0b0, transparent: true, opacity: 0.45 });
+        const bl1 = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), blushM);
+        bl1.position.set(-0.14, headY - 0.02, headR * 0.8);
+        const bl2 = bl1.clone(); bl2.position.x = 0.14;
+        g.add(bl1); g.add(bl2);
+      }
+
+      // hair
+      let hairColor = 0x3a2a1a; // dark brown default
+      if (lookType === 'uncle') hairColor = 0x4a3a2a;
+      if (lookType === 'girl') hairColor = 0x2a1a10;
+      const hairM = new THREE.MeshLambertMaterial({ color: hairColor });
+
+      if (hairType === 'short') {
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(headR + 0.03, 8, 6), hairM);
+        hair.position.y = headY + 0.12;
+        hair.scale.y = 0.55;
+        g.add(hair);
+      } else if (hairType === 'long') {
+        const top = new THREE.Mesh(new THREE.SphereGeometry(headR + 0.04, 8, 6), hairM);
+        top.position.y = headY + 0.13;
+        top.scale.y = 0.6;
+        g.add(top);
+        // long back
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.38 * headScale, 0.6, 0.18), hairM);
+        back.position.set(0, headY - 0.2, -0.18);
+        g.add(back);
+      } else if (hairType === 'ponytail') {
+        const top = new THREE.Mesh(new THREE.SphereGeometry(headR + 0.03, 8, 6), hairM);
+        top.position.y = headY + 0.12;
+        top.scale.y = 0.55;
+        g.add(top);
+        // ponytail
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.6, 6), hairM);
+        tail.position.set(0, headY - 0.2, -0.28);
+        tail.rotation.x = 0.4;
+        g.add(tail);
+      } else if (hairType === 'bun') {
+        const top = new THREE.Mesh(new THREE.SphereGeometry(headR + 0.03, 8, 6), hairM);
+        top.position.y = headY + 0.12;
+        top.scale.y = 0.5;
+        g.add(top);
+        // bun
+        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), hairM);
+        bun.position.set(0, headY + 0.28, -0.08);
+        g.add(bun);
+      }
+
       // legs
-      const legM = new THREE.MeshLambertMaterial({ color: 0x3a2f25 });
+      const legM = new THREE.MeshLambertMaterial({ color: legColor });
       const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.45, 0.15), legM);
       l1.position.set(-0.12, 0.22, 0);
       const l2 = l1.clone(); l2.position.x = 0.12;
@@ -1077,14 +2657,230 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       return g;
     }
 
+
+    // ===== Live Avatar Preview on Create Screen =====
+    let previewScene, previewCam, previewRen, previewChar, previewAnim;
+
+    function initAvatarPreview() {
+      const cont = document.getElementById('avatar3dContainer');
+      if (!cont || previewRen) return;
+      cont.innerHTML = '';
+      const w = 180, h = 200;
+
+      previewScene = new THREE.Scene();
+      previewScene.background = new THREE.Color(0xd8eef8);
+
+      previewCam = new THREE.PerspectiveCamera(40, w/h, 0.1, 50);
+      previewCam.position.set(0, 1.3, 3.2);
+      previewCam.lookAt(0, 1.0, 0);
+
+      previewRen = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      previewRen.setSize(w, h);
+      previewRen.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      cont.appendChild(previewRen.domElement);
+
+      previewScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const dir = new THREE.DirectionalLight(0xfff0d0, 0.9);
+      dir.position.set(2, 4, 3);
+      previewScene.add(dir);
+
+      // soft ground circle
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(1.2, 24),
+        new THREE.MeshLambertMaterial({ color: 0xc5e4f5 })
+      );
+      ground.rotation.x = -Math.PI/2;
+      ground.position.y = 0;
+      previewScene.add(ground);
+
+      updateAvatar3D();
+      animatePreview();
+    }
+
+    function updateAvatar3D() {
+      if (!previewScene) return;
+      // remove old character
+      if (previewChar) {
+        previewScene.remove(previewChar);
+        previewChar = null;
+      }
+      previewChar = makeLowPolyPerson(state.clothesColor || 0x5b9ec8);
+      previewChar.position.y = 0;
+      previewScene.add(previewChar);
+    }
+
+    function animatePreview() {
+      previewAnim = requestAnimationFrame(animatePreview);
+      if (previewChar) {
+        previewChar.rotation.y += 0.012;
+        // gentle idle
+        if (previewChar.userData.legs) {
+          const t = Date.now() * 0.003;
+          previewChar.userData.legs[0].rotation.x = Math.sin(t) * 0.08;
+          previewChar.userData.legs[1].rotation.x = Math.sin(t + Math.PI) * 0.08;
+        }
+      }
+      if (previewRen && previewScene && previewCam) {
+        previewRen.render(previewScene, previewCam);
+      }
+    }
+
+    function stopAvatarPreview() {
+      if (previewAnim) cancelAnimationFrame(previewAnim);
+      previewAnim = null;
+      const cont = document.getElementById('avatar3dContainer');
+      if (cont) cont.innerHTML = '';
+      previewRen = null; previewScene = null; previewChar = null;
+    }
+
+
+    function updateQuestPanel() {
+      const title = document.getElementById('questTitle');
+      const list = document.getElementById('questList');
+      const hint = document.getElementById('questHint');
+      if (!title || !list) return;
+      const ch = state.currentChapter;
+      const q = state.quests || {};
+      if (ch === 0) {
+        title.textContent = '第一關・解牛三境';
+        list.innerHTML =
+          (q.talkedPaoding ? '✅' : '⬜') + ' 與庖丁之靈對話<br>' +
+          (q.answeredMin ? '✅' : '⬜') + ' 完成解牛學習題<br>' +
+          (q.clearedBattle ? '✅' : '⬜') + ' 在戰鬥中擊敗牛<br>' +
+          (q.playedShell ? '✅' : '⬜') + ' 完成猜杯子試煉';
+        hint.textContent = '靠近 👨‍🍳 / 🐄 後點「互動」開始學習';
+      } else if (ch === 1) {
+        title.textContent = '第二關・劍塚重劍';
+        list.innerHTML =
+          (q.talkedDiao ? '✅' : '⬜') + ' 與神鵰對話<br>' +
+          (q.answeredMin ? '✅' : '⬜') + ' 完成重劍學習題<br>' +
+          (q.clearedBattle ? '✅' : '⬜') + ' 在戰鬥中擊敗神鵰<br>' +
+          (q.playedShell ? '✅' : '⬜') + ' 完成猜杯子試煉';
+        hint.textContent = '靠近 🦅 後點「互動」開始試煉';
+      } else {
+        title.textContent = '最終關・道劍合一';
+        list.innerHTML = (q.answeredMin ? '✅' : '⬜') + ' 完成融合題目';
+        hint.textContent = '靠近石碑開始最終試煉';
+      }
+    }
+
+    function doInteract3D() {
+      const obj = window._nearInteract;
+      if (!obj || !obj.userData.interact) return;
+      const t = obj.userData.interact.type;
+      if (t === 'paoding') {
+        state.npcMet.paoding = true;
+        state.quests.talkedPaoding = true;
+        talkNPC('paoding');
+        updateQuestPanel();
+        // after talk, offer to start study
+        setTimeout(function() {
+          if (confirm('是否開始〈庖丁解牛〉學習與戰鬥？')) {
+            beginStudyFromWorld(0);
+          }
+        }, 400);
+      } else if (t === 'diao' || t === 'bird') {
+        state.npcMet.diao = true;
+        state.quests.talkedDiao = true;
+        talkNPC('diao');
+        updateQuestPanel();
+        setTimeout(function() {
+          if (state.unlocked.includes(1) || state.currentChapter >= 1) {
+            if (confirm('是否開始〈神鵰重劍〉學習與戰鬥？')) {
+              beginStudyFromWorld(1);
+            }
+          } else {
+            alert('請先完成第一關解牛，才能接受神鵰試煉。');
+          }
+        }, 400);
+      } else if (t === 'xiaotong') {
+        state.npcMet.xiaotong = true;
+        talkNPC('xiaotong');
+        updateQuestPanel();
+      } else if (t === 'ox') {
+        if (confirm('靠近這頭牛，開始解牛試煉？')) {
+          state.quests.talkedPaoding = true;
+          beginStudyFromWorld(0);
+        }
+      } else if (t === 'stone') {
+        if (state.unlocked.includes(2) || state.currentChapter >= 2) {
+          beginStudyFromWorld(2);
+        } else if (state.unlocked.includes(1)) {
+          beginStudyFromWorld(1);
+        } else {
+          beginStudyFromWorld(0);
+        }
+      }
+      checkAchievements();
+    }
+
+    function beginStudyFromWorld(chapterId) {
+      // pause 3D loop visually but keep screen stack: use story screen
+      if (animId3d) { cancelAnimationFrame(animId3d); animId3d = null; }
+      state.currentChapter = chapterId;
+      const ch = chapters.find(c => c.id === chapterId);
+      if (!ch) return;
+      state.step = ch.start;
+      state.correctInChapter = 0;
+      state.totalInChapter = 0;
+      state.hp = 100;
+      state.quests.answeredMin = false;
+      updateStatus();
+      showScreen('screen-story');
+      if (chapterId === 0) initBattle('ox');
+      else if (chapterId === 1) initBattle('bird');
+      else endBattleUI();
+      renderStep();
+    }
+
+    function openCoinShop() {
+      let ov = document.getElementById('shopOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'shopOverlay';
+        document.body.appendChild(ov);
+      }
+      const hintCost = 15;
+      const auraCost = 40;
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:370;display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML = '<div style="background:#fff;border-radius:18px;padding:20px;max-width:340px;width:100%;">' +
+        '<div style="font-weight:800;font-size:1.2rem;color:#d97706;margin-bottom:8px;">🪙 山谷商店</div>' +
+        '<div style="color:#64748b;font-size:0.9rem;margin-bottom:12px;">目前金幣：<b>' + state.coins + '</b></div>' +
+        '<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;">' +
+        '<div style="font-weight:700;">💡 答題提示券 ×1（' + hintCost + ' 金幣）</div>' +
+        '<div style="font-size:0.8rem;color:#94a3b8;margin:4px 0 8px;">答題時可顯示排除一個錯誤選項（擁有：' + (state.shop.hintOwned||0) + '）</div>' +
+        '<button class="btn btn-primary" style="width:100%;padding:8px;" onclick="buyShopItem(\'hint\')">購買</button></div>' +
+        '<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;">' +
+        '<div style="font-weight:700;">✨ 金色氣場（' + auraCost + ' 金幣）</div>' +
+        '<div style="font-size:0.8rem;color:#94a3b8;margin:4px 0 8px;">裝飾：3D 角色外觀標記（' + (state.shop.aura?'已擁有':'未擁有') + '）</div>' +
+        '<button class="btn btn-primary" style="width:100%;padding:8px;" onclick="buyShopItem(\'aura\')">購買</button></div>' +
+        '<button class="btn btn-secondary" style="width:100%;" onclick="document.getElementById(\'shopOverlay\').style.display=\'none\'">關閉</button></div>';
+    }
+    function buyShopItem(id) {
+      if (id === 'hint') {
+        if (state.coins < 15) return alert('金幣不足');
+        state.coins -= 15;
+        state.shop.hintOwned = (state.shop.hintOwned || 0) + 1;
+        alert('獲得提示券！答題時可使用。');
+      } else if (id === 'aura') {
+        if (state.shop.aura) return alert('已擁有');
+        if (state.coins < 40) return alert('金幣不足');
+        state.coins -= 40;
+        state.shop.aura = true;
+        alert('已解鎖金色氣場！');
+      }
+      updateStatus();
+      openCoinShop();
+    }
+
     function enter3D() {
       showScreen('screen-3d');
-      // show joystick on touch devices
       if ('ontouchstart' in window) {
         document.getElementById('joyPad').style.display = 'block';
         setupJoystick();
       }
       init3D();
+      updateQuestPanel();
       startBgm();
     }
 
@@ -1103,8 +2899,8 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       const w = window.innerWidth, h = window.innerHeight;
 
       scene3d = new THREE.Scene();
-      scene3d.background = new THREE.Color(0x1a120b);
-      scene3d.fog = new THREE.Fog(0x1a120b, 12, 35);
+      scene3d.background = new THREE.Color(0xe8f4fc);
+      scene3d.fog = new THREE.Fog(0xe8f4fc, 12, 35);
 
       camera3d = new THREE.PerspectiveCamera(55, w/h, 0.1, 100);
       camera3d.position.set(0, 5, 8);
@@ -1123,7 +2919,7 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       // ground
       const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(40, 40, 20, 20),
-        new THREE.MeshLambertMaterial({ color: 0x2a1f15 })
+        new THREE.MeshLambertMaterial({ color: 0xffffff })
       );
       ground.rotation.x = -Math.PI/2;
       scene3d.add(ground);
@@ -1132,7 +2928,7 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       for (let i = 0; i < 30; i++) {
         const s = new THREE.Mesh(
           new THREE.BoxGeometry(0.4+Math.random()*0.6, 0.15, 0.4+Math.random()*0.6),
-          new THREE.MeshLambertMaterial({ color: 0x3a2f25 })
+          new THREE.MeshLambertMaterial({ color: 0xd0e8f5 })
         );
         s.position.set((Math.random()-0.5)*30, 0.08, (Math.random()-0.5)*30);
         scene3d.add(s);
@@ -1150,7 +2946,7 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       }
 
       // player
-      player3d = makeLowPolyPerson(0xc9a05a);
+      player3d = makeLowPolyPerson(state.clothesColor || 0x5b9ec8);
       player3d.position.set(0, 0, 0);
       scene3d.add(player3d);
 
@@ -1193,7 +2989,179 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
         scene3d.add(g);
         swordMeshes.push(g);
       });
-      // interaction hint
+
+      // ===== Living world: trees, clouds, NPCs, cow/bird =====
+      window._interactables = [];
+      window._animObjs = { trees: [], clouds: [], cow: null, npcs: [], bird: null };
+      window._nearInteract = null;
+
+      // trees
+      for (let i = 0; i < 14; i++) {
+        const tg = new THREE.Group();
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.18, 0.9, 6),
+          new THREE.MeshLambertMaterial({ color: 0x8b5a2b })
+        );
+        trunk.position.y = 0.45;
+        tg.add(trunk);
+        const leaves = new THREE.Mesh(
+          new THREE.SphereGeometry(0.55, 8, 6),
+          new THREE.MeshLambertMaterial({ color: 0x4ade80 })
+        );
+        leaves.position.y = 1.15;
+        tg.add(leaves);
+        tg.position.set((Math.random()-0.5)*28, 0, (Math.random()-0.5)*28);
+        if (tg.position.length() < 3) tg.position.x += 5;
+        tg.userData.phase = Math.random() * Math.PI * 2;
+        scene3d.add(tg);
+        window._animObjs.trees.push(tg);
+      }
+      // clouds
+      for (let i = 0; i < 5; i++) {
+        const c = new THREE.Mesh(
+          new THREE.SphereGeometry(0.8 + Math.random()*0.5, 8, 6),
+          new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+        );
+        c.position.set((Math.random()-0.5)*30, 6 + Math.random()*2, (Math.random()-0.5)*30);
+        c.userData.speed = 0.3 + Math.random() * 0.4;
+        scene3d.add(c);
+        window._animObjs.clouds.push(c);
+      }
+
+      function makeNPC(emojiColor, x, z, type, label) {
+        const g = makeLowPolyPerson(emojiColor);
+        g.position.set(x, 0, z);
+        g.userData.interact = { type: type, label: label };
+        scene3d.add(g);
+        window._interactables.push(g);
+        window._animObjs.npcs.push(g);
+        // floating marker
+        const mk = new THREE.Mesh(
+          new THREE.SphereGeometry(0.15, 8, 6),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+        );
+        mk.position.set(0, 2.1, 0);
+        g.add(mk);
+        return g;
+      }
+      makeNPC(0xc9a05a, -4, -3, 'paoding', '👨‍🍳 庖丁之靈');
+      makeNPC(0x7c3aed, 4, -3, 'diao', '🦅 神鵰');
+      makeNPC(0x60a5fa, 0, 5, 'xiaotong', '🧒 小童');
+
+      // cow (chapter 0) — articulated dancing cow
+      const cow = new THREE.Group();
+      const cowWhite = new THREE.MeshLambertMaterial({ color: 0xf5f5f4 });
+      const cowDark = new THREE.MeshLambertMaterial({ color: 0x44403c });
+      const cowPink = new THREE.MeshLambertMaterial({ color: 0xfda4af });
+
+      // root for bounce
+      const cowRoot = new THREE.Group();
+      cow.add(cowRoot);
+
+      // body
+      const cowBody = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.75, 0.7), cowWhite);
+      cowBody.position.y = 0.85;
+      cowRoot.add(cowBody);
+      // spots
+      const spot1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.35, 0.72), cowDark);
+      spot1.position.set(-0.25, 0.95, 0);
+      cowRoot.add(spot1);
+      const spot2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.72), cowDark);
+      spot2.position.set(0.35, 0.75, 0);
+      cowRoot.add(spot2);
+
+      // head group (for nod / sway)
+      const headG = new THREE.Group();
+      headG.position.set(0.85, 0.95, 0);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, 0.42), cowWhite);
+      headG.add(head);
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.28), cowPink);
+      snout.position.set(0.28, -0.08, 0);
+      headG.add(snout);
+      // ears
+      const earL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.08), cowWhite);
+      earL.position.set(0.05, 0.28, 0.22);
+      headG.add(earL);
+      const earR = earL.clone();
+      earR.position.z = -0.22;
+      headG.add(earR);
+      // horns
+      const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 6), new THREE.MeshLambertMaterial({ color: 0xe7e5e4 }));
+      hornL.position.set(0.05, 0.32, 0.12);
+      headG.add(hornL);
+      const hornR = hornL.clone();
+      hornR.position.z = -0.12;
+      headG.add(hornR);
+      cowRoot.add(headG);
+
+      // tail group
+      const tailG = new THREE.Group();
+      tailG.position.set(-0.7, 0.95, 0);
+      const tail1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.1), cowWhite);
+      tail1.position.set(-0.2, 0, 0);
+      tailG.add(tail1);
+      const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), cowDark);
+      tailTip.position.set(-0.45, 0, 0);
+      tailG.add(tailTip);
+      cowRoot.add(tailG);
+
+      // four legs as separate meshes (pivot at top)
+      function makeLeg(x, z) {
+        const g = new THREE.Group();
+        g.position.set(x, 0.55, z);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.55, 0.16), cowWhite);
+        leg.position.y = -0.28;
+        g.add(leg);
+        const hoof = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.18), cowDark);
+        hoof.position.y = -0.55;
+        g.add(hoof);
+        cowRoot.add(g);
+        return g;
+      }
+      const legFL = makeLeg(0.4, 0.22);
+      const legFR = makeLeg(0.4, -0.22);
+      const legBL = makeLeg(-0.4, 0.22);
+      const legBR = makeLeg(-0.4, -0.22);
+
+      cow.position.set(3, 0, 4);
+      cow.userData.interact = { type: 'ox', label: '🐄 牛・正在跳舞！靠近可開始試煉' };
+      cow.userData.dance = {
+        body: cowBody,
+        root: cowRoot,
+        head: headG,
+        tail: tailG,
+        legs: [legFL, legFR, legBL, legBR],
+        t: 0
+      };
+      scene3d.add(cow);
+      window._interactables.push(cow);
+      window._animObjs.cow = cow;
+
+      // bird perch
+      const bird = new THREE.Group();
+      const birdBody = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), new THREE.MeshLambertMaterial({ color: 0x57534e }));
+      birdBody.position.y = 1.2;
+      bird.add(birdBody);
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.08, 0.3), new THREE.MeshLambertMaterial({ color: 0x44403c }));
+      wing.position.set(0, 1.2, 0);
+      bird.add(wing);
+      bird.position.set(-5, 0, 3);
+      bird.userData.interact = { type: 'bird', label: '🦅 神鵰試煉' };
+      bird.userData.wing = wing;
+      scene3d.add(bird);
+      window._interactables.push(bird);
+      window._animObjs.bird = bird;
+
+      // study stone
+      const stone = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 1.0, 0.4),
+        new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+      );
+      stone.position.set(0, 0.5, -6);
+      stone.userData.interact = { type: 'stone', label: '🪨 課文石碑' };
+      scene3d.add(stone);
+      window._interactables.push(stone);
+
       window._nearSword = null;
 
       clock3d = new THREE.Clock();
@@ -1242,24 +3210,91 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
         const d = player3d.position.distanceTo(m.position);
         if (d < nearDist) { nearDist = d; nearest = m; }
       });
-      // show hint
-      let hint = document.getElementById('swordHint');
-      if (!hint) {
-        hint = document.createElement('div');
-        hint.id = 'swordHint';
-        hint.style.cssText = 'position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(26,18,11,0.9);color:#e8c17a;padding:10px 18px;border-radius:12px;font-size:0.9rem;z-index:15;display:none;text-align:center;border:1px solid rgba(232,193,122,0.4);';
-        document.getElementById('screen-3d').appendChild(hint);
+      // living world animations
+      const t = clock3d.elapsedTime;
+      if (window._animObjs) {
+        (window._animObjs.trees || []).forEach(function(tr) {
+          tr.rotation.z = Math.sin(t * 1.2 + (tr.userData.phase || 0)) * 0.04;
+        });
+        (window._animObjs.clouds || []).forEach(function(c) {
+          c.position.x += (c.userData.speed || 0.3) * dt;
+          if (c.position.x > 20) c.position.x = -20;
+        });
+        if (window._animObjs.cow && window._animObjs.cow.userData.dance) {
+          const cow = window._animObjs.cow;
+          const d = cow.userData.dance;
+          d.t += dt;
+          const t = d.t;
+          // stay near origin area but small dance circle
+          cow.position.x = 3 + Math.sin(t * 0.6) * 0.8;
+          cow.position.z = 4 + Math.cos(t * 0.6) * 0.8;
+          // face along path roughly
+          cow.rotation.y = t * 0.6 + Math.PI / 2;
+
+          // body bounce + sway
+          const beat = t * 6; // dance tempo
+          d.root.position.y = Math.abs(Math.sin(beat)) * 0.22;
+          d.root.rotation.z = Math.sin(beat * 0.5) * 0.18;
+          d.root.rotation.x = Math.sin(beat * 0.5) * 0.06;
+
+          // head bob and nod
+          d.head.rotation.x = Math.sin(beat) * 0.35;
+          d.head.rotation.z = Math.sin(beat * 0.5) * 0.25;
+          d.head.rotation.y = Math.sin(beat * 0.33) * 0.15;
+
+          // tail swing wide
+          d.tail.rotation.y = Math.sin(beat * 1.2) * 0.9;
+          d.tail.rotation.z = Math.sin(beat) * 0.4;
+
+          // legs: alternating step + kick
+          const legs = d.legs;
+          // FL, FR, BL, BR
+          legs[0].rotation.x = Math.sin(beat) * 0.7;
+          legs[1].rotation.x = Math.sin(beat + Math.PI) * 0.7;
+          legs[2].rotation.x = Math.sin(beat + Math.PI) * 0.55;
+          legs[3].rotation.x = Math.sin(beat) * 0.55;
+          // side step kick every other beat
+          legs[0].rotation.z = Math.sin(beat * 0.5) * 0.25;
+          legs[1].rotation.z = -Math.sin(beat * 0.5) * 0.25;
+        }
+        if (window._animObjs.bird && window._animObjs.bird.userData.wing) {
+          window._animObjs.bird.userData.wing.rotation.z = Math.sin(t * 6) * 0.35;
+          window._animObjs.bird.position.y = Math.sin(t * 2) * 0.15;
+        }
+        (window._animObjs.npcs || []).forEach(function(n, i) {
+          n.position.y = Math.sin(t * 2 + i) * 0.03;
+        });
       }
-      if (nearest) {
-        const ud = nearest.userData;
-        hint.style.display = 'block';
-        if (ud.has) {
-          hint.innerHTML = '⚔️ <b>' + ud.name + '</b><br><span style="font-size:0.8rem;color:#c9a05a">' + ud.desc + '</span>';
-        } else {
-          hint.innerHTML = '❓ 未知之劍<br><span style="font-size:0.8rem;color:#b8a890">需在關卡中答對題目才能解鎖</span>';
+      // interactables proximity
+      let nearI = null, nearId = 2.4;
+      (window._interactables || []).forEach(function(obj) {
+        const d = player3d.position.distanceTo(obj.position);
+        if (d < nearId) { nearId = d; nearI = obj; }
+      });
+      window._nearInteract = nearI;
+      const ib = document.getElementById('interactBtn');
+      const il = document.getElementById('interactLabel');
+      if (nearI && nearI.userData.interact) {
+        if (ib) ib.style.display = 'block';
+        if (il) {
+          il.style.display = 'block';
+          il.textContent = nearI.userData.interact.label || '互動';
+        }
+      } else if (nearest) {
+        if (ib) ib.style.display = 'none';
+        if (il) {
+          il.style.display = 'block';
+          const ud = nearest.userData;
+          il.textContent = ud.has ? ('⚔️ ' + ud.name) : '❓ 未解鎖的劍';
         }
       } else {
-        hint.style.display = 'none';
+        if (ib) ib.style.display = 'none';
+        if (il) il.style.display = 'none';
+      }
+      // keyboard E to interact
+      if ((keys3d['e'] || keys3d['ee']) && nearI) {
+        keys3d['e'] = false;
+        doInteract3D();
       }
       renderer3d.render(scene3d, camera3d);
     }
@@ -1299,8 +3334,8 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       const w = cont.clientWidth || window.innerWidth;
       const h = cont.clientHeight || window.innerHeight;
       ambScene = new THREE.Scene();
-      ambScene.background = new THREE.Color(0x1a120b);
-      ambScene.fog = new THREE.Fog(0x1a120b, 8, 28);
+      ambScene.background = new THREE.Color(0xe8f4fc);
+      ambScene.fog = new THREE.Fog(0xe8f4fc, 8, 28);
       ambCam = new THREE.PerspectiveCamera(50, w/h, 0.1, 50);
       ambCam.position.set(0, 3.2, 6);
       ambRen = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1310,20 +3345,20 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       ambScene.add(new THREE.AmbientLight(0xffe0b0, 0.5));
       const d = new THREE.DirectionalLight(0xffd090, 0.7);
       d.position.set(4, 8, 3); ambScene.add(d);
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshLambertMaterial({ color: 0x2a1f15 }));
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshLambertMaterial({ color: 0xffffff }));
       ground.rotation.x = -Math.PI/2; ambScene.add(ground);
       // pillars / ruins
       for (let i = 0; i < 6; i++) {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.5+Math.random(), 0.8), new THREE.MeshLambertMaterial({ color: 0x3a2f25 }));
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.5+Math.random(), 0.8), new THREE.MeshLambertMaterial({ color: 0xd0e8f5 }));
         const a = (i/6)*Math.PI*2;
         p.position.set(Math.cos(a)*6, p.geometry.parameters.height/2, Math.sin(a)*6-2);
         ambScene.add(p);
       }
-      ambPlayer = makeLowPolyPerson(0xc9a05a);
+      ambPlayer = makeLowPolyPerson(state.clothesColor || 0x5b9ec8);
       ambPlayer.position.set(0, 0, 1);
       ambScene.add(ambPlayer);
       // show unlocked swords nearby
-      const cols = { li:0xe8c17a, ruan:0xa0c0e8, zhong:0x666, mu:0x8b6914, wu:0xfff5d0 };
+      const cols = { li:0xff6b6b, ruan:0xc084fc, zhong:0x60a5fa, mu:0x4ade80, wu:0xfbbf24 };
       const pos = [[-2,0],[2,0],[-1.5,2],[1.5,2],[0,-2]];
       swordData.forEach((sd,i) => {
         if (!state.swords.includes(sd.id)) return;
@@ -1357,6 +3392,8 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
       ambRen = null; ambScene = null;
     }
 </script>
+
+
+
 <script src="../../home-fab.js"></script>
-</body>
-</html>
+</body></html>
