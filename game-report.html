@@ -470,7 +470,7 @@ function bindWho(L) { const w = $('#who'); if (w) w.onchange = () => { oneNo = L
 
 /* ===== 💬 學生回饋（玩完遊戲留下的星級與建議；跟成績用同一組網址和密碼）===== */
 const FB = {key: '', list: [], all: false, anon: false, busy: false};
-const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const starStr = n => n > 0 ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
 function fbWho(f) {
   const r = ROSTER.find(x => String(x.no) === String(f.studentNumber));
   return r ? `${r.cls} ${r.seat}號 ${r.name}` : (f.studentNumber || '');
@@ -492,9 +492,9 @@ async function renderFb() {
   let body = '';
   if (!L.length) body = '<p>這款遊戲目前還沒有學生回饋。（遊戲有接「送出回饋」的才會有；學生按「提交回饋」後就會出現在這裡。）</p>';
   else {
-    const avg = L.reduce((a, f) => a + f.stars, 0) / L.length;
-    const dist = [5, 4, 3, 2, 1].map(n => [n, L.filter(f => f.stars === n).length]);
-    body = `<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:8px 0"><div><div style="font-size:2rem;font-weight:700">${avg.toFixed(1)}</div><div style="color:#e0a000">${starStr(Math.round(avg))}</div><div class="msg">${L.length} 則回饋</div></div><div style="flex:1;min-width:200px;display:grid;gap:3px">${dist.map(([n, c]) => `<div style="display:grid;grid-template-columns:2.6em 1fr 2em;gap:6px;align-items:center;font-size:.8rem"><span>${n} ★</span><div><i style="display:block;height:8px;border-radius:4px;background:#e0a000;width:${c / L.length * 100}%"></i></div><span>${c}</span></div>`).join('')}</div></div>` +
+    const SL = L.filter(f => f.stars > 0), avg = SL.length ? SL.reduce((a, f) => a + f.stars, 0) / SL.length : 0;
+    const dist = [5, 4, 3, 2, 1].map(n => [n, SL.filter(f => f.stars === n).length]);
+    body = `<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:8px 0"><div><div style="font-size:2rem;font-weight:700">${avg.toFixed(1)}</div><div style="color:#e0a000">${starStr(Math.round(avg))}</div><div class="msg">${L.length} 則回饋</div></div><div style="flex:1;min-width:200px;display:grid;gap:3px">${dist.map(([n, c]) => `<div style="display:grid;grid-template-columns:2.6em 1fr 2em;gap:6px;align-items:center;font-size:.8rem"><span>${n} ★</span><div><i style="display:block;height:8px;border-radius:4px;background:#e0a000;width:${c / (SL.length || 1) * 100}%"></i></div><span>${c}</span></div>`).join('')}</div></div>` +
       L.map(f => `<div class="card" style="margin:8px 0"><div class="msg"><span style="color:#e0a000">${starStr(f.stars)}</span> ${esc(f.fun)} ${FB.all ? '｜' + esc(f.game) : ''} ${FB.anon ? '' : '｜' + esc(fbWho(f))} ｜ ${fmtAt(f.at)}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(f.reason)}</div></div>`).join('');
   }
   $('#v-fb').innerHTML = head + body;

@@ -30,10 +30,10 @@ function doPost(e) {
 
     if (data.action === "gLogin" || data.action === "gPull" || data.action === "gPush") return jsonOut_(gHandle_(data));
     if (data.action === "submitWork") return jsonOut_(wSubmit_(data));        // 作品投稿
-    if (data.action === "feedback") return jsonOut_(fbSubmit_(data));        // 回饋區：學生給遊戲的建議
+    // 同名「feedback」有兩種：帶 gameKey 的是遊戲結束後的星級回饋（作品回饋）；其餘是 💬 回饋區的建議（回饋）
+    if (data.action === "feedback") return jsonOut_(data.gameKey ? fSubmit_(data) : fbSubmit_(data));
     if (data.action === "rosterSet") return jsonOut_(rosterSet_(data));      // 班級名單存雲端（只有總管密碼能寫）
     if (data.action === "workStatus") return jsonOut_(wSetStatus_(data));
-    if (data.action === "feedback") return jsonOut_(fSubmit_(data));          // 作品回饋   // Google 帳號綁定（選用）
 
     try { notifyGuess_(data); } catch (e0) {}   // 學生被「亂猜重開」鎖定時，寄通知給老師（失敗不影響收件）
 
@@ -688,6 +688,18 @@ function fList_(e) {
     if (!scopeAllows_(scope, g) || (only && g !== only)) continue;
     list.push({ at: r[0] instanceof Date ? r[0].getTime() : 0, game: g, studentNumber: anon ? "" : String(r[2]), stars: Number(r[3]) || 0, fun: String(r[4]), reason: String(r[5]) });
   }
+  // 另外把 JB2／保衛戰 💬 按鈕送來的建議（「回饋」分頁）也併進來，歸在遊戲 jb2 底下
+  if (scopeAllows_(scope, "jb2") && (!only || only === "jb2")) {
+    const fs = fbSheet_(), m = fs.getLastRow();
+    if (m >= 2) {
+      const fr = fs.getRange(Math.max(2, m - 1999), 1, Math.min(m - 1, 2000), 9).getValues();
+      for (let i = fr.length - 1; i >= 0; i--) {
+        const r = fr[i], where = [r[3], r[4], r[5], r[6], r[7]].filter(String).join("・");
+        list.push({ at: r[0] instanceof Date ? r[0].getTime() : 0, game: "jb2", studentNumber: anon ? "" : String(r[1]), stars: 0, fun: String(r[2]), reason: String(r[8]) + (where ? "（" + where + "）" : "") });
+      }
+    }
+  }
+  list.sort(function (a, b) { return b.at - a.at; });
   return jsonOut_({ success: true, feedbacks: list });
 }
 
