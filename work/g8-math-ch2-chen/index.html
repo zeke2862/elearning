@@ -1,27 +1,44 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>中二數學第二章-陳玉玲（数道登仙）</title>
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>中二數學第二章-陳玉玲（数道登仙・暗影数学冒险）</title>
 <style>
-:root{color-scheme:light;--bg:#efeadb;--fg:#1c2a24;--cd:#fbf8ee;--ac:#2f7d5b;--go:#b07d12;--mu:#6c7468;--ok:#2b9348;--bad:#c1121f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10171a;--fg:#e6efe8;--cd:#19262a;--ac:#4fc08d;--go:#e3b341;--mu:#8fa39a;--ok:#5fd07f;--bad:#ff6b6b}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#10171a;--fg:#e6efe8;--cd:#19262a;--ac:#4fc08d;--go:#e3b341;--mu:#8fa39a;--ok:#5fd07f;--bad:#ff6b6b}
-html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",serif;line-height:1.55}
-#app{max-width:520px;margin:0 auto;padding:14px}h1{margin:6px 0;font-size:26px;letter-spacing:2px}h3{margin:6px 0}
-.cd{background:var(--cd);border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 4px #0002}.mu{color:var(--mu);font-size:13px}
-button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;border:0;border-radius:12px;background:var(--cd);padding:11px 14px;cursor:pointer;box-shadow:0 1px 4px #0003}button:active{transform:scale(.96)}button:disabled{opacity:.45}
-.pr{background:var(--ac);color:#fff;font-weight:700}.w{display:block;width:100%;text-align:left;margin:8px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.q{font-size:19px;font-weight:700;margin:10px 0}.o.ok{background:var(--ok);color:#fff}.o.no{background:var(--bad);color:#fff}
-.ch{display:inline-block;background:var(--cd);border:1px solid var(--go);border-radius:20px;padding:3px 10px;margin:3px;font-size:14px}.go{color:var(--go)}.ok{color:var(--ok)}.bad{color:var(--bad)}
-.big{font-size:56px;text-align:center}.pop{animation:p .6s}@keyframes p{from{transform:scale(.2) rotate(-90deg);opacity:0}}
-.stg{position:relative;height:132px;overflow:hidden;border-radius:14px;background:linear-gradient(#1b2b3a,#2c5a52);margin:8px 0}.stg i{font-style:normal}.stg .hr{position:absolute;left:50%;bottom:0;width:80px;height:104px;margin-left:-40px}
-.stg.idle .hr{animation:fl 2.4s ease-in-out infinite alternate}@keyframes fl{to{transform:translateY(-6px)}}
-.stg.asc .hr{animation:up 1.2s ease-out forwards}@keyframes up{60%{transform:translateY(-32px) scale(1.14);filter:drop-shadow(0 0 14px #ffd966)}to{transform:translateY(-16px) scale(1.07);filter:drop-shadow(0 0 8px #ffd966)}}
-.stg.asc .ray{position:absolute;left:50%;width:100px;margin-left:-50px;top:0;bottom:0;background:linear-gradient(#ffd96600,#ffd966aa,#ffd96600);animation:ry 1.2s ease-out forwards}@keyframes ry{from{opacity:0;transform:scaleX(.2)}40%{opacity:1}to{opacity:.4;transform:scaleX(1)}}
-.stg.hi{background:linear-gradient(#3a2a52,#b07d12)}
-.stg.hurt .hr{animation:hu .8s forwards}@keyframes hu{0%,40%,80%{transform:translateX(-9px) rotate(-7deg)}20%,60%{transform:translateX(9px) rotate(7deg)}to{transform:translateY(5px) rotate(-5deg);filter:grayscale(.6) drop-shadow(0 0 10px #c1121f)}}
-.stg.hurt{background:linear-gradient(#2a1020,#4a0f1a)}.stg .dk{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px;border-radius:50%;background:radial-gradient(#4a0a6a00 35%,#6a0a8acc);animation:sp 1.2s linear infinite}@keyframes sp{to{transform:rotate(360deg) scale(1.1)}}
-.stg .p{position:absolute;bottom:14px;font-size:22px;opacity:0;animation:rs 1.3s ease-out forwards}@keyframes rs{0%{opacity:1}to{opacity:0;transform:translateY(-100px)}}
-.stg .bn{position:absolute;top:8px;width:100%;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
-.stg.sky{height:180px;background:linear-gradient(#5aa7e0,#dff2ff)}.stg.sky .hr{animation:sk 2.4s ease-out forwards}@keyframes sk{from{transform:translateY(90px)}to{transform:translateY(-26px) scale(1.15);filter:drop-shadow(0 0 16px #ffd966)}}
-.stg .cl{position:absolute;font-size:38px;bottom:-14px;animation:cd 2.4s ease-out forwards}@keyframes cd{to{transform:translateY(-130px);opacity:.3}}.bt button{padding:7px 9px;font-size:13px}.sel{outline:3px solid var(--go)}</style></head><body><div id="app"></div>
+:root{color-scheme:dark;--bg:#05070f;--tx:#eef1ff;--ac:#ffb43a;--pn:rgba(12,14,30,.86);--bad:#ff4b4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;gap:6px;justify-content:space-between;padding:8px 12px;font-weight:700;font-size:14px;pointer-events:none;flex-wrap:wrap}
+#hud span{background:var(--pn);padding:4px 10px;border-radius:12px}
+#ob{position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top,0px));background:var(--pn);padding:3px 12px;border-radius:10px;font-size:13px;pointer-events:none;white-space:nowrap}
+#ar{position:fixed;right:16px;top:calc(84px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;background:var(--pn);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ac);pointer-events:none}
+#boss{position:fixed;left:12px;right:12px;top:calc(76px + env(safe-area-inset-top,0px));height:12px;background:#0008;border:1px solid #a22;border-radius:6px;overflow:hidden;display:none;pointer-events:none}
+#boss i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#700,#f33);transition:width .5s}
+#fl{position:fixed;inset:0;background:#c00;opacity:0;pointer-events:none;transition:opacity .6s}
+#js{position:fixed;width:80px;height:80px;border:2px solid #fff6;border-radius:50%;display:none;pointer-events:none}
+#jk{position:absolute;left:20px;top:20px;width:40px;height:40px;border-radius:50%;background:#fff6}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;gap:6px;align-items:center}
+#q{background:var(--pn);padding:8px 16px;border-radius:14px;font-size:clamp(17px,4.4vw,24px);font-weight:700;text-align:center;border:1px solid #fff3}
+#tb{width:min(420px,90%);height:6px;background:#0008;border-radius:4px;overflow:hidden}#tb i{display:block;height:100%;background:var(--ac);width:100%}
+#opts,#abil{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:720px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:var(--tx);background:#2a2f60;padding:9px 14px;font-weight:700}
+#opts button{flex:1 1 130px;font-size:clamp(14px,3.6vw,18px);border:2px solid #6b5bd8}
+button:disabled{opacity:.3}
+#abil button{background:#1b1e44;font-size:13px;padding:5px 10px}
+#mu{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;padding:6px 10px;background:var(--pn)}
+#ov{position:fixed;inset:0;background:#02030ae6;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:9}
+#ovb{max-width:480px;background:var(--pn);border:2px solid var(--ac);border-radius:18px;padding:22px}
+#ovb h1{margin:0 0 8px;color:var(--ac);font-size:26px}#ovb p{line-height:1.6;margin:8px 0}
+#ovb button{background:var(--ac);color:#201400;font-size:18px;padding:10px 26px;margin-top:8px}
+#toast{position:fixed;top:36%;left:50%;transform:translateX(-50%);background:var(--pn);padding:8px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;border:1px solid #fff3}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="hl"></span><span id="hh"></span><span id="hc"></span></div>
+<div id="ob"></div><div id="ar">▲</div><div id="boss"><i id="bb"></i></div>
+<div id="fl"></div><div id="js"><div id="jk"></div></div><div id="toast"></div>
+<div id="panel"><div id="q"></div><div id="tb"><i id="ti"></i></div><div id="opts"></div>
+<div id="abil"><button id="a1">💡提示</button><button id="a2">⏱+6秒</button><button id="a3">🛡护盾</button></div></div>
+<button id="mu">🔊</button>
+<div id="ov"><div id="ovb"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../../sync-client.js"></script>
 <script>
 /* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
@@ -38,11 +55,11 @@ function ensureStudent(done) {
 }
 
 /* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
-let T0 = 0, TACC_ = 0;
-function tStart()  { TACC_ = 0; T0 = Date.now(); }
-function tPause()  { if (T0) { TACC_ += Date.now() - T0; T0 = 0; } }
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
 function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
-function tTake()   { tPause(); const s = Math.min(1800, Math.round(TACC_ / 1000)); TACC_ = 0; return s; }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
 document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
 
 /* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
@@ -84,131 +101,182 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
 /* ========== 以上整段不用改 ========== */
 </script>
 <script>
-const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[rn(0,a.length-1)],sh=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-const fm=n=>typeof n=='number'&&n<0?'−'+(-n):String(n),sb=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
-const A=n=>'a'+sb(n),seq=(a,d,n)=>Array.from({length:n},(_,i)=>fm(a+i*d)).join(', '),sm=(a,d,n)=>n*(2*a+(n-1)*d)/2;
-function mc(q,c,ds,exp){const o=[fm(c)];for(const d of ds){const s=fm(d);if(!o.includes(s)&&o.length<4)o.push(s)}let t=0;while(o.length<4&&t++<60){const s=fm(Number(c)+rn(-9,9));if(!o.includes(s))o.push(s)}return{q,o:sh(o),a:fm(c),exp}}
+const $=id=>document.getElementById(id),r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const S=n=>n<0?"−"+(-n):"+"+n,sup=n=>String(n).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+const lin=n=>n==0?"":n==1?"+x":n==-1?"−x":S(n)+"x",quad=(p,q)=>"x²"+lin(p)+(q?S(q):"");
+const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function pair(){let a,b;do{a=r(-7,7);b=r(-7,7)}while(!a||!b||a==b||a+b==0);return[a,b]}
+// ===== 题库(可替换为第二章真实题目)=====
 const G={
-e1(){const a=rn(1,20),d=pk([2,3,4,5,-2,-3,-4]),x=a+4*d;return mc(`观察数列:${seq(a,d,4)}, ?  问号应填入?`,x,[x+d,x+1,a+3*d],`相邻两项的差都是 ${fm(d)},所以下一项 = ${fm(a+3*d)} + (${fm(d)}) = ${fm(x)}。`)},
-e2(){const a=rn(1,20),d=pk([2,3,4,5,-2,-3,-4]);return mc(`求等差数列 ${seq(a,d,5)}, … 的公差 d。`,d,[-d,d+1,d-1,2*d],`公差 d = 后项 − 前项 = ${fm(a+d)} − (${fm(a)}) = ${fm(d)}。`)},
-e3(){const a=rn(1,9),d=pk([2,3,4,5]),g=pk([1,2,3]),r=pk([2,3]),s=rn(1,3),ar=seq(a,d,5);return mc('下列哪一个数列是等差数列?',ar,[Array.from({length:5},(_,i)=>g*r**i).join(', '),Array.from({length:5},(_,i)=>(s+i)**2).join(', '),`${a}, ${a+d}, ${a}, ${a+d}, ${a}`],`等差数列的「后项−前项」都相同:${ar} 每次都加 ${d}。其余数列的差不固定。`)},
-e4(){const a=rn(1,20),c=a+2*rn(1,15),x=(a+c)/2;return mc(`若 x 为 ${a}、${c} 的等差中项,求 x。`,x,[a+c,(c-a)/2,x+1],`x = (a+c)/2 = (${a}+${c})/2 = ${x}。`)},
-e5(){const cy=pk(['234','142857','56']),L=cy.length,n=rn(20,60),r=n%L,x=cy[r?r-1:L-1];return mc(`小数 0.${cy}${cy}${cy}…(「${cy}」循环出现),小数点后第 ${n} 位数字是?`,x,[...cy.split(''),..."0123456789"],`每 ${L} 位循环一次。${n}÷${L} 余 ${r},${r?`取循环中第 ${r} 位`:'整除则取循环最后一位'},答案 ${x}。`)},
-e6(){const a=pk([1,2,3,5]),r=pk([2,3,-2]),t=i=>a*r**i;return mc(`观察数列:${[0,1,2,3].map(i=>fm(t(i))).join(', ')}, ?  问号应填入?`,t(4),[t(3)+t(3)-t(2),t(4)+1,t(3)*(r+1)],`后项÷前项 = ${fm(r)}(等比),所以下一项 = ${fm(t(3))}×(${fm(r)}) = ${fm(t(4))}。`)},
-m1(){const a=rn(2,20),d=pk([2,3,4,5,6,-2,-3]),n=rn(8,20),x=a+(n-1)*d;return mc(`等差数列首项 ${A(1)}=${a},公差 d=${fm(d)},求 ${A(n)}。`,x,[a+n*d,a+(n-2)*d,(n-1)*d],`${A(n)} = ${A(1)}+(n−1)d = ${a}+(${n}−1)×(${fm(d)}) = ${fm(x)}。`)},
-m2(){const d=pk([2,3,4,5,-2,-3]),a=rn(1,30),k=rn(6,15),x=a+(k-1)*d;return mc(`等差数列 ${A(1)}=${a},${A(k)}=${fm(x)},求公差 d。`,d,[d+1,d-1,-d],`${fm(x)} = ${a}+(${k}−1)d ⇒ ${fm(x-a)} = ${k-1}d ⇒ d = ${fm(d)}。`)},
-m3(){const a=rn(1,20),d=pk([2,3,4,5]),n=rn(10,40),x=a+(n-1)*d;return mc(`等差数列首项 ${a},公差 ${d},则 ${x} 是第几项?`,n,[n+1,n-1,n+2],`${x} = ${a}+(n−1)×${d} ⇒ n−1 = ${(x-a)/d} ⇒ n = ${n}。`)},
-m4(){const a=rn(-20,20),d=pk([3,4,5,-2]),k=rn(15,40),x=a+(k-1)*d;return mc(`等差数列公差 d=${fm(d)},${A(k)}=${fm(x)},求首项 ${A(1)}。`,a,[x-k*d,x+(k-1)*d,x-(k-2)*d],`${fm(x)} = ${A(1)}+(${k}−1)×(${fm(d)}) ⇒ ${A(1)} = ${fm(x)} − (${fm((k-1)*d)}) = ${fm(a)}。`)},
-m6(){const a=pk([1,2,3,5]),r=pk([2,3]),n=rn(4,7),x=a*r**(n-1);return mc(`等比数列首项 ${A(1)}=${a},公比 r=${r},求 ${A(n)}。`,x,[a*r**n,a*r**(n-2),a*r*n],`${A(n)} = ${A(1)}×r^(n−1) = ${a}×${r}^${n-1} = ${x}。`)},
-m7(){const a=pk([1,2,3]),r=pk([2,3]),n=rn(5,8),x=a*r**(n-1);return mc(`等比数列首项 ${a},公比 ${r},则 ${x} 是第几项?`,n,[n+1,n-1,n+2],`${x} = ${a}×${r}^(n−1) ⇒ ${r}^(n−1) = ${x/a} = ${r}^${n-1} ⇒ n = ${n}。`)},
-m8(){const k=pk([2,3,5]),r=pk([2,3,4]),a=k,c=k*r*r,b=k*r;return mc(`a、b、c 成等比数列且 b>0,a=${a},c=${c},求 b。`,b,[(a+c)/2,b+1,b-1,c-a],`b² = ac = ${a}×${c} = ${a*c} ⇒ b = ${b}(b>0)。`)},
-m9(){const a=pk([2,3,5]),n=rn(5,8),x=a*2**(n-1);return mc(`魔豆发芽后第 1 天高 ${a} 公尺,之后每天都是前一天的 2 倍,第 ${n} 天高几公尺?`,x,[a*2**n,a*2**(n-2),a*2*n],`等比数列 a₁=${a}, r=2 ⇒ ${A(n)} = ${a}×2^${n-1} = ${x}。`)},
-h1(){const a=rn(1,15),d=pk([2,3,4,5]),n=rn(10,30),S=sm(a,d,n);return mc(`等差级数首项 ${a},公差 ${d},求前 ${n} 项的和 S${sb(n)}。`,S,[n*(2*a+(n-1)*d),S+n,S-a],`S = n[2a₁+(n−1)d]/2 = ${n}×[${2*a}+${(n-1)*d}]/2 = ${S}。`)},
-h2(){if(Math.random()<.5){const d=pk([3,4,5,6,7,9]),m=rn(8,14),S=d*m*(m+1)/2;return mc(`求 ${d} + ${2*d} + ${3*d} + … + ${m*d} 的和。`,S,[S+d,S-d,m*(d+m*d)],`共 ${m} 项,S = ${m}×(${d}+${m*d})/2 = ${S}。`)}const k=rn(20,60);return mc(`求 1 + 3 + 5 + … + ${2*k-1} 的和。`,k*k,[k*(k+1),(k+1)**2,k*k-k],`共 ${k} 项,S = ${k}×(1+${2*k-1})/2 = ${k*k}。`)},
-h3(){const a=rn(1,10),n=pk([9,11,13,15,17]),d=pk([2,3,4,5]),x=a+(n-1)*d,S=n*(a+x)/2;return mc(`已知 ${A(1)}=${a},${A(n)}=${x},求前 ${n} 项的和 S${sb(n)}。`,S,[2*S,S+n,S-n],`S = n(a₁+aₙ)/2 = ${n}×(${a}+${x})/2 = ${S}。`)},
-h4(){const f=rn(10,30),d=pk([2,3,4]),n=rn(8,16),l=f+(n-1)*d;return mc(`某剧场第 1 排有 ${f} 个座位,最后一排有 ${l} 个,每排都比前一排多 ${d} 个,共有几排?`,n,[n+1,n-1,n+2],`${l} = ${f}+(n−1)×${d} ⇒ n−1 = ${(l-f)/d} ⇒ n = ${n} 排。`)},
-h5(){const f=rn(10,30),d=pk([2,3,4]),n=rn(8,16),l=f+(n-1)*d,S=n*(f+l)/2;return mc(`某剧场共 ${n} 排,第 1 排 ${f} 个座位,最后一排 ${l} 个,每排递增 ${d} 个,总共有多少座位?`,S,[S+n,S-n,n*(f+l)],`S = n(首项+末项)/2 = ${n}×(${f}+${l})/2 = ${S}。`)},
-h6(){const a=rn(1,10),d=pk([2,3,4,5,6]),n=rn(8,14),S=sm(a,d,n);return mc(`等差级数首项 ${a},前 ${n} 项和 S${sb(n)}=${S},求公差 d。`,d,[d+1,d-1,d+2],`${S} = ${n}[2×${a}+(${n}−1)d]/2 ⇒ ${2*S/n} = ${2*a}+${n-1}d ⇒ d = ${d}。`)},
-h8(){const m=rn(6,10);return mc(`A0 纸面积 1 平方公尺,每对折一次面积变一半。面积约 1/${2**m} 平方公尺的纸,编号是?`,'A'+m,['A'+(m+1),'A'+(m-1),'A'+(m+2)],`面积 = 1/2^k 2^${m} = ${2**m},故编号为 A${m}。`)},
-h9(){const D=pk([100,200,500]),T=pk([2,3]);let n=1;while(3**(n-1)/D<=T)n++;return mc(`等比数列首项 1/${D},公比 3,从第几项起的数会大于 ${T}?`,n,[n+1,n-1,n+2],`${A('n')}=3^(n−1)/${D} > ${T} ⇒ 3^(n−1) > ${D*T}。3^${n-2}=${3**(n-2)} 不够,3^${n-1}=${3**(n-1)} 够大,故从第 ${n} 项起。`)},
-h10(){const m=rn(5,15),e=rn(1,4);return mc(`x、y 的等差中项为 ${m},且 x−y=${2*e},求 x、y 的乘积 xy。`,m*m-e*e,[m*m,m*m+e*e,2*m*e],`x+y = ${2*m},x−y = ${2*e} ⇒ x=${m+e}, y=${m-e},xy = ${m*m-e*e}。`)}};
-const REVIEW=[
-['📜 数列',['依序排成的一列数称为数列;每个数是一「项」:第 1 项 a₁(首项)、第 n 项 aₙ,最后一项称末项。','只知道前几项时,规律可能不止一种(如 1,2,4 可接 8 或 7)。','循环小数:先找循环长度,再用「n ÷ 长度」的余数定位。']],
-['⚔️ 等差数列',['后项−前项 都相同 → 等差数列,此差称公差 d:aₙ₊₁ = aₙ + d。','一般项:aₙ = a₁ + (n−1)d。','等差中项:a、b、c 成等差 ⇒ b = (a+c)/2。']],
-['💎 等差级数',['Sₙ = a₁+a₂+…+aₙ = n(a₁+aₙ)/2 = n[2a₁+(n−1)d]/2。','aₙ = Sₙ − Sₙ₋₁。','应用题:先找出首项、公差、项数,再套公式。']],
-['🌀 等比数列',['后项÷前项 都相同(r≠0) → 等比数列,r 称公比。','一般项:aₙ = a₁ × r^(n−1)。','等比中项:a、b、c 成等比 ⇒ b² = ac。']]];
-const TIERS=[['练气期','简单',1],['筑基期','中等',1.5],['金丹期','高级',2]];
+ mul(){const a=r(2,6),b=a+r(1,3);return[`x${sup(a)} × x${sup(b)} = ?`,"x"+sup(a+b),["x"+sup(a*b),"x"+sup(b-a),"x"+sup(a+b+1)]]},
+ eq(){const x=r(1,8),a=r(2,6),b=r(-9,9);return[`解方程 ${a}x${S(b)} = ${a*x+b}`,`x = ${x}`,[`x = ${x+1}`,`x = ${x-2}`,`x = ${-x}`]]},
+ val(){const k=r(2,6),a=r(2,5),b=r(-8,8);return[`若 x = ${k},求 ${a}x${S(b)} 的值`,""+(a*k+b),[""+(a*k-b),""+(a+k+b),""+(a*k+b+a)]]},
+ pw(){const a=r(2,4),b=a+1;return[`(x${sup(a)})${sup(b)} = ?`,"x"+sup(a*b),["x"+sup(a+b),"x"+sup(a*b+a),"x"+sup(a*b-1)]]},
+ exp(){const[a,b]=pair();return[`展开 (x${S(a)})(x${S(b)})`,quad(a+b,a*b),[quad(a+b,-a*b),quad(a*b,a+b),quad(a-b,a*b)]]},
+ sq(){const a=r(2,7);return[`展开 (x${S(a)})²`,quad(2*a,a*a),["x²"+S(a*a),quad(a,a*a),quad(2*a,-a*a)]]},
+ dif(){const a=r(2,9);return[`展开 (x${S(a)})(x${S(-a)})`,"x²"+S(-a*a),["x²"+S(a*a),quad(-2*a,a*a),quad(2*a,-a*a)]]},
+ f1(){const[a,b]=pair();return[`因式分解 ${quad(a+b,a*b)}`,`(x${S(a)})(x${S(b)})`,[`(x${S(-a)})(x${S(-b)})`,`(x${S(a)})(x${S(-b)})`,`(x${S(-a)})(x${S(b)})`]]},
+ f2(){const a=r(2,9);return[`因式分解 x²${S(-a*a)}`,`(x${S(a)})(x${S(-a)})`,[`(x${S(a)})²`,`(x${S(-a)})²`,`(x${S(a*a)})(x${S(-1)})`]]},
+ f3(){const k=r(2,5),m=r(2,6);return[`因式分解 ${k}x²${S(k*m)}x`,`${k}x(x${S(m)})`,[`${k}(x²${S(m)}x)`,`${k}x(x${S(k*m)})`,`${m}x(x${S(k)})`]]},
+ rt(){const[a,b]=pair();return[`解 ${quad(a+b,a*b)} = 0`,`x = ${-a} 或 ${-b}`,[`x = ${a} 或 ${b}`,`x = ${-a} 或 ${b}`,`x = ${a} 或 ${-b}`]]}};
 const LV=[
-{n:'灵木初开',t:0,g:['e1','e5','e3'],rv:0,it:['🗡️','青竹灵剑','法宝']},
-{n:'公差悟道',t:0,g:['e2','e3','e1'],rv:1,it:['🌪️','御风诀','技能']},
-{n:'中项聚灵',t:0,g:['e4','e6','e2'],rv:1,it:['💊','聚灵丹','丹药']},
-{n:'通项之术',t:1,g:['m1','m2'],rv:1,it:['🛡️','护体玉佩','法宝']},
-{n:'逆推演算',t:1,g:['m3','m4','m1'],rv:1,it:['📿','破阵符','符箓']},
-{n:'等比玄功',t:1,g:['m6','m7','m8','m9'],rv:3,it:['👝','乾坤袋','法宝']},
-{n:'级数炼丹',t:2,g:['h1','h2','h3'],rv:2,it:['🔮','九转金丹','丹药']},
-{n:'阵法布局',t:2,g:['h4','h5','h6'],rv:2,it:['⚡','天罡剑阵','技能']},
-{n:'渡劫飞升',t:2,g:['h10','h9','h8','h6','h4'],rv:3,it:['🐉','飞升令','神物']}];
-if(typeof module!='undefined')module.exports={G,LV,REVIEW,TIERS};
-const S=(b,i='')=>`<svg viewBox="0 0 64 64" width="100%" height="100%">${i?`<defs>${i}</defs>`:''}${b}</svg>`;
-const ART=[
-S('<path d="M52 6 L58 12 L26 46 L18 38Z" fill="#8be3a0" stroke="#2f7d5b" stroke-width="2"/><path d="M52 6 L26 46" stroke="#e8fff0" stroke-width="1.5"/><rect x="12" y="38" width="16" height="5" rx="2" transform="rotate(45 20 40)" fill="#c9971c"/><path d="M14 50 L7 57" stroke="#8a5a14" stroke-width="5" stroke-linecap="round"/><circle cx="46" cy="14" r="2" fill="#fff"/>'),
-S('<rect x="10" y="16" width="44" height="32" rx="3" fill="#f3e2b3" stroke="#b07d12" stroke-width="2"/><rect x="6" y="13" width="6" height="38" rx="3" fill="#a5523c"/><rect x="52" y="13" width="6" height="38" rx="3" fill="#a5523c"/><path d="M16 28 Q26 20 34 28 T50 28 M16 38 Q26 30 34 38 T50 38" stroke="#4aa3c9" stroke-width="3" fill="none" stroke-linecap="round"/>'),
-S('<circle cx="32" cy="34" r="17" fill="url(#g1)"/><path d="M14 14 l3 6 6 3 -6 3 -3 6 -3-6 -6-3 6-3z M50 10 l2 4 4 2 -4 2 -2 4 -2-4 -4-2 4-2z" fill="#fff6a8"/><ellipse cx="26" cy="27" rx="5" ry="3" fill="#fff" opacity=".6"/>','<radialGradient id="g1"><stop offset="0" stop-color="#a6f3e0"/><stop offset="1" stop-color="#1f9c8a"/></radialGradient>'),
-S('<path d="M32 50 v10" stroke="#c1121f" stroke-width="3"/><path d="M28 56 l4 6 4-6" fill="#c1121f"/><circle cx="32" cy="28" r="22" fill="#58c99a" stroke="#1f6b4a" stroke-width="3"/><circle cx="32" cy="28" r="8" fill="#10171a"/><path d="M18 18 Q24 10 34 10" stroke="#d6ffec" stroke-width="3" fill="none" stroke-linecap="round"/>'),
-S('<rect x="18" y="4" width="28" height="56" rx="3" fill="#f6d96b" stroke="#b07d12" stroke-width="2"/><path d="M24 14 h16 M32 14 v10 M24 24 h16 M26 34 q6 -6 12 0 q-6 8 -12 0 M32 44 v10 M25 49 h14" stroke="#c1121f" stroke-width="3" fill="none" stroke-linecap="round"/>'),
-S('<path d="M22 8 h20 l-4 8 h-12z" fill="#a5523c"/><path d="M24 16 C6 30 8 58 32 58 C56 58 58 30 40 16z" fill="#c98b4a" stroke="#7a4a1a" stroke-width="2.5"/><path d="M22 18 h20" stroke="#4a2a0a" stroke-width="4"/><path d="M32 30 l3 6 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1z" fill="#ffd966"/>'),
-S('<circle cx="32" cy="34" r="26" fill="#ffd96633" stroke="#e3b341" stroke-width="2" stroke-dasharray="3 3"/><circle cx="32" cy="34" r="15" fill="url(#g7)"/><path d="M32 4 q6 8 0 14 q-6 -6 0 -14z" fill="#ff8a3d"/><g fill="#fff6a8"><circle cx="32" cy="12" r="2"/><circle cx="52" cy="22" r="2"/><circle cx="56" cy="42" r="2"/><circle cx="42" cy="58" r="2"/><circle cx="22" cy="58" r="2"/><circle cx="8" cy="42" r="2"/><circle cx="12" cy="22" r="2"/></g>','<radialGradient id="g7"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#d4a017"/></radialGradient>'),
-S('<circle cx="32" cy="32" r="26" fill="none" stroke="#4aa3c9" stroke-width="2"/><circle cx="32" cy="32" r="6" fill="#e3b341"/><g fill="#cfe8f5" stroke="#2a4f9a" stroke-width="1.5"><path d="M32 4 l5 18 h-10z"/><path d="M58 40 l-18-6 5-9z" transform="rotate(30 32 32)"/><path d="M32 4 l5 18 h-10z" transform="rotate(120 32 32)"/><path d="M32 4 l5 18 h-10z" transform="rotate(240 32 32)"/></g>'),
-S('<rect x="10" y="6" width="44" height="52" rx="12" fill="#e3b341" stroke="#8a5a14" stroke-width="3"/><path d="M16 46 q6 -6 10 0 q6 -8 12 0 q6 -4 10 0" stroke="#fff6a8" stroke-width="3" fill="none"/><text x="32" y="34" font-size="26" font-weight="700" text-anchor="middle" fill="#8a2a14">令</text><circle cx="32" cy="12" r="3" fill="#8a5a14"/>')];
-const DESC=['青竹炼成的灵剑,斩开迷雾般的数列。','一页风之心法,公差是步伐,步步轻盈。','凝聚灵气的丹药,服下则中项自明。','温润玉佩,抵挡一切粗心。','朱砂符箓,可破逆推之阵。','纳须弥于芥子,装得下指数增长。','九转炼成,级数之和尽收丹中。','天罡阵起,万数归一。','持此令牌,即可飞升成仙。'];
-const RLM=[['凡人少年','初入山门'],['练气修士','通关 1 关'],['筑基修士','通关 3 关'],['金丹真人','通关 6 关'],['元婴老祖','通关 9 关']];
-const rki=()=>{const c=nC();return c<1?0:c<3?1:c<6?2:c<9?3:4};
-const bodyP=(c,t,e='#222')=>`<path d="M34 62 L22 92" stroke="${c}" stroke-width="9" stroke-linecap="round"/><path d="M66 62 L78 92" stroke="${c}" stroke-width="9" stroke-linecap="round"/><path d="M28 114 L34 58 Q50 48 66 58 L72 114Z" fill="${c}" stroke="${t}" stroke-width="2"/><rect x="34" y="84" width="32" height="6" fill="${t}"/><circle cx="50" cy="38" r="15" fill="#f6d6b0"/><circle cx="44" cy="40" r="2.4" fill="${e}"/><circle cx="56" cy="40" r="2.4" fill="${e}"/><path d="M45 47 Q50 51 55 47" stroke="#a5523c" fill="none" stroke-width="1.6"/>`;
-const CH=[{n:'青岚·荷衣',d:'灰蓝发髻,耳畔荷花,温柔灵动',h:'#8f9bb3',e:'#4a5a8a',r:'#cfd6e6',t:'#8a96b8',s:'bun',a:'flower'},
-{n:'墨渊·金簪',d:'墨发高束,金簪蓝穗,清冷剑修',h:'#2a1d1d',e:'#6a4a2a',r:'#f4f1e6',t:'#d4a017',s:'pony',a:'pin'},
-{n:'纱莲·凤钗',d:'轻纱遮面,凤钗映额,端庄仙子',h:'#2a1a24',e:'#7a5a3a',r:'#f0eef5',t:'#e3b341',s:'long',a:'veil'},
-{n:'绛绦·墨衣',d:'红绦束发,一袭墨衣,少年书剑',h:'#262033',e:'#4a3a6a',r:'#2a2433',t:'#c1121f',s:'pony',a:'ribbon'},
-{n:'霜蝶·银发',d:'银发红瞳,蝶落发梢,孤傲冷峻',h:'#d9d6e2',e:'#c2185b',r:'#2a2430',t:'#6a4a7a',s:'long',a:'bfly'},
-{n:'白羽·焰瞳',d:'白发橙瞳,玄鸟相伴,朱红道袍',h:'#f2f0f4',e:'#e8873a',r:'#e06b5a',t:'#f6c9b8',s:'long',a:'bird'},
-{n:'樱灵·红瞳',d:'粉发双髻,红瞳灵秀,古风少女',h:'#e8c9c4',e:'#d63a3a',r:'#e06b5a',t:'#ffffff',s:'bun',a:'orn'}];
-const ACC={flower:'<circle cx="65" cy="27" r="5" fill="#f2a6b4"/><circle cx="65" cy="27" r="2" fill="#fff3a0"/>',pin:'<path d="M38 17 L60 10" stroke="#e3b341" stroke-width="2.6"/><path d="M36 42 v14" stroke="#4aa3c9" stroke-width="2"/><circle cx="36" cy="57" r="2.5" fill="#4aa3c9"/>',veil:'<path d="M36 43 Q50 64 64 43 L64 51 Q50 67 36 51Z" fill="#fff" opacity=".75"/><path d="M47 27 l3-5 3 5z" fill="#fff"/><path d="M62 16 l12-9 -2 13z" fill="#e3b341"/>',ribbon:'<path d="M60 20 L68 40 L64 62" stroke="#c1121f" stroke-width="4" fill="none"/>',bfly:'<path d="M24 20 l10-5 -2 10z M24 20 l5 10 -10-3z" fill="#7a1a4a"/>',bird:'<path d="M14 32 q9-12 18 0 q-9-3 -18 0z" fill="#fff" stroke="#c9c9d0"/>',orn:'<path d="M56 16 l10-5 -2 9z" fill="#222"/><circle cx="62" cy="23" r="3.5" fill="#fff"/>'};
-const hero=(rk,cl={},ci)=>{const k=CH[ci==null?(P.ch||0):ci],lg=k.s=='long',bn=k.s=='bun';
-return `<svg viewBox="0 0 100 120" width="100%" height="100%">${rk?`<circle cx="50" cy="62" r="${34+rk*4}" fill="#ffd966" opacity=".25"/>`:''}${rk>3?'<ellipse cx="50" cy="12" rx="14" ry="4" fill="none" stroke="#ffd966" stroke-width="2.5"/>':''}${cl[0]>0?'<path d="M72 34 L90 8" stroke="#8be3a0" stroke-width="4" stroke-linecap="round"/><path d="M70 38 L77 31" stroke="#c9971c" stroke-width="5"/>':''}${lg?`<path d="M33 30 Q20 70 30 108 L42 70Z M67 30 Q80 70 70 108 L58 70Z" fill="${k.h}"/>`:''}${k.s=='pony'?`<path d="M60 22 Q94 30 84 84 Q74 50 60 32Z" fill="${k.h}"/>`:''}${bodyP(k.r,k.t,k.e)}<path d="M35 36 Q36 21 50 21 Q64 21 65 36 Q58 27 50 29 Q42 27 35 36Z" fill="${k.h}"/><circle cx="${bn?64:50}" cy="${bn?24:17}" r="6.5" fill="${k.h}"/>${ACC[k.a]}${cl[3]>0?'<circle cx="50" cy="100" r="6" fill="#58c99a" stroke="#1f6b4a" stroke-width="2"/>':''}${cl[5]>0?'<path d="M64 88 C56 96 58 108 68 108 C78 108 80 96 72 88z" fill="#c98b4a" stroke="#7a4a1a"/>':''}${rk>2?'<circle cx="16" cy="66" r="7" fill="#ffd966"/><circle cx="16" cy="66" r="11" fill="none" stroke="#fff2b0" opacity=".6"/>':''}${rk>3?'<circle cx="86" cy="70" r="7" fill="#f6d6b0"/><path d="M82 66 l-3 -4 M90 66 l3 -4" stroke="#1d1d24" stroke-width="2"/>':''}</svg>`};
-const stage=(a,q)=>{const s=a==null?'idle':a==q.a?'asc'+(L.cb>=5?' hi':''):'hurt';return `<div class="stg ${s}">${s=='idle'?'':s.startsWith('asc')?'<div class="ray"></div><i class="p" style="left:28%">✨</i><i class="p" style="left:44%;animation-delay:.15s">🌟</i><i class="p" style="left:62%;animation-delay:.3s">✨</i><i class="p" style="left:74%;animation-delay:.1s">💫</i>':'<i class="dk"></i><i class="p" style="left:30%">💢</i><i class="p" style="left:66%;animation-delay:.2s">⚡</i>'}<div class="hr">${hero(rki(),P.cl)}</div><div class="bn">${s=='idle'?'':s=='hurt'?'💢 修炼反噬!灵气紊乱':'✨ 灵气飞升!'+(L.cb>1?' '+L.cb+'连击':'')}</div></div>`};
-const mentor=()=>`<svg viewBox="0 0 100 120" width="100%" height="100%">${bodyP('#3a9d8f','#1f6b5f')}<path d="M34 34 Q36 20 50 20 Q64 20 66 34 Q60 26 50 28 Q40 26 34 34Z" fill="#f2f2f2"/><circle cx="50" cy="17" r="6" fill="#f2f2f2"/><path d="M38 46 Q50 76 62 46 Q50 56 38 46Z" fill="#f2f2f2"/><path d="M84 30 V116" stroke="#8a5a14" stroke-width="4"/><circle cx="84" cy="28" r="6" fill="none" stroke="#8a5a14" stroke-width="3"/></svg>`;
-
-
-let P={seen:0,cl:{},sc:0,ok:0,all:0,wr:[]};
-try{Object.assign(P,JSON.parse(localStorage.getItem('sdd')||'{}'))}catch(e){}
-const sv=()=>{try{localStorage.setItem('sdd',JSON.stringify(P))}catch(e){}push()};
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let scr=P.seen?'home':'review',L=null,rs=0;const $=document.getElementById('app');
-const its=()=>LV.filter((l,i)=>P.cl[i]>0).map(l=>l.it),un=i=>i==0||P.cl[i-1]>0,nC=()=>Object.values(P.cl).filter(x=>x>0).length;
-const rank=()=>{const c=nC();return['凡人','练气修士','筑基修士','金丹真人','元婴老祖'][c<1?0:c<3?1:c<6?2:c<9?3:4]};
-const rvH=i=>`<div class="cd"><h3>${REVIEW[i][0]}</h3>${REVIEW[i][1].map(t=>`<div>• ${t}</div>`).join('')}</div>`;
-function go(s){scr=s;draw()}
-function startL(i){const g=LV[i].g,qs=[],seen={};for(let k=0;k<40&&qs.length<5;k++){const q=G[g[qs.length%g.length]]();if(!seen[q.q]){seen[q.q]=1;qs.push(q)}}
-L={i,qs,k:0,ok:0,cb:0,pts:0,ans:null,fin:0};tStart();go('lv')}
-function pick(i){if(!L||L.ans!=null)return;const q=L.qs[L.k],o=q.o[i],m=TIERS[LV[L.i].t][2];L.ans=o;P.all++;
-if(o==q.a){L.ok++;L.cb++;P.ok++;const p=Math.round((10+Math.min(L.cb,5)*2)*m);L.pts+=p;P.sc+=p}
-else{L.cb=0;if(!P.wr.some(w=>w.q==q.q))P.wr.push({lv:LV[L.i].n,q:q.q,m:o,a:q.a,exp:q.exp});P.wr=P.wr.slice(-40)}sv();draw()}
-function nx(){L.k++;L.ans=null;if(L.k>=5){const st=L.ok>=3?L.ok-2:0;L.st=st;L.new=0;if(st>0&&!P.cl[L.i]){L.new=1}P.cl[L.i]=Math.max(P.cl[L.i]||0,st);sv();try{finishRound({stageId:'L'+(L.i+1),stageName:'第'+(L.i+1)+'关 '+LV[L.i].n,score:Math.round(L.ok/5*100),right:L.ok,total:5,stars:st,types:[{key:'q',label:LV[L.i].n,right:L.ok,total:5}]})}catch(e){}L.fin=1}draw()}
-function draw(){let h='';
-if(scr=='review'){h=`<h1>📖 数道登仙</h1><div class="cd row"><div style="width:70px;height:90px">${mentor()}</div><div style="flex:1">「徒儿,你偶得数道秘境。踏入山门前,先温习这些心法。」<div class="mu">——师尊</div></div></div>${REVIEW.map((_,i)=>rvH(i)).join('')}<button class="pr w" onclick="P.seen=1;sv();go(P.ch==null?'cs':'home')">我已温习,选择角色 ▶</button>`}
-else if(scr=='home'){h=`<h1>📖 数道登仙</h1><div class="cd row"><div style="width:70px;height:86px">${hero(rki(),P.cl)}</div><div style="flex:1"><b class="go">${rank()}</b><div class="mu">已渡 ${nC()}/9 关 · 灵石 ${P.sc}</div></div><div class="bt" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:160px"><button onclick="go('cs')">🎭 选角</button><button onclick="go('review')">📖 温习</button> <button onclick="go('dex')">🧙 图鉴</button> <button onclick="go('end')">📜 结算</button></div></div>
-<div class="cd mu">${CS}${DB?` · 道号 <input value="${esc(nick)}" maxlength="12" style="width:7em" onchange="nick=this.value;sv()">`:' (登录并通过邀请打开后可云端同步)'}${ADM?` <button onclick="adm()">🛠 后台</button>`:''}</div><div class="cd"><b>🎒 行囊</b><div>${its().length?its().map(x=>`<span class="ch" title="${x[2]}">${x[0]} ${x[1]}</span>`).join(''):'<span class="mu">尚无物品,通关即得</span>'}</div></div>
-${TIERS.map((t,ti)=>`<h3>${t[0]} · ${t[1]} <span class="mu">灵石×${t[2]}</span></h3>${LV.map((l,i)=>l.t!=ti?'':`<button class="w ${un(i)&&!P.cl[i]?'pr':''}" ${un(i)?'':'disabled'} onclick="startL(${i})"><div class="row"><span>${un(i)?'':'🔒'} 第${i+1}关 ${l.n} ${'⭐'.repeat(P.cl[i]||0)}</span><span>${l.it[0]}</span></div><div class="mu" style="${un(i)&&!P.cl[i]?'color:#fffc':''}">通关奖励:${l.it[1]}(${l.it[2]})</div></button>`).join('')}`).join('')}`}
-else if(scr=='lv'&&!L.fin){const l=LV[L.i],q=L.qs[L.k],a=L.ans;
-if(L.k==0&&a==null&&!L.go){h=`<div class="row" style="justify-content:flex-start"><div style="width:64px;height:64px">${ART[L.i]}</div><h1>第${L.i+1}关 ${l.n}</h1></div><div class="mu">通关奖励:${l.it[1]}(${l.it[2]})</div><div class="mu">${TIERS[l.t][0]}·${TIERS[l.t][1]} — 共5题,答对3题即可渡关</div>${rvH(l.rv)}<button class="pr w" onclick="L.go=1;draw()">开始渡关 ⚔️</button><button class="w" onclick="go('home')">返回</button>`}
-else{h=`<div class="row"><span style="display:flex;align-items:center;gap:6px"><span style="width:34px;height:40px;display:inline-block">${hero(rki(),P.cl)}</span>${l.n} · ${L.k+1}/5</span><span>${L.cb>1?'🔥'+L.cb+'连击 ':''}灵石 ${L.pts}</span></div>${stage(a,q)}<div class="cd"><div class="q">${q.q}</div>${q.o.map((o,i)=>`<button class="w o ${a!=null?(o==q.a?'ok':o==a?'no':''):''}" ${a!=null?'disabled':''} onclick="pick(${i})">${'ABCD'[i]}. ${o}</button>`).join('')}</div>
-${a!=null?`<div class="cd"><b class="${a==q.a?'ok':'bad'}">${a==q.a?'✔ 正确!灵气大涨':'✘ 差一点,道心不乱'}</b><div>${q.exp}</div></div><button class="pr w" onclick="nx()">${L.k==4?'查看结果':'下一题'} ▶</button>`:''}`}}
-else if(scr=='lv'){const l=LV[L.i];h=`<div class="stg ${L.st?'sky':'hurt'}">${L.st?'<i class="cl" style="left:8%">☁️</i><i class="cl" style="left:70%;animation-delay:.5s">☁️</i>':'<i class="dk"></i>'}<div class="hr">${hero(rki(),P.cl)}</div><div class="bn">${L.st?'🌈 飞升渡关!':'💀 走火入魔,修炼反噬'}</div></div>${L.st?`<div class="${L.new?'pop':''}" style="width:90px;height:90px;margin:0 auto">${ART[L.i]}</div>`:''}<h1 style="text-align:center">${L.st?'渡关成功!':'渡关失败'}</h1><div class="cd" style="text-align:center">答对 ${L.ok}/5 · ${'⭐'.repeat(L.st)||'—'} · 获得灵石 ${L.pts}${L.new?`<div class="go"><b>🎁 获得${l.it[2]}:${l.it[1]}!</b></div>`:''}${L.st&&!L.new?'<div class="mu">(奖励已在行囊中)</div>':''}${L.st?'':'<div class="mu">再接再厉,答对 3 题即可渡关</div>'}</div>
-<div class="row"><button style="flex:1" onclick="go('home')">返回山门</button><button class="pr" style="flex:1" onclick="startL(${L.i})">再战本关</button></div>${L.st&&L.i<8?`<button class="w pr" onclick="startL(${L.i+1})">下一关 ▶</button>`:''}`}
-else if(scr=='cs'){h=`<h1>🎭 选择你的修士</h1><div class="mu">点选形象,境界提升后外形会进化</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${CH.map((k,i)=>`<button class="${(P.ch||0)==i?'sel':''}" style="text-align:center" onclick="P.ch=${i};sv();go('home')"><div style="height:110px">${hero(0,{},i)}</div><b>${k.n}</b><div class="mu" style="font-size:12px">${k.d}</div></button>`).join('')}</div><button class="w" onclick="go('home')">返回</button>`}
-else if(scr=='dex'){const k=rki();h=`<h1>🧙 人物与物品图鉴</h1><h3>境界形态</h3><div class="row" style="align-items:flex-end">${RLM.map((x,i)=>`<div style="text-align:center;flex:1;${i>k?'filter:grayscale(1);opacity:.35':''}"><div style="height:84px">${hero(i,i<=k?P.cl:{})}</div><div style="font-size:12px"><b>${x[0]}</b></div><div class="mu" style="font-size:11px">${x[1]}</div></div>`).join('')}</div>
-<h3>法宝 / 技能 / 丹药</h3>${LV.map((l,i)=>`<div class="cd row" style="justify-content:flex-start;${P.cl[i]>0?'':'filter:grayscale(1);opacity:.45'}"><div style="width:64px;height:64px;flex:none">${ART[i]}</div><div><b>${P.cl[i]>0?l.it[1]:'???'}</b> <span class="mu">${l.it[2]}</span><div class="mu">${P.cl[i]>0?DESC[i]:`通关第${i+1}关「${l.n}」解锁`}</div></div></div>`).join('')}<button class="pr w" onclick="go('home')">返回山门</button>`}
-else if(scr=='adm'){const n=PL.length,av=n?(PL.reduce((s,p)=>s+(p.n||0),0)/n).toFixed(1):0,ta=PL.reduce((s,p)=>s+(p.all||0),0),to=PL.reduce((s,p)=>s+(p.ok||0),0);
-h=`<h1>🛠 后台 · 玩家进度</h1><div class="cd row" style="text-align:center"><div><b class="go">${n}</b><div class="mu">玩家数</div></div><div><b class="go">${av}/9</b><div class="mu">平均通关</div></div><div><b class="go">${ta?Math.round(to/ta*100):0}%</b><div class="mu">总正确率</div></div></div>
-${PL.length?PL.map(p=>`<details class="cd"><summary><b>${esc(p.nick||'玩家'+String(p.id).slice(0,4))}</b> · <span class="go">${esc(p.rk||'凡人')}</span> · ${p.n||0}/9关 · 灵石 ${p.sc||0}<div class="mu">正确率 ${p.all?Math.round(p.ok/p.all*100):0}%(${p.ok||0}/${p.all||0}) · 最近 ${p.upd?new Date(p.upd).toLocaleString('zh-CN'):'-'}</div></summary>
-<div class="bar" style="height:8px;background:#8883;border-radius:6px;margin:6px 0"><i style="display:block;height:100%;width:${(p.n||0)/9*100}%;background:var(--ac);border-radius:6px"></i></div>
-${LV.map((l,i)=>`<div class="mu">${i+1}. ${l.n} ${'⭐'.repeat((p.cl||{})[i]||0)||'—'}</div>`).join('')}
-<div style="margin-top:6px"><b>近期错题(${(p.wr||[]).length})</b></div>${(p.wr||[]).map(w=>`<div class="mu">• ${esc(w.q)} → 答${esc(w.m)}(正确 ${esc(w.a)})</div>`).join('')||'<div class="mu">无</div>'}</details>`).join(''):`<div class="cd mu">${esc(PLm||'读取中…(暂无玩家数据)')}</div>`}
-<button class="pr w" onclick="go('home')">返回</button>`}
-else{const acc=P.all?Math.round(P.ok/P.all*100):0,g=acc>=90?'S':acc>=75?'A':acc>=60?'B':'C';
-h=`<h1>📜 修炼结算</h1><div class="cd" style="text-align:center"><div class="big go">${g}</div><b>${rank()}</b><div>正确率 ${acc}%(${P.ok}/${P.all}) · 灵石 ${P.sc} · 通关 ${nC()}/9</div>${nC()==9?'<div class="go"><b>🐉 九关皆破,飞升成仙!</b></div>':''}</div>
-<div class="cd"><b>🎒 获得物品</b><div>${its().map(x=>`<span class="ch">${x[0]} ${x[1]}</span>`).join('')||'<span class="mu">暂无</span>'}</div></div>
-<h3>📝 错题题解(${P.wr.length})</h3>${P.wr.map(w=>`<div class="cd"><div class="mu">${w.lv}</div><div><b>${w.q}</b></div><div><span class="bad">你的答案:${w.m}</span> · <span class="ok">正确答案:${w.a}</span></div><div>💡 ${w.exp}</div></div>`).join('')||'<div class="cd ok">暂无错题,道心通明!</div>'}
-<button class="pr w" onclick="go('home')">返回山门</button><button class="w" onclick="if(rs){P={seen:1,cl:{},sc:0,ok:0,all:0,wr:[]};sv();rs=0;go('home')}else{rs=1;draw()}">${rs?'再点一次确认:清空存档':'重置存档'}</button>`}
-$.innerHTML=h;window.scrollTo(0,0)}
-let DB=null,UID=null,ADM=0,CS='💾 本机存档',PL=[],PLm='',ex=0,nick='',tmr;
-const stat=()=>({nick,seen:P.seen,cl:P.cl,sc:P.sc,ok:P.ok,all:P.all,wr:P.wr.slice(-20),n:nC(),rk:rank(),ch:P.ch||0,upd:Date.now()});
-function push(){if(!DB||!UID)return;clearTimeout(tmr);tmr=setTimeout(async()=>{try{await DB.doc('players/'+UID).set(stat());CS='☁️ 已同步到账号'}catch(e){CS='⚠️ 云同步失败(本机已存)'}if(scr=='home')draw()},800)}
-function adm(){go('adm');if(ex)return;ex=1;const t=setTimeout(()=>{if(!PL.length){PLm='暂无数据或读取超时';if(scr=='adm')draw()}},10000);
-DB.collection('players').onSnapshot(s=>{clearTimeout(t);PL=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.upd||0)-(a.upd||0));if(scr=='adm')draw()},e=>{PLm='无权限读取:请用管理员(编辑者)账号打开';if(scr=='adm')draw()})}
-(async()=>{try{const c=window.claude;if(!c)return;const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d||!u)return;UID=await u.id();if(!UID)return;DB=d;nick=(await u.me()).name||'';
-const s=await DB.doc('players/'+UID).get();if(s.exists){const x=s.data();nick=x.nick||nick;if((x.sc||0)>=P.sc){P.cl=JSON.parse(JSON.stringify(x.cl||{}));P.sc=x.sc||0;P.ok=x.ok||0;P.all=x.all||0;P.wr=JSON.parse(JSON.stringify(x.wr||[]));P.seen=x.seen||P.seen;P.ch=x.ch||0}}
-CS='☁️ 已同步到账号';ADM=await u.canEdit();sv();draw()}catch(e){}})();
-ensureStudent(()=>draw());
-window.onerror=(m)=>{const d=document.createElement('div');d.style.cssText='background:#c1121f;color:#fff;padding:8px;font-size:12px';d.textContent='出错:'+m;document.body.prepend(d)};
+ {n:"数学新手村",cnt:4,t:0,pool:["mul","eq","val"],sky:["#1a1840","#d4784a","#e8dcc0","#120c20",120],fog:0x6a3a40,fd:.012,am:[0x9a88b0,.9],cam:[8,4.6],d:"暮色中的村庄一片死寂。尽头的大门被紫色封印锁住 —— 走近大门,解开谜题。",rw:"💡 解锁「提示卡」:排除一个错误答案"},
+ {n:"数字迷宫",cnt:5,t:0,pool:["mul","eq","pw","exp","val"],sky:["#06101a","#2a5a50","#bfe8d8","#050a0c",200],fog:0x16302c,fd:.016,am:[0x6a9a90,.7],cam:[9,13],d:"石墙高耸,岔路无数。沿弯曲的通道前进,封印之门会拦住去路,出口在远处的角落。",rw:"⏱ 解锁「时间沙漏」:限时关 +6 秒"},
+ {n:"数字陷阱",cnt:6,t:15,pool:["exp","pw","sq","dif","eq"],sky:["#0a0508","#40101a","#a08080","#050203",60],fog:0x1a070b,fd:.032,am:[0x806070,.5],cam:[7,3.8],d:"黑暗长廊里,有的门是幻象,有的地砖会刺穿你,暗处有东西在盯着你……每题限时 15 秒!",rw:"🛡 解锁「护盾」:抵挡一次伤害"},
+ {n:"逻辑挑战塔",cnt:6,t:18,pool:["f1","f2","f3","rt"],sky:["#050818","#2a2068","#c8b8ff","#07040f",300],fog:0x14103a,fd:.018,am:[0x7a70c0,.8],cam:[7,4.8],d:"符文环绕的塔楼,一共六层。每层都有封印之门和通往上一层的传送阵。",rw:"🧭 通关全部楼层!"},
+ {n:"终极数学之王",cnt:8,t:16,pool:["exp","sq","dif","f1","f2","f3","rt","mul"],sky:["#150008","#a01020","#ff3a2a","#0a0003",80],fog:0x3a0810,fd:.014,am:[0xa05060,.6],cam:[12,6.5],d:"血月之下,数学之王苏醒了。答对谜题削弱它,答错或超时,它就会扑向你!",rw:"👑 终极宝藏!"}];
+// ===== Three 基础 =====
+const cv=$("c"),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,1,.1,400),world=new THREE.Group(),amb=new THREE.AmbientLight(0xffffff,.7),pl=new THREE.PointLight(0xffd9a0,1.4,24);
+sc.add(world,amb,pl);const sky=new THREE.Mesh(new THREE.SphereGeometry(200,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false}));sc.add(sky);
+function rs(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener("resize",rs);rs();
+const T={};function tex(b){if(T[b])return T[b];const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.fillStyle=b;x.fillRect(0,0,128,128);for(let i=0;i<70;i++){x.fillStyle=`rgba(${Math.random()<.5?"0,0,0":"255,255,255"},${Math.random()*.12})`;x.fillRect(Math.random()*128,Math.random()*128,10+Math.random()*30,8+Math.random()*20)}x.strokeStyle="rgba(0,0,0,.35)";x.strokeRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return T[b]=t}
+const mm=(g,c,e,p)=>{const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,emissive:e||0,roughness:.9}));if(p)o.position.set(...p);return o},A=o=>(world.add(o),o);
+let walls=[];
+function box(x,y,z,w,h,d,col,solid,mat){const t=mat||(()=>{const q=tex(col).clone();q.needsUpdate=true;q.repeat.set(Math.max(w,d)/5,Math.max(h,.5)/5);return new THREE.MeshStandardMaterial({map:q,roughness:.95})})();const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),t);m.position.set(x,y+h/2,z);world.add(m);if(solid)walls.push({x,z,hw:w/2,hd:d/2,y});return m}
+function skyTex(a,b,mc,mt,st){const c=document.createElement("canvas");c.width=1024;c.height=512;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,1024,256);x.fillStyle=mt;x.fillRect(0,256,1024,256);
+ for(let i=0;i<st;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;x.fillRect(Math.random()*1024,Math.random()*170,1.6,1.6)}
+ x.fillStyle=mc;x.beginPath();x.arc(700,110,mc=="#ff3a2a"?62:34,0,7);x.fill();x.fillStyle=mt;x.beginPath();x.moveTo(0,260);const P=Math.PI*2;for(let i=0;i<=1024;i+=8){const k=i/1024*P;x.lineTo(i,228+Math.sin(k*3)*20+Math.sin(k*7+1)*13+Math.sin(k*13+2)*7)}x.lineTo(1024,260);x.fill();return new THREE.CanvasTexture(c)}
+function wallTex(h){const c=document.createElement("canvas");c.width=1024;c.height=256;const x=c.getContext("2d");x.fillStyle=`hsl(${h},35%,11%)`;x.fillRect(0,0,1024,256);x.strokeStyle=x.fillStyle=`hsl(${h},90%,65%)`;x.lineWidth=3;x.font="34px serif";x.textAlign="center";const sy="∑π∫√x²∞≠Δ".match(/x²|./g);for(let i=0;i<8;i++){const cx=i*128+64;x.beginPath();x.moveTo(cx-40,256);x.lineTo(cx-40,90);x.arc(cx,90,40,Math.PI,0);x.lineTo(cx+40,256);x.stroke();x.fillText(sy[i],cx,100)}return new THREE.CanvasTexture(c)}
+// ===== 角色 =====
+function mkHero(){const g=new THREE.Group(),a=(geo,c,x,y,z,e)=>{const o=mm(geo,c,e,[x,y,z]);g.add(o);return o};
+ a(new THREE.BoxGeometry(.7,.9,.4),0x2d6cdf,0,1.45,0);a(new THREE.SphereGeometry(.34,16,12),0xffd2a8,0,2.15,0);a(new THREE.ConeGeometry(.42,.75,12),0x5a2d9c,0,2.75,0);a(new THREE.CylinderGeometry(.58,.58,.06,16),0x5a2d9c,0,2.38,0);a(new THREE.BoxGeometry(.8,1.1,.08),0xb81c3c,0,1.35,-.26);
+ [-1,1].forEach(s=>a(new THREE.SphereGeometry(.05,6,6),0x111111,s*.12,2.18,.3));
+ const limb=(x,y,c)=>{const p=new THREE.Group();p.position.set(x,y,0);p.add(mm(new THREE.BoxGeometry(.22,.8,.22),c,0,[0,-.4,0]));g.add(p);return p};
+ g.arms=[limb(-.5,1.85,0x2d6cdf),limb(.5,1.85,0x2d6cdf)];g.legs=[limb(-.2,1,0x2a2a55),limb(.2,1,0x2a2a55)];
+ g.arms[1].add(mm(new THREE.CylinderGeometry(.04,.04,1.6,6),0x6a4a2a,0,[0,-.6,.3]),mm(new THREE.SphereGeometry(.14,10,8),0x66ddff,0x33aaff,[0,.25,.3]));return g}
+const hero=mkHero();sc.add(hero);const P=hero.position;
+function mkBoss(){const g=new THREE.Group(),a=(geo,c,x,y,z,e)=>{const o=mm(geo,c,e,[x,y,z]);g.add(o);return o};
+ a(new THREE.SphereGeometry(5,20,16),0x1a0a12,0,6,0).scale.set(1,1.2,.9);a(new THREE.SphereGeometry(2.7,20,16),0x2a0d18,0,12.6,.6);
+ g.eyes=[];[-1,1].forEach(s=>{a(new THREE.ConeGeometry(.7,5,8),0xd8cfc0,s*2.2,15.4,0).rotation.z=-s*.5;g.eyes.push(a(new THREE.SphereGeometry(.5,10,8),0xff2020,s*1.1,13,3,0xff0000));
+  const arm=a(new THREE.CylinderGeometry(.9,.6,8,8),0x2a0d18,s*6.5,6,1.8);arm.rotation.z=s*.55;for(let k=-1;k<=1;k++){const c=a(new THREE.ConeGeometry(.3,2.2,6),0xd8cfc0,s*9+k*.6,2.2,3);c.rotation.x=Math.PI}});
+ g.eyes.push(a(new THREE.SphereGeometry(.45,10,8),0xff2020,0,14.3,3,0xff0000));
+ for(let i=-3;i<=3;i++){const t=a(new THREE.ConeGeometry(.22,.9,5),0xffffff,i*.55,11.3,3);t.rotation.x=Math.PI}
+ for(let i=0;i<7;i++)a(new THREE.ConeGeometry(.6,2.5,6),0x3a1020,0,3+i*1.3,-4+Math.abs(i-3)*.3);
+ const o=new THREE.Mesh(new THREE.TorusGeometry(8,.15,6,40),new THREE.MeshBasicMaterial({color:0xff2020}));o.rotation.x=Math.PI/2;o.position.y=.5;g.add(o);g.add(new THREE.PointLight(0xff2010,2,40));return g}
+// ===== 状态 =====
+let lv=0,gi=0,gates=[],qs=[],lives=3,coins=0,tl=0,asking=false,frozen=true,shield=false,ch={},traps=[],gems=[],decor=[],shade=null,boss=null,chest=null,bossDie=0,lunge=0,yaw=0,walk=0,shake=0,beacons=[],hurtCd=0;
+function gate(x,y,z,w,horiz,goal,rr){const g=new THREE.Group();g.position.set(x,y,z);if(!horiz)g.rotation.y=Math.PI/2;
+ const pn=mm(new THREE.BoxGeometry(w-1.4,6,.5),0x4a3320,0,[0,3,0]);g.add(pn);[-1,1].forEach(s=>g.add(mm(new THREE.BoxGeometry(1,8,1),0x2a2a30,0,[s*(w/2-.5),4,0])));g.add(mm(new THREE.BoxGeometry(w,1,1),0x2a2a30,0,[0,7.5,0]));
+ const lk=mm(new THREE.TorusGeometry(.7,.2,8,16),0xb040ff,0xb040ff,[0,3,.35]);g.add(lk);
+ const vl=new THREE.Mesh(new THREE.PlaneGeometry(w-1,6.5),new THREE.MeshBasicMaterial({color:0x7a30d0,transparent:true,opacity:.28,side:2}));vl.position.set(0,3.3,.1);g.add(vl);world.add(g);
+ const col={x,z,hw:horiz?w/2:.7,hd:horiz?.7:w/2,y};walls.push(col);gates.push({x,z,y,pn,lk,vl,open:0,goal,r:rr||7,col});}
+function beacon(x,y,z,c){const b=mm(new THREE.CylinderGeometry(.9,.9,14,16,1,true),c,c,[x,y+7,z]);b.material.transparent=true;b.material.opacity=.35;b.material.side=2;A(b);const q=mm(new THREE.TorusGeometry(1.4,.12,8,24),c,c,[x,y+.3,z]);q.rotation.x=Math.PI/2;A(q);beacons.push(q)}
+function gem(x,y,z){const m=mm(new THREE.OctahedronGeometry(.45),0xffcc00,0xaa8800,[x,y+1.2,z]);A(m);gems.push(m)}
+function eyes(x,y,z,ax){const p=new THREE.Group();p.position.set(x,y,z);[-.25,.25].forEach(s=>p.add(mm(new THREE.SphereGeometry(.09,6,6),0xff2020,0xff0000,ax?[s,0,0]:[0,0,s])));world.add(p);decor.push(p)}
+function torch(x,y,z){A(mm(new THREE.SphereGeometry(.22,8,8),0xff8a20,0xff6a00,[x,y,z]))}
+// ===== 构建关卡 =====
+function build(){
+ while(world.children.length)world.remove(world.children[0]);walls=[];gates=[];gems=[];traps=[];decor=[];beacons=[];shade=boss=chest=null;bossDie=0;lunge=0;
+ const L=LV[lv],K=L.cnt;sky.material.map=skyTex(...L.sky);sky.material.needsUpdate=true;sc.fog=new THREE.FogExp2(L.fog,L.fd);amb.color.setHex(L.am[0]);amb.intensity=L.am[1];
+ qs=[];for(let i=0;i<K;i++){const g=G[L.pool[r(0,L.pool.length-1)]](),w=[...new Set(g[2])].filter(v=>v!=g[1]),o=sh([g[1],w[0],w[1]]);qs.push({q:g[0],o,c:o.indexOf(g[1])})}
+ P.set(0,0,8);
+ if(lv==0){
+  box(0,-.5,-50,500,.5,500,"#2a3326");box(0,-.45,-48,12,.5,130,"#6d6455");
+  [-6.2,6.2].forEach(x=>box(x,0,-48,.4,1.6,130,"#5a4326",true));box(0,0,13,12.8,1.6,.4,"#5a4326",true);box(0,0,-112,12.8,1.6,.4,"#5a4326",true);
+  for(let z=0;z>-110;z-=14)[-1,1].forEach(s=>{const x=s*(12+r(0,4));box(x,0,z,6,4.2,6,"#4a3a30",true);const rf=A(mm(new THREE.ConeGeometry(5,3,4),0x3a1a18,0,[x,5.7,z]));rf.rotation.y=Math.PI/4;
+   A(mm(new THREE.BoxGeometry(.1,1,1),0xffc060,0xffa030,[x-s*3.05,2.4,z-1.6]));A(mm(new THREE.BoxGeometry(.1,2.2,1.4),0x2a1a10,0,[x-s*3.05,1.1,z+1.4]));A(mm(new THREE.SphereGeometry(.18,8,8),0xb040ff,0xb040ff,[x-s*3.15,1.2,z+1.4]));
+   for(let k=0;k<2;k++){const tx=s*r(20,34),tz=z+r(-6,6);A(mm(new THREE.CylinderGeometry(.4,.5,3,6),0x2a1a10,0,[tx,1.5,tz]));A(mm(new THREE.ConeGeometry(2.2,5,7),0x0f2a18,0,[tx,5,tz]))}});
+  for(let z=-4;z>-110;z-=12)[-5.6,5.6].forEach(x=>{A(mm(new THREE.BoxGeometry(.2,2.6,.2),0x222222,0,[x,1.3,z]));torch(x,2.8,z)});
+  for(let i=0;i<K;i++)gate(0,0,-20-22*i,12,true,i==K-1?{x:0,z:-100,y:0}:null);beacon(0,0,-100,0xffd060);gem(-4.8,0,-12);gem(4.8,0,-52)}
+ if(lv==1){const N=8,C=7,cl=[...Array(N*N)].map(()=>({w:[1,1,1,1],v:0})),D=[[0,1],[1,0],[0,-1],[-1,0]],ix=(x,z)=>z*N+x;
+  const st=[[0,0]];cl[0].v=1;while(st.length){const[x,z]=st[st.length-1],nb=sh([0,1,2,3]).filter(d=>{const a=x+D[d][0],b=z+D[d][1];return a>=0&&b>=0&&a<N&&b<N&&!cl[ix(a,b)].v});if(!nb.length){st.pop();continue}const d=nb[0],a=x+D[d][0],b=z+D[d][1];cl[ix(x,z)].w[d]=0;cl[ix(a,b)].w[(d+2)%4]=0;cl[ix(a,b)].v=1;st.push([a,b])}
+  const pr={},q=[[0,0]];pr[0]=-1;while(q.length){const[x,z]=q.shift();for(let d=0;d<4;d++)if(!cl[ix(x,z)].w[d]){const a=x+D[d][0],b=z+D[d][1];if(pr[ix(a,b)]===undefined){pr[ix(a,b)]=ix(x,z);q.push([a,b])}}}
+  const path=[];for(let c=ix(N-1,N-1);c!=-1;c=pr[c])path.unshift(c);
+  box((N-1)*C/2,-.5,-(N-1)*C/2,N*C+10,.5,N*C+10,"#2c3a36");const wm=new THREE.MeshStandardMaterial({map:tex("#3d4a44"),roughness:.95}),W=.6,Hh=4.8;
+  for(let z=0;z<N;z++)for(let x=0;x<N;x++){const c=cl[ix(x,z)],px=x*C,pz=-z*C;if(c.w[0])box(px,0,pz-C/2,C+W,Hh,W,0,true,wm);if(c.w[1])box(px+C/2,0,pz,W,Hh,C+W,0,true,wm);if(z==0)box(px,0,pz+C/2,C+W,Hh,W,0,true,wm);if(x==0)box(px-C/2,0,pz,W,Hh,C+W,0,true,wm);
+   if(Math.random()<.18)torch(px+C/2-.5,3.4,pz+r(-2,2));if(Math.random()<.2)eyes(px-C/2+.4,r(1,3),pz+r(-2,2),0)}
+  for(let i=1;i<=K;i++){const idx=Math.min(path.length-2,Math.round(path.length*i/(K+1))),c=path[idx],p=path[idx-1],cx=c%N,cz=(c/N|0),dx=cx-p%N;gate(cx*C,0,-cz*C,C-.6,dx==0,i==K?{x:(N-1)*C,z:-(N-1)*C,y:0}:null,6)}
+  beacon((N-1)*C,0,-(N-1)*C,0x66ffcc);P.set(0,0,0);let n=0;for(let i=1;i<N*N&&n<2;i++){const c=cl[i];if(!path.includes(i)&&c.w.filter(x=>x).length==3){gem((i%N)*C,0,-(i/N|0)*C);n++}}}
+ if(lv==2){const Z=22;box(0,-.5,-72,14,.5,170,"#33333a");[-7.3,7.3].forEach(x=>box(x,0,-72,.6,10,170,"#2a2024",true));box(0,0,14,15,10,.6,"#2a2024",true);box(0,0,-156,15,10,.6,"#2a2024",true);box(0,10,-72,15,.5,170,"#1a1216");
+  for(let i=0;i<K;i++){gate(0,0,-Z*(i+1),14,true,i==K-1?{x:0,z:-Z*(i+1)-12,y:0}:null);const z0=-Z*i;
+   for(let j=0;j<4;j++){const x=r(-2,2)*2.4,z=z0-r(5,17),real=j<2;A(mm(new THREE.BoxGeometry(2,.05,2),real?0x2c2c33:0x400000,real?0:0x660000,[x,.03,z]));traps.push({x,z,rx:1,rz:1,real})}
+   const s=Math.random()<.5?-1:1,dz=z0-r(6,16);A(mm(new THREE.BoxGeometry(.2,4.4,2.6),0x2a1a10,0,[s*6.9,2.2,dz]));A(mm(new THREE.BoxGeometry(.25,3.8,1.9),0xffb050,0xff9020,[s*6.85,2,dz]));traps.push({x:s*6.2,z:dz,rx:1,rz:1.4,door:1})}
+  for(let z=0;z>-150;z-=11)[-1,1].forEach(s=>{A(mm(new THREE.CylinderGeometry(.5,.5,10,8),0x1c1518,0,[s*6.6,5,z]));torch(s*6.2,3.5,z-5);if(Math.random()<.6)eyes(s*6.9,r(1,6),z-r(0,9),0)});
+  beacon(0,0,-Z*K-12,0xff6060);gem(-6,0,-30);gem(6,0,-96);const sd=new THREE.Group();sd.add(mm(new THREE.ConeGeometry(.9,3.6,8),0x050305,0,[0,1.8,0]),mm(new THREE.SphereGeometry(.45,10,8),0x050305,0,[0,3.8,0]));[-.18,.18].forEach(s=>sd.add(mm(new THREE.SphereGeometry(.07,6,6),0xff2020,0xff0000,[s,3.85,.4])));sd.position.set(0,0,-55);shade=sd;A(sd)}
+ if(lv==3){for(let i=0;i<K;i++){const y=i*14,h=200+i*18;A(mm(new THREE.CylinderGeometry(18,18,.5,40),new THREE.Color().setHSL(h/360,.25,.16).getHex(),0,[0,y-.25,0]));
+   const w=new THREE.Mesh(new THREE.CylinderGeometry(18,18,14,40,1,true),new THREE.MeshBasicMaterial({map:wallTex(h),side:1}));w.position.y=y+7;world.add(w);
+   const rn=mm(new THREE.TorusGeometry(6,.12,8,40),new THREE.Color().setHSL(h/360,.9,.6).getHex(),new THREE.Color().setHSL(h/360,.9,.45).getHex(),[0,y+.05,0]);rn.rotation.x=Math.PI/2;A(rn);beacons.push(rn);
+   for(let k=0;k<8;k++){const a=k/8*6.283;A(mm(new THREE.CylinderGeometry(.6,.6,14,8),0x14102a,0,[Math.sin(a)*15.5,y+7,Math.cos(a)*15.5]));torch(Math.sin(a+.4)*15.8,y+3.5,Math.cos(a+.4)*15.8)}
+   gate(0,y,-14.5,16,true,{x:0,z:-16.2,y},9);beacon(0,y,-16.2,i==K-1?0xffd060:0x66aaff);if(i%2==0)gem(r(-9,9),y,r(0,8))}}
+ if(lv==4){A(mm(new THREE.CylinderGeometry(46,46,.5,48),0x1a0e12,0,[0,-.25,0]));[18,30].forEach(R=>{const q=mm(new THREE.TorusGeometry(R,.15,6,60),0xff2020,0xaa0000,[0,.05,0]);q.rotation.x=Math.PI/2;A(q)});
+  for(let k=0;k<14;k++){const a=k/14*6.283,x=Math.sin(a)*40,z=Math.cos(a)*40;A(mm(new THREE.CylinderGeometry(1.1,1.3,16,8),0x2a1218,0,[x,8,z]));A(mm(new THREE.SphereGeometry(1,8,8),0xd8cfc0,0x550000,[x,17,z]));torch(x*.9,2,z*.9)}
+  boss=mkBoss();boss.position.set(0,0,-24);A(boss);walls.push({x:0,z:-24,hw:5,hd:5,y:0});for(let i=0;i<K;i++)gates.push({x:0,z:-10,y:0,r:30,open:0});P.set(0,0,18);
+  chest=new THREE.Group();chest.add(mm(new THREE.BoxGeometry(2.4,1.4,1.6),0x8a5a10,0,[0,.7,0]),mm(new THREE.BoxGeometry(2.5,.6,1.7),0xffc020,0xaa7000,[0,1.6,0]));chest.position.set(0,0,-10);chest.visible=false;A(chest);$("bb").style.width="100%"}
+ $("boss").style.display=lv==4?"block":"none";hero.position.y=0;
+}
+// ===== 游戏流程 =====
+const hud=()=>{const L=LV[lv];$("hl").textContent=`第${lv+1}关 ${L.n}`;$("hh").textContent="❤️".repeat(Math.max(lives,0))+(shield?"🛡":"");$("hc").textContent="💰 "+coins;
+ $("ob").textContent=asking?"⚔ 解答谜题!":bossDie?"拾取宝藏!":(gates[gi]&&!gates[gi].open?(lv==4?"走向数学之王":"前往封印之门"):"前往发光的传送阵");
+ ["a1","a2","a3"].forEach((id,i)=>{const b=$(id);b.style.display=lv>i?"":"none";b.disabled=!asking||!ch[id]})};
+function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1700)}
+let RC={ok:0,total:0,done:false};
+function repLevel(win){if(RC.done)return;RC.done=true;try{const pc=RC.total?Math.round(RC.ok/RC.total*100):0;
+ finishRound({stageId:'L'+(lv+1),stageName:'第'+(lv+1)+'关 '+LV[lv].n,score:pc,right:RC.ok,total:RC.total,stars:win?(pc>=90?3:pc>=70?2:1):0,types:[{key:'q'+(lv+1),label:LV[lv].n,right:RC.ok,total:RC.total}]})}catch(e){}}
+function startLevel(){RC={ok:0,total:0,done:false};tStart();build();gi=0;lives=3;shield=false;asking=false;ch={a1:2,a2:1,a3:1};$("panel").style.display="none";yaw=0;cam.position.set(P.x,P.y+6,P.z+10);hud();aLevel()}
+function ask(){asking=true;const q=qs[gi];$("q").textContent=q.q;$("opts").innerHTML="";q.o.forEach((t,k)=>{const b=document.createElement("button");b.textContent=`${k+1}. ${t}`;b.onclick=()=>choose(k);$("opts").appendChild(b)});tl=LV[lv].t;$("tb").style.display=tl?"block":"none";$("panel").style.display="flex";hud()}
+function choose(k){if(!asking||frozen)return;const q=qs[gi];RC.total++;if(k==q.c)RC.ok++;if(k!=q.c){$("opts").children[k].disabled=true;return hurt("答错了!")}
+ asking=false;$("panel").style.display="none";coins+=10+lv*5;const g=gates[gi];g.open=1;if(g.col)g.col.off=1;sting(.05);toast("✔ 封印解除");gi++;
+ if(lv==4){$("bb").style.width=(LV[4].cnt-gi)/LV[4].cnt*100+"%";shake=.5;if(gi>=gates.length){bossDie=1;toast("数学之王倒下了!")}else setTimeout(()=>{if(!asking&&gi<gates.length)ask()},900)}hud()}
+function hurt(m){if(hurtCd>0)return;hurtCd=.8;if(shield){shield=false;toast("🛡 护盾挡住了伤害");hud();return}
+ lives--;shake=1;lunge=1;$("fl").style.background="#c00";$("fl").style.opacity=.7;setTimeout(()=>$("fl").style.opacity=0,120);sting(.3);toast("💀 "+m);hud();
+ if(lives<=0){repLevel(false);frozen=true;asking=false;$("panel").style.display="none";setTimeout(()=>show("💀 你倒下了",`黑暗吞没了你……<br>金币 ${coins}`,"重新挑战本关",()=>{startLevel();frozen=false}),900)}}
+function levelDone(){repLevel(true);frozen=true;asking=false;const b=lives*10;coins+=b;if(lv==4)return show("👑 数学之王的宝藏归你!",`总金币 <b>${coins}</b><br>称号:${coins>260?"数学大帝":coins>190?"数学宗师":"数学勇者"}`,"再玩一次",()=>{lv=0;coins=0;startLevel();intro()});
+ show(`✅ 第${lv+1}关通过!`,`生命奖励 +${b}(共 ${coins})<br><b>${LV[lv].rw}</b><br><small>下一关:${LV[lv+1].n}</small>`,"进入下一关",()=>{lv++;startLevel();intro()})}
+function intro(){const L=LV[lv];frozen=true;show(`第${lv+1}关 · ${L.n}`,`${L.d}${L.t?`<br>⏱ 每题 ${L.t} 秒`:""}<br><small>走近发光的 ✦ 宝石可拾取 +15 金币</small>`,"出发",()=>{frozen=false;hud()})}
+function show(t,h,b,f){$("ovb").innerHTML=`<h1>${t}</h1><p>${h}</p><button id="go">${b}</button>`;$("ov").style.display="flex";$("go").onclick=()=>{initAudio();$("ov").style.display="none";f()}}
+$("a1").onclick=()=>{if(!asking||!ch.a1)return;const q=qs[gi],c=[0,1,2].filter(k=>k!=q.c&&!$("opts").children[k].disabled);if(!c.length)return;ch.a1--;$("opts").children[c[r(0,c.length-1)]].disabled=true;hud()};
+$("a2").onclick=()=>{if(!asking||!ch.a2||!LV[lv].t)return;ch.a2--;tl+=6;hud()};
+$("a3").onclick=()=>{if(!asking||!ch.a3)return;ch.a3--;shield=true;hud()};
+function ascend(){frozen=true;$("fl").style.background="#fff";$("fl").style.opacity=1;setTimeout(()=>{P.set(0,gi*14,10);cam.position.set(0,gi*14+5,17);$("fl").style.opacity=0;frozen=false;hud()},700)}
+// ===== 输入 =====
+const keys={};addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=1;if("123".includes(e.key)&&asking)choose(+e.key-1)});addEventListener("keyup",e=>keys[e.key.toLowerCase()]=0);
+let jv={x:0,y:0},jid=null,jo,cid=null,cl;
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);if(e.clientX<innerWidth*.5&&jid==null){jid=e.pointerId;jo=[e.clientX,e.clientY];$("js").style.cssText=`display:block;left:${jo[0]-40}px;top:${jo[1]-40}px`;$("jk").style.transform="none"}else if(cid==null){cid=e.pointerId;cl=e.clientX}});
+cv.addEventListener("pointermove",e=>{if(e.pointerId==jid){let dx=e.clientX-jo[0],dy=e.clientY-jo[1];const d=Math.hypot(dx,dy);if(d>40){dx*=40/d;dy*=40/d}jv.x=dx/40;jv.y=dy/40;$("jk").style.transform=`translate(${dx}px,${dy}px)`}else if(e.pointerId==cid){yaw-=(e.clientX-cl)*.008;cl=e.clientX}});
+const up=e=>{if(e.pointerId==jid){jid=null;jv.x=jv.y=0;$("js").style.display="none"}if(e.pointerId==cid)cid=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+// ===== 恐怖音乐 =====
+let AC,mg,dr=[],muted=false,nhb=0,ten=.3;
+function noise(d){const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
+function env(g,v,d){const n=AC.currentTime;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.05);g.gain.exponentialRampToValueAtTime(.0001,n+d)}
+function bp(f,q,v,d,f2){const s=noise(d),b=AC.createBiquadFilter(),g=AC.createGain();b.type="bandpass";b.Q.value=q;b.frequency.setValueAtTime(f,AC.currentTime);if(f2)b.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d*.9);env(g,v,d);s.connect(b);b.connect(g);g.connect(mg);s.start()}
+function sting(v){if(!AC)return;[880,932.3,466].forEach(fr=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=fr;env(g,v,1.6);o.connect(g);g.connect(mg);o.start();o.stop(AC.currentTime+1.7)})}
+function thump(){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(75,AC.currentTime);o.frequency.exponentialRampToValueAtTime(35,AC.currentTime+.15);env(g,.8,.22);o.connect(g);g.connect(mg);o.start();o.stop(AC.currentTime+.3)}
+function initAudio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.55;mg.connect(AC.destination);
+ const lp=AC.createBiquadFilter();lp.frequency.value=260;lp.connect(mg);const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.07;lg.gain.value=130;lf.connect(lg);lg.connect(lp.frequency);lf.start();
+ [[55,"sawtooth",.07],[55.9,"sawtooth",.06],[82.4,"sine",.07],[27.5,"sine",.14]].forEach(([f,t,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(lp);o.start();dr.push(o)});
+ setInterval(()=>{if(muted)return;const x=Math.random();if(x<.3)bp(300,18,.25,1.6,900);else if(x<.5)sting(.04);else if(x<.7)bp(2500,3,.08,2.4)},3200);aLevel()}
+function aLevel(){if(AC)dr.forEach((o,i)=>o.frequency.setTargetAtTime([55,55.9,82.4,27.5][i]*(1-lv*.04),AC.currentTime,2))}
+$("mu").onclick=()=>{muted=!muted;$("mu").textContent=muted?"🔇":"🔊";if(mg)mg.gain.value=muted?0:.55};
+// ===== 主循环 =====
+let last=performance.now(),tm=0;const R=.6;
+function coll(){for(const w of walls){if(w.off||Math.abs(w.y-P.y)>4)continue;const cx=Math.max(w.x-w.hw,Math.min(P.x,w.x+w.hw)),cz=Math.max(w.z-w.hd,Math.min(P.z,w.z+w.hd)),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);if(d<R){if(d>1e-4){P.x+=dx/d*(R-d);P.z+=dz/d*(R-d)}else P.x+=R}}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1);last=now;tm+=dt;const L=LV[lv];hurtCd-=dt;
+ let ix=jv.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=-jv.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l;l=1}
+ if(l>.05&&!frozen){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),mx=fx*iz+Math.cos(yaw)*ix,mz=fz*iz-Math.sin(yaw)*ix;P.x+=mx*6.2*dt;P.z+=mz*6.2*dt;let d=Math.atan2(mx,mz)-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,dt*12);walk+=dt*11;coll()}
+ if(lv>=3){const rr=lv==3?16.6:43,d=Math.hypot(P.x,P.z);if(d>rr){P.x*=rr/d;P.z*=rr/d}}
+ const sw=Math.sin(walk)*.9*(l>.05&&!frozen?1:0);hero.arms[0].rotation.x=sw;hero.arms[1].rotation.x=-sw;hero.legs[0].rotation.x=-sw;hero.legs[1].rotation.x=sw;
+ const[D,Hc]=L.cam,des=new THREE.Vector3(P.x+Math.sin(yaw)*D,P.y+Hc,P.z+Math.cos(yaw)*D);if(lv>=3){const rr=lv==3?17.2:44,d=Math.hypot(des.x,des.z);if(d>rr){des.x*=rr/d;des.z*=rr/d}}
+ cam.position.lerp(des,Math.min(1,dt*6));shake*=.9;cam.position.x+=(Math.random()-.5)*shake*.6;cam.position.y+=(Math.random()-.5)*shake*.6;cam.lookAt(P.x,P.y+1.6,P.z);
+ pl.position.set(P.x,P.y+3,P.z+1);pl.intensity=lv==2||lv==4?1.0+Math.random()*.6:1.4;sky.position.copy(cam.position);
+ if(lv==2||lv==4){amb.intensity+=(L.am[1]-amb.intensity)*.15;if(Math.random()<.004)amb.intensity=L.am[1]+1.2}
+ if(!frozen){if(!asking&&gi<gates.length){const g=gates[gi];if(Math.hypot(P.x-g.x,P.z-g.z)<g.r&&Math.abs(P.y-g.y)<3)ask()}
+  const lg=gates[gi-1];if(lg&&lg.goal&&!lg.done&&Math.hypot(P.x-lg.goal.x,P.z-lg.goal.z)<2.4&&Math.abs(P.y-lg.goal.y)<2){lg.done=1;if(lv==3&&gi<gates.length)ascend();else levelDone()}
+  if(chest&&chest.visible&&Math.hypot(P.x-chest.position.x,P.z-chest.position.z)<2.6)levelDone();
+  gems.forEach(g=>{if(g.visible&&Math.hypot(P.x-g.position.x,P.z-g.position.z)<1.6&&Math.abs(P.y+1.2-g.position.y)<2){g.visible=false;coins+=15;toast("✦ 发现隐藏宝石 +15");sting(.03);hud()}});
+  traps.forEach(t=>{if(!t.done&&Math.abs(P.x-t.x)<t.rx&&Math.abs(P.z-t.z)<t.rz){t.done=1;if(t.real){for(let i=0;i<4;i++)A(mm(new THREE.ConeGeometry(.2,1.2,5),0xcccccc,0,[t.x+(i%2-.5)*.9,.5,t.z+((i>>1)-.5)*.9]));hurt("踩中地刺!")}else if(t.door)hurt("幻象之门!门后只有黑影");else toast("那只是幻象的红光……")}});
+  if(shade){const dx=P.x-shade.position.x,dz=P.z-shade.position.z,d=Math.hypot(dx,dz);shade.position.x+=dx/d*2.3*dt;shade.position.z+=dz/d*2.3*dt;shade.rotation.y=Math.atan2(dx,dz);shade.position.y=Math.sin(tm*3)*.15;if(d<1.4){hurt("黑影扑上来了!");shade.position.set(P.x,0,P.z+(Math.random()<.5?-1:1)*26)}}
+  if(asking&&L.t){tl-=dt;$("ti").style.width=Math.max(0,tl/L.t*100)+"%";if(tl<=0){tl=L.t;hurt(lv==4?"超时!数学之王扑了过来":"超时!")}}}
+ if(boss){boss.position.y=Math.sin(tm*1.3)*.6+(bossDie?-bossDie*3:0);lunge*=.92;boss.position.z=-24+lunge*9;boss.eyes.forEach(e=>e.scale.setScalar(1+Math.sin(tm*5)*.25));
+  if(bossDie){bossDie+=dt;boss.scale.setScalar(Math.max(.01,1-(bossDie-1)*.4));if(bossDie>3.4&&boss.visible){boss.visible=false;walls.forEach(w=>{if(w.z==-24)w.off=1});chest.visible=true;beacon(0,0,-10,0xffd060);hud()}}}
+ gates.forEach(g=>{if(g.open&&g.pn){g.pn.position.y+=(10-g.pn.position.y)*Math.min(1,dt*3);g.lk.scale.multiplyScalar(.93);g.vl.visible=false}});
+ beacons.forEach(b=>{b.rotation.z+=dt;b.scale.setScalar(1+Math.sin(tm*3)*.1)});gems.forEach(g=>g.rotation.y+=dt*2);decor.forEach(e=>{if(Math.random()<.012)e.visible=!e.visible});
+ const tgt=gates[gi]&&!gates[gi].open?gates[gi]:chest&&chest.visible?chest.position:(gates[gi-1]&&gates[gi-1].goal)||null;
+ if(tgt){const dx=tgt.x-P.x,dz=tgt.z-P.z,rx=Math.cos(yaw),rz=-Math.sin(yaw),fx=-Math.sin(yaw),fz=-Math.cos(yaw);$("ar").style.transform=`rotate(${Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz)*57.3}deg)`}
+ ten=[.2,.3,.5,.45,.8][lv]+(3-lives)*.12+(asking&&L.t&&tl<5?.25:0);if(AC&&!muted&&!frozen&&now>nhb){thump();setTimeout(thump,170);nhb=now+1400-ten*850}
+ ren.render(sc,cam)}
+ensureStudent(function(){});
+show("数道登仙 · 暗影数学冒险","黑暗降临,数字化为封印与怪物。<br>五关:新手村 → 迷宫 → 陷阱 → 逻辑塔 → 数学之王<br><small>移动:WASD / 左半屏虚拟摇杆;转视角:拖动右半屏;作答:点按钮或按 1/2/3<br>🔊 建议戴耳机,恐怖音乐将在点击后响起</small>","进入黑暗",()=>{lv=0;coins=0;startLevel();intro()});
+build();loop(performance.now());
 </script><script src="../../home-fab.js"></script>
 </body></html>
