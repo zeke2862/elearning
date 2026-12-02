@@ -162,7 +162,7 @@ const KEY='jb2-hub-v1';
 const BOSSID={};CH.forEach(c=>c&&c.stages.forEach(s=>BOSSID[s[0]]=s[2]));
 const TOTAL_MAX=CH.reduce((a,c)=>a+(c?c.max:0),0);
 const rankOf=(r,s)=>{let t=r[0][1];for(const[a,b]of r)if(s>=a)t=b;return t};
-const STAGE_NAME={};CH.forEach(c=>c&&c.stages.forEach(s=>STAGE_NAME[s[0]]=s[1]));
+const STAGE_NAME={};CH.forEach(c=>c&&c.stages.forEach(s=>STAGE_NAME[s[0]]=s[3]||s[1]));
 const BAD=GC.badWords||[];
 const isBad=s=>{const t=String(s).toLowerCase().replace(/\s/g,'');return BAD.some(w=>t.includes(String(w).toLowerCase()))};
 const pxX=p=>p/100*W,pxY=q=>q/100*HT;

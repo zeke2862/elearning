@@ -62,7 +62,7 @@
   function build() {
     var stages = {}, q = {}, weak = [], totalStars = 0, totalPlays = 0, pSecs = 0, lastAt = 0, lastId = '';
     var names = {};
-    (GC.chapters || []).forEach(function (c) { (c.stages || []).forEach(function (s) { names[s[0]] = s[1]; }); });
+    (GC.chapters || []).forEach(function (c) { (c.stages || []).forEach(function (s) { names[s[0]] = s[3] || s[1]; }); });
     for (var n = 1; n <= NCH; n++) {
       var d = rd(chKey(n)), Q = d._q || {}, tq = {}, tok = {};
       for (var qk in Q) {
