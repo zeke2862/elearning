@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>中三國文123-李鴻琴（花樹修行錄・中三國文闖關）</title>
+<title>中三國文123-李鴻琴（森林國文大冒險）</title>
 <style>
-:root{--bg:#f6f3ee;--card:#fff;--tx:#2b2a28;--mu:#6b675f;--ac:#d9608a;--ok:#2f9e63;--bad:#d64545;--bd:#e4ded3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b1a;--card:#2a2725;--tx:#f1ede6;--mu:#b3ada2;--bd:#3c3835;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1d1b1a;--card:#2a2725;--tx:#f1ede6;--mu:#b3ada2;--bd:#3c3835;color-scheme:dark}
+:root{--top:#e3f4d3;--bg:#f6f3ee;--card:#fff;--tx:#2b2a28;--mu:#6b675f;--ac:#e08a2c;--ok:#2f9e63;--bad:#d64545;--bd:#e4ded3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--top:#243326;--bg:#1d1b1a;--card:#2a2725;--tx:#f1ede6;--mu:#b3ada2;--bd:#3c3835;color-scheme:dark}}
+:root[data-theme="dark"]{--top:#243326;--bg:#1d1b1a;--card:#2a2725;--tx:#f1ede6;--mu:#b3ada2;--bd:#3c3835;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+body{margin:0;background:var(--bg) linear-gradient(var(--top),transparent 380px) no-repeat;color:var(--tx);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
 #app{max-width:560px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
 h1{font-size:22px;margin:6px 0}h2{font-size:18px;margin:4px 0}
@@ -22,8 +22,42 @@ button.no{border-color:var(--bad);background:rgba(214,69,69,.15)}
 .row{display:flex;gap:8px;justify-content:space-between;align-items:center}
 .tag{font-size:12px;border:1px solid var(--bd);border-radius:8px;padding:1px 8px;color:var(--mu)}
 .ex{border-left:4px solid var(--ac);padding:6px 10px;margin:8px 0;font-size:14px}
+.stg{perspective:500px;display:flex;justify-content:center;padding:8px}
+@keyframes sp{to{transform:rotateY(360deg)}}.spin{animation:sp 4s linear infinite}.spin.off{animation:none}
+.nav{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.nav button{width:auto;flex:1 1 auto;text-align:center;padding:8px 10px;margin:0}
+.map{position:relative;height:430px;border-radius:14px;overflow:hidden;background:linear-gradient(#d9edcf,#bfdcae);border:1px solid var(--bd)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.nd{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:28px;cursor:pointer;background:#fff;border:2px solid #c9a86a;border-radius:50%;width:58px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2b2a28;line-height:1}
+.nd small{font-size:10px;margin-top:2px}
+#hero{position:absolute;transform:translate(-50%,-105%);transition:left .9s,top .9s;pointer-events:none;z-index:3}
+.dlg{position:absolute;left:8px;right:8px;bottom:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;z-index:5}
+#app{position:relative;z-index:1}
+#fl span{position:fixed;bottom:-30px;font-size:22px;opacity:.45;pointer-events:none;z-index:0;animation:fl linear infinite}
+@keyframes fl{to{transform:translateY(-115vh) rotate(360deg)}}
+.card{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#app.shk{animation:shk .4s}
+@keyframes okp{50%{transform:scale(1.06)}}
+button.op{color:#fff;font-weight:700;border:none;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .12s}
+button.op:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.c0{background:linear-gradient(90deg,#f6b93b,#e58e26)}.c1{background:linear-gradient(90deg,#38b000,#7ccf1a)}.c2{background:linear-gradient(90deg,#3b9ae0,#48bfe3)}.c3{background:linear-gradient(90deg,#c9184a,#ff758f)}
+button.op:disabled{opacity:.35}
+button.op.ok{background:linear-gradient(90deg,#16a34a,#4ade80)!important;animation:okp .5s}
+button.op.no{background:linear-gradient(90deg,#4b5563,#9ca3af)!important;animation:shk .4s}
+.hud{background:linear-gradient(90deg,#b7e4a0,#fff0b3,#ffd6a0,#fff0b3);background-size:300% 100%;animation:up .35s ease both,bgm 6s ease infinite alternate;color:#2b2a28}
+.hud .mu{color:#444}@keyframes bgm{to{background-position:100% 0}}
+#b3{position:relative;overflow:hidden}
+#b3::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(255,244,170,.55) 0 5deg,transparent 5deg 10deg);animation:sb 14s linear infinite}
+@keyframes sb{to{transform:rotate(360deg)}}
+#b3 canvas{position:relative;z-index:1}
+.sfx{position:absolute;left:50%;top:14%;z-index:3;font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:2px #d6455d;paint-order:stroke fill;text-shadow:3px 3px 0 #ffd23f;white-space:nowrap;pointer-events:none;animation:sfx .9s ease-out forwards}
+.sfx.bad{-webkit-text-stroke-color:#444;text-shadow:3px 3px 0 #8ab4ff}
+@keyframes sfx{0%{transform:translate(-50%,0) scale(.2) rotate(-12deg);opacity:0}25%{transform:translate(-50%,-10px) scale(1.3) rotate(-8deg);opacity:1}100%{transform:translate(-50%,-40px) scale(1) rotate(-8deg);opacity:0}}
+.cf{position:fixed;top:-30px;font-size:24px;z-index:30;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(540deg)}}
 .art{border-radius:10px;overflow:hidden;margin:6px 0}.art svg{width:100%;height:auto;display:block}
-</style></head><body><div id="app"></div>
+</style></head><body><div id="fl"></div><div id="app"></div><button id="snd" onclick="mute()" style="position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);width:auto;padding:6px 10px;margin:0;z-index:20">🔊</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../../sync-client.js"></script>
 <script>
 /* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
@@ -218,30 +252,30 @@ all.sort(()=>Math.random()-.5);MIX.stages[0].qs=all.slice(0,50);start(-1,0)}
 let S={xp:0,done:{},wrong:[]},G=null;
 try{const r=localStorage.getItem("ftg");if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem("ftg",JSON.stringify(S))}catch(e){}};
-const $=h=>document.getElementById("app").innerHTML=h;
+const $=h=>{stop3();document.getElementById("app").innerHTML=h};
 function lv(){let i=0;LV.forEach((l,k)=>{if(S.xp>=l[0])i=k});return i}
 function head(){const i=lv(),n=LV[i+1],p=n?(S.xp-LV[i][0])/(n[0]-LV[i][0])*100:100;
-return `<div class="card"><div class="row"><h1>🌸 花樹修行錄</h1><span class="tag">${LV[i][1]}</span></div><div class="mu">中三國文闖關・累計 ${S.xp} XP${n?"・距離下一段位 "+(n[0]-S.xp)+" XP":""}</div><div class="bar"><i style="width:${p}%"></i></div></div>`}
-function home(){G=null;let h=head()+"<h2>選擇副本</h2>";
+return `<div class="card"><div class="row"><h1>🐻 森林國文大冒險</h1><span class="tag">${LV[i][1]}</span></div><div class="mu">中三國文闖關・累計 ${S.xp} XP${n?"・距離下一段位 "+(n[0]-S.xp)+" XP":""}</div><div class="bar"><i style="width:${p}%"></i></div></div>`}
+function list(){G=null;let h=head()+'<button onclick="home()">← 回地圖</button><h2>選擇副本</h2>';
 D.forEach((d,i)=>{h+=d.lock?`<button disabled>${d.ico} ${d.name}<br><span class="mu">${d.sub}</span></button>`:`<button onclick="dun(${i})">${d.ico} ${d.name}<br><span class="mu">${d.sub}・已通關 ${d.stages.filter((s,k)=>S.done[d.id+"-"+k]).length}/${d.stages.length}</span></button>`});
 h+=mixBtn()+`<button onclick="book()">📕 錯題本（${S.wrong.length}）</button><p class="mu">更多課文只要上傳給 Claude，就能加入新的副本。</p>`;$(h)}
 function dun(i){const d=D[i];let h=head()+`<button onclick="home()">← 返回</button><h2>${d.ico} ${d.name}</h2>${ART[d.art]?`<div class="art">${ART[d.art]}</div>`:""}`;
 d.stages.forEach((s,k)=>{const st=S.done[d.id+"-"+k];h+=`<button onclick="start(${i},${k})">${s.n}　${s.t}<br><span class="mu">${s.qs.length} 題・${st?"已通關 "+"⭐".repeat(st):"尚未通關"}</span></button>`});$(h)}
 function start(i,k){tStart();G={i,k,q:0,max:i<0?10:5,hp:i<0?10:5,combo:0,hint:i<0?4:2,gain:0,miss:0,used:0,lock:0};ask()}
 function ask(){const s=dd(G.i).stages[G.k],q=s.qs[G.q];G.lock=0;G.used=0;
-let h=`<div class="card"><div class="row"><b>${s.n}</b><span>${"🌸".repeat(G.hp)}${"🥀".repeat(G.max-G.hp)}</span></div><div class="mu">第 ${G.q+1}/${s.qs.length} 題・連擊 ${G.combo}・本關 +${G.gain} XP</div></div><div class="card">${ART[q.art||s.art||dd(G.i).art]?`<div class="art">${ART[q.art||s.art||dd(G.i).art]}</div>`:""}${q.p?`<div style="font-size:44px;text-align:center;line-height:1.3">${q.p}</div>`:""}<b>${q.q}</b>`;
-q.o.forEach((t,j)=>h+=`<button id="o${j}" onclick="pick(${j})">${"ABCD"[j]}. ${t}</button>`);
-h+=`<button id="hb" onclick="hint()" ${G.hint?"":"disabled"}>🌬️ 春風提示（剩 ${G.hint}，該題 XP 減半）</button><div id="fb"></div></div>`;$(h)}
+let h=`<div class="card hud"><div class="row"><b>${s.n}</b><span>${"🌸".repeat(G.hp)}${"🥀".repeat(G.max-G.hp)}</span></div><div class="mu">第 ${G.q+1}/${s.qs.length} 題・連擊 ${G.combo}${G.combo>=3?" 🔥":""}・本關 +${G.gain} XP</div></div><div class="card"><div id="b3" class="art" style="display:none"></div><div class="mu">🌳 木精血量</div><div class="bar" style="margin-bottom:6px"><i style="width:${100-G.q/s.qs.length*100}%;background:var(--bad)"></i></div>${ART[q.art||s.art||dd(G.i).art]?`<div class="art">${ART[q.art||s.art||dd(G.i).art]}</div>`:""}${q.p?`<div style="font-size:44px;text-align:center;line-height:1.3">${q.p}</div>`:""}<b>${q.q}</b>`;
+q.o.forEach((t,j)=>h+=`<button id="o${j}" class="op c${j}" onclick="pick(${j})">${"ABCD"[j]}. ${t}</button>`);
+h+=`<button id="hb" onclick="hint()" ${G.hint?"":"disabled"}>🌬️ 春風提示（剩 ${G.hint}，該題 XP 減半）</button><div id="fb"></div></div>`;$(h);bt3()}
 function hint(){if(G.lock||!G.hint)return;const q=dd(G.i).stages[G.k].qs[G.q];const w=q.o.map((_,j)=>j).filter(j=>j!=q.a&&!document.getElementById("o"+j).disabled);
 const j=w[Math.floor(Math.random()*w.length)];document.getElementById("o"+j).disabled=true;G.hint--;G.used=1;document.getElementById("hb").disabled=!G.hint;document.getElementById("hb").innerHTML="🌬️ 春風提示（剩 "+G.hint+"）"}
-function pick(j){if(G.lock)return;G.lock=1;const s=dd(G.i).stages[G.k],q=s.qs[G.q],ok=j==q.a;
+function pick(j){if(G.lock)return;G.lock=1;const s=dd(G.i).stages[G.k],q=s.qs[G.q],ok=j==q.a;fx(ok);ok?sfx.ok():sfx.no();
 document.getElementById("o"+q.a).classList.add("ok");
 if(ok){G.combo++;let x=10+(G.combo>=3?5:0);if(G.used)x=Math.floor(x/2);G.gain+=x;S.xp+=x}
 else{document.getElementById("o"+j).classList.add("no");G.hp--;G.combo=0;G.miss++;if(!S.wrong.some(w=>w.q==q.q))S.wrong.push({q:q.q,a:q.o[q.a],e:q.e})}
 save();const last=G.q==s.qs.length-1||G.hp==0;
 document.getElementById("fb").innerHTML=`<div class="ex">${ok?"✅ 答對了！":"❌ 落了一片花瓣。"}${q.e}</div><button class="p" onclick="${last?"fin()":"nxt()"}">${last?"查看結果":"下一題 →"}</button>`}
 function nxt(){G.q++;ask()}
-function fin(){const d=dd(G.i),s=d.stages[G.k];let h=head();let bonus=0,starsEarned=0;
+function fin(){const d=dd(G.i),s=d.stages[G.k];let h=head(),bonus=0,starsEarned=0;G.hp<=0?sfx.lose():sfx.win();
 if(G.hp<=0){h+=`<div class="card"><h2>🥀 落花了……</h2><p>花瓣用完，本關失敗。看看錯題本再來一次吧！</p></div>`}
 else{const mx=G.i<0,st=mx?(G.miss<=5?3:G.miss<=12?2:1):(G.miss<=1?3:G.miss<=3?2:1),key=d.id+"-"+G.k;let b=0;if(mx)b=50;else if(G.miss==0)b=30;bonus=b;starsEarned=st;S.xp+=b;S.done[key]=Math.max(S.done[key]||0,st);save();
 h+=`<div class="card"><h2>🎉 通關！${"⭐".repeat(st)}</h2><p>本關 +${G.gain} XP${b?"，全對獎勵 +"+b+" XP":""}<br>答錯 ${G.miss} 題，剩餘花瓣 ${G.hp}</p></div>`}
@@ -249,11 +283,150 @@ h+=`<div class="card"><h2>🎉 通關！${"⭐".repeat(st)}</h2><p>本關 +${G.g
   const ans=Math.min(G.q+1,s.qs.length),rt=Math.max(0,ans-G.miss),clean=x=>String(x||"").replace(/^[^\u4E00-\u9FFFA-Za-z0-9]+/,"");
   const sid=G.i<0?"mix":d.id+"-"+G.k,sname=G.i<0?"全課混合":clean(d.name.split("　")[0])+" "+clean(s.n);
   try{finishRound({stageId:sid,stageName:sname,score:G.gain+bonus,right:rt,total:ans,stars:starsEarned,types:[{key:"t"+sid,label:G.i<0?"全課混合":clean(d.name.split("　")[0])+"・"+s.t,right:rt,total:ans}]})}catch(e){}}
-h+=`<button class="p" onclick="${G.i<0?"mix()":"start("+G.i+","+G.k+")"}">再玩一次</button>${G.i<0?"":`<button onclick="dun(${G.i})">返回關卡</button>`}<button onclick="home()">回首頁</button>`;$(h)}
+if(G.hp>0&&G.i>=0&&G.k+1<d.stages.length)h+=`<button class="p" onclick="start(${G.i},${G.k+1})">➡ 直接前往下一個關卡：${d.stages[G.k+1].n}</button>`;
+if(G.hp>0&&G.i>=0&&G.i<5&&d.stages.every((x,k)=>S.done[d.id+"-"+k])){h+=`<div class="card"><h2>🏆 ${d.name.split("　")[0]}全部通關！</h2><button class="p" onclick="nxtL(${G.i+1})">${G.i<4?"➡ 前往下一課："+D[G.i+1].name.split("　")[0]:"➡ 前往終章混合挑戰"}</button></div>`}
+h+=`<button class="p" onclick="${G.i<0?"mix()":"start("+G.i+","+G.k+")"}">再玩一次</button>${G.i<0?"":`<button onclick="dun(${G.i})">返回關卡</button>`}<button onclick="home()">回首頁</button>`;$(h);if(G.hp>0)boom()}
 function book(){let h=head()+`<button onclick="home()">← 返回</button><h2>📕 錯題本</h2>`;
 if(!S.wrong.length)h+=`<p class="mu">還沒有錯題，繼續保持！</p>`;
 S.wrong.forEach((w,i)=>h+=`<div class="card"><b>${w.q}</b><div class="ex">正解：${w.a}<br>${w.e}</div><button onclick="rm(${i})">✔ 我記住了，移除</button></div>`);$(h)}
 function rm(i){S.wrong.splice(i,1);save();book()}
+const HAIR=["#8b5a2b","#d9a441","#f2eee6","#3d3d44","#c97b4a","#a58468"],ROBE=["#e8334a","#3b82c4","#2f9e63","#e08a2c","#7a5ad6","#d9608a"],HATS=["無帽","葉子冠","草帽","探險帽"],NM=["森林勇士","蜂蜜探險家","小書生","橡果俠","楓葉旅人","松果學者"],SP=["小熊","小狐狸","小松鼠","小兔子"];
+function av(h,z){const f=HAIR[h.hair],sp=h.sp|0,e=sp==1?`<path d="M12 36l4-30 16 22z M68 36l-4-30-16 22z" fill="${f}"/>`:sp==3?`<ellipse cx="28" cy="14" rx="7" ry="18" fill="${f}"/><ellipse cx="52" cy="14" rx="7" ry="18" fill="${f}"/>`:`<circle cx="18" cy="24" r="${sp==2?8:11}" fill="${f}"/><circle cx="62" cy="24" r="${sp==2?8:11}" fill="${f}"/>`,
+t=h.hat==1?'<path d="M24 22q16-14 32 0q-16 5-32 0z" fill="#4f9d4f"/><circle cx="40" cy="12" r="4" fill="#e8334a"/>':h.hat==2?'<path d="M12 24q28-22 56 0z" fill="#e0c36a"/>':h.hat==3?'<path d="M20 26q20-22 40 0z" fill="#8a5a2b"/><rect x="18" y="24" width="44" height="4" fill="#6b4420"/>':"";
+return `<svg width="${z}" height="${z}" viewBox="0 0 80 80">${e}<ellipse cx="40" cy="70" rx="16" ry="11" fill="${f}"/><path d="M28 62q12 6 24 0v5q-12 6-24 0z" fill="${ROBE[h.robe]}"/><circle cx="40" cy="42" r="26" fill="${f}"/><ellipse cx="40" cy="52" rx="12" ry="9" fill="#f4e3c3"/><ellipse cx="40" cy="48" rx="4" ry="3" fill="#2b1b12"/><circle cx="29" cy="40" r="6" fill="#fff"/><circle cx="51" cy="40" r="6" fill="#fff"/><circle cx="30" cy="41" r="4.2" fill="#1b1b1b"/><circle cx="52" cy="41" r="4.2" fill="#1b1b1b"/><circle cx="31.5" cy="39" r="1.6" fill="#fff"/><circle cx="53.5" cy="39" r="1.6" fill="#fff"/><ellipse cx="22" cy="50" rx="5" ry="3" fill="#ff9eb5"/><ellipse cx="58" cy="50" rx="5" ry="3" fill="#ff9eb5"/><path d="M36 54q4 4 8 0" stroke="#2b1b12" stroke-width="1.5" fill="none"/>${t}</svg>`}
+let T=null,mv=0;
+const L2={sp:4,hair:HAIR.length,robe:ROBE.length,hat:HATS.length};
+const NPC=[["🦉","貓頭鷹博士","這棵花樹在路旁等了很久。想帶走一朵花，先證明你認得這些字詞吧！"],["🦊","狐狸樂師","曲子要依曲牌來填，就像彈琴也要看譜。你懂元曲的門道嗎？"],["🐿️","松鼠店員","每一份善意都藏在小事裡。答對題目，就能找回這些溫暖的故事。"],["🐰","兔子船夫","大雪夜裡划船，客人比雪還痴。來，闖過這關再說！"],["🦔","刺蝟園丁","別看我其貌不揚，我最會說故事。通過考驗，我就告訴你秘密！"],["🦉","貓頭鷹考官","終章來了：所有題目混在一起，隨機抽 50 題。準備好了嗎？"]];
+const NP=[[16,12],[74,24],[24,40],[74,56],[26,72],[68,88]];
+function home(){G=null;S.hero?map():creator()}
+function creator(){T=T||S.hero||{name:NM[0],hair:0,robe:0,hat:0,sp:0};
+$(`<div class="card" style="text-align:center"><h2>🎨 組成你的森林小隊</h2><div class="stg"><div id="sp" class="spin">${av(T,150)}</div></div><div class="mu">人物 360° 旋轉中</div><input value="${T.name}" oninput="T.name=this.value" maxlength="8" style="width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit">
+<div class="nav"><button onclick="cyc('sp')">🐾 ${SP[T.sp|0]}</button><button onclick="cyc('hair')">🐻 毛色</button><button onclick="cyc('robe')">🧣 圍巾色</button><button onclick="cyc('hat')">🎩 ${HATS[T.hat]}</button><button onclick="rnd()">🎲 隨機造型</button><button onclick="spin=!spin;var e=document.getElementById('sp');e&&e.classList.toggle('off')">⏸ 旋轉</button></div><button class="p" onclick="conf()">確定 ➜</button></div>`);cr3()}
+function cyc(k){T[k]=(T[k]+1)%L2[k];creator()}
+function rnd(){const r=n=>Math.floor(Math.random()*n);T={name:NM[r(NM.length)],hair:r(6),robe:r(6),hat:r(4),sp:r(4)};creator()}
+function conf(){S.hero={...T,name:(T.name||"").trim()||NM[0]};T=null;S.pos=S.pos||0;save();story()}
+function story(){$(`<div class="card"><h2>📜 故事</h2><p>森林被一陣迷霧籠罩，字詞與詩文都被木精偷走了。你和動物夥伴組成的森林小隊被選中了，要走遍五個地方，取回〈一棵開花的樹〉、〈曲選〉、〈人間情分〉、〈湖心亭看雪〉和〈玫瑰樹根〉的記憶，最後挑戰終章。</p><button class="p" onclick="map()">出發 ➜</button></div>`)}
+function cl(i){return i<5?D[i].stages.every((x,k)=>S.done[D[i].id+"-"+k]):!!S.done["9-0"]}
+function map2d(m3){G=null;mv=0;const ids=NP.map((_,i)=>i),c=ids.filter(cl).length,nx=ids.find(i=>!cl(i)),pos=S.pos||0;let nd="";
+NP.forEach((p,i)=>nd+=`<div class="nd" style="left:${p[0]}%;top:${p[1]}%" onclick="go(${i})">${cl(i)?"✅":NPC[i][0]}<small>${i<5?D[i].name.split("　")[0]:"終章"}</small></div>`);
+$(`<div class="card row"><span>${av(S.hero,34)} <b>${S.hero.name}</b></span><span>⭐ ${S.xp}　🏯 ${c}/${ids.length}</span></div><div class="mu">下一站：${nx==null?"全部完成 🎉":nx<5?D[nx].name:"終章・全課混合挑戰"}</div>
+${m3?'<div class="map" id="c3"><div style="position:absolute;right:6px;top:6px;z-index:4;display:flex;gap:4px"><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(.4,0)">⟲</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(-.4,0)">⟳</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(0,-2)">＋</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(0,2)">－</button></div><div id="dlg" class="dlg" style="display:none"></div></div></div>':`<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${NP.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#c9a86a" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg>${nd}<div id="hero" style="left:${NP[pos][0]}%;top:${NP[pos][1]}%">${av(S.hero,46)}</div><div id="dlg" class="dlg" style="display:none"></div></div>`}
+<div class="nav"><button onclick="auto()">🧭 自動前往</button><button onclick="story()">📜 故事</button><button onclick="list()">🗺 清單</button><button onclick="book()">📕 錯題</button><button onclick="rank()">🏆 排行</button><button onclick="rs()">🔄 重來</button></div>`)}
+function go(i){if(R&&R.map){if(R.moving)return;R.to=i;R.moving=1;S.pos=i;save();const d=document.getElementById("dlg");if(d)d.style.display="none";return}if(mv)return;mv=1;const h=document.getElementById("hero");h.style.left=NP[i][0]+"%";h.style.top=NP[i][1]+"%";S.pos=i;save();setTimeout(()=>{mv=0;talk(i,0)},950)}
+function talk(i,k){const d=document.getElementById("dlg");if(!d)return;const t=[NPC[i][2],`準備好了嗎，${S.hero.name}？`];d.style.display="block";
+d.innerHTML=`<div onclick="${k<1?`talk(${i},1)`:`ent(${i})`}"><b>${NPC[i][0]} ${NPC[i][1]}</b><p>${t[k]}</p><span class="mu">點一下繼續 ▼</span></div><button class="p" onclick="ent(${i})" style="width:auto;padding:4px 12px">略過 ⏭</button>`}
+function ent(i){i<5?dun(i):mix()}
+function rank(){const i=lv();let h=head()+'<button onclick="home()">← 回地圖</button><h2>🏆 段位榜</h2>';LV.forEach((l,k)=>h+=`<div class="card${k==i?" ex":""}">${l[1]}　${l[0]}+ XP${k==i?"　◀ 你在這裡":""}</div>`);h+='<p class="mu">排行資料只存在這台裝置的瀏覽器裡，不會上傳。</p>';$(h)}
+function rs(){$(head()+'<h2>🔄 重來</h2><button onclick="home()">取消</button><button onclick="T=S.hero;creator()">重新設計角色（保留進度）</button><button onclick="clr()">清除全部進度與錯題本</button>')}
+function clr(){S={xp:0,done:{},wrong:[]};T=null;save();creator()}
+let R=null,spin=true;
+function stop3(){if(R){cancelAnimationFrame(R.raf);try{R.r.dispose()}catch(e){}R=null}}
+let GMT=null;const gm=()=>GMT||(GMT=(()=>{const t=new THREE.DataTexture(new Uint8Array([80,170,255]),3,1,THREE.LuminanceFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})());
+const MT=c=>new THREE.MeshToonMaterial({color:c,gradientMap:gm()});
+function mkHero(h){const g=new THREE.Group(),Sp=THREE.SphereGeometry,Cy=THREE.CylinderGeometry,Co=THREE.ConeGeometry,
+m=(geo,c,x,y,z,n,sx,sy,sz)=>{const o=new THREE.Mesh(geo,MT(c));o.position.set(x,y,z||0);if(sx)o.scale.set(sx,sy,sz);if(!n){const l=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:"#14141f",side:THREE.BackSide}));l.scale.setScalar(1.07);o.add(l)}g.add(o);return o},
+fur=HAIR[h.hair],sc=ROBE[h.robe],bl="#f4e3c3",sp=h.sp|0;
+[-.3,.3].forEach(x=>m(new Sp(.28,14,12),fur,x,.22,.12,0,1,.8,1.3));
+m(new Sp(.7,20,16),fur,0,.85,0,0,1,1.05,.95);m(new Sp(.45,16,12),bl,0,.8,.5,1,1,1.1,.5);
+[-1,1].forEach(d=>m(new Sp(.2,12,10),fur,d*.72,.95,.15,0,1,1.4,1));
+m(new Cy(.5,.55,.2,16),sc,0,1.42,0);m(new THREE.BoxGeometry(.2,.55,.08),sc,.35,1.15,.48);
+m(new Sp(1,26,20),fur,0,2.3,0);
+[-1,1].forEach(d=>{if(sp==1){m(new Co(.34,.9,4),fur,d*.62,3.35,0).rotation.z=-d*.25;m(new Co(.18,.5,4),"#ffb3c6",d*.62,3.3,.12,1).rotation.z=-d*.25}
+else if(sp==3){m(new Sp(.24,12,10),fur,d*.38,4.0,0,0,1,3.3,.6).rotation.z=-d*.12;m(new Sp(.12,10,8),"#ffb3c6",d*.38,4.0,.1,1,1,3,.4).rotation.z=-d*.12}
+else{m(new Sp(sp==2?.26:.33,12,10),fur,d*.72,3.05,0);m(new Sp(.18,10,8),bl,d*.72,3.05,.18,1)}});
+if(sp==1){m(new Sp(.5,14,12),fur,0,.7,-.95,0,1,1,1.6);m(new Sp(.3,12,10),"#fff",0,.7,-1.65,1)}
+if(sp==2)m(new Sp(.75,14,12),fur,0,1.5,-1.05,0,.8,1.9,1);
+if(sp==3)m(new Sp(.28,10,10),"#fff",0,.6,-.75);
+m(new Sp(.38,14,12),bl,0,2.0,.8,0,1,.8,.6);
+if(sp==1)m(new Co(.3,.55,8),bl,0,2.0,1.05,0).rotation.x=Math.PI/2;
+m(new Sp(.12,10,8),"#2b1b12",0,2.12,1.05,1,1.3,.9,.8);
+[-1,1].forEach(d=>{const x=d*.38;m(new Sp(.2,14,14),"#fff",x,2.4,.8,1,1,1.2,.5);m(new Sp(.14,12,12),"#1b1b1b",x,2.4,.9,1,1,1.2,.5);m(new Sp(.06,8,8),"#fff",x+.05,2.48,.99,1);m(new Sp(.03,8,8),"#fff",x-.04,2.32,.98,1);
+m(new Sp(.15,8,8),"#ff9eb5",d*.7,2.05,.7,1,1,.7,.4)});
+[-.07,.07].forEach(x=>{m(new THREE.TorusGeometry(.07,.016,6,12,Math.PI),"#2b1b12",x,1.92,1.0,1).rotation.z=Math.PI});
+if(h.hat==1)[-.5,-.25,0,.25,.5].forEach(x=>{const l=m(new Co(.15,.5,6),"#4f9d4f",x,3.5-Math.abs(x)*.3,.1);l.rotation.z=-x*1.5});
+if(h.hat==2){m(new Cy(1.2,1.2,.08,24),"#e0c36a",0,3.25);m(new Cy(.55,.6,.4,16),"#e0c36a",0,3.5);m(new Cy(.6,.6,.1,16),"#e8334a",0,3.35,0,1)}
+if(h.hat==3){m(new Sp(1.03,16,10,0,6.3,0,1.2),"#8a5a2b",0,2.35);m(new THREE.BoxGeometry(.9,.06,.55),"#6b4420",0,3.0,.95)}
+m(new Cy(.05,.05,1.7,8),"#7a4a1e",1.2,1.1,.3);m(new Sp(.17,10,10),"#c68642",1.2,2.0,.3);
+return g}
+function mkMon(boss){const g=new THREE.Group(),Sp=THREE.SphereGeometry,Cy=THREE.CylinderGeometry,Co=THREE.ConeGeometry,B=THREE.BoxGeometry,c=boss?"#9a4a32":"#b07a45",lf=boss?"#2d6a4f":"#6bbf59",
+m=(geo,col,x,y,z,n,sx,sy,sz)=>{const o=new THREE.Mesh(geo,MT(col));o.position.set(x,y,z||0);if(sx)o.scale.set(sx,sy,sz);if(!n){const l=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:"#14141f",side:THREE.BackSide}));l.scale.setScalar(1.06);o.add(l)}g.add(o);return o};
+m(new Sp(1.1,24,18),c,0,1.15,0,0,1,1.05,1);m(new Cy(.6,.6,.06,20),"#f0d9a4",0,2.2,0,1);
+m(new Cy(.04,.04,.5,6),"#4f9d4f",0,2.45,0,1);[-1,1].forEach(d=>m(new Co(.2,.5,6),lf,d*.2,2.8,0,1).rotation.z=-d*.9);
+[-1,1].forEach(d=>{const x=d*.42;m(new Sp(.3,14,14),"#fff",x,1.35,.85,1,1,1.1,.5);m(new Sp(.2,12,12),boss?"#ff5a5a":"#ffd23f",x,1.35,.97,1,1,1.1,.5);m(new Sp(.1,10,10),"#111",x,1.35,1.06,1);m(new Sp(.06,8,8),"#fff",x+.06,1.45,1.1,1);m(new Sp(.03,8,8),"#fff",x-.05,1.27,1.09,1);
+m(new B(.3,.06,.03),"#3a2412",x,1.7,.95,1).rotation.z=d*.3;
+m(new Sp(.16,8,8),"#ff9eb5",d*.75,.95,.72,1,1,.7,.4);m(new Sp(.2,10,8),c,d*1.1,.9,.1,0,1,1.3,1);m(new Sp(.26,10,8),"#7a4a1e",d*.45,.1,.2,0,1,.7,1.3)});
+m(new B(.32,.08,.04),"#2a1a10",0,.85,1.05,1);[-.1,.1].forEach(x=>{m(new Co(.04,.1,6),"#fff",x,.8,1.06,1).rotation.x=Math.PI});
+if(boss)[-.8,.8].forEach(x=>m(new Co(.16,.5,6),"#f2e6c9",x,2.0,0).rotation.z=-x*.6);
+g.rotation.y=-Math.PI/2;if(boss)g.scale.setScalar(1.3);return g}
+function mkCabin(){const g=new THREE.Group(),m=(geo,c,x,y,z)=>{const o=new THREE.Mesh(geo,MT(c));o.position.set(x,y,z);g.add(o);return o};
+m(new THREE.BoxGeometry(3,2,2.2),"#a8603a",0,1,0);const r=m(new THREE.ConeGeometry(2.6,1.4,4),"#4e7bb5",0,2.7,0);r.rotation.y=Math.PI/4;r.scale.z=.9;
+m(new THREE.BoxGeometry(.6,1.1,.08),"#5a3a22",0,.55,1.12);m(new THREE.BoxGeometry(.5,.5,.08),"#ffe8a3",-1,1.2,1.12);m(new THREE.BoxGeometry(.3,.9,.3),"#8a3a2a",.9,3.0,-.3);return g}
+function mkOwl(){const g=new THREE.Group(),Sp=THREE.SphereGeometry,Co=THREE.ConeGeometry,
+m=(geo,c,x,y,z,n,sx,sy,sz)=>{const o=new THREE.Mesh(geo,MT(c));o.position.set(x,y,z||0);if(sx)o.scale.set(sx,sy,sz);if(!n){const l=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:"#14141f",side:THREE.BackSide}));l.scale.setScalar(1.07);o.add(l)}g.add(o);return o};
+m(new Sp(.9,18,14),"#a0522d",0,1.2,0,0,1,1.15,.9);m(new Sp(.6,14,12),"#f4e3c3",0,1.1,.4,1,1,1.1,.5);
+[-1,1].forEach(d=>{m(new Sp(.46,14,12),"#fff",d*.38,1.6,.55,0,1,1,.5);m(new Sp(.2,12,10),"#1b1b1b",d*.38,1.6,.78,1);m(new Sp(.07,8,8),"#fff",d*.38+.06,1.68,.9,1);m(new Co(.15,.5,4),"#8a4520",d*.5,2.3,0);m(new Sp(.3,10,8),"#8a4520",d*.9,1.1,0,0,.5,1.4,.8);m(new Sp(.13,8,8),"#ffb3c6",d*.7,1.15,.78,1,1,.7,.4)});
+m(new Co(.14,.32,6),"#ffb020",0,1.45,.9,0).rotation.x=Math.PI/2;return g}
+function lab(t){const c=document.createElement("canvas");c.width=320;c.height=100;const x=c.getContext("2d");x.fillStyle="rgba(255,255,255,.92)";x.fillRect(0,0,320,100);x.strokeStyle="#c9a86a";x.lineWidth=6;x.strokeRect(3,3,314,94);x.fillStyle="#2b2a28";x.font="bold 38px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(t,160,52);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(3.6,1.12,1);return s}
+function mkR(el,w,h,alpha){let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha})}catch(e){return null}
+r.setSize(w,h);r.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";return r}
+function lights(sc){sc.add(new THREE.HemisphereLight("#ffffff","#7a9a6a",.95));const d=new THREE.DirectionalLight("#ffffff",.6);d.position.set(5,10,6);sc.add(d)}
+function cr3(){const el=document.getElementById("sp");if(!el||typeof THREE==="undefined")return;const st=el.parentNode,r=mkR(st,240,240,true);if(!r)return;
+st.innerHTML="";st.style.height="240px";st.appendChild(r.domElement);r.domElement.style.width="240px";
+const sc=new THREE.Scene();lights(sc);const cam=new THREE.PerspectiveCamera(40,1,.1,50);cam.position.set(0,2.2,8.8);cam.lookAt(0,1.9,0);
+const hero=mkHero(T);sc.add(hero);R={r,raf:0,hero};
+(function tick(){R.raf=requestAnimationFrame(tick);if(spin)hero.rotation.y+=.03;r.render(sc,cam)})()}
+const P=[[-5,-3],[5,-9],[-5,-15],[5,-21],[-5,-27],[0,-34]],SC=["#b5835a","#a67c52","#c19a6b","#9c6f44","#b08968","#8d6e63"];
+function init3map(){const el=document.getElementById("c3");if(!el||typeof THREE==="undefined")return 0;const r=mkR(el,el.clientWidth||340,430,false);if(!r)return 0;
+el.insertBefore(r.domElement,el.firstChild);r.domElement.style.cssText+=";position:absolute;inset:0;height:100%";
+const sc=new THREE.Scene();sc.background=new THREE.Color("#bfe3f5");sc.fog=new THREE.Fog("#bfe3f5",22,58);lights(sc);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(200,200),MT("#8fcf7a"));gr.rotation.x=-Math.PI/2;sc.add(gr);
+for(let k=0;k<5;k++){const a=P[k],b=P[k+1],dx=b[0]-a[0],dz=b[1]-a[1],pm=new THREE.Mesh(new THREE.BoxGeometry(1.8,.05,Math.hypot(dx,dz)),MT("#e0cb97"));pm.position.set((a[0]+b[0])/2,.03,(a[1]+b[1])/2);pm.rotation.y=Math.atan2(dx,dz);sc.add(pm)}
+for(let k=0;k<45;k++){const x=Math.sin(k*91.7)*15,z=-Math.abs(Math.cos(k*53.3))*42+6;if(P.some(p=>Math.hypot(p[0]-x,p[1]-z)<4.5))continue;
+const t=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.2,6),MT("#8a5a34")),lv=new THREE.Mesh(new THREE.ConeGeometry(1,2.4,8),MT(k%5?"#3f8f4f":"#e8b93a"));tr.position.y=.6;lv.position.y=2.2;t.add(tr,lv);t.position.set(x,0,z);sc.add(t)}
+const cab=mkCabin();cab.position.set(9,0,-6);cab.scale.setScalar(1.5);cab.rotation.y=-.5;sc.add(cab);const ck=new THREE.Mesh(new THREE.BoxGeometry(3,.04,90),MT("#7fc4e8"));ck.position.set(-12,.02,-18);sc.add(ck);
+const st=[];P.forEach((p,i)=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.5,1.7,10),MT(SC[i])),rf=new THREE.Mesh(new THREE.ConeGeometry(1.8,1.5,10),MT(cl(i)?"#e8b93a":"#4f9d4f"));b.position.y=.85;rf.position.y=2.45;
+const sp=lab((cl(i)?"✅ ":NPC[i][0]+" ")+(i<5?D[i].name.split("　")[0]:"終章"));sp.position.y=4.4;g.add(b,rf,sp);g.position.set(p[0],0,p[1]);g.traverse(o=>o.userData.i=i);sc.add(g);st.push(g)});
+const hero=mkHero(S.hero),q=P[S.pos||0];hero.scale.setScalar(.85);hero.position.set(q[0]+2.4,0,q[1]+2.4);sc.add(hero);
+const cam=new THREE.PerspectiveCamera(55,(el.clientWidth||340)/430,.1,100);
+R={r,sc,cam,hero,st,map:1,to:0,moving:0,ang:0,dist:11,raf:0};cam.position.set(hero.position.x,9,hero.position.z+11);let last=performance.now();const V=new THREE.Vector3();
+r.domElement.addEventListener("pointerdown",e=>{const b=r.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,cam);const h=rc.intersectObjects(st,true)[0];if(h&&h.object.userData.i!=null)go(h.object.userData.i)});
+(function tick(t){R.raf=requestAnimationFrame(tick);const dt=Math.min((t-last)/1000,.05);last=t;
+if(R.moving){if(Math.floor(t/280)!=R.sp){R.sp=Math.floor(t/280);sfx.step()}const tp=P[R.to],dx=tp[0]+2.4-hero.position.x,dz=tp[1]+2.4-hero.position.z,d=Math.hypot(dx,dz);
+if(d<.15){R.moving=0;hero.position.y=0;talk(R.to,0)}else{const v=Math.min(6*dt,d);hero.position.x+=dx/d*v;hero.position.z+=dz/d*v;hero.rotation.y=Math.atan2(dx,dz);hero.position.y=Math.abs(Math.sin(t/120))*.25}}
+const a=R.ang,dd=R.dist;V.set(hero.position.x+Math.sin(a)*dd,dd*.7+1.5,hero.position.z+Math.cos(a)*dd);cam.position.lerp(V,.08);cam.lookAt(hero.position.x,1,hero.position.z);r.render(sc,cam)})(last);return 1}
+function cam(d,z){if(R&&R.map){R.ang+=d;R.dist=Math.max(5,Math.min(20,R.dist+z))}}
+function nxtL(i){S.pos=i-1;save();map();setTimeout(()=>go(i),700)}
+function auto(){const n=[0,1,2,3,4,5].find(i=>!cl(i));go(n==null?5:n)}
+function map(){map2d(1);if(!init3map())map2d(0)}
+let AC=null,bg=null;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=="suspended")AC.resume();return AC}
+function tone(f,d,ty,v,t0){const a=au();if(!a||S.mute)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+const sfx={ok(){[523,659,784].forEach((f,i)=>tone(f,.25,"triangle",.18,i*.09))},no(){tone(180,.35,"sawtooth",.1);tone(140,.35,"sawtooth",.08,.12)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,"triangle",.18,i*.12))},lose(){[392,330,262,196].forEach((f,i)=>tone(f,.4,"sine",.18,i*.2))},step(){tone(300+Math.random()*60,.05,"square",.03)},tap(){tone(660,.06,"sine",.08)}};
+const SCL=[262,294,330,392,440,523,587,659,784,880],PAT=[0,2,4,2,3,4,6,4,2,3,1,0,2,3,4,7];
+function bgm(){clearInterval(bg);bg=null;if(S.mute)return;let k=0;bg=setInterval(()=>{if(S.mute||!AC)return;tone(SCL[PAT[k%16]],.5,"triangle",.05);if(k%4==0)tone(131,1.1,"sine",.05);k++},420)}
+function mute(){S.mute=!S.mute;save();document.getElementById("snd").textContent=S.mute?"🔇":"🔊";if(S.mute)clearInterval(bg),bg=null;else{au();bgm()}}
+document.addEventListener("pointerdown",e=>{if(S.mute)return;if(!bg){au();bgm()}if(e.target&&e.target.tagName=="BUTTON")sfx.tap()});
+function pop(t,c){const b=document.getElementById("b3");if(!b)return;const e=document.createElement("div");e.className="sfx "+c;e.textContent=t;b.appendChild(e);setTimeout(()=>e.remove&&e.remove(),950)}
+function fx(ok){if(R&&R.bt)R.fx={t:performance.now(),ok};pop(ok?(G.combo>=2?"連擊 ×"+(G.combo+1)+"！🌟":"命中！🍯"):"哎呀…🍂",ok?"":"bad");if(!ok){const a=document.getElementById("app");a.classList.remove("shk");void a.offsetWidth;a.classList.add("shk")}}
+function boom(){const a=["🍯","🌰","🍃","⭐","🐻","🎉"];for(let i=0;i<26;i++){const e=document.createElement("span");e.textContent=a[i%6];e.className="cf";e.style.cssText="left:"+Math.random()*100+"%;animation-delay:"+Math.random()*.6+"s;animation-duration:"+(1.6+Math.random()*1.4)+"s";document.body.appendChild(e);setTimeout(()=>e.remove&&e.remove(),3500)}}
+function bt3(){const b=document.getElementById("b3");if(!b||typeof THREE==="undefined")return;const r=mkR(b,340,190,true);if(!r)return;
+const s=dd(G.i).stages[G.k],ak=s.qs[G.q].art||s.art||dd(G.i).art,th={fish:"#fbe0b0",snow:"#dfe9f2",hand:"#fde0cf",rose:"#f0e6d6",petal:"#fbe4ec",vine:"#f0dcb8",autumn:"#f6dcb4"};
+b.style.display="block";b.style.background=`radial-gradient(circle at 50% 60%,#fff 0,${th[ak]||"#cfe6f5"} 75%)`;const nx=b.nextElementSibling;b.innerHTML="";b.style.height="190px";b.appendChild(r.domElement);
+const sc=new THREE.Scene();lights(sc);
+const fl=new THREE.Mesh(new THREE.CylinderGeometry(5.5,5.5,.2,32),MT("#8fcf7a"));fl.position.y=-.1;sc.add(fl);
+const cam=new THREE.PerspectiveCamera(40,340/190,.1,60);cam.position.set(0,2.7,9);cam.lookAt(0,1.4,0);
+const hero=mkHero(S.hero),mon=mkMon(/BOSS|混合/.test(s.n));hero.rotation.y=Math.PI/2;hero.scale.setScalar(.85);sc.add(hero,mon);const ca=mkCabin();ca.position.set(.5,0,-4.6);ca.scale.setScalar(1.2);sc.add(ca);
+const o1=mkOwl(),sh=S.hero,o2=mkHero({sp:((sh.sp|0)+2)%4,hair:(sh.hair+2)%6,robe:(sh.robe+3)%6,hat:0});o1.scale.setScalar(.6);o1.position.set(-4.4,0,-.6);o2.scale.setScalar(.5);o2.position.set(-.4,0,-2.3);o1.rotation.y=o2.rotation.y=Math.PI/2;sc.add(o1,o2);const pals=[o1,o2];
+[[3.8,-2.2],[-2.7,-3.4]].forEach(q=>{const k=new THREE.Mesh(new THREE.CylinderGeometry(.45,.5,.6,12),MT("#b5835a"));k.position.set(q[0],.3,q[1]);sc.add(k)});
+const lb=lab("🌳 第 "+(G.q+1)+" / "+s.qs.length+" 題");lb.position.set(2.2,4.2,0);sc.add(lb);
+const bs=mon.scale.x;R={r,raf:0,bt:1};
+(function tick(t){R.raf=requestAnimationFrame(tick);const f=R.fx,p=f?Math.min((t-f.t)/900,1):1;hero.position.set(-2.2,Math.sin(t/300)*.06,0);mon.position.set(2.2,Math.sin(t/260+1)*.12,0);hero.scale.y=.85*(1+Math.sin(t/250)*.02);mon.scale.set(bs*(1+Math.sin(t/200)*.04),bs*(1-Math.sin(t/200)*.04),bs);hero.rotation.z=0;mon.rotation.z=0;pals.forEach((q,k)=>{const c=f&&p<1&&f.ok;q.position.y=Math.abs(Math.sin(t/(c?120:320)+k))*(c?.7:.2);q.rotation.z=f&&p<1&&!f.ok?Math.sin(p*40)*.15:0});
+if(f&&p<1){const off=Math.sin(p*Math.PI)*3.2,sh=p>.4?Math.sin(p*40)*.12:0;if(f.ok){hero.position.x+=off;mon.rotation.z=sh}else{mon.position.x-=off;hero.rotation.z=sh}}
+r.render(sc,cam)})(performance.now())}
+document.getElementById("snd").textContent=S.mute?"🔇":"🔊";
+["🍃","🌰","🍯","🍂","🐝","🍃","🌲","🍁"].forEach((e,i)=>{const x=document.createElement("span");x.textContent=e;x.style.cssText="left:"+(i*13+3)+"%;animation-duration:"+(9+i*2)+"s;animation-delay:-"+i*2+"s";document.getElementById("fl").appendChild(x)});
 ensureStudent(()=>home());
 </script>
-<script src="../../home-fab.js"></script></body></html>
+<script src="../../home-fab.js"></script>
+</body></html>
