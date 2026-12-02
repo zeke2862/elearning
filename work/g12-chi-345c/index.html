@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>高三國文345-董寶湘（殭屍大作戰）</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3ece0;--card:#fffaf0;--ink:#2b2a33;--mute:#6b6772;--acc:#8e3b46;--ok:#2e8b57;--bad:#c0392b;--gold:#c58b12;--l1:#b9d8a0;--l2:#a9cc90}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17141d;--card:#241f2e;--ink:#eee8dc;--mute:#a69fb2;--acc:#e0788a;--ok:#4fc58a;--bad:#ff7a6b;--gold:#f0c040;--l1:#2f4a35;--l2:#284030}}
+:root[data-theme="dark"]{--bg:#17141d;--card:#241f2e;--ink:#eee8dc;--mute:#a69fb2;--acc:#e0788a;--ok:#4fc58a;--bad:#ff7a6b;--gold:#f0c040;--l1:#2f4a35;--l2:#284030}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:10px}
+.top{display:flex;justify-content:space-between;align-items:center}h1{font-size:1.15rem;margin:2px 0}
+#hud{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:.9rem}.pill{background:var(--card);border-radius:999px;padding:2px 10px;font-weight:700}
+#field{position:relative;height:272px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(var(--l1) 0 68px,var(--l2) 68px 136px)}
+.base{position:absolute;left:0;top:0;bottom:0;width:11%;background:#8e3b4655;display:flex;flex-direction:column;justify-content:space-around;align-items:center;font-size:1.4rem}
+.z{position:absolute;height:68px;width:56px;margin-left:-28px;text-align:center;font-size:2.3rem;line-height:56px;cursor:pointer;transition:top .2s}
+.z span{display:block;font-size:.7rem;line-height:1;background:var(--card);border-radius:6px;padding:1px 4px;margin:-8px auto 0;width:max-content}
+.z.sel{filter:drop-shadow(0 0 6px var(--gold));transform:scale(1.15)}.z.fz{filter:hue-rotate(160deg)}
+.z.boom{animation:bm .4s forwards}@keyframes bm{to{transform:scale(2);opacity:0}}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-top:10px}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:9px 12px;margin:4px 0;width:100%;text-align:left;cursor:pointer}
+button.main{text-align:center;background:var(--acc);color:#fff}button:disabled{opacity:.5}
+button.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.tools{display:flex;gap:8px}.tools button{text-align:center;padding:8px 4px;margin:0}
+.note{font-size:.85rem;color:var(--mute);margin:.2em 0}
+#ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+#ov .card{max-width:460px;max-height:90vh;overflow:auto;margin:0}
+.shake{animation:sk .3s}@keyframes sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#sky{position:relative;height:44px;background:linear-gradient(#5db7f0,#a8dcff);border-radius:6px 6px 0 0;overflow:hidden;margin-top:2px}
+#sky::before{content:"";position:absolute;right:14px;top:8px;width:24px;height:24px;background:#ffd93b;box-shadow:0 0 0 4px #ffe98a}
+#sky i{position:absolute;top:14px;width:28px;height:10px;background:#fff;box-shadow:10px -8px 0 #fff,20px 0 0 #fff,34px 0 0 #fff;animation:dr 45s linear infinite}
+@keyframes dr{from{transform:translateX(-70px)}to{transform:translateX(440px)}}
+#field{border-radius:0 0 6px 6px;background:conic-gradient(#6cbf45 25%,#5fae3c 0 50%,#6cbf45 0 75%,#5fae3c 0) 0 0/34px 34px}
+#field::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 62px,#7a5230 62px 68px);pointer-events:none}
+.base{background:repeating-conic-gradient(#b5834a 0 25%,#9a6c38 0 50%) 0 0/22px 22px;border-right:4px solid #5a3a1c}
+.bz{position:relative;display:block;width:30px;height:60px;margin:0 auto}
+.bz b{position:absolute;display:block}
+.bz .h{left:6px;top:0;width:18px;height:18px;background:#5aa04a}
+.bz .h::before{content:"";position:absolute;left:3px;top:6px;width:4px;height:4px;background:#111;box-shadow:8px 0 #111}
+.bz .a{left:-12px;top:19px;width:22px;height:7px;background:#5aa04a}
+.bz .t{left:7px;top:18px;width:16px;height:22px;background:#2f7fa8}
+.bz .l{left:7px;top:40px;width:16px;height:16px;background:linear-gradient(90deg,#3a3a8a 46%,transparent 46% 54%,#3a3a8a 54%)}
+.z span{margin:-2px auto 0}
+button,.card,.pill{border-radius:4px!important}
+button{border-width:3px;box-shadow:0 4px 0 #0004}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+.card{border:3px solid #0003}
+</style></head><body><main>
+<div class="top"><h1>⛏️ 殭屍大作戰:國文保衛戰</h1><button style="width:auto;padding:3px 12px;margin:0" onclick="th()">🌗</button></div>
+<div id="hud"></div>
+<div id="sky"><i style="left:8%"></i><i style="left:52%;top:6px;animation-delay:-20s"></i></div><div id="field"><div class="base" id="base"></div></div>
+<div class="card" id="qp"><p class="note">殭屍慢慢走來,你有時間思考。點殭屍選擇目標,再回答它的題目。</p></div>
+<div class="tools" style="margin-top:8px"><button onclick="frz()">❄️ 凍結 6 秒(2🪙)</button><button onclick="hint()">💡 提示(1🪙)</button><button onclick="pz()" id="pzb">⏸ 暫停</button></div>
+<div id="ov"></div>
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'chi-g12-345c';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+const Q=[["〈蜘蛛之絲〉的作者是","芥川龍之介","夏目漱石","陳義芝"],["犍陀多沒有踩死路邊的小(  )","蜘蛛","螞蟻","蝴蝶"],["犍陀多生前是個殺人放火的大(  )","強盜","商人","和尚"],["蜘蛛絲象徵希望與(  )","救贖","財富","權力"],["「花蕊」的「蕊」注音為","ㄖㄨㄟˇ","ㄙㄨㄟˇ","ㄖㄨㄟˋ"],["「巨擘」的「擘」注音為","ㄅㄛˋ","ㄆㄧˋ","ㄇㄛˋ"],["載浮載(  )","沉","流","湧"],["〈燈下削筆〉的作者是","陳義芝","辛波絲卡","賴祥雲"],["趁此一刀刀(  )去","削","砍","剪"],["影子垂低了(  )不願再說話","頭","手","眼"],["要怎樣才能摘下(  )","面具","帽子","眼鏡"],["向誰表露自己的(  )","清明","清晨","清醒"],["欺世盜(  )","名","明","銘"],["「兀自」的意思是","仍然、還是","突然","獨自"],["「晌午」指的是","中午","清晨","黃昏"],["日本為紀念芥川設立了(  )賞","芥川","夏目","龍之介"],["犍陀多因一己的(  ),喪失逃脫機會","私心","善念","運氣"],["〈寫履歷表〉的作者是","辛波絲卡","陳義芝","芥川龍之介"],["釋迦佛是在極樂世界的(  )邊散步","蓮池","血池","三途川"],["釋迦佛悄悄地拿起那條(  )","蜘蛛絲","金線","繩索"]];
+const CF={e:{n:10,v:1.5,s:9,p:"善念雖小亦可貴"},m:{n:12,v:2.1,s:7.5,p:"卸下面具以本心書寫"},h:{n:15,v:2.8,s:6,p:"善念珍貴亦脆弱當守本心"}},LV={e:"第一關",m:"第二關",h:"第三關"},BEST={},LD={e:["第一關・血池邊緣","10 隻殭屍,速度最慢"],m:["第二關・燈下書房","12 隻殭屍,速度較慢"],h:["第三關・善念與面具","15 隻殭屍,稍快"]};
+function lvBtns(){return Object.keys(LD).map(k=>`<button onclick="play('${k}')"><b>${LD[k][0]}</b> ${BEST[k]?"⭐".repeat(BEST[k]):"(未通關)"}<br><span class="note">${LD[k][1]}・🧩 ${CF[k].p.length} 枚漢字碎片</span></button>`).join("")}
+function cert(){const s=g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1;$("ov").innerHTML=`<div class="card" style="text-align:center;border:4px double var(--gold)"><b style="font-size:1.3rem">🏅 榮譽證書</b><p class="note">輸入你的名字(只顯示在這個頁面,不會上傳)</p><input id="nm" placeholder="你的名字" oninput="$('nn').textContent=this.value||'勇者'" style="font:inherit;font-size:1.2rem;text-align:center;width:100%;padding:8px;border-radius:8px;border:2px solid var(--acc);background:var(--card);color:var(--ink)"><h2 id="nn" style="margin:.4em 0">勇者</h2><p>成功通關「殭屍大作戰」${LV[g.lv]}<br>擊倒 ${g.ok}/${g.c.n}・分數 ${g.sc}</p><p style="font-size:1.5rem;margin:0">${"⭐".repeat(s)}${"☆".repeat(3-s)}</p><p>🧩 通關密語:<b>${g.c.p}</b>${g.ok>=g.c.p.length?"":"(碎片尚未集滿)"}</p><p class="note">${new Date().toLocaleDateString("zh-TW")}・國文守護者</p><button class="main" onclick="menu()">選擇關卡</button></div>`}
+const $=id=>document.getElementById(id);let g=null,last=0,AC,idc=0;
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function th(){const r=document.documentElement;r.dataset.theme=(r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches))?"light":"dark"}
+function snd(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),n=AC.createGain();o.frequency.value=f;n.gain.value=.06;o.connect(n);n.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function menu(){g=null;$("hud").innerHTML="";$("field").querySelectorAll(".z").forEach(e=>e.remove());$("ov").style.display="flex";$("ov").innerHTML='<div class="card"><b style="font-size:1.2rem">🧟 殭屍大作戰</b><p class="note">殭屍從右邊慢慢走向你的書房。每隻殭屍都帶著一題國文填空,<b>點選殭屍,答對就能擊倒它</b>!被殭屍闖進書房會扣一顆 ❤️。可以用善念 🪙 買「凍結」或「提示」。答對可收集 🧩 漢字碎片,拼出通關密語,破關還能領榮譽證書。沒有時間壓力,請慢慢想。</p><b>選擇關卡</b>'+lvBtns()+'</div>'}
+function play(l){tStart();const c=CF[l];$("field").querySelectorAll(".z").forEach(e=>e.remove());
+g={lv:l,c,qs:sh(Q).slice(0,c.n).concat(sh(Q)).slice(0,c.n),z:[],sp:0,hp:3,sc:0,cb:0,coin:1,ok:0,wrong:[],t:0,nx:.5,fz:0,sel:null,pz:0,run:1};
+$("base").innerHTML="🧱<br>".repeat(4).split("<br>").filter(Boolean).map(x=>`<div>${x}</div>`).join("");
+$("ov").style.display="none";$("qp").innerHTML='<p class="note">殭屍來了!點一隻殭屍,回答它的題目。</p>';last=performance.now();requestAnimationFrame(loop)}
+function mk(){const q=g.qs[g.sp];g.sp++;const z={id:++idc,n:g.sp,lane:Math.floor(Math.random()*4),x:96,q,o:sh([[q[1],1],[q[2],0],[q[3],0]]).map(a=>({t:a[0],ok:a[1],d:0})),el:document.createElement("div")};
+z.el.className="z";z.el.innerHTML=`<i class="bz"><b class="h"></b><b class="a"></b><b class="t"></b><b class="l"></b></i><span>題${z.n}</span>`;z.el.style.top=z.lane*68+"px";z.el.onclick=()=>pickz(z);$("field").appendChild(z.el);g.z.push(z);if(!g.sel)pickz(z)}
+function pickz(z){if(!g||!g.run)return;g.sel=z;rp()}
+function rp(){const z=g.sel;g.z.forEach(a=>a.el.classList.toggle("sel",a===z));if(!z){$("qp").innerHTML='<p class="note">等待下一隻殭屍……</p>';return}
+$("qp").innerHTML=`<p class="note">題${z.n}</p><b style="font-size:1.1rem">${z.q[0]}</b>`+z.o.map((o,k)=>`<button ${o.d?'disabled class="no"':""} onclick="ans(${k})">${o.t}</button>`).join("")}
+function ans(k){if(!g||!g.run||g.pz||!g.sel)return;g.tot=(g.tot||0)+1;const z=g.sel,o=z.o[k];
+if(o.ok){g.ok++;g.sc+=100+g.cb*20;g.cb++;g.coin++;snd(700,.15);kill(z,true)}else{o.d=1;g.cb=0;z.x=Math.min(96,z.x-5);snd(150,.25);const f=$("field");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");if(!z.w){z.w=1;g.wrong.push(z.q)}rp()}}
+function kill(z,boom){g.z=g.z.filter(a=>a!==z);if(boom){z.el.textContent="💥";z.el.classList.add("boom");setTimeout(()=>z.el.remove(),400)}else z.el.remove();
+if(g.sel===z){g.sel=g.z.slice().sort((a,b)=>a.x-b.x)[0]||null}rp()}
+function frz(){if(!g||!g.run||g.coin<2)return;g.coin-=2;g.fz=6;snd(500,.2)}
+function hint(){if(!g||!g.run||g.coin<1||!g.sel)return;const o=g.sel.o.find(a=>!a.ok&&!a.d);if(o){o.d=1;g.coin--;rp()}}
+function pz(){if(!g||!g.run)return;g.pz=!g.pz;$("pzb").textContent=g.pz?"▶ 繼續":"⏸ 暫停";if(!g.pz){last=performance.now()}}
+function update(dt){g.t+=dt;
+if(g.sp<g.c.n&&g.t>=g.nx){mk();g.nx=g.t+g.c.s*(.8+Math.random()*.4)}
+if(g.fz>0)g.fz-=dt;else for(const z of g.z)z.x-=g.c.v*dt;
+for(const z of g.z.slice()){z.el.style.left=z.x+"%";z.el.classList.toggle("fz",g.fz>0);
+ if(z.x<=11){g.hp--;g.cb=0;snd(120,.35);if(!z.w)g.wrong.push(z.q);kill(z,false);if(g.hp<=0){fin(false);return}}}
+$("hud").innerHTML=`<span class="pill">${"❤️".repeat(Math.max(0,g.hp))}</span><span class="pill">⭐ ${g.sc}</span><span class="pill">🪙 ${g.coin}</span><span class="pill">🔥 連擊 ${g.cb}</span><span class="pill">${g.sp}/${g.c.n} 隻${g.fz>0?" ❄️":""}</span><span class="pill">🧩 ${[...g.c.p].map((c,i)=>i<g.ok?c:"□").join("")}</span>`;
+if(g.sp>=g.c.n&&!g.z.length)fin(true)}
+function loop(ts){if(!g||!g.run)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(!g.pz)update(dt);if(g&&g.run)requestAnimationFrame(loop)}
+function fin(w){g.run=0;try{var _t=g.tot||0;finishRound({stageId:"Z"+g.lv,stageName:"殭屍大作戰・"+(LV[g.lv]||g.lv),score:_t?Math.round(g.ok/_t*100):0,right:g.ok,total:_t,stars:w?(g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1):0,types:[{key:"q",label:"殭屍題庫",right:g.ok,total:_t}]})}catch(e){}BEST[g.lv]=Math.max(BEST[g.lv]||0,w?(g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1):0);const s=g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1,rv=g.wrong.map(q=>`<p class="note">• ${q[0]} <b style="color:var(--ok)">→ ${q[1]}</b></p>`).join("");
+$("ov").style.display="flex";$("ov").innerHTML=`<div class="card"><b style="font-size:1.2rem">${w?"🎉 守住書房!":"💀 書房被攻陷了"}</b><p>${LV[g.lv]}・分數 ${g.sc}・擊倒 ${g.ok}/${g.c.n}</p><p>🧩 ${[...g.c.p].map((c,i)=>i<g.ok?c:"□").join("")}${g.ok>=g.c.p.length?" (通關密語完成!)":""}</p>${w?`<p style="font-size:1.6rem;margin:0">${"⭐".repeat(s)}${"☆".repeat(3-s)}</p>`:""}${rv?"<b>需要複習的題目:</b>"+rv:"<p>全部答對,太強了!</p>"}<button class="main" onclick="play('${g.lv}')">再玩一次</button>${w?'<button class="main" onclick="cert()">🏅 領取榮譽證書</button>':''}<button class="main" onclick="menu()">選擇關卡</button></div>`}
+ensureStudent(function(){menu()});
+</script></main><script src="../../home-fab.js"></script>
+</body></html>
