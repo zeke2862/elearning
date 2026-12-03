@@ -156,5 +156,4 @@ function cert(){const t=Object.values(S.sc).reduce((a,b)=>a+b,0);
 $("box").innerHTML=`<div class="cert"><h2>🏆 冒險證書</h2><p>茲證明</p><input id="nm" placeholder="輸入你的名字" oninput="$('nn').textContent=this.value||'冒險者'"><h3 id="nn">冒險者</h3><p>完成「國文群島冒險」【${LN[S.lv]}】<br>等級 Lv.${Math.floor(S.xp/60)+1}・EXP ${S.xp}・總答對 ${t}/15 題</p><p>${t>=14?"稱號:🏆 筆下人生大師":t>=11?"稱號:🌙 燈下削筆人":"稱號:🕸️ 蜘蛛絲攀登者"}</p></div><button class="main" onclick="location.reload()">再玩一次</button>`}
 ensureStudent(function(){hud();map();lvPick()});
 </script>
-<script src="../../home-fab.js"></script>
-<script src="../../feedback-fab.js"></script></body></html>
+<script src="../../home-fab.js"></script></body></html>
