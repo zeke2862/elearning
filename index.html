@@ -84,13 +84,18 @@ input#codeInput:focus{outline:none;border-color:var(--accent);}
   display:flex;align-items:center;gap:6px;
 }
 .subject-title .subject-ic{font-size:14px;}
-/* 科目收合：預設只顯示科目名稱，點一下才展開細項 */
-.subject-group > .subject-title{cursor:pointer;user-select:none;-webkit-user-select:none;font-size:15px;color:var(--text);padding:12px 14px;margin-bottom:0;border:1px solid var(--line);border-radius:12px;background:var(--panel,transparent);}
-.subject-group > .subject-title .subject-ic{font-size:20px;}
-.subject-group > .subject-title::after{content:"▸";margin-left:auto;color:var(--text-dim);transition:transform .2s;}
-.subject-group.open > .subject-title{border-color:var(--accent);margin-bottom:10px;}
-.subject-group.open > .subject-title::after{transform:rotate(90deg);}
-.subject-group:not(.open) > *:not(.subject-title){display:none;}
+/* 科目換頁：首頁只顯示科目名稱按鈕；點進去換到該科目自己的一頁 */
+.subject-group:not(.page-open){margin-bottom:12px;}
+.subject-group:not(.page-open) > .subject-title{cursor:pointer;user-select:none;-webkit-user-select:none;font-size:16px;color:var(--text);padding:16px 16px;margin-bottom:0;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);}
+.subject-group:not(.page-open) > .subject-title:hover{border-color:var(--accent);}
+.subject-group:not(.page-open) > .subject-title .subject-ic{font-size:22px;}
+.subject-group:not(.page-open) > .subject-title::after{content:"›";margin-left:auto;font-size:22px;color:var(--text-dim);}
+.subject-group:not(.page-open) > *:not(.subject-title){display:none;}
+.subject-group.page-open > .subject-title{font-size:14px;color:var(--accent);margin-bottom:12px;}
+.subject-group:not(.page-open) .page-back{display:none;}
+.hub.in-panel > .subject-group.page-open{display:block !important;}
+.hub.in-panel.sub-active > .subject-group.page-open{display:none !important;}
+.hub.in-panel > .subject-group:not(.page-open){display:none !important;}
 .sub-panel{display:none;}
 .hub.in-panel > *:not(.sub-panel){display:none !important;}
 .sub-panel.open{display:block;}
@@ -797,33 +802,41 @@ function launchRace(mode) {
 }
 
 
-/* 科目收合：點科目名稱展開／收合（一次展開一個，並記住目前展開的科目） */
+/* 科目換頁：點科目名稱 → 換到該科目的頁面；「← 回上一頁」回到科目列表 */
+function openSubject(g){
+  document.querySelectorAll(".subject-group.page-open").forEach(function(x){x.classList.remove("page-open")});
+  g.classList.add("page-open");
+  document.getElementById("hubView").classList.add("in-panel");
+  window.scrollTo(0,0);
+}
+function closeSubject(){
+  document.querySelectorAll(".subject-group.page-open").forEach(function(x){x.classList.remove("page-open")});
+  document.getElementById("hubView").classList.remove("in-panel","sub-active");
+  window.scrollTo(0,0);
+}
 (function(){
-  var groups=[].slice.call(document.querySelectorAll(".subject-group"));
-  function key(g){var t=g.querySelector(".subject-title");return t?t.textContent.trim():""}
-  var saved="";try{saved=sessionStorage.getItem("hubOpenSubject")||""}catch(e){}
-  groups.forEach(function(g){
+  [].slice.call(document.querySelectorAll(".subject-group")).forEach(function(g){
     var tt=g.querySelector(":scope > .subject-title");if(!tt)return;
     tt.setAttribute("role","button");tt.setAttribute("tabindex","0");
-    if(saved&&key(g)===saved)g.classList.add("open");
-    function toggle(){
-      var open=!g.classList.contains("open");
-      groups.forEach(function(x){x.classList.remove("open")});
-      if(open)g.classList.add("open");
-      try{sessionStorage.setItem("hubOpenSubject",open?key(g):"")}catch(e){}
-    }
-    tt.addEventListener("click",toggle);
-    tt.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
+    function go(){if(!g.classList.contains("page-open"))openSubject(g)}
+    tt.addEventListener("click",go);
+    tt.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
+    var back=document.createElement("button");back.className="btn-switch page-back";back.textContent="← 回上一頁";back.onclick=closeSubject;g.appendChild(back);
   });
 })();
 function openSubPanel(id) {
-  document.getElementById("hubView").classList.add("in-panel");
+  document.getElementById("hubView").classList.add("in-panel","sub-active");
   document.getElementById(id).classList.add("open");
+  window.scrollTo(0,0);
   return false;
 }
 function closeSubPanel() {
-  document.getElementById("hubView").classList.remove("in-panel");
+  var hub = document.getElementById("hubView");
+  hub.classList.remove("sub-active");
   document.querySelectorAll(".sub-panel.open").forEach(e => e.classList.remove("open"));
+  /* 若是從某個科目頁進來的，回到該科目頁；否則回首頁 */
+  if (!document.querySelector(".subject-group.page-open")) hub.classList.remove("in-panel");
+  window.scrollTo(0,0);
 }
 function showLoginForm() {
   document.getElementById("hubView").classList.remove("active");
