@@ -84,6 +84,13 @@ input#codeInput:focus{outline:none;border-color:var(--accent);}
   display:flex;align-items:center;gap:6px;
 }
 .subject-title .subject-ic{font-size:14px;}
+/* 科目收合：預設只顯示科目名稱，點一下才展開細項 */
+.subject-group > .subject-title{cursor:pointer;user-select:none;-webkit-user-select:none;font-size:15px;color:var(--text);padding:12px 14px;margin-bottom:0;border:1px solid var(--line);border-radius:12px;background:var(--panel,transparent);}
+.subject-group > .subject-title .subject-ic{font-size:20px;}
+.subject-group > .subject-title::after{content:"▸";margin-left:auto;color:var(--text-dim);transition:transform .2s;}
+.subject-group.open > .subject-title{border-color:var(--accent);margin-bottom:10px;}
+.subject-group.open > .subject-title::after{transform:rotate(90deg);}
+.subject-group:not(.open) > *:not(.subject-title){display:none;}
 .sub-panel{display:none;}
 .hub.in-panel > *:not(.sub-panel){display:none !important;}
 .sub-panel.open{display:block;}
@@ -790,6 +797,25 @@ function launchRace(mode) {
 }
 
 
+/* 科目收合：點科目名稱展開／收合（一次展開一個，並記住目前展開的科目） */
+(function(){
+  var groups=[].slice.call(document.querySelectorAll(".subject-group"));
+  function key(g){var t=g.querySelector(".subject-title");return t?t.textContent.trim():""}
+  var saved="";try{saved=sessionStorage.getItem("hubOpenSubject")||""}catch(e){}
+  groups.forEach(function(g){
+    var tt=g.querySelector(":scope > .subject-title");if(!tt)return;
+    tt.setAttribute("role","button");tt.setAttribute("tabindex","0");
+    if(saved&&key(g)===saved)g.classList.add("open");
+    function toggle(){
+      var open=!g.classList.contains("open");
+      groups.forEach(function(x){x.classList.remove("open")});
+      if(open)g.classList.add("open");
+      try{sessionStorage.setItem("hubOpenSubject",open?key(g):"")}catch(e){}
+    }
+    tt.addEventListener("click",toggle);
+    tt.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
+  });
+})();
 function openSubPanel(id) {
   document.getElementById("hubView").classList.add("in-panel");
   document.getElementById(id).classList.add("open");
