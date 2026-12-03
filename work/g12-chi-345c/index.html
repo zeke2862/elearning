@@ -151,5 +151,4 @@ function fin(w){g.run=0;try{var _t=g.tot||0;finishRound({stageId:"Z"+g.lv,stageN
 $("ov").style.display="flex";$("ov").innerHTML=`<div class="card"><b style="font-size:1.2rem">${w?"🎉 守住書房!":"💀 書房被攻陷了"}</b><p>${LV[g.lv]}・分數 ${g.sc}・擊倒 ${g.ok}/${g.c.n}</p><p>🧩 ${[...g.c.p].map((c,i)=>i<g.ok?c:"□").join("")}${g.ok>=g.c.p.length?" (通關密語完成!)":""}</p>${w?`<p style="font-size:1.6rem;margin:0">${"⭐".repeat(s)}${"☆".repeat(3-s)}</p>`:""}${rv?"<b>需要複習的題目:</b>"+rv:"<p>全部答對,太強了!</p>"}<button class="main" onclick="play('${g.lv}')">再玩一次</button>${w?'<button class="main" onclick="cert()">🏅 領取榮譽證書</button>':''}<button class="main" onclick="menu()">選擇關卡</button></div>`}
 ensureStudent(function(){menu()});
 </script></main><script src="../../home-fab.js"></script>
-<script src="../../feedback-fab.js"></script>
 </body></html>

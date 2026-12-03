@@ -529,6 +529,20 @@ let fbRequire=()=>{};
   all.forEach(i=>{const dv=document.createElement('div'),h2=document.createElement('b'),p2=document.createElement('div');dv.className='fbi';h2.textContent=`${faces[(i.rating||0)-1]||''} ${i.name||'未填姓名'} ${i.sid||''}　${new Date(i.t).toLocaleString()}`;p2.textContent=(i.tags||[]).join('、')+'：'+(i.text||'');dv.append(h2,p2)});}catch(e){l.textContent='讀取失敗'}};
  (async()=>{const d=await getDb();if(d&&usr&&await usr.canEdit())$('fbv').style.display='inline-block'})()})();
 init3D();initPv();build();loop();
-</script><script src="../../home-fab.js"></script>
-<script src="../../feedback-fab.js"></script>
+</script><script>
+/* 同步送一份學生的回饋到老師後台（不改畫面）：原本的回饋表是寫給 Claude 平台資料庫的，在本站送不出去；
+   這裡在學生按「送出」時，背景多送一份（表情→星級、分類、建議文字；不送姓名）。 */
+(function () {
+  var b = document.getElementById('fbsend'); if (!b) return; var last = '';
+  b.addEventListener('click', function () {
+    try {
+      var t = (document.getElementById('fbt').value || '').trim(), sel = document.querySelector('#fbr .sel'), r = sel ? +sel.getAttribute('data-r') : 0;
+      if (!r || t.length < 5 || t === last || !(document.getElementById('fbn').value || '').trim()) return;
+      last = t; var c = document.getElementById('fbc');
+      keyagentSendFeedback(GAME_KEY, { stars: Math.min(5, Math.ceil(r * 5 / 6)), fun: ((c && c.value) || '').slice(0, 10), reason: t });
+    } catch (x) {}
+  }, true);
+})();
+</script>
+<script src="../../home-fab.js"></script>
 </body></html>

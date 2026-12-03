@@ -3395,6 +3395,15 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
 
 
 
+<script>
+/* 同步送一份學生的建議到老師後台（不改畫面）：原表單 method="post" 沒有送出位置，在本站按送出會跳到錯誤頁，這裡改成背景送出；
+   原本的「感謝你的建議」畫面照常顯示。只送建議文字，不送暱稱與 Email。 */
+document.addEventListener('submit', function (e) {
+  var f = e.target; if (!f || f.id !== 'feedbackForm') return;
+  e.preventDefault();
+  try { var t = ((f.querySelector('[name="建議"]') || {}).value || '').trim();
+    if (t.length >= 2) keyagentSendFeedback(GAME_KEY, { stars: 0, fun: '遊戲結束後的建議', reason: t }); } catch (x) {}
+}, true);
+</script>
 <script src="../../home-fab.js"></script>
-<script src="../../feedback-fab.js"></script>
 </body></html>
