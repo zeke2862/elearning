@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>中三數學三下第一章-劉泰斗（二次函數大冒險）</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;700&display=swap">
 <style>
@@ -270,9 +269,36 @@ th { background: var(--panel2); }
 .dpad button { border-radius: 12px; border: 0; background: rgba(13,18,36,.72); color: #fff; font-size: 20px; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; }
 .dpad button:active { background: rgba(127,140,255,.85); }
 .dpad .u { grid-column: 2; grid-row: 1; } .dpad .l { grid-column: 1; grid-row: 2; } .dpad .r { grid-column: 3; grid-row: 2; } .dpad .d { grid-column: 2; grid-row: 3; }
-.wtoast { position: absolute; left: 10px; right: 10px; top: 42px; background: rgba(13,18,36,.9); color: #fff; border-radius: 12px; padding: 9px 12px; font-size: 14px; line-height: 1.55; border: 1px solid rgba(255,255,255,.22); animation: optin .3s ease-out; }
+.wtoast { position: absolute; left: 10px; right: 10px; top: 70px; background: rgba(13,18,36,.9); color: #fff; border-radius: 12px; padding: 9px 12px; font-size: 14px; line-height: 1.55; border: 1px solid rgba(255,255,255,.22); animation: optin .3s ease-out; }
 .wtoast b { display: block; color: var(--gold); font-size: 13px; letter-spacing: .05em; }
 .whint { font-size: 12px; color: var(--muted); text-align: center; }
+.qtime { height: 6px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+.qtime i { display: block; height: 100%; width: 100%; background: var(--xp); transition: width .2s linear; }
+.qtime i.low { background: var(--bad); }
+.npill { top: 38px; font-size: 12px; font-family: var(--font-num); }
+.npill.warn { background: rgba(200,40,50,.88); animation: pulse2 .8s ease-in-out infinite; }
+@keyframes pulse2 { 50% { transform: scale(1.07); } }
+.chip { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chips, .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fbsheet { align-items: stretch !important; text-align: left; max-width: 440px; gap: 10px; }
+.fbsheet h2 { margin: 0; }
+#fbText { width: 100%; box-sizing: border-box; background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 16px; resize: vertical; min-height: 110px; }
+#fbText:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fbok { color: var(--ok); font-size: 13px; min-height: 1.2em; }
+.fbmine { font-size: 13px; padding: 4px 0; border-top: 1px solid var(--line); }
+.fbst { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
+.fbst.done { background: var(--ok); color: #fff; border-color: var(--ok); }
+.fbst.read { border-color: var(--accent); color: var(--accent); }
+.fblist { display: flex; flex-direction: column; gap: 10px; }
+.fbcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.fbcard.new { border-left: 4px solid var(--gold); }
+.fbcard.done { opacity: .6; }
+.fbhd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; }
+.fbtxt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.6; }
+.fbact { display: flex; gap: 6px; flex-wrap: wrap; }
+.fbact .ghost.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.sprite.huge svg { --sc: 1.32; filter: drop-shadow(0 0 10px #ff3b6b); }
 #gate .sheet { align-items: stretch; text-align: left; max-width: 440px; }
 #gate .dg { animation: none; }
 </style>
@@ -305,20 +331,30 @@ th { background: var(--panel2); }
 
   <section id="admin" class="adm" hidden>
     <div class="top"><h2>教師後台 · 玩家名單</h2><button class="ghost" id="admBack" type="button">返回</button></div>
+    <div class="tabs"><button type="button" class="chip on" id="tabP">玩家名單</button><button type="button" class="chip" id="fbTab">意見回饋</button></div>
+    <div id="paneP" class="adm">
     <input id="admQ" type="search" placeholder="搜尋學號或名字" aria-label="搜尋">
     <div class="stat" id="admStat">載入中…</div>
-    <div class="tblwrap"><table><thead><tr><th>學號</th><th>名字</th><th>等級</th><th>EXP</th><th>星數</th><th>最後上線</th></tr></thead><tbody id="admBody"></tbody></table></div>
+    <div class="tblwrap"><table><thead><tr><th>學號</th><th>名字</th><th>等級</th><th>EXP</th><th>星數</th><th>最終魔王</th><th>最後上線</th></tr></thead><tbody id="admBody"></tbody></table></div>
+    </div>
+    <div id="paneF" class="adm" hidden>
+      <div class="tabs"><button type="button" class="chip on" id="fbFilterOpen">待處理</button><button type="button" class="chip" id="fbFilterAll">全部</button><button type="button" class="ghost" id="fbCopy">複製待處理意見</button></div>
+      <div class="stat" id="fbAdmStat">載入中…</div>
+      <div id="fbList" class="fblist"></div>
+    </div>
   </section>
 
   <section id="world" hidden>
     <div class="wwrap">
       <canvas id="wc" aria-label="冒險世界地圖"></canvas>
       <div class="zpill" id="zpill"></div>
+      <div class="zpill npill" id="nightPill"></div>
       <button class="bookbtn" id="openBook" type="button">冒險手冊</button>
       <div class="wtoast" id="wToast" hidden></div>
       <div class="dpad"><button class="u" data-k="u" type="button" aria-label="上">▲</button><button class="l" data-k="l" type="button" aria-label="左">◀</button><button class="r" data-k="r" type="button" aria-label="右">▶</button><button class="d" data-k="d" type="button" aria-label="下">▼</button></div>
     </div>
-    <div class="whint">點地面走過去,或用方向鍵 / 方向鈕 · 走進發光的大門挑戰副本 · 野外怪物也能打 · 找寶箱和路牌</div>
+    <div style="text-align:center;display:flex;gap:8px;justify-content:center"><button class="ghost" id="fbBtn2" type="button">意見回饋</button><button class="ghost" id="admBtn3" type="button" hidden>教師後台</button></div>
+    <div class="whint">點地面走過去,或用方向鍵 / 方向鈕 · 走進發光的大門挑戰副本 · 野外怪物也能打 · 找寶箱和路牌 · 夜襲倒數歸零,夜魔就會來追你 · 每題有作答時間</div>
   </section>
 
   <main id="map" hidden style="display:none;flex-direction:column;gap:14px">
@@ -351,7 +387,7 @@ th { background: var(--panel2); }
       </div>
     </details>
     <div class="syncnote" id="syncNote"></div>
-    <div class="foot"><button class="ghost" id="admBtn" type="button" hidden>教師後台</button><button class="ghost" id="logoutBtn" type="button">登出換人</button><button class="ghost" id="resetBtn" type="button">重置進度</button></div>
+    <div class="foot"><button class="ghost" id="fbBtn" type="button">意見回饋</button><button class="ghost" id="admBtn" type="button" hidden>教師後台</button><button class="ghost" id="logoutBtn" type="button">登出換人</button><button class="ghost" id="resetBtn" type="button">重置進度</button></div>
   </main>
 
   <section id="battle" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -374,7 +410,8 @@ th { background: var(--panel2); }
       <div class="floats" id="floats"></div>
     </div>
     <div class="qcard">
-      <div class="qmeta"><span id="qNo"></span><button class="ghost" id="hintBtn" type="button">提示 · 15 金幣</button></div>
+      <div class="qmeta"><span id="qNo"></span><span id="qSec"></span><button class="ghost" id="hintBtn" type="button">提示 · 15 金幣</button></div>
+      <div class="qtime"><i id="qTimeFill"></i></div>
       <p class="qtext" id="qText"></p>
     </div>
     <div class="tutor" id="tutor" hidden>
@@ -391,6 +428,19 @@ th { background: var(--panel2); }
       <button class="primary" id="nextBtn" type="button">下一題</button>
     </div>
   </section>
+
+  <div class="modal" id="fb" hidden style="display:none"><div class="sheet fbsheet">
+    <h2>意見回饋</h2>
+    <div class="lnote" id="fbWho"></div>
+    <div class="lnote" id="fbNoDb" hidden>目前沒有連線到老師後台,送出時會改為複製文字,請再傳給老師。</div>
+    <div class="chips" id="fbCats"></div>
+    <textarea id="fbText" maxlength="500" rows="5" placeholder="想跟老師說什麼?例如:哪一題看不懂、哪裡卡住、想要什麼新功能。"></textarea>
+    <div class="lnote" id="fbCount">0 / 500</div>
+    <div class="lerr" id="fbErr" role="alert"></div>
+    <div class="fbok" id="fbOk"></div>
+    <div class="acts"><button class="primary" id="fbSend" type="button">送出</button><button class="ghost" id="fbClose" type="button">關閉</button></div>
+    <div id="fbMine"></div>
+  </div></div>
 
   <div class="modal" id="gate" hidden style="display:none"><div class="sheet"><div id="gateBody" style="width:100%"></div><button class="ghost" id="gateClose" type="button">離開</button></div></div>
 
@@ -908,13 +958,22 @@ function genQuestion(d, boss) {
     }
     return h + '</div><div class="dgf">' + done + ' / 5 關 · ' + tot + ' / 15 ★</div></section>';
   }
+  function allBosses() { return [0, 1, 2, 3].every(function (d) { return S.clears[d][4] > 0; }); }
+  function finalHTML() {
+    var ok = allBosses();
+    return '<section class="dg' + (ok ? "" : " lock") + '" style="--dc:#ff3b6b"><div class="dgh"><span class="dgno">終章</span><h2>二次函數大魔王</h2><p>集合四個副本的所有題型,三個階段越打越強。' + (ok ? "準備好再挑戰!" : "擊敗四個副本的 Boss 後解鎖。") + '</p></div><button class="primary" data-final="1" type="button"' + (ok ? "" : " disabled") + '>挑戰最終魔王</button><div class="dgf">已擊敗 ' + (S.final || 0) + ' 次</div></section>';
+  }
   function renderMap() {
     renderHero();
     syncModes();
     var h = "";
     DG.forEach(function (dg, d) { h += dgHTML(d); });
-    $("dungeons").innerHTML = h;
+    $("dungeons").innerHTML = h + finalHTML();
   }
+  $("dungeons").addEventListener("click", function (ev) {
+    var f = ev.target.closest("[data-final]");
+    if (f && !f.disabled) startBattle(3, 4, { final: true });
+  });
   $("dungeons").addEventListener("click", function (ev) {
     var b = ev.target.closest(".node");
     if (b && !b.disabled) startBattle(+b.getAttribute("data-d"), +b.getAttribute("data-s"));
@@ -935,19 +994,20 @@ function genQuestion(d, boss) {
 
   /* battle */
   function startBattle(d, s, opt) {
-    var wild = !!(opt && opt.wild), boss = !wild && s === 4, lv = levelOf(S.xp).L;
+    var wild = !!(opt && opt.wild), final = !!(opt && opt.final), boss = !wild && (final || s === 4), lv = levelOf(S.xp).L;
     var easy = S.mode === "easy";
-    var mMax = Math.round((wild ? 22 + 5 * d : boss ? 90 + 25 * d : 36 + 6 * s + 8 * d) * (easy ? 0.75 : 1));
+    var mMax = Math.round((final ? 440 : wild ? (22 + 5 * d) * (opt.night ? 1.8 : 1) : boss ? 90 + 25 * d : 36 + 6 * s + 8 * d) * (easy ? 0.75 : 1));
     B = { d: d, s: s, boss: boss, mMax: mMax, mHP: mMax, pMax: maxHP(lv), pHP: maxHP(lv), atk: atk(lv),
-          mDmg: Math.round((wild ? 9 + 2 * d : boss ? 18 + 4 * d : 12 + 3 * d) * (easy ? 0.5 : 1)), wild: wild, onEnd: wild ? opt.onEnd : null, easy: easy, wrongs: [], combo: 0, wrong: 0, correct: 0, asked: 0, q: null, answered: false, hint: false, over: false, win: false };
-    lastTarget = wild ? null : [d, s]; tStart();
+          mDmg: Math.round((final ? 24 : wild ? (9 + 2 * d) * (opt.night ? 1.3 : 1) : boss ? 18 + 4 * d : 12 + 3 * d) * (easy ? 0.5 : 1)), wild: wild, final: final, phase: 0, night: !!(opt && opt.night), onEnd: wild ? opt.onEnd : null, easy: easy, wrongs: [], combo: 0, wrong: 0, correct: 0, asked: 0, q: null, answered: false, hint: false, over: false, win: false };
+    B.baseDmg = B.mDmg;
+    lastTarget = wild ? null : final ? [3, 4, true] : [d, s]; tStart();
     var dg = DG[d];
-    $("battle").style.setProperty("--dc", dg.color);
-    $("bPlace").textContent = dg.name + (wild ? " · 野外遭遇" : "") + (B.easy ? " · 輕鬆版" : " · 挑戰版");
-    $("bStage").textContent = wild ? "野生 · " + opt.name : (boss ? "Boss 戰 · " : "第 " + (s + 1) + " 關 · ") + dg.mon[s];
-    $("mName").textContent = wild ? opt.name : dg.mon[s];
-    $("monSprite").innerHTML = monsterSVG(dg.color, boss);
-    $("monSprite").className = "sprite" + (boss ? " big" : "");
+    $("battle").style.setProperty("--dc", final ? "#ff3b6b" : dg.color);
+    $("bPlace").textContent = (final ? "終章 · 王座之間" : dg.name) + (wild ? " · 野外遭遇" : "") + (B.easy ? " · 輕鬆版" : " · 挑戰版");
+    $("bStage").textContent = final ? "最終魔王 · 第 1 階段" : wild ? (opt.night ? "夜襲 · " : "野生 · ") + opt.name : (boss ? "Boss 戰 · " : "第 " + (s + 1) + " 關 · ") + dg.mon[s];
+    $("mName").textContent = final ? "二次函數大魔王" : wild ? opt.name : dg.mon[s];
+    $("monSprite").innerHTML = monsterSVG(final ? "#ff3b6b" : dg.color, boss);
+    $("monSprite").className = "sprite" + (final ? " big huge" : boss ? " big" : "");
     $("result").hidden = true;
     Snd.play("start");
     show("battle");
@@ -964,14 +1024,33 @@ function genQuestion(d, boss) {
     renderHero();
     updateHint();
   }
+  function qTimeUI() {
+    if (!B) return;
+    var f = Math.max(0, B.tLeft / B.tMax), fl = $("qTimeFill");
+    fl.style.width = (f * 100) + "%"; fl.classList.toggle("low", f < 0.3);
+    $("qSec").textContent = Math.ceil(Math.max(0, B.tLeft)) + " 秒";
+  }
+  setInterval(function () {
+    if (!B || B.answered || B.over || $("battle").hidden) return;
+    B.tLeft -= 0.2; qTimeUI();
+    if (B.tLeft <= 0) answer(-1);
+  }, 200);
   function updateHint() {
     var b = $("hintBtn");
     b.disabled = !B || B.answered || B.hint || S.gold < 15;
     b.textContent = B && B.hint ? "已使用提示" : "提示 · 15 金幣";
   }
+  function finalPhase() {
+    var r = B.mHP / B.mMax, ph = r <= 0.33 ? 2 : r <= 0.66 ? 1 : 0;
+    if (ph === B.phase) return;
+    B.phase = ph; B.mDmg = Math.round(B.baseDmg * [1, 1.3, 1.6][ph]);
+    $("bStage").textContent = "最終魔王 · 第 " + (ph + 1) + " 階段";
+    float("hurt", "魔王進入第 " + (ph + 1) + " 階段!"); Snd.play("start"); anim($("monSprite"), "lungeL");
+  }
   function nextQuestion() {
+    if (B.final) finalPhase();
     B.q = genQuestion(B.d, B.boss);
-    B.answered = false; B.hint = false; B.asked++; B.step = 1;
+    B.answered = false; B.hint = false; B.asked++; B.step = 1; B.tMax = (B.easy ? 45 : 25) * (B.final && B.phase === 2 ? 0.8 : 1); B.tLeft = B.tMax; qTimeUI();
     $("qNo").textContent = "第 " + B.asked + " 題";
     $("qText").innerHTML = B.q.q;
     renderTutor("ask");
@@ -1057,17 +1136,17 @@ function genQuestion(d, boss) {
     if (ok) {
       var dmg = B.atk + Math.min(B.combo, 5) * 3;
       B.mHP -= dmg; B.combo++; B.correct++; S.gold += 3;
-      float("dmg", "−" + dmg); anim($("heroSprite"), "lungeR"); setTimeout(function () { shake($("monSprite")); anim($("monSprite"), "hitf"); burst(true, "#f5b83d", B.combo > 2 ? 22 : 14); if (B.combo > 2) anim(document.querySelector(".arena"), "crit"); }, 180);
+      float("dmg", "−" + dmg); anim($("heroSprite"), "lungeR"); setTimeout(function () { shake($("monSprite")); anim($("monSprite"), "hitf"); var cmb = B ? B.combo : 0; burst(true, "#f5b83d", cmb > 2 ? 22 : 14); if (cmb > 2) anim(document.querySelector(".arena"), "crit"); }, 180);
       hd.className = "hd g"; hd.textContent = "答對了!造成 " + dmg + " 點傷害,獲得 3 金幣";
       tx.innerHTML = B.q.why; ex.className = "explain";
     } else {
       B.pHP -= B.mDmg; B.combo = 0; B.wrong++;
       float("hurt", "−" + B.mDmg); anim($("monSprite"), "lungeL"); setTimeout(function () { shake($("heroSprite")); anim($("heroSprite"), "hitf"); burst(false, "#ee5d6c", 12); }, 180);
-      var chosen = B.q.opts[i], reason = reasonFor(B.q, chosen), reasonTh = thFor(B.q, chosen), okOpt = B.q.opts[B.q.correct];
+      var chosen = i >= 0 ? B.q.opts[i] : "(時間到,沒有作答)", reason = i >= 0 ? reasonFor(B.q, chosen) : "時間到了,還沒選答案就算答錯。下次先照阿方博士的步驟算,再選。", reasonTh = i >= 0 ? thFor(B.q, chosen) : "หมดเวลาแล้ว ยังไม่ได้เลือกคำตอบจึงนับว่าผิด ครั้งหน้าทำตามขั้นตอนของอาจารย์ก่อนแล้วค่อยเลือก", okOpt = B.q.opts[B.q.correct];
       B.wrongs.push({ q: B.q.q, chosen: chosen, ans: okOpt, reason: reason, th: reasonTh });
       var again = (!B.easy && B.q.coach) ? B.q.coach.slice(0, -1).map(function (s) { return "<p>" + s + "</p>"; }).join("") : "";
       hd.className = "hd b"; hd.textContent = "錯題整理 · ทบทวนข้อที่ผิด · 受到 " + B.mDmg + " 點傷害";
-      tx.innerHTML = "<p><b>你選的 · คุณเลือก:</b>(" + "ABCD".charAt(i) + ") <span class='m'>" + chosen + "</span></p>" +
+      tx.innerHTML = "<p><b>你選的 · คุณเลือก:</b>" + (i >= 0 ? "(" + "ABCD".charAt(i) + ") " : "") + "<span class='m'>" + chosen + "</span></p>" +
         "<p><b>錯在哪裡 · ผิดตรงไหน:</b>" + reason + "<span class='th'>" + reasonTh + "</span></p>" +
         "<p><b>重新教你 · สอนใหม่อีกครั้ง:</b></p>" + again + "<p>" + B.q.why + (B.q.whyTh ? "<span class='th'>" + B.q.whyTh + "</span>" : "") + "</p>" +
         "<p><b>正確答案 · คำตอบที่ถูกต้อง:</b>(" + "ABCD".charAt(B.q.correct) + ") <span class='m'>" + okOpt + "</span></p>";
@@ -1099,9 +1178,19 @@ function genQuestion(d, boss) {
   /* result */
   function finish() {
     var before = levelOf(S.xp).L, rows = [], d = B.d, s = B.s;
-    if (B.wild) {
+    if (B.final) {
       if (B.win) {
-        var wxp = Math.round((8 + 4 * d) * (B.easy ? 0.7 : 1)), wg = 6;
+        var ff = !S.final, fxp = Math.round((ff ? 500 : 150) * (B.easy ? 0.7 : 1)), fg = ff ? 200 : 50;
+        S.final = (S.final || 0) + 1; S.xp += fxp; S.gold += fg;
+        rows.push(["答對 / 答錯", B.correct + " / " + B.wrong], ["經驗值", "+" + fxp + (ff ? "" : "(重玩)")], ["金幣", "+" + fg + "(另含答題所得)"], ["稱號", "二次函數大冒險家"]);
+        $("rTitle").textContent = "討伐最終魔王!"; $("rStars").textContent = "★★★";
+      } else {
+        rows.push(["答對 / 答錯", B.correct + " / " + B.wrong], ["提示", "魔王還在王座上。先練功升級,再回來挑戰。"]);
+        $("rTitle").textContent = "敗北"; $("rStars").textContent = "";
+      }
+    } else if (B.wild) {
+      if (B.win) {
+        var wxp = Math.round((8 + 4 * d) * (B.easy ? 0.7 : 1) * (B.night ? 2.2 : 1)), wg = B.night ? 15 : 6;
         S.xp += wxp; S.gold += wg;
         rows.push(["答對 / 答錯", B.correct + " / " + B.wrong], ["經驗值", "+" + wxp], ["金幣", "+" + wg + "(另含答題所得)"]);
         $("rTitle").textContent = "擊退怪物"; $("rStars").textContent = "";
@@ -1124,8 +1213,8 @@ function genQuestion(d, boss) {
       $("rStars").textContent = "";
     }
     try {
-      var tot = B.correct + B.wrong, nm = DG[d].name + (B.wild ? " 野外遭遇" : B.boss ? " Boss" : " 第" + (s + 1) + "關") + (B.easy ? "·輕鬆" : "·挑戰");
-      finishRound({ stageId: (B.wild ? "W" : "D") + (d + 1) + (B.wild ? "" : "-" + (s + 1)) + (B.easy ? "e" : "h"), stageName: nm,
+      var tot = B.correct + B.wrong, nm = DG[d].name + (B.final ? " 最終決戰" : B.wild ? " 野外遭遇" : B.boss ? " Boss" : " 第" + (s + 1) + "關") + (B.easy ? "·輕鬆" : "·挑戰");
+      finishRound({ stageId: (B.final ? "F" : B.wild ? "W" : "D") + (d + 1) + (B.wild || B.final ? "" : "-" + (s + 1)) + (B.easy ? "e" : "h"), stageName: nm,
         score: tot ? Math.round(B.correct / tot * 100) : 0, right: B.correct, total: tot, stars: B.win && !B.wild ? (B.wrong === 0 ? 3 : B.wrong <= 1 ? 2 : 1) : 0,
         types: [{ key: "q" + (d + 1), label: DG[d].name, right: B.correct, total: tot }] });
     } catch (e) {}
@@ -1144,19 +1233,19 @@ function genQuestion(d, boss) {
       }).join("");
     } else wl.hidden = true;
     var nx = null;
-    if (B.win && !B.wild) { if (s < 4) nx = [d, s + 1]; else if (d < 3) nx = [d + 1, 0]; }
+    if (B.win && !B.wild && !B.final) { if (s < 4) nx = [d, s + 1]; else if (d < 3) nx = [d + 1, 0]; }
     $("rRetry").hidden = !!B.wild;
     $("rNext").hidden = !nx;
     $("rNext").onclick = function () { if (nx) startBattle(nx[0], nx[1]); };
-    if (B.win && !nx && !B.wild) { $("rTitle").textContent = "全數通關"; }
+    if (B.win && !nx && !B.wild && !B.final) { $("rTitle").textContent = "全數通關"; }
     if (B.onEnd) { try { B.onEnd(B.win); } catch (e) {} }
     $("result").hidden = false;
     Snd.play(B.win ? "win" : "lose");
-    if (B.win) confetti(after > before || B.boss ? 80 : 46);
+    if (B.win) confetti(B.final ? 220 : after > before || B.boss ? 80 : 46);
     if (after > before) setTimeout(function () { Snd.play("levelup"); }, 900);
     renderHero();
   }
-  $("rRetry").addEventListener("click", function () { if (lastTarget) startBattle(lastTarget[0], lastTarget[1]); });
+  $("rRetry").addEventListener("click", function () { if (lastTarget) startBattle(lastTarget[0], lastTarget[1], lastTarget[2] ? { final: true } : undefined); });
   $("rMap").addEventListener("click", function () { $("result").hidden = true; B = null; renderMap(); goWorld(); });
 
   $("tutorSay").addEventListener("click", function (ev) {
@@ -1181,7 +1270,7 @@ function genQuestion(d, boss) {
   });
 
   /* ---------- 探索世界 ---------- */
-  var TS = 40, WW = 22, WH = 36, VIEW_T = 11;
+  var TS = 40, WW = 36, WH = 61, ZI = 14, VIEW_T = 11;
   var W = null, wRaf = 0, wLast = 0, wHeld = null, wKeys = [], wImgs = null, wView = { sc: 1 }, wParts = [], wDust = [];
   var ZCOL = ["#4fc3f7", "#b07cff", "#6fd36f", "#ff8a5c"];
   var ZNAME = ["二次函數村", "對稱峽谷", "平移森林", "頂點城堡"];
@@ -1197,11 +1286,11 @@ function genQuestion(d, boss) {
     "平移:y = a(x − h)² + k。括號裡 x − h 往右 h 格,往左就是 x + h;+k 往上、−k 往下。",
     "頂點式 y = a(x − h)² + k:頂點 (h, k),對稱軸 x = h。已知頂點再代另一點,就能求 a。"
   ];
-  var NPCL = ["歡迎來到數學大陸!點地面,或用方向鍵 / 方向鈕移動。", "發光的大門就是副本入口,走過去就能挑戰關卡。", "野外的怪物會追你,擊退牠們能拿 EXP 和金幣!", "寶箱有金幣和 EXP,路牌寫著重點筆記,都別漏掉。", "魔法結界擋路時,先通關前一個副本的 Boss 吧!"];
-  var GATES = [{ d: 0, x: 6, y: 28 }, { d: 1, x: 15, y: 19 }, { d: 2, x: 10, y: 10 }, { d: 3, x: 10, y: 2 }];
-  var WALLS = { 26: [17, 18], 17: [3, 4], 8: [17, 18] };
+  var NPCL = ["歡迎來到數學大陸!點地面,或用方向鍵 / 方向鈕移動。", "發光的大門就是副本入口,走過去就能挑戰關卡。", "野外的怪物會追你,擊退牠們能拿 EXP 和金幣!", "寶箱有金幣和 EXP,路牌寫著重點筆記,都別漏掉。", "魔法結界擋路時,先通關前一個副本的 Boss 吧!", "夜襲倒數歸零時,夜魔會追你,打贏有雙倍獎勵!每題也有時間限制,別想太久。"];
+  var GATES = [{ d: 0, x: 12, y: 48 }, { d: 1, x: 25, y: 33 }, { d: 2, x: 18, y: 18 }, { d: 3, x: 18, y: 3 }];
+  var WALLS = { 45: [28, 29], 30: [6, 7], 15: [28, 29] };
   function mulb(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function zoneOf(y) { return y >= 27 ? 0 : y >= 18 ? 1 : y >= 9 ? 2 : 3; }
+  function zoneOf(y) { return y >= 46 ? 0 : y >= 31 ? 1 : y >= 16 ? 2 : 3; }
   function toImg(svg, hex) {
     var cs = getComputedStyle(document.documentElement);
     svg = svg.replace(/var\(--dc\)/g, hex).replace(/var\((--[a-z0-9-]+)\)/g, function (m, n) { return cs.getPropertyValue(n).trim() || "#888"; }).replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
@@ -1217,28 +1306,28 @@ function genQuestion(d, boss) {
       Object.keys(WALLS).forEach(function (wy) { wy = +wy; for (var xx = 1; xx < WW - 1; xx++) g[wy][xx] = WALLS[wy].indexOf(xx) >= 0 ? "X" : "W"; });
       var K = function (cx, cy, r) { for (var a = -r; a <= r; a++) for (var b = -r; b <= r; b++) keep[(cy + b) * WW + cx + a] = 1; };
       Object.keys(WALLS).forEach(function (wy) { wy = +wy; WALLS[wy].forEach(function (xx) { K(xx, wy - 1, 1); K(xx, wy + 1, 1); }); });
-      var start = { x: 11, y: 33 }, npc = { x: 10, y: 31 };
-      K(start.x, start.y, 2); K(npc.x, npc.y, 1);
+      var start = { x: 18, y: 58 }, npc = { x: 17, y: 56 };
+      K(start.x, start.y, 2); K(npc.x, npc.y, 1); K(8, 3, 1); K(8, 4, 2);
       var obs = [];
       GATES.forEach(function (gt) { K(gt.x, gt.y, 1); K(gt.x, gt.y + 1, 2); });
-      var sg = [{ x: 14, y: 33 }, { x: 15, y: 24 }, { x: 6, y: 15 }, { x: 15, y: 6 }];
+      var sg = [{ x: 22, y: 58 }, { x: 30, y: 43 }, { x: 10, y: 28 }, { x: 30, y: 13 }];
       sg.forEach(function (s) { K(s.x, s.y, 1); });
       var chests = [], mons = [];
-      var rc = function (z) { var top = [27, 18, 9, 1][z], bot = [34, 25, 16, 7][z]; return { x: 1 + Math.floor(rnd() * (WW - 2)), y: top + Math.floor(rnd() * (bot - top + 1)) }; };
+      var rc = function (z) { var top = [46, 31, 16, 1][z], bot = [59, 44, 29, 14][z]; return { x: 1 + Math.floor(rnd() * (WW - 2)), y: top + Math.floor(rnd() * (bot - top + 1)) }; };
       for (var z = 0; z < 4; z++) {
         var n = 0, guard = 0;
-        while (n < 2 && guard++ < 200) { var c = rc(z); if (keep[c.y * WW + c.x] || g[c.y][c.x] !== ".") continue; chests.push({ id: z + "-" + n, d: z, x: c.x, y: c.y }); K(c.x, c.y, 1); n++; }
+        while (n < 4 && guard++ < 400) { var c = rc(z); if (keep[c.y * WW + c.x] || g[c.y][c.x] !== ".") continue; chests.push({ id: z + "-" + n, d: z, x: c.x, y: c.y }); K(c.x, c.y, 1); n++; }
       }
       for (z = 0; z < 4; z++) {
         var m = 0; guard = 0;
-        while (m < 3 && guard++ < 300) { var c2 = rc(z); if (keep[c2.y * WW + c2.x]) continue; mons.push({ d: z, idx: m, x: c2.x, y: c2.y, hx: c2.x, hy: c2.y, rx: c2.x, ry: c2.y, mt: 0, alive: true, back: 0, nx: c2.x, ny: c2.y, mp: 1, chase: false }); keep[c2.y * WW + c2.x] = 1; m++; }
+        while (m < 6 && guard++ < 600) { var c2 = rc(z); if (keep[c2.y * WW + c2.x]) continue; mons.push({ d: z, idx: m, x: c2.x, y: c2.y, hx: c2.x, hy: c2.y, rx: c2.x, ry: c2.y, mt: 0, alive: true, back: 0, nx: c2.x, ny: c2.y, mp: 1, chase: false }); keep[c2.y * WW + c2.x] = 1; m++; }
       }
       for (y = 1; y < WH - 1; y++) for (x = 1; x < WW - 1; x++) {
         if (g[y][x] !== "." || keep[y * WW + x]) continue;
-        if (rnd() < 0.12) g[y][x] = "o";
+        if (rnd() < 0.11) g[y][x] = "o";
       }
       [0, 2].forEach(function (zz) {
-        for (var q = 0; q < 2; q++) {
+        for (var q = 0; q < 3; q++) {
           var pc = rc(zz), pw = 3, ph = 2;
           for (var a = 0; a < pw; a++) for (var b = 0; b < ph; b++) { var px = pc.x + a, py = pc.y + b; if (px < WW - 1 && py < WH - 1 && zoneOf(py) === zz && !keep[py * WW + px] && g[py][px] !== "W" && g[py][px] !== "X") g[py][px] = "~"; }
         }
@@ -1248,6 +1337,7 @@ function genQuestion(d, boss) {
       chests.forEach(function (c3) { ob[c3.y * WW + c3.x] = { k: "chest", id: c3.id, d: c3.d, x: c3.x, y: c3.y }; });
       sg.forEach(function (s, i) { ob[s.y * WW + s.x] = { k: "sign", d: i, x: s.x, y: s.y }; g[s.y][s.x] = "."; });
       ob[npc.y * WW + npc.x] = { k: "npc", x: npc.x, y: npc.y };
+      ob[3 * WW + 8] = { k: "throne", x: 8, y: 3 };
       // reachability
       var seen = {}, q2 = [[start.x, start.y]]; seen[start.y * WW + start.x] = 1;
       var pass = function (xx, yy) { var t = g[yy][xx]; return t !== "W" && t !== "o" && t !== "~" && !ob[yy * WW + xx]; };
@@ -1260,7 +1350,7 @@ function genQuestion(d, boss) {
     }
     return null;
   }
-  function barrierLocked(y) { var d = y === 26 ? 1 : y === 17 ? 2 : 3; return !unlocked(d, 0); }
+  function barrierLocked(y) { var d = y === 45 ? 1 : y === 30 ? 2 : 3; return !unlocked(d, 0); }
   function wSolid(x, y) { var t = W.g[y][x]; return t === "W" || t === "o" || t === "~"; }
   function wBlock(x, y) {
     if (x < 0 || y < 0 || x >= WW || y >= WH) return { k: "wall" };
@@ -1271,10 +1361,13 @@ function genQuestion(d, boss) {
   }
   function initWorld() {
     var gen = buildWorld(11);
+    if (S.wv !== 2) { S.pos = null; S.chests = []; S.fog = ""; S.wv = 2; }
     var pos = S.pos && S.pos.x >= 0 ? S.pos : gen.start;
-    W = { g: gen.g, ob: gen.ob, mons: gen.mons, p: { x: pos.x, y: pos.y, nx: pos.x, ny: pos.y, t: 0, moving: false, dir: 1, face: "d", path: [], icd: 0 }, cool: 0, zone: -1, ul: -1, npcI: 0, mt: 0 };
+    W = { g: gen.g, ob: gen.ob, mons: gen.mons, p: { x: pos.x, y: pos.y, nx: pos.x, ny: pos.y, t: 0, moving: false, dir: 1, face: "d", path: [], icd: 0 }, cool: 0, zone: -1, ul: -1, npcI: 0, mt: 0, night: { t: nightLen(), mon: null }, fog: new Uint8Array(WW * WH), mmDirty: true };
     if (wBlock(W.p.x, W.p.y)) { W.p.x = W.p.nx = gen.start.x; W.p.y = W.p.ny = gen.start.y; }
     if (!wImgs) loadImgs();
+    if (typeof S.fog === "string" && S.fog.length === WW * WH) for (var fi = 0; fi < S.fog.length; fi++) W.fog[fi] = S.fog.charCodeAt(fi) === 49 ? 1 : 0;
+    wReveal(W.p.x, W.p.y);
   }
   function goWorld() { if (!W) initWorld(); show("world"); renderHero(); }
   function wToast(title, text, ms) {
@@ -1304,6 +1397,10 @@ function genQuestion(d, boss) {
       for (var i = 0; i < 14; i++) wParts.push({ x: o.x + .5, y: o.y + .4, vx: (Math.random() - .5) * 3, vy: -1.5 - Math.random() * 2.5, l: 1, c: "#f5b83d", g: 1 });
       return;
     }
+    if (o.k === "throne") {
+      if (!allBosses()) { wToast("王座之間", "黑色結界封住了王座。先擊敗四個副本的 Boss,才能挑戰最終魔王。", 5200); return; }
+      $("gateBody").innerHTML = finalHTML(); $("gate").hidden = false; $("gate").style.display = "flex"; W.p.path = []; return;
+    }
     if (o.k === "gate") {
       if (!unlocked(o.d, 0)) { wToast("大門", "大門被封印了。"); return; }
       $("gateBody").innerHTML = dgHTML(o.d); $("gate").hidden = false; $("gate").style.display = "flex"; W.p.path = [];
@@ -1311,6 +1408,8 @@ function genQuestion(d, boss) {
   }
   $("gateClose").addEventListener("click", function () { $("gate").hidden = true; $("gate").style.display = "none"; });
   $("gateBody").addEventListener("click", function (ev) {
+    var fb = ev.target.closest("[data-final]");
+    if (fb && !fb.disabled) { $("gate").hidden = true; $("gate").style.display = "none"; startBattle(3, 4, { final: true }); return; }
     var b = ev.target.closest(".node");
     if (b && !b.disabled) { $("gate").hidden = true; $("gate").style.display = "none"; startBattle(+b.getAttribute("data-d"), +b.getAttribute("data-s")); }
   });
@@ -1339,14 +1438,15 @@ function genQuestion(d, boss) {
     while (!(cur[0] === p.x && cur[1] === p.y)) { path.unshift(cur); cur = prev[cur[1] * WW + cur[0]]; }
     return path;
   }
-  function wMonStep(m, dx, dy) { var nx = m.x + dx, ny = m.y + dy; if (nx < 1 || ny < 1 || nx >= WW - 1 || ny >= WH - 1 || zoneOf(ny) !== m.d || wBlock(nx, ny)) return false; m.nx = nx; m.ny = ny; m.mp = 0; return true; }
+  function wMonStep(m, dx, dy) { var nx = m.x + dx, ny = m.y + dy; if (nx < 1 || ny < 1 || nx >= WW - 1 || ny >= WH - 1 || (!m.night && zoneOf(ny) !== m.d) || wBlock(nx, ny)) return false; m.nx = nx; m.ny = ny; m.mp = 0; return true; }
   function wUpdate(dt, t) {
-    var p = W.p, now = performance.now(), busy = !$("gate").hidden;
+    var p = W.p, now = performance.now(), busy = !$("gate").hidden || !$("fb").hidden;
     if (p.moving) {
       p.t += dt * 5.6;
       if (p.t >= 1) {
         p.x = p.nx; p.y = p.ny; p.moving = false; p.t = 0;
         for (var i = 0; i < 3; i++) wDust.push({ x: p.x + .5 + (Math.random() - .5) * .3, y: p.y + .95, l: 1 });
+        wReveal(p.x, p.y);
         var z = zoneOf(p.y);
         if (z !== W.zone) { W.zone = z; $("zpill").textContent = ZNAME[z]; if (W.ul >= 0) wToast("進入 " + ZNAME[z], "", 2000); }
       }
@@ -1357,17 +1457,19 @@ function genQuestion(d, boss) {
       else if (p.path.length) { var n = p.path.shift(); dx = n[0] - p.x; dy = n[1] - p.y; }
       if (dx || dy) wStep(dx, dy);
     }
+    if (!busy && !W.night.mon) { W.night.t -= dt; if (W.night.t <= 0) wSpawnNight(); }
     var rx = p.moving ? p.x + (p.nx - p.x) * p.t : p.x, ry = p.moving ? p.y + (p.ny - p.y) * p.t : p.y;
     p.rx = rx; p.ry = ry;
     W.mons.forEach(function (m) {
       if (!m.alive) { if (now > m.back) { m.alive = true; m.x = m.nx = m.hx; m.y = m.ny = m.hy; m.mp = 1; } return; }
-      if (m.mp < 1) { m.mp = Math.min(1, m.mp + dt * 3.2); m.rx = m.x + (m.nx - m.x) * m.mp; m.ry = m.y + (m.ny - m.y) * m.mp; if (m.mp >= 1) { m.x = m.nx; m.y = m.ny; m.rx = m.x; m.ry = m.y; } }
+      if (m.mp < 1) { m.mp = Math.min(1, m.mp + dt * (m.night ? 4.6 : 3.2)); m.rx = m.x + (m.nx - m.x) * m.mp; m.ry = m.y + (m.ny - m.y) * m.mp; if (m.mp >= 1) { m.x = m.nx; m.y = m.ny; m.rx = m.x; m.ry = m.y; } }
       else {
         m.mt -= dt;
         if (m.mt <= 0 && !busy) {
           var ddx = rx - m.x, ddy = ry - m.y, dist = Math.sqrt(ddx * ddx + ddy * ddy);
-          m.chase = dist < 3.4 && zoneOf(Math.round(ry)) === m.d && now > W.cool;
-          if (m.chase) {
+          m.chase = m.night ? now > W.cool : (dist < 3.4 && zoneOf(Math.round(ry)) === m.d && now > W.cool);
+          if (m.chase && m.night) { var ns = wMonPath(m, Math.round(rx), Math.round(ry)); if (ns) wMonStep(m, ns[0], ns[1]); m.mt = 0.4; }
+          else if (m.chase) {
             var ax = Math.abs(ddx) > Math.abs(ddy) ? [Math.sign(ddx), 0] : [0, Math.sign(ddy)], bx = ax[0] ? [0, Math.sign(ddy)] : [Math.sign(ddx), 0];
             if (!(ax[0] || ax[1]) || !wMonStep(m, ax[0], ax[1])) { if (bx[0] || bx[1]) wMonStep(m, bx[0], bx[1]); }
             m.mt = 0.62;
@@ -1384,10 +1486,92 @@ function genQuestion(d, boss) {
     wParts = wParts.filter(function (q) { return q.l > 0; });
     wDust.forEach(function (q) { q.l -= dt * 2.2; }); wDust = wDust.filter(function (q) { return q.l > 0; });
   }
+  function nightLen() { return S && S.mode === "hard" ? 55 : 80; }
+  function wReveal(cx, cy) {
+    var ch = false;
+    for (var dy = -6; dy <= 6; dy++) for (var dx = -6; dx <= 6; dx++) {
+      if (dx * dx + dy * dy > 36) continue;
+      var x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= WW || y >= WH) continue;
+      var i = y * WW + x; if (!W.fog[i]) { W.fog[i] = 1; ch = true; }
+    }
+    if (ch) W.mmDirty = true;
+  }
+  function wPersist() {
+    if (!W || !S) return;
+    S.pos = { x: W.p.x, y: W.p.y }; S.fog = Array.prototype.join.call(W.fog, ""); S.wv = 2; save();
+  }
+  function wSpawnNight() {
+    var p = W.p, z = zoneOf(p.y), best = null;
+    for (var i = 0; i < 60; i++) {
+      var a = Math.random() * 6.283, r = 5 + Math.random() * 3, x = Math.round(p.x + Math.cos(a) * r), y = Math.round(p.y + Math.sin(a) * r);
+      if (x < 1 || y < 1 || x >= WW - 1 || y >= WH - 1 || zoneOf(y) !== z || wBlock(x, y)) continue;
+      best = { x: x, y: y }; break;
+    }
+    if (!best) { W.night.t = 1; return; }
+    var m = { d: z, idx: 0, x: best.x, y: best.y, hx: best.x, hy: best.y, rx: best.x, ry: best.y, mt: 0, alive: true, back: 0, nx: best.x, ny: best.y, mp: 1, chase: true, night: true };
+    W.mons.push(m); W.night.mon = m;
+    wToast("夜幕降臨!", "夜魔出現了,牠會一直追著你。準備好戰鬥,打贏有雙倍獎勵!", 4500);
+    Snd.play("start");
+  }
+  function wMonPath(m, tx, ty) {
+    var seen = {}, prev = {}, q = [[m.x, m.y]], n = 0, found = false; seen[m.y * WW + m.x] = 1;
+    while (q.length && n++ < 2500) {
+      var c = q.shift(); if (c[0] === tx && c[1] === ty) { found = true; break; }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var nx = c[0] + d[0], ny = c[1] + d[1]; if (nx < 1 || ny < 1 || nx >= WW - 1 || ny >= WH - 1 || seen[ny * WW + nx]) return;
+        if (!(nx === tx && ny === ty) && wBlock(nx, ny)) return;
+        seen[ny * WW + nx] = 1; prev[ny * WW + nx] = c; q.push([nx, ny]);
+      });
+    }
+    if (!found) return null;
+    var cur = [tx, ty], pr;
+    while (true) { pr = prev[cur[1] * WW + cur[0]]; if (!pr) return null; if (pr[0] === m.x && pr[1] === m.y) return [cur[0] - m.x, cur[1] - m.y]; cur = pr; }
+  }
+  var MMC = [[124, 203, 106], [227, 178, 116], [63, 148, 85], [100, 95, 148]], MMS = [[47, 138, 63], [140, 90, 58], [31, 95, 49], [60, 58, 100]];
+  function wMiniBuild() {
+    var mm = W.mm || (W.mm = document.createElement("canvas")); mm.width = WW; mm.height = WH;
+    var c = mm.getContext("2d"), id = c.createImageData(WW, WH);
+    for (var i = 0; i < WW * WH; i++) {
+      var x = i % WW, y = (i / WW) | 0, z = zoneOf(y), t = W.g[y][x], col, a = 255;
+      if (!W.fog[i]) { col = [14, 18, 36]; a = 235; }
+      else if (t === "~") col = [63, 155, 219];
+      else if (t === "W" || t === "o") col = MMS[z];
+      else if (t === "X") col = [255, 255, 255];
+      else col = MMC[z];
+      id.data[i * 4] = col[0]; id.data[i * 4 + 1] = col[1]; id.data[i * 4 + 2] = col[2]; id.data[i * 4 + 3] = a;
+    }
+    c.putImageData(id, 0, 0); W.mmDirty = false;
+  }
+  function wMini(c, cv) {
+    if (W.mmDirty || !W.mm) wMiniBuild();
+    var k = cv.width / 170, mw = WW * k, mh = WH * k, pad = cv.width * 0.025, mx = cv.width - mw - pad, my = cv.height - mh - pad, p = W.p, tm = performance.now() / 1000;
+    c.save(); c.globalAlpha = 0.9; c.imageSmoothingEnabled = false; c.drawImage(W.mm, mx, my, mw, mh); c.globalAlpha = 1;
+    c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 2; c.strokeRect(mx, my, mw, mh);
+    var vw = cv.width / wView.sc / TS, vh = cv.height / wView.sc / TS;
+    c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = 1; c.strokeRect(mx + wView.camX / TS * k, my + wView.camY / TS * k, vw * k, vh * k);
+    for (var key in W.ob) {
+      var o = W.ob[key]; if (!W.fog[o.y * WW + o.x]) continue;
+      if (o.k === "throne") { c.fillStyle = "#ff3b6b"; c.fillRect(mx + o.x * k - k * 1.2, my + o.y * k - k * 1.2, k * 3.4, k * 3.4); }
+      else if (o.k === "gate") { c.fillStyle = ZCOL[o.d]; c.fillRect(mx + o.x * k - k, my + o.y * k - k, k * 3, k * 3); }
+      else if (o.k === "chest" && !(S.chests && S.chests.indexOf(o.id) >= 0)) { c.fillStyle = "#f5b83d"; c.fillRect(mx + o.x * k, my + o.y * k, k * 1.6, k * 1.6); }
+    }
+    if (W.night.mon) { c.fillStyle = "#ff3b3b"; c.beginPath(); c.arc(mx + (W.night.mon.rx + 0.5) * k, my + (W.night.mon.ry + 0.5) * k, k * 1.6, 0, 7); c.fill(); }
+    c.fillStyle = Math.sin(tm * 6) > 0 ? "#fff" : "#7f8cff"; c.beginPath(); c.arc(mx + (p.rx + 0.5) * k, my + (p.ry + 0.5) * k, k * 1.7, 0, 7); c.fill();
+    c.restore();
+  }
+  var wHudTxt = "";
+  function wHud() {
+    var n = W.night, txt, warn = false;
+    if (n.mon) { txt = "夜魔來襲!"; warn = true; }
+    else { var t = Math.max(0, Math.ceil(n.t)), mm = Math.floor(t / 60), ss = t % 60; txt = "夜襲倒數 " + mm + ":" + (ss < 10 ? "0" : "") + ss; warn = t <= 15; }
+    if (txt !== wHudTxt) { wHudTxt = txt; $("nightPill").textContent = txt; $("nightPill").className = "zpill npill" + (warn ? " warn" : ""); }
+  }
   function wEncounter(m) {
     W.cool = performance.now() + 4000; W.p.path = []; wHeld = null;
-    S.pos = { x: W.p.x, y: W.p.y }; save();
-    startBattle(m.d, 0, { wild: true, name: DG[m.d].mon[m.idx % 4], onEnd: function (win) { if (win) { m.alive = false; m.back = performance.now() + 70000; } m.mp = 1; m.chase = false; } });
+    wPersist();
+    var nm = m.night ? "夜魔 · " + DG[m.d].mon[m.d] : DG[m.d].mon[m.idx % 4];
+    if (m.night) W.night = { t: nightLen(), mon: null };
+    startBattle(m.d, 0, { wild: true, night: !!m.night, name: nm, onEnd: function (win) { if (m.night) { W.mons = W.mons.filter(function (x) { return x !== m; }); return; } if (win) { m.alive = false; m.back = performance.now() + 70000; } m.mp = 1; m.chase = false; } });
   }
   function wTile(c, x, y, tm, d) {
     var P = PAL[d], X = x * TS, Y = y * TS, t = W.g[y][x], h = (x * 7349 + y * 9151 + x * y * 31) % 97;
@@ -1429,7 +1613,7 @@ function genQuestion(d, boss) {
     for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) { if (W.g[y][x] === "W" || W.g[y][x] === "o") { wTileBase(c, x, y, tm); } else wTile(c, x, y, tm, zoneOf(y)); }
     // barriers
     for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) if (W.g[y][x] === "X" && barrierLocked(y)) {
-      var dn = y === 26 ? 1 : y === 17 ? 2 : 3, X = x * TS, Y = y * TS, a = 0.35 + 0.2 * Math.sin(tm * 3 + x);
+      var dn = y === 45 ? 1 : y === 30 ? 2 : 3, X = x * TS, Y = y * TS, a = 0.35 + 0.2 * Math.sin(tm * 3 + x);
       c.fillStyle = ZCOL[dn]; c.globalAlpha = a; c.fillRect(X, Y, TS, TS); c.globalAlpha = 0.9; c.strokeStyle = "#fff"; c.lineWidth = 2;
       c.beginPath(); for (var k = 0; k < 4; k++) { c.moveTo(X + 4 + k * 10, Y + 36); c.lineTo(X + 14 + k * 10, Y + 4); } c.stroke(); c.globalAlpha = 1;
     }
@@ -1449,8 +1633,11 @@ function genQuestion(d, boss) {
       c.globalAlpha = 0.25 + 0.25 * Math.sin(tm * 2 + ph); c.fillStyle = col; c.beginPath(); c.arc(px, py, (1.6 + (i % 3)) * (cv.width / 440), 0, 7); c.fill();
     }
     c.globalAlpha = 1;
+    var na = W.night.mon ? 0.4 : Math.max(0, 1 - W.night.t / 25) * 0.38;
+    if (na > 0.01) { c.fillStyle = "rgba(8,10,42," + na + ")"; c.fillRect(0, 0, cv.width, cv.height); }
     var gr = c.createRadialGradient(cv.width / 2, cv.height / 2, cv.width * 0.45, cv.width / 2, cv.height / 2, cv.width * 0.85); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(5,8,20,.45)");
     c.fillStyle = gr; c.fillRect(0, 0, cv.width, cv.height);
+    wMini(c, cv);
   }
   function wTileBase(c, x, y, tm) { wTile(c, x, y, tm, zoneOf(y)); }
   function wHero(c, tm) {
@@ -1476,6 +1663,16 @@ function genQuestion(d, boss) {
       c.font = "bold 12px 'Noto Sans TC', sans-serif"; c.textAlign = "center"; c.lineWidth = 3; c.strokeStyle = "rgba(10,12,30,.85)"; c.fillStyle = "#fff";
       var lb = ZNAME[o.d]; c.strokeText(lb, cx, Y - 32); c.fillText(lb, cx, Y - 32);
       c.font = "bold 11px 'JetBrains Mono', monospace"; var st = cl + "/5"; c.strokeText(st, cx, Y - 44); c.fillStyle = "#f5b83d"; c.fillText(st, cx, Y - 44);
+    } else if (o.k === "throne") {
+      var tk = allBosses(), tp = 0.55 + 0.3 * Math.sin(tm * 3);
+      c.fillStyle = "#1c1030"; c.fillRect(X - 4, Y - 30, 12, 68); c.fillRect(X + TS - 8, Y - 30, 12, 68); c.fillRect(X - 4, Y - 36, TS + 8, 12);
+      c.fillStyle = "#3a1d5a"; c.fillRect(X - 4, Y - 36, TS + 8, 4);
+      c.fillStyle = "#f5b83d"; c.beginPath(); c.moveTo(X + 6, Y - 36); c.lineTo(X + 10, Y - 46); c.lineTo(X + 20, Y - 38); c.lineTo(X + 30, Y - 46); c.lineTo(X + 34, Y - 36); c.closePath(); c.fill();
+      var rg = c.createLinearGradient(0, Y - 24, 0, Y + 38); rg.addColorStop(0, "#ff3b6b"); rg.addColorStop(1, "rgba(20,0,20,.8)");
+      c.globalAlpha = tk ? tp + 0.3 : 0.3; c.fillStyle = rg; c.fillRect(X + 8, Y - 24, TS - 16, 62); c.globalAlpha = 1;
+      if (!tk) { c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 2; c.beginPath(); for (var kk = 0; kk < 3; kk++) { c.moveTo(X + 10 + kk * 9, Y + 34); c.lineTo(X + 18 + kk * 9, Y - 20); } c.stroke(); }
+      c.font = "bold 12px 'Noto Sans TC', sans-serif"; c.textAlign = "center"; c.lineWidth = 3; c.strokeStyle = "rgba(10,12,30,.85)"; c.fillStyle = "#ff8aa5";
+      c.strokeText("最終魔王", cx, Y - 52); c.fillText("最終魔王", cx, Y - 52);
     } else if (o.k === "chest") {
       var open = S.chests && S.chests.indexOf(o.id) >= 0;
       c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(cx, Y + 36, 15, 4, 0, 0, 7); c.fill();
@@ -1498,26 +1695,28 @@ function genQuestion(d, boss) {
   function wLoop(ts) {
     wRaf = requestAnimationFrame(wLoop);
     var dt = Math.min(0.05, (ts - wLast) / 1000); wLast = ts;
-    try { wUpdate(dt, ts / 1000); wDraw(ts / 1000); } catch (e) { cancelAnimationFrame(wRaf); wRaf = 0; if (window.console) console.error(e); }
+    try { wUpdate(dt, ts / 1000); wDraw(ts / 1000); wHud(); } catch (e) { cancelAnimationFrame(wRaf); wRaf = 0; if (window.console) console.error(e); }
   }
   function worldOn(on) {
     if (on) {
       if (!W) initWorld();
       wResize(); wHeld = null; W.cool = performance.now() + 2500;
+      W.mons = W.mons.filter(function (m) { return !m.night; }); if (W.night.mon) W.night = { t: nightLen(), mon: null };
       var ul = [0, 1, 2, 3].filter(function (d) { return unlocked(d, 0); }).length;
       if (W.ul >= 0 && ul > W.ul) { wToast("結界消失了!", "新的區域開放了,往前探索吧。", 5000); setTimeout(function () { Snd.play("levelup"); }, 300); }
+      if (allBosses() && !S.finalHint) { S.finalHint = true; save(); wToast("王座之間開啟了!", "四個副本的 Boss 都倒下了。城堡左上角的王座裡,最終魔王正在等你。", 6500); setTimeout(function () { Snd.play("levelup"); }, 300); }
       W.ul = ul; W.zone = zoneOf(W.p.y); $("zpill").textContent = ZNAME[W.zone];
       if (!wRaf) { wLast = performance.now(); wRaf = requestAnimationFrame(wLoop); }
     } else {
       if (wRaf) { cancelAnimationFrame(wRaf); wRaf = 0; }
-      if (W && S) { S.pos = { x: W.p.x, y: W.p.y }; save(); }
+      wPersist();
       wHeld = null;
     }
   }
   window.addEventListener("resize", function () { if (W && !$("world").hidden) wResize(); });
   var DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
   document.addEventListener("keydown", function (ev) {
-    if (!W || $("world").hidden || !$("gate").hidden || ev.ctrlKey || ev.metaKey) return;
+    if (!W || $("world").hidden || !$("gate").hidden || !$("fb").hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) || ev.ctrlKey || ev.metaKey) return;
     var d = DIRS[ev.key]; if (!d) return; ev.preventDefault();
     wKeys = wKeys.filter(function (k) { return k !== ev.key; }); wKeys.push(ev.key); wHeld = d;
   });
@@ -1540,6 +1739,140 @@ function genQuestion(d, boss) {
   $("openBook").addEventListener("click", function () { renderMap(); show("map"); });
   $("toWorld").addEventListener("click", function () { goWorld(); });
 
+  /* ---------- 意見回饋 ---------- */
+  var FB_CATS = [["bug", "遊戲有問題"], ["q", "題目有問題"], ["idea", "我的建議"], ["other", "其他"]];
+  var FB_NAME = { bug: "遊戲有問題", q: "題目有問題", idea: "建議", other: "其他" };
+  var fbCat = "idea", fbLast = 0, fbSending = false;
+  var fbDocs = [], fbState = {}, unsubF = null, unsubS = null, fbFilter = "open", fbQ = {};
+  function fbShow(on) { $("fb").hidden = !on; $("fb").style.display = on ? "flex" : "none"; if (on && W) { wHeld = null; } }
+  function fbCats() {
+    var box = $("fbCats"); box.textContent = "";
+    FB_CATS.forEach(function (c) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip" + (c[0] === fbCat ? " on" : ""); b.textContent = c[1];
+      b.addEventListener("click", function () { fbCat = c[0]; fbCats(); }); box.appendChild(b);
+    });
+  }
+  function stLabel(st) { return st === "done" ? "已處理" : st === "read" ? "老師已讀" : "已送出"; }
+  function fbMine() {
+    var box = $("fbMine"); box.textContent = "";
+    if (!DB || !UID) return;
+    Promise.all([DB.doc("feedback/" + UID).get(), DB.doc("fbstate/" + UID).get()]).then(function (r) {
+      var items = r[0].exists ? (r[0].data().items || []) : [], st = r[1].exists ? r[1].data() : {};
+      box.textContent = "";
+      if (!items.length) return;
+      var h = document.createElement("div"); h.className = "lnote"; h.textContent = "我送出的意見"; box.appendChild(h);
+      items.slice().reverse().slice(0, 5).forEach(function (it) {
+        var d = document.createElement("div"); d.className = "fbmine";
+        var t = document.createElement("span"); t.className = "fbst " + (st[it.id] || "new"); t.textContent = stLabel(st[it.id]);
+        var x = document.createElement("span"); x.textContent = " " + String(it.text || "").slice(0, 60) + (String(it.text || "").length > 60 ? "…" : "");
+        d.appendChild(t); d.appendChild(x); box.appendChild(d);
+      });
+    }).catch(function () {});
+  }
+  function fbOpen() {
+    $("fbErr").textContent = ""; $("fbOk").textContent = "";
+    $("fbWho").textContent = P ? "送出身分:" + P.name + " · " + P.sid : "";
+    $("fbNoDb").hidden = !!(DB && UID);
+    fbCats(); fbShow(true); fbMine();
+  }
+  $("fbBtn").addEventListener("click", fbOpen);
+  $("fbBtn2").addEventListener("click", fbOpen);
+  $("fbClose").addEventListener("click", function () { fbShow(false); });
+  $("fbText").addEventListener("input", function () { $("fbCount").textContent = $("fbText").value.length + " / 500"; });
+  $("fbSend").addEventListener("click", function () {
+    var t = $("fbText").value.trim(), err = $("fbErr"); err.textContent = ""; $("fbOk").textContent = "";
+    if (t.length < 2) { err.textContent = "請多寫一點內容(至少 2 個字)"; return; }
+    if (t.length > 500) { err.textContent = "最多 500 字"; return; }
+    if (!P) { err.textContent = "請先登入"; return; }
+    if (!DB || !UID) {
+      if (fbSending) return;
+      if (Date.now() - fbLast < 15000) { err.textContent = "送太快了,請等幾秒再送。"; return; }
+      fbSending = true; $("fbSend").disabled = true;
+      keyagentSendFeedback(GAME_KEY, { stars: 0, fun: FB_NAME[fbCat], reason: t }).then(function (r) {
+        fbSending = false; $("fbSend").disabled = false;
+        if (r && r.success) { fbLast = Date.now(); $("fbText").value = ""; $("fbCount").textContent = "0 / 500"; $("fbOk").textContent = "已送出,謝謝你的意見!"; Snd.play("correct"); }
+        else err.textContent = "送出失敗,請稍後再試。";
+      });
+      return;
+    }
+    if (false) {
+      var txt = "【" + FB_NAME[fbCat] + "】" + P.sid + " " + P.name + ":" + t;
+      try { navigator.clipboard.writeText(txt).then(function () { err.textContent = "目前沒有連線到後台(可能沒登入 claude.ai,或只有檢視權限),已複製文字,請傳給老師。"; }, function () { err.textContent = "目前沒有連線到後台,無法送出。"; }); } catch (e) { err.textContent = "目前沒有連線到後台,無法送出。"; }
+      return;
+    }
+    if (fbSending) return;
+    if (Date.now() - fbLast < 15000) { err.textContent = "送太快了,請等幾秒再送。"; return; }
+    fbSending = true; $("fbSend").disabled = true;
+    var ref = DB.doc("feedback/" + UID), ok = true;
+    ref.get().then(function (sn) {
+      var d = sn.exists ? sn.data() : {}, items = (d.items || []).slice(-19);
+      items.push({ id: Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), cat: fbCat, text: t, ts: Date.now(), lv: levelOf(S.xp).L });
+      return ref.set({ sid: P.sid, name: P.name, items: items, seen: Date.now() });
+    }).catch(function () { ok = false; }).then(function () {
+      fbSending = false; $("fbSend").disabled = false;
+      if (ok) { fbLast = Date.now(); $("fbText").value = ""; $("fbCount").textContent = "0 / 500"; $("fbOk").textContent = "已送出,謝謝你的意見!"; Snd.play("correct"); fbMine(); }
+      else err.textContent = "送出失敗,請稍後再試。";
+    });
+  });
+  function fbFlat() {
+    var out = [];
+    fbDocs.forEach(function (d) { d.items.forEach(function (it) { out.push({ uid: d.uid, sid: d.sid, name: d.name, it: it, st: (fbState[d.uid] || {})[it.id] || "new" }); }); });
+    out.sort(function (a, b) { return (b.it.ts || 0) - (a.it.ts || 0); });
+    return out;
+  }
+  function fbSetStatus(uid, id, st) {
+    var o = {}, r = DB.doc("fbstate/" + uid); o[id] = st;
+    fbQ[uid] = (fbQ[uid] || Promise.resolve()).then(function () { return r.get(); }).then(function (sn) { return sn.exists ? r.update(o) : r.set(o); }).catch(function () { $("fbAdmStat").textContent = "狀態更新失敗,請再試一次。"; });
+  }
+  function renderFb() {
+    var all = fbFlat(), open = all.filter(function (x) { return x.st === "new"; }), list = fbFilter === "open" ? all.filter(function (x) { return x.st !== "done"; }) : all;
+    $("fbTab").textContent = "意見回饋" + (open.length ? " (" + open.length + ")" : "");
+    $("admBtn").textContent = $("admBtn3").textContent = "教師後台" + (open.length ? " (" + open.length + ")" : "");
+    $("fbAdmStat").textContent = "共 " + all.length + " 則 · 未讀 " + open.length + " 則";
+    var box = $("fbList"); box.textContent = "";
+    if (!list.length) { var e = document.createElement("div"); e.className = "stat"; e.textContent = fbFilter === "open" ? "沒有待處理的意見。" : "還沒有人送出意見。"; box.appendChild(e); }
+    list.forEach(function (x) {
+      var c = document.createElement("div"); c.className = "fbcard " + x.st;
+      var hd = document.createElement("div"); hd.className = "fbhd";
+      var a = document.createElement("span"); a.className = "chip on"; a.textContent = FB_NAME[x.it.cat] || "其他";
+      var w = document.createElement("span"); w.textContent = x.sid + " · " + x.name + (x.it.lv ? " · Lv " + x.it.lv : "");
+      var tm = document.createElement("span"); tm.className = "lnote"; tm.textContent = fmtTime(x.it.ts);
+      hd.appendChild(a); hd.appendChild(w); hd.appendChild(tm);
+      var tx = document.createElement("div"); tx.className = "fbtxt"; tx.textContent = x.it.text;
+      var ac = document.createElement("div"); ac.className = "fbact";
+      [["new", "未讀"], ["read", "已讀"], ["done", "已處理"]].forEach(function (s) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "ghost" + (x.st === s[0] ? " on" : ""); b.textContent = s[1];
+        b.addEventListener("click", function () { if (x.st !== s[0]) fbSetStatus(x.uid, x.it.id, s[0]); }); ac.appendChild(b);
+      });
+      c.appendChild(hd); c.appendChild(tx); c.appendChild(ac); box.appendChild(c);
+    });
+  }
+  function watchFeedback() {
+    if (unsubF || !DB || !IS_ADMIN) return;
+    try {
+      unsubF = DB.collection("feedback").onSnapshot(function (snap) {
+        fbDocs = snap.docs.map(function (d) { var x = d.data() || {}; return { uid: d.id, sid: x.sid || "?", name: x.name || "?", items: x.items || [] }; });
+        renderFb();
+      }, function () { unsubF = null; $("fbAdmStat").textContent = "無法讀取意見。"; });
+      unsubS = DB.collection("fbstate").onSnapshot(function (snap) {
+        fbState = {}; snap.docs.forEach(function (d) { fbState[d.id] = d.data() || {}; }); renderFb();
+      }, function () { unsubS = null; });
+    } catch (e) { $("fbAdmStat").textContent = "無法讀取意見。"; }
+  }
+  function admTab(t) {
+    $("paneP").hidden = t !== "P"; $("paneF").hidden = t !== "F";
+    $("tabP").classList.toggle("on", t === "P"); $("fbTab").classList.toggle("on", t === "F");
+  }
+  $("tabP").addEventListener("click", function () { admTab("P"); });
+  $("fbTab").addEventListener("click", function () { admTab("F"); watchFeedback(); });
+  $("fbFilterOpen").addEventListener("click", function () { fbFilter = "open"; $("fbFilterOpen").classList.add("on"); $("fbFilterAll").classList.remove("on"); renderFb(); });
+  $("fbFilterAll").addEventListener("click", function () { fbFilter = "all"; $("fbFilterAll").classList.add("on"); $("fbFilterOpen").classList.remove("on"); renderFb(); });
+  $("fbCopy").addEventListener("click", function () {
+    var txt = fbFlat().filter(function (x) { return x.st !== "done"; }).map(function (x) { return "【" + (FB_NAME[x.it.cat] || "其他") + "】" + x.sid + " " + x.name + ":" + x.it.text; }).join("\n");
+    if (!txt) { $("fbAdmStat").textContent = "沒有待處理的意見可複製。"; return; }
+    try { navigator.clipboard.writeText(txt).then(function () { $("fbAdmStat").textContent = "已複製待處理意見。"; }, function () { $("fbAdmStat").textContent = "複製失敗,請手動選取。"; }); } catch (e) { $("fbAdmStat").textContent = "複製失敗,請手動選取。"; }
+  });
+
   /* ---------- 學號登入 + 教師後台 ---------- */
   var P = null, DB = null, UID = null, IS_ADMIN = false, syncing = false, dirty = false, syncState = "";
   var roster = [], unsub = null, admTimer = null;
@@ -1556,7 +1889,7 @@ function genQuestion(d, boss) {
     if (syncing) { dirty = true; return; }
     syncing = true; dirty = false;
     var t = totals();
-    var doc = { sid: P.sid, name: P.name, level: levelOf(S.xp).L, xp: S.xp, stars: t.st, cleared: t.cl, mode: S.mode, seen: Date.now() };
+    var doc = { sid: P.sid, name: P.name, level: levelOf(S.xp).L, xp: S.xp, stars: t.st, cleared: t.cl, final: S.final || 0, mode: S.mode, seen: Date.now() };
     var ok = true;
     DB.doc("players/" + UID).set(doc).catch(function () { ok = false; }).then(function () {
       syncing = false;
@@ -1608,7 +1941,7 @@ function genQuestion(d, boss) {
     var tb = $("admBody"); tb.textContent = "";
     rows.forEach(function (r) {
       var tr = document.createElement("tr");
-      [r.sid, r.name, "Lv " + (r.level || 1), r.xp || 0, "★ " + (r.stars || 0), fmtTime(r.seen)].forEach(function (v, i) {
+      [r.sid, r.name, "Lv " + (r.level || 1), r.xp || 0, "★ " + (r.stars || 0), r.final ? "已擊敗" : "", fmtTime(r.seen)].forEach(function (v, i) {
         var td = document.createElement("td"); if (i >= 2 && i <= 4) td.className = "n";
         td.textContent = String(v); tr.appendChild(td);
       });
@@ -1628,7 +1961,8 @@ function genQuestion(d, boss) {
       }, function () { clearTimeout(admTimer); unsub = null; $("admStat").textContent = "無法讀取名單。"; });
     } catch (e) { clearTimeout(admTimer); $("admStat").textContent = "無法讀取名單。"; }
   }
-  $("admBtn").addEventListener("click", function () { watchRoster(); show("admin"); });
+  function openAdm() { watchRoster(); watchFeedback(); admTab("P"); show("admin"); }
+  $("admBtn").addEventListener("click", openAdm); $("admBtn3").addEventListener("click", openAdm);
   $("admBack").addEventListener("click", function () { show(P ? "map" : "login"); });
   $("admQ").addEventListener("input", renderRoster);
 
@@ -1637,10 +1971,10 @@ function genQuestion(d, boss) {
       if (!window.claude || !window.claude.use) return;
       Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
         var U = r[1]; if (!r[0] || !U) return null;
-        return Promise.all([U.id(), U.canEdit()]).then(function (v) {
+        return Promise.all([U.id(), U.isOwner()]).then(function (v) {
           if (!v[0]) return;
           DB = r[0]; UID = v[0]; IS_ADMIN = !!v[1];
-          if (IS_ADMIN) { $("admBtn").hidden = false; $("loginForm").insertAdjacentHTML("afterend", '<button class="ghost" id="admBtn2" type="button">教師後台</button>'); $("admBtn2").addEventListener("click", function () { watchRoster(); show("admin"); }); }
+          if (IS_ADMIN) { $("admBtn").hidden = false; $("admBtn3").hidden = false; watchFeedback(); $("loginForm").insertAdjacentHTML("afterend", '<button class="ghost" id="admBtn2" type="button">教師後台</button>'); $("admBtn2").addEventListener("click", function () { watchRoster(); show("admin"); }); }
           if (P) { setSync("正在記錄到老師後台…"); pushPlayer(); }
         });
       }).catch(function () {});
@@ -1652,6 +1986,5 @@ function genQuestion(d, boss) {
   initCloud();
 })();
 </script>
-</body></html>
 <script src="../../home-fab.js"></script>
 </body></html>

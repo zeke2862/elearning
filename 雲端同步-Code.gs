@@ -666,7 +666,7 @@ function fSubmit_(data) {
   const key = String(data.gameKey || "").trim().toLowerCase();
   if (!/^[a-z0-9_-]{2,31}$/.test(key)) return { success: false, message: "遊戲代號不正確" };
   const stars = Math.round(Number(data.stars));
-  if (!(stars >= 1 && stars <= 5)) return { success: false, message: "請選擇 1～5 顆星" };
+  if (!(stars >= 0 && stars <= 5)) return { success: false, message: "星級必須是 0～5（0＝沒有評分，只留建議文字）" };
   const reason = wClean_(data.reason, 500);
   if (!reason) return { success: false, message: "請寫下理由或建議" };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
