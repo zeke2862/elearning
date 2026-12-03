@@ -229,7 +229,7 @@ function map(){if(!ME)return home();scr(`<div class="top"><button class="ib" id=
 $('#bk').onclick=()=>{sfx.click();home()};mount3d('map');
 document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(!un(i)){sfx.no();c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');return}sfx.click();start(i)})}
 let cur;
-function start(i){cur={i,q:0,ok:0};tStart();showQ()}
+function start(i){cur={i,q:0,ok:0};const go=()=>{tStart();showQ()};if(window.__arena)window.__arena(i,go);else go()}
 function showQ(){const l=L[cur.i],q=l.qs[cur.q],ord=shuf([0,1,2,3]);cur.lock=false;
 scr(`<div class="top"><button class="ib" id="bk">‹</button><h2>${l.n}</h2><span style="font-size:13px">🪙 <b id="cn">${COIN}</b></span></div><div class="dots">${[0,1,2].map(k=>`<i class="${k<cur.q?'done':k==cur.q?'on':''}"></i>`).join('')}</div><div class="d3 s" id="d3"></div><div class="q glass" id="q"></div><div class="opts">${ord.map((o,k)=>`<button class="opt" data-o="${o}" style="animation-delay:${.5+k*.08}s">${q[1][o]}</button>`).join('')}</div><div id="fb"></div>`);
 reveal($('#q'),q[0]);mount3d('q');$('#bk').onclick=()=>{sfx.click();map()};
@@ -275,6 +275,126 @@ for(let i=0;i<9;i++){const bx=BX(i)-cam;bump[i]=Math.max(0,(bump[i]||0)-.07);if(
 c.fillStyle=lk?'#8a8a8a':P[i]>=3?'#ffd23d':'#ffa51f';c.fillRect(bx-14,by,28,28);c.strokeStyle='#7a4a00';c.lineWidth=2;c.strokeRect(bx-14,by,28,28);
 c.fillStyle='#fff';c.textAlign='center';c.font='bold 17px sans-serif';c.fillText(lk?'🔒':P[i]>=1?'★':'?',bx,by+21);c.font='bold 10px sans-serif';c.fillStyle='#17304a';c.fillText('第'+(i+1)+'關',bx,by-4)}
 for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.y+=p.vy;p.vy+=.07;p.l--;if(p.l<=0){pops.splice(k,1);continue}const X=p.x-cam;c.fillStyle='#ffd23d';c.beginPath();c.ellipse(X,p.y,5,7,0,0,7);c.fill();c.strokeStyle='#a66b00';c.lineWidth=1.5;c.stroke();c.font='bold 13px sans-serif';c.fillStyle='#fff';c.strokeStyle='#a66b00';c.strokeText('+10',X+14,p.y-12+p.l*.1);c.fillText('+10',X+14,p.y-12+p.l*.1)}}
+
+/* ---- feedback ---- */
+let rt=0,fbBusy=false;
+const fbs='border:0;border-radius:12px;padding:11px;font:inherit;font-weight:700;cursor:pointer;';
+const fbtn=document.createElement('button');fbtn.textContent='💬 給作者回饋';fbtn.style.cssText='position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;padding:9px 13px;border-radius:20px;border:0;background:#6c63ff;color:#fff;font:600 13px inherit;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer';
+const fmd=document.createElement('div');fmd.style.cssText='position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px';
+fmd.innerHTML='<div style="background:#1b2442;color:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:85vh;overflow:auto"><h3 style="margin:0 0 6px">💬 給作者的回饋</h3><div style="font-size:13px;opacity:.8">覺得好玩嗎？先點星星打分數～</div><div id="fst" style="font-size:28px;margin:4px 0"></div><textarea id="ftx" maxlength="300" rows="4" placeholder="寫下你的想法、發現的問題或建議（最多 300 字）" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid #556;background:#0f1730;color:#fff;margin:6px 0"></textarea><div id="fms" style="min-height:1.5em;font-size:14px;margin-bottom:6px"></div><div style="display:flex;gap:8px"><button id="fsd" style="flex:1;background:#6c63ff;color:#fff;'+fbs+'">送出</button><button id="fcl" style="flex:1;background:#3a4570;color:#fff;'+fbs+'">關閉</button></div><div id="fls" style="margin-top:12px"></div></div>';
+document.body.append(fbtn,fmd);
+function fstars(){const b=$('#fst');b.textContent='';for(let k=1;k<=5;k++){const e=document.createElement('span');e.textContent=k<=rt?'⭐':'☆';e.style.cursor='pointer';e.onclick=()=>{rt=k;fstars()};b.appendChild(e)}}
+fbtn.onclick=()=>{fmd.style.display='flex';$('#fms').textContent='';fstars()};
+$('#fcl').onclick=()=>{fmd.style.display='none'};
+$('#fsd').onclick=()=>{const t=$('#ftx').value.trim(),ms=$('#fms');if(t.length<2){ms.textContent='請先寫點內容喔～（至少 2 個字）';return}if(fbBusy)return;
+fbBusy=true;ms.textContent='送出中…';
+keyagentSendFeedback(GAME_KEY,{stars:rt,fun:'',reason:t.slice(0,300)}).then(r=>{fbBusy=false;if(r&&r.success){ms.textContent='✅ 已送出，謝謝你的回饋！';$('#ftx').value='';rt=0;fstars()}else ms.textContent='送出失敗，請稍後再試。'});};
+
+/* ================= 打怪小遊戲（Canvas 2D） ================= */
+(function(){
+const W=480,H=320;                       // 畫布邏輯尺寸
+let ov,cv,cx,raf,last,G,keys={},ac,go,GOAL=0,CB=null;   // GOAL=通關所需擊殺數（0=自由玩），CB=通關後的回呼   // 畫面層/畫布/動畫/遊戲狀態/按鍵/音效/結束面板
+/* 簡單音效：用振盪器合成短促的「嗶」 */
+function snd(f,d,t,v){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'square';o.frequency.value=f;g.gain.setValueAtTime(v||.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+/* 重新開始：重置所有狀態 */
+function reset(){G={p:{x:W/2,y:H/2,r:11,hp:5,fx:1,fy:0,wt:0,mv:false,at:0,cd:0,inv:0,kx:0,ky:0},en:[],pt:[],tx:[],score:0,t:0,spawn:0,over:false,paid:false};if(go)go.style.display='none'}
+/* 生成怪物：從離玩家較遠的位置出現 */
+function spawn(){let x,y,n=0;do{x=20+Math.random()*(W-40);y=20+Math.random()*(H-40)}while(Math.hypot(x-G.p.x,y-G.p.y)<150&&++n<20);
+G.en.push({x,y,r:11,hp:3,max:3,wt:Math.random()*6,hurt:0,dead:0,kx:0,ky:0,tx:x,ty:y,pc:0})}
+/* 粒子與傷害數字 */
+function sparks(x,y){for(let i=0;i<10;i++){const a=Math.random()*6.28,v=60+Math.random()*110;G.pt.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.35,c:i%2?'#fff':'#ffd23d'})}}
+function txt(x,y,s){G.tx.push({x,y,s,l:.7})}
+/* 玩家攻擊（J）：有冷卻；扇形範圍內的怪物受擊 */
+function attack(){const p=G.p;if(G.over||p.cd>0)return;p.at=.22;p.cd=.5;snd(320,.08,'triangle');
+for(const e of G.en){if(e.dead>0)continue;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
+if(d<52+e.r&&(d<e.r+p.r+6||(dx*p.fx+dy*p.fy)/d>.2)){e.hp--;e.hurt=.25;const k=d||1;e.kx=dx/k*170;e.ky=dy/k*170;sparks(e.x,e.y);txt(e.x,e.y-16,'-1');snd(170,.1,'sawtooth');
+if(e.hp<=0){e.dead=.5;G.score++;snd(110,.25,'square',.09)}}}}
+/* 圓形碰撞分離：兩個圓重疊時互相推開（wa/wb 為各自被推的比例） */
+function sep(a,b,wa,wb){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+b.r;if(d<m){const o=(m-d)/d;a.x-=dx*o*wa;a.y-=dy*o*wa;b.x+=dx*o*wb;b.y+=dy*o*wb}}
+const clamp=(o)=>{o.x=Math.max(o.r,Math.min(W-o.r,o.x));o.y=Math.max(o.r,Math.min(H-o.r,o.y))};
+/* 每幀更新 */
+function update(dt){G.t+=dt;const p=G.p;if(G.over)return;if(GOAL&&G.score>=GOAL){win();return}   // 達到目標擊殺數 = 通關
+/* 玩家移動（WASD），轉向跟隨移動方向 */
+let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0);p.mv=!!(dx||dy);
+if(p.mv){const l=Math.hypot(dx,dy);dx/=l;dy/=l;p.fx=dx;p.fy=dy;p.wt+=dt}
+p.x+=dx*125*dt+p.kx*dt;p.y+=dy*125*dt+p.ky*dt;p.kx*=.88;p.ky*=.88;p.cd-=dt;p.at-=dt;p.inv-=dt;
+/* 怪物：自動生成、巡邏、近距離追蹤 */
+G.spawn-=dt;if(G.spawn<=0){G.spawn=2.2;if(G.en.filter(e=>e.dead<=0).length<7)spawn()}
+for(let i=G.en.length-1;i>=0;i--){const e=G.en[i];e.wt+=dt;
+if(e.dead>0){e.dead-=dt;if(e.dead<=0){G.en.splice(i,1)}continue}
+e.hurt-=dt;e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.85;e.ky*=.85;
+const d=Math.hypot(p.x-e.x,p.y-e.y);let tx,ty,sp;
+if(d<135){tx=p.x;ty=p.y;sp=62}else{e.pc-=dt;if(e.pc<=0||Math.hypot(e.tx-e.x,e.ty-e.y)<6){e.pc=2+Math.random()*2;e.tx=20+Math.random()*(W-40);e.ty=20+Math.random()*(H-40)}tx=e.tx;ty=e.ty;sp=28}
+if(e.hurt<=0){const l=Math.hypot(tx-e.x,ty-e.y)||1;e.x+=(tx-e.x)/l*sp*dt;e.y+=(ty-e.y)/l*sp*dt}
+/* 怪物碰到玩家：玩家扣血，短暫無敵並被擊退 */
+if(d<e.r+p.r+2&&p.inv<=0){p.hp--;p.inv=1;p.kx=(p.x-e.x)/(d||1)*260;p.ky=(p.y-e.y)/(d||1)*260;snd(130,.18,'sawtooth',.09);txt(p.x,p.y-22,'-1 ❤️');sparks(p.x,p.y);
+if(p.hp<=0)finish()}}
+/* 碰撞：怪物之間互相推開；玩家與怪物不能穿模 */
+const live=G.en.filter(e=>e.dead<=0);
+for(let i=0;i<live.length;i++){for(let j=i+1;j<live.length;j++)sep(live[i],live[j],.5,.5);sep(p,live[i],.3,.7)}
+clamp(p);live.forEach(clamp);
+G.pt.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt});G.pt=G.pt.filter(q=>q.l>0);
+G.tx.forEach(q=>{q.y-=30*dt;q.l-=dt});G.tx=G.tx.filter(q=>q.l>0)}
+/* 結束：顯示遊戲結束面板，並把擊殺數換成金幣（每隻 +2） */
+/* 結算金幣：每擊殺一隻 +2，只結算一次 */
+function pay(){if(G.paid||!G.score||typeof ME==='undefined'||!ME)return'';G.paid=true;COIN+=G.score*2;try{localStorage.setItem('m2c_'+ME.id,COIN)}catch(e){}return'<br>🪙 獲得金幣 +'+G.score*2}
+/* 通關：解鎖答題，按鈕關閉遊戲並進入該關題目 */
+function win(){G.over=true;const m=pay();go.innerHTML='<div style="font-size:26px;font-weight:800">🎉 通關成功！</div><div style="margin:8px 0">擊殺：'+G.score+' / '+GOAL+m+'<br>答題關卡已解鎖！</div>';
+const b=document.createElement('button');b.textContent='開始答題 ▶';b.style.cssText=bst;b.onclick=()=>{const f=CB;close();if(f)f()};go.appendChild(b);go.style.display='block';snd(660,.15,'triangle');setTimeout(()=>snd(880,.25,'triangle'),150)}
+function finish(){G.over=true;let m='';if(!G.paid&&G.score>0&&typeof ME!=='undefined'&&ME){G.paid=true;COIN+=G.score*2;try{localStorage.setItem('m2c_'+ME.id,COIN)}catch(e){}m='<br>🪙 獲得金幣 +'+G.score*2}
+go.innerHTML='<div style="font-size:26px;font-weight:800">遊戲結束</div><div style="margin:8px 0">擊殺：'+G.score+m+'</div>';
+const b=document.createElement('button');b.textContent='🔄 重新開始';b.style.cssText=bst;b.onclick=reset;go.appendChild(b);go.style.display='block';snd(90,.5,'sawtooth',.1)}
+/* ---------- 繪製（簡單卡通風） ---------- */
+function drawP(){const c=cx,p=G.p,x=p.x,y=p.y;if(p.inv>0&&((G.t*20)|0)%2)return;
+c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(x,y+11,10,4,0,0,7);c.fill();
+const sw=p.mv?Math.sin(p.wt*14):0;                                   // 走路：雙腿擺動 + 身體起伏
+const bob=p.mv?Math.abs(Math.sin(p.wt*14))*-2:0;
+c.fillStyle='#2f3d8f';c.fillRect(x-6+sw*3,y+3,5,8);c.fillRect(x+1-sw*3,y+3,5,8);
+c.fillStyle='#4a7bff';c.fillRect(x-8,y-9+bob,16,14);
+c.fillStyle='#ffd9b0';c.beginPath();c.arc(x,y-14+bob,8,0,7);c.fill();
+c.fillStyle='#e53935';c.beginPath();c.arc(x,y-16+bob,8,Math.PI,0);c.fill();c.fillRect(x+(p.fx>=0?0:-11),y-17+bob,11,3);   // 帽子與帽簷（隨朝向）
+c.fillStyle='#222';c.beginPath();c.arc(x+p.fx*4-2.5,y-13+bob+p.fy*2,1.4,0,7);c.arc(x+p.fx*4+2.5,y-13+bob+p.fy*2,1.4,0,7);c.fill();   // 眼睛看向移動方向
+if(p.at>0){const pr=1-p.at/.22,a=Math.atan2(p.fy,p.fx)-1.1+pr*2.2;                                              // 揮砍動畫：劍 + 弧形刀光
+c.strokeStyle='rgba(255,255,255,'+(p.at/.22)+')';c.lineWidth=6;c.beginPath();c.arc(x,y-4,34,a-.7,a);c.stroke();
+c.strokeStyle='#ffd23d';c.lineWidth=4;c.beginPath();c.moveTo(x,y-4);c.lineTo(x+Math.cos(a)*30,y-4+Math.sin(a)*30);c.stroke()}}
+function drawE(e){const c=cx,k=e.dead>0?e.dead/.5:1;                  // 死亡：壓扁並淡出
+const hop=e.dead>0?0:Math.abs(Math.sin(e.wt*6))*3;                    // 走路：跳動 + 伸縮
+const w=e.r*(1.15+(e.dead>0?(1-k)*.5:0)),h=e.r*.95*(1+Math.sin(e.wt*8)*.1)*k;
+c.globalAlpha=k;c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(e.x,e.y+9,w*.9,4,0,0,7);c.fill();
+c.fillStyle=e.hurt>0?'#fff':'#46c25c';c.beginPath();c.ellipse(e.x,e.y-hop,w,h,0,0,7);c.fill();                      // 受擊：整隻閃白
+c.fillStyle=e.hurt>0?'#ffd2d2':'#7be08d';c.beginPath();c.ellipse(e.x-3,e.y-hop-4,w*.4,h*.3,0,0,7);c.fill();
+if(e.dead<=0){const d=Math.atan2(G.p.y-e.y,G.p.x-e.x);c.fillStyle='#fff';c.beginPath();c.arc(e.x-4,e.y-hop-2,3.2,0,7);c.arc(e.x+4,e.y-hop-2,3.2,0,7);c.fill();
+c.fillStyle='#222';c.beginPath();c.arc(e.x-4+Math.cos(d)*1.5,e.y-hop-2+Math.sin(d)*1.5,1.6,0,7);c.arc(e.x+4+Math.cos(d)*1.5,e.y-hop-2+Math.sin(d)*1.5,1.6,0,7);c.fill();
+if(e.hp<e.max){c.fillStyle='#600';c.fillRect(e.x-10,e.y-20,20,3);c.fillStyle='#ff4d4d';c.fillRect(e.x-10,e.y-20,20*e.hp/e.max,3)}}
+c.globalAlpha=1}
+function draw(){const c=cx;for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32){c.fillStyle=((x+y)/32)%2?'#7fd36b':'#74cb62';c.fillRect(x,y,32,32)}
+c.strokeStyle='#5a3a1a';c.lineWidth=6;c.strokeRect(3,3,W-6,H-6);
+[...G.en,G.p].sort((a,b)=>a.y-b.y).forEach(o=>o===G.p?drawP():drawE(o));      // 依 y 排序，前後遮擋正確
+G.pt.forEach(q=>{c.globalAlpha=Math.min(1,q.l*4);c.fillStyle=q.c;c.fillRect(q.x-2,q.y-2,4,4)});c.globalAlpha=1;
+c.font='bold 15px sans-serif';c.textAlign='center';c.lineWidth=3;G.tx.forEach(q=>{c.strokeStyle='#7a1f1b';c.fillStyle='#fff';c.strokeText(q.s,q.x,q.y);c.fillText(q.s,q.x,q.y)});
+c.fillStyle='rgba(0,0,0,.4)';c.fillRect(6,6,160,38);c.textAlign='left';c.fillStyle='#fff';c.font='bold 14px sans-serif';
+c.fillText('❤️'.repeat(Math.max(G.p.hp,0))+'🖤'.repeat(5-Math.max(G.p.hp,0)),12,23);c.fillText('⚔️ 擊殺：'+G.score+(GOAL?' / '+GOAL:''),12,39)}
+function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,((t-last)||16)/1000);last=t;update(dt);draw()}
+/* ---------- 介面與操作 ---------- */
+const bst='border:0;border-radius:12px;padding:11px 16px;font:700 16px inherit;background:#6c63ff;color:#fff;cursor:pointer;margin-top:6px';
+const KM={w:'w',a:'a',s:'s',d:'d',arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
+function kd(e){const k=e.key.toLowerCase();if(KM[k]){keys[KM[k]]=true;e.preventDefault()}else if(k==='j'){attack();e.preventDefault()}}
+function ku(e){const k=e.key.toLowerCase();if(KM[k])keys[KM[k]]=false}
+function pad(txt,key,st){const b=document.createElement('button');b.textContent=txt;b.style.cssText='width:56px;height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.2);color:#fff;font-size:22px;touch-action:none;'+st;
+const on=e=>{e.preventDefault();key==='j'?attack():keys[key]=true},off=()=>{if(key!=='j')keys[key]=false};b.onpointerdown=on;b.onpointerup=off;b.onpointerleave=off;b.onpointercancel=off;return b}
+function open(goal,cb){if(ov)return;GOAL=goal||0;CB=cb||null;keys={};ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:70;background:#10182e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;user-select:none;-webkit-user-select:none';
+cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:100%;max-width:640px;aspect-ratio:3/2;border-radius:14px;touch-action:none';cx=cv.getContext('2d');
+const top=document.createElement('div');top.style.cssText='color:#fff;font-size:13px;opacity:.85';top.textContent=(GOAL?'🔒 通關條件：擊殺 '+GOAL+' 隻怪物，才能解鎖答題！　':'')+'WASD 移動・J 揮砍（手機請用下方按鈕）';
+const x=document.createElement('button');x.textContent=GOAL?'✕ 放棄並返回':'✕ 返回數學冒險';x.style.cssText=bst+';background:#3a4570;margin:0';x.onclick=close;
+const ct=document.createElement('div');ct.style.cssText='display:grid;grid-template-columns:repeat(3,56px);gap:6px;';
+ct.append(document.createElement('i'),pad('▲','w',''),document.createElement('i'),pad('◀','a',''),pad('▼','s',''),pad('▶','d',''));
+const row=document.createElement('div');row.style.cssText='display:flex;gap:40px;align-items:center';const at=pad('⚔️','j','width:84px;height:84px;font-size:34px;background:rgba(255,120,80,.5)');row.append(ct,at);
+go=document.createElement('div');go.style.cssText='display:none;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(20,28,56,.95);color:#fff;border-radius:18px;padding:20px 28px;text-align:center;z-index:5';
+ov.append(top,cv,row,x,go);document.body.appendChild(ov);addEventListener('keydown',kd);addEventListener('keyup',ku);reset();last=performance.now();raf=requestAnimationFrame(loop)}
+function close(){if(G&&!G.over&&!G.paid&&G.score>0&&typeof ME!=='undefined'&&ME){G.paid=true;COIN+=G.score*2;try{localStorage.setItem('m2c_'+ME.id,COIN)}catch(e){}}
+cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);ov.remove();ov=null;keys={};const cn=document.querySelector('#cn');if(cn)cn.textContent=COIN}
+const ab=document.createElement('button');ab.textContent='⚔️ 打怪小遊戲';ab.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;padding:9px 13px;border-radius:20px;border:0;background:#e5533d;color:#fff;font:600 13px inherit;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer';ab.onclick=()=>open();window.__arena=(i,cb)=>open(Math.min(10,4+i),cb);   // 每關先通關打怪（目標 4~10 隻，依關卡遞增）document.body.appendChild(ab);
+})();
 
 home();
 </script>

@@ -1,74 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>高三國文34-楊忠蕊（國文勇者學院）</title>
 <style>
-:root{--purple:#8064b5;--deep:#554078;--pink:#f5b9d4;--cream:#fff8ed;--lav:#e9ddff;--ink:#493d5d}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink);background:linear-gradient(160deg,#dcd0ff,#ffe1ed 58%,#fff1d9);min-height:100vh}
-button,input,textarea{font:inherit}button{border:0;border-radius:18px;padding:12px 17px;background:var(--purple);color:white;font-weight:800;box-shadow:0 5px 0 #5b4784;cursor:pointer}button:active{transform:translateY(3px);box-shadow:0 2px 0 #5b4784}button.secondary{background:#fff;color:var(--deep);box-shadow:0 4px 0 #d7c9ec}button:disabled{opacity:.45}
-header{text-align:center;padding:18px 12px 8px}h1{font-size:clamp(27px,7vw,42px);margin:4px 0;color:#644b91;text-shadow:0 3px white}h2{margin:5px 0 12px;color:var(--deep)}.sub{font-weight:700;color:#806c9d}
-main{width:min(760px,94vw);margin:0 auto 35px}.panel{background:#ffffffdf;border:2px solid #fff;border-radius:26px;padding:20px;margin:12px 0;box-shadow:0 9px 25px #6d559322}
-label{display:block;font-weight:800;margin:12px 0 6px}input,textarea{width:100%;border:2px solid #e2d5f3;border-radius:14px;padding:13px;background:#fff;color:var(--ink);outline:none}textarea{min-height:105px;resize:vertical}.hidden{display:none!important}
-.hero{font-size:62px;text-align:center;filter:drop-shadow(0 7px 5px #9475a855)}.bearrow{font-size:32px;text-align:center;letter-spacing:9px;margin:0 0 8px}
-.map{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:15px 5px}.island{position:relative;min-height:130px;border-radius:48% 48% 35% 35%;background:linear-gradient(150deg,#fff,#e6d9ff 70%,#c8b1ef);border:3px solid white;box-shadow:0 12px 0 #aa94d1,0 16px 20px #5c477333;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;cursor:pointer}.island:nth-child(2n){background:linear-gradient(150deg,#fff,#ffe0ed 75%,#f3b8d4);box-shadow:0 12px 0 #d9a5c0,0 16px 20px #5c477333}.island b{font-size:17px}.island span{font-size:35px}.island small{font-weight:700;margin-top:5px}.home{grid-column:1/-1;width:68%;justify-self:center;min-height:115px}
-.path{position:absolute;z-index:0;left:50%;top:50%;width:50%;height:5px;border-top:4px dotted #b39bd8;transform:rotate(28deg);pointer-events:none}
-.choicegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{background:#fff;color:var(--deep);box-shadow:0 4px 0 #dacdec;border:2px solid #e9def8;min-height:76px}.choice.correct{background:#dff6e8;border-color:#8ccca4}.choice.wrong{background:#ffe0e8;border-color:#e9a0b2}
-.progress{height:10px;background:#eee4fa;border-radius:20px;overflow:hidden;margin:10px 0}.progress div{height:100%;background:linear-gradient(90deg,#a78bdd,#f3aeca);width:0}
-.stars{display:flex;justify-content:center;gap:8px;margin:15px}.star{font-size:37px;background:none;color:#c9bddb;box-shadow:none;padding:0}.star.on{color:#f2b832}
-.row{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:15px}.pill{display:inline-block;padding:6px 12px;background:#f1eaff;border-radius:99px;font-weight:800;font-size:13px}
-#notice{min-height:26px;text-align:center;font-weight:800;color:#76569f;margin:8px}
-footer{text-align:center;padding:12px;color:#88799c;font-size:12px}
-@media(max-width:420px){.panel{padding:15px}.island{min-height:115px}.home{width:78%}.choicegrid{gap:8px}.choice{padding:10px 7px}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#eee3ff;color:#49346d}#app{height:100dvh;display:flex;flex-direction:column}
+header{background:#fbf7ff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}h1{font-size:18px;margin:0}
+#world{position:relative;flex:1;overflow:hidden;background:linear-gradient(#c9eaff,#f5e8ff 70%,#d9f4e4)}
+.island{position:absolute;width:112px;height:82px;border-radius:48%;background:#fff1c9;border:5px solid #d8b7f3;box-shadow:0 9px 0 #b99bd5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;transform:translate(-50%,-50%);font-size:13px}
+.island small{font-weight:500}.near{outline:4px solid white}
+#home{left:50%;top:77%;background:#fff0f5}#one{left:20%;top:47%}#two{left:50%;top:22%}#three{left:80%;top:47%}#four{left:50%;top:58%}
+#player{position:absolute;left:50%;top:77%;font-size:40px;z-index:4;transform:translate(-50%,-70%);pointer-events:none}
+.bear{position:absolute;font-size:20px;z-index:3;pointer-events:none}
+.path{position:absolute;height:10px;border:3px dashed #d2a8ee;background:#fff7d9;border-radius:20px;z-index:0}
+#p1{left:43%;top:70%;width:170px;transform:rotate(-145deg)}#p2{left:25%;top:41%;width:130px;transform:rotate(-60deg)}#p3{left:54%;top:24%;width:130px;transform:rotate(60deg)}#p4{left:51%;top:31%;width:140px;transform:rotate(90deg)}
+#controls{background:#fbf7ff;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pad{display:grid;grid-template-columns:38px 38px 38px;grid-template-rows:34px 34px;gap:3px}.pad button{border:0;border-radius:10px;background:#d9c5f5;color:#49346d;font-size:18px;touch-action:none}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
+#status{font-size:11px;text-align:center;flex:1}button.action{border:0;background:#8d69c8;color:white;padding:10px;border-radius:12px;font-weight:bold}
+#panel{position:absolute;inset:0;background:#39245a99;display:none;z-index:10;align-items:center;justify-content:center;padding:14px}
+#dialog{background:#fffaff;border-radius:20px;padding:18px;max-width:440px;width:100%;max-height:92%;overflow:auto;text-align:center;box-shadow:0 15px 40px #39245a55}
+#dialog h2{margin:0 0 8px;font-size:20px}#question{font-size:16px;font-weight:700;margin:12px 0}
+.choice{display:block;width:100%;margin:7px 0;padding:11px;border:2px solid #dfcff3;border-radius:12px;background:#f7f0ff;color:#49346d;font-size:15px}
+.choice:disabled{opacity:.8}.correct{background:#dcf7e8!important;border-color:#73c79a}.wrong{background:#ffe3e8!important;border-color:#e99aaa}
+#feedback{min-height:24px;font-size:13px;margin:8px}#pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pairs button{padding:12px 5px;border:2px solid #ddc9f4;border-radius:12px;background:#f7f0ff;color:#49346d}#pairs button.selected{background:#e8dcff;border-color:#8d69c8}#pairs button.matched{background:#dcf7e8;border-color:#73c79a}
+#login{position:fixed;inset:0;z-index:50;background:#39245acc;display:flex;align-items:center;justify-content:center;padding:14px}#login .box{background:#fffaff;border-radius:20px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 15px 40px #39245a55}#login input{width:100%;padding:12px;border:2px solid #dfcff3;border-radius:12px;font-size:17px;text-align:center;margin:10px 0;color:#49346d}#loginMsg{min-height:20px;font-size:13px;color:#c0476a}
+#progress{font-size:12px;color:#765c9a}#close{margin-top:8px}
 </style></head>
-<body>
-<header><div class="sub">✦ 奇幻冒險・國文學習 ✦</div><h1>國文勇者學院</h1><div class="sub">勇敢探索・快樂學習</div></header>
-<main>
-<section id="login" class="panel">
- <div class="hero">🐱💜</div><div class="bearrow">🐻　🐻　🐻</div>
- <h2 style="text-align:center">勇者資料</h2>
- <label for="player">姓名</label><input id="player" placeholder="請輸入姓名" autocomplete="name">
- <label for="student">學號</label><input id="student" placeholder="請輸入學號">
- <div class="row"><button onclick="startGame()">開始冒險</button></div>
- <div id="loginMsg" class="sub" style="text-align:center;margin-top:10px"></div>
-</section>
-<section id="mapScreen" class="hidden">
- <div class="panel" style="text-align:center"><div class="hero">🐱🎀</div><div class="bearrow" id="bears">🐻　🐻　🐻</div><b id="welcome"></b><p class="sub">點選一座島嶼，開始挑戰！</p></div>
- <div class="map">
-  <div class="island home" onclick="showMapInfo()"><span>🏡</span><b>起點小屋</b><small>勇者集合地</small></div>
-  <div class="island" onclick="openStage(1)"><span>🌸</span><b>選擇挑戰島</b><small>第一關</small></div>
-  <div class="island" onclick="openStage(2)"><span>🔮</span><b>拼音配對島</b><small>第二關</small></div>
-  <div class="island" onclick="openStage(3)"><span>📖</span><b>填空挑戰島</b><small>第三關</small></div>
-  <div class="island" onclick="openStage(4)"><span>👑</span><b>魔王挑戰島</b><small>第四關</small></div>
- </div><div class="row"><button class="secondary" onclick="showScore()">查看目前成績</button></div>
-</section>
-<section id="lessonScreen" class="panel hidden">
- <h2 id="stageTitle" style="text-align:center"></h2><p style="text-align:center">請選擇想挑戰的課文</p>
- <div class="choicegrid">
-  <button class="choice" onclick="beginLesson(3)">🕸️<br>第三課<br>蜘蛛之絲</button>
-  <button class="choice" onclick="beginLesson(4)">🖋️<br>第四課<br>燈下削筆</button>
- </div><div class="row"><button class="secondary" onclick="backMap()">返回地圖</button></div>
-</section>
-<section id="quizScreen" class="panel hidden">
- <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="pill" id="lessonTag"></span><span class="pill" id="modeTag"></span><span class="pill" id="scoreTag">得分：0</span></div>
- <div class="progress"><div id="bar"></div></div>
- <h2 id="question"></h2><div id="answers" class="choicegrid"></div><div id="notice"></div>
- <div class="row"><button class="secondary" id="bearBtn" onclick="useBear()">請小熊提示</button><button class="secondary" onclick="backMap()">返回地圖</button></div>
-</section>
-<section id="feedbackScreen" class="panel hidden">
- <div class="hero">🏆✨</div><h2 style="text-align:center">冒險完成！</h2>
- <p style="text-align:center">請為本次遊戲體驗評分</p><div class="stars" id="stars"></div>
- <label>你覺得遊戲好玩嗎？</label><div class="choicegrid"><button class="choice" onclick="setFun('很好玩')">很好玩</button><button class="choice" onclick="setFun('普通')">普通</button><button class="choice" onclick="setFun('需要改進')">需要改進</button></div>
- <label for="reason">請寫下評分理由與建議</label><textarea id="reason" placeholder="請輸入你的想法……"></textarea>
- <div class="row"><button onclick="submitFeedback()">提交回饋</button></div><div id="feedbackMsg" class="sub" style="text-align:center"></div>
-</section>
-<section id="summaryScreen" class="panel hidden">
- <div class="hero">🎀📜</div><h2 style="text-align:center">遊戲成績總結</h2><div id="summary"></div>
- <div class="row"><button onclick="downloadResult()">下載成績</button><button class="secondary" onclick="location.reload()">重新開始</button></div>
- <p class="sub" style="text-align:center">下載的成績檔可交給老師彙整</p>
-</section>
-<section id="scoreScreen" class="panel hidden"><h2>目前成績</h2><div id="scoreDetails"></div><div class="row"><button class="secondary" onclick="backMap()">返回地圖</button></div></section>
-</main><footer>國文勇者學院 ✦ 祝你闖關成功</footer>
+<body><div id="app">
+<header><h1>🌸 國文勇者學院</h1><span style="font-size:12px">自由探索・勇闖四島</span></header>
+<div id="world">
+<div class="path" id="p1"></div><div class="path" id="p2"></div><div class="path" id="p3"></div><div class="path" id="p4"></div>
+<div class="island" id="one" data-name="第一關・選擇挑戰島">🏝️<br>第一關<small>選擇挑戰</small></div>
+<div class="island" id="two" data-name="第二關・連連看島">🌈<br>第二關<small>連連看</small></div>
+<div class="island" id="three" data-name="第三關・拼音配對島">🌷<br>第三關<small>拼音配對</small></div>
+<div class="island" id="four" data-name="第四關・填空挑戰島">⭐<br>第四關<small>填空挑戰</small></div>
+<div class="island" id="home" data-name="起點小屋">🏡<br>起點小屋<small>出發吧！</small></div>
+<div id="player">🐱</div><div class="bear" id="b1">🐻</div><div class="bear" id="b2">🧸</div><div class="bear" id="b3">🐻‍❄️</div>
+<div id="panel"><div id="dialog"><h2 id="dlgtitle">挑戰島</h2><div id="progress"></div><div id="game"></div><div id="feedback"></div><button class="action" id="close" onclick="closePanel()">返回地圖</button></div></div>
+</div>
+<div id="controls"><div class="pad"><button class="up" data-d="up">▲</button><button class="left" data-d="left">◀</button><button class="down" data-d="down">▼</button><button class="right" data-d="right">▶</button></div><div id="status">使用方向鍵移動角色，靠近島嶼後進入</div><button class="action" id="enter">進入島嶼</button></div>
+</div>
+<div id="login"><div class="box"><div style="font-size:44px">🐱</div><h2 style="margin:6px 0">歡迎來到國文勇者學院</h2><div style="font-size:14px">請輸入你的學號，開始闖關！</div><input id="sid" inputmode="text" autocomplete="off" maxlength="12" placeholder="學號"><div id="loginMsg"></div><button class="action" id="loginBtn">開始冒險</button></div></div>
 <script src="../../sync-client.js"></script>
 <script>
 /* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
@@ -131,42 +103,63 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
 /* ========== 以上整段不用改 ========== */
 </script>
 <script>
-const $=id=>document.getElementById(id);
-let player='',student='',stage=1,lesson=3,questionIndex=0,score=0,stars=0,fun='',reason='',bears=3,results=[],current=[];
 const bank={
-3:[
-{q:'〈蜘蛛之絲〉的作者是誰？',a:['芥川龍之介','陳義芝','辛波絲卡','金庸'],c:0,e:'作者是日本作家芥川龍之介。'},
-{q:'故事中的罪人叫什麼名字？',a:['楊過','犍陀多','郭橐駝','庖丁'],c:1,e:'故事中的罪人是犍陀多。'},
-{q:'釋迦佛看見什麼善行？',a:['幫助蜘蛛','種樹','削鉛筆','放生魚'],c:0,e:'犍陀多曾經有過不傷害蜘蛛的善念。'},
-{q:'蜘蛛絲象徵什麼？',a:['希望與救贖','財富','權力','名聲'],c:0,e:'蜘蛛絲連結極樂世界與地獄，象徵希望。'},
-{q:'本文主要提醒我們什麼？',a:['善念可貴','追求名利','不要讀書','勇敢競爭'],c:0,e:'文章呈現善念的可貴與脆弱。'}],
-4:[
-{q:'〈燈下削筆〉的作者是誰？',a:['陳義芝','芥川龍之介','辛波絲卡','金庸'],c:0,e:'〈燈下削筆〉的作者是陳義芝。'},
-{q:'詩中「削筆」主要呈現什麼？',a:['整理與修正自己','追求速度','外出旅行','買新文具'],c:0,e:'削筆的動作帶有整理、反思的意味。'},
-{q:'現代詩可以透過什麼呈現節奏？',a:['句式停頓與長短變化','固定字數','只能押韻','只能使用古文'],c:0,e:'現代詩可運用停頓、長短及意象等方式形成節奏。'},
-{q:'詩歌中的意象有什麼作用？',a:['傳達情感與想法','只裝飾文字','增加字數','代替標題'],c:0,e:'意象能幫助讀者感受詩人的情感與想法。'},
-{q:'閱讀現代詩時，應注意什麼？',a:['語言、意象與情感','只看作者年齡','只數標點','只看篇幅'],c:0,e:'理解語言、意象和情感有助於掌握詩意。'}]};
-function show(id){['login','mapScreen','lessonScreen','quizScreen','feedbackScreen','summaryScreen','scoreScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function startGame(){player=$('player').value.trim();student=$('student').value.trim();if(!player||!student){$('loginMsg').textContent='請完整輸入姓名與學號';return}$('welcome').textContent='歡迎勇者 '+player+'！';try{if(/^[A-Za-z0-9_-]{2,12}$/.test(student))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:student,verified:false}))}catch(e){}show('mapScreen')}
-function showMapInfo(){alert('勇者，選擇一座挑戰島嶼，並選擇第三課或第四課開始冒險！')}
-function openStage(n){stage=n;$('stageTitle').textContent=['','第一關・選擇挑戰島','第二關・拼音配對島','第三關・填空挑戰島','第四關・魔王挑戰島'][n];show('lessonScreen')}
-function backMap(){show('mapScreen')}
-function beginLesson(n){lesson=n;questionIndex=0;score=0;current=bank[n].map((q,i)=>({...q,mode:stage}));tStart();$('lessonTag').textContent=n===3?'第三課・蜘蛛之絲':'第四課・燈下削筆';show('quizScreen');renderQuestion()}
-function renderQuestion(){if(questionIndex>=current.length){finishStage();return}let q=current[questionIndex];$('modeTag').textContent=['','選擇挑戰','拼音配對','填空挑戰','魔王挑戰'][stage];$('scoreTag').textContent='得分：'+score;$('question').textContent=(questionIndex+1)+'／'+current.length+'　'+q.q;$('bar').style.width=(questionIndex/current.length*100)+'%';$('notice').textContent='';$('answers').innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'．'+a;b.onclick=()=>answer(i,b);$('answers').appendChild(b)});$('bearBtn').disabled=bears<=0}
-function answer(i,btn){let q=current[questionIndex];[...$('answers').children].forEach(b=>b.disabled=true);if(i===q.c){score+=10;btn.classList.add('correct');$('notice').textContent='答對了！ '+q.e}else{btn.classList.add('wrong');$('answers').children[q.c].classList.add('correct');$('notice').textContent='再接再厲！ '+q.e}setTimeout(()=>{questionIndex++;renderQuestion()},1050)}
-function useBear(){if(bears<=0)return;bears--;$('bears').textContent='🐻　'.repeat(bears)||'小熊都休息了';$('bearBtn').disabled=true;let q=current[questionIndex];$('notice').textContent='小熊提示：'+q.e}
-function finishStage(){results.push({stage,lesson,score,total:current.length*10});
- try{const R=score/10,T=current.length,nm=['','選擇挑戰島','拼音配對島','填空挑戰島','魔王挑戰島'][stage]+'・'+(lesson===3?'第三課':'第四課');
-  finishRound({stageId:'S'+stage+'-L'+lesson,stageName:nm,score:Math.round(R/T*100),right:R,total:T,stars:R===T?3:R/T>=.6?2:1,types:[{key:'s'+stage,label:nm,right:R,total:T}]})}catch(e){}
-$('bar').style.width='100%';if(stage<4){$('notice').textContent='本關完成！回到地圖挑戰下一座島。';setTimeout(()=>show('mapScreen'),1300)}else{showFeedback()}}
-function showFeedback(){show('feedbackScreen');$('stars').innerHTML='';for(let i=1;i<=5;i++){let b=document.createElement('button');b.className='star';b.textContent='★';b.onclick=()=>rate(i);$('stars').appendChild(b)}}
-function rate(n){stars=n;[...$('stars').children].forEach((b,i)=>b.classList.toggle('on',i<n))}
-function setFun(v){fun=v;document.querySelectorAll('#feedbackScreen .choice').forEach(b=>b.classList.toggle('correct',b.textContent===v))}
-function submitFeedback(){if(!stars){$('feedbackMsg').textContent='請先選擇星級';return}reason=$('reason').value.trim();if(!reason){$('feedbackMsg').textContent='請寫下你的理由與建議';return}try{keyagentSendFeedback('chi-g12-34',{stars:stars,fun:fun,reason:reason})}catch(e){}showSummary()}
-function showSummary(){let total=results.reduce((a,r)=>a+r.score,0);let html=`<p><b>姓名：</b>${esc(player)}</p><p><b>學號：</b>${esc(student)}</p><p><b>遊戲總分：</b>${total}</p><p><b>完成關卡：</b>${results.length}／4</p><p><b>遊戲評價：</b>${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</p><p><b>遊戲感想：</b>${esc(fun||'未填寫')}</p><p><b>回饋內容：</b>${esc(reason)}</p><hr>`;results.forEach((r,i)=>html+=`<p>第${r.stage}關（${r.lesson===3?'第三課':'第四課'}）：${r.score}／${r.total}</p>`);$('summary').innerHTML=html;show('summaryScreen')}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function downloadResult(){let total=results.reduce((a,r)=>a+r.score,0);let rows=[['姓名',player],['學號',student],['遊戲總分',total],['完成關卡',results.length],['遊戲評價',stars+'星'],['遊戲感想',fun],['回饋內容',reason],...results.map(r=>['第'+r.stage+'關',r.score+'/'+r.total])];let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='國文勇者學院_成績回饋.csv';a.click();URL.revokeObjectURL(a.href)}
-function showScore(){let total=results.reduce((a,r)=>a+r.score,0);$('scoreDetails').textContent='姓名：'+player+'｜學號：'+student+'｜目前得分：'+total;show('scoreScreen')}
+"第三課・蜘蛛之絲":[
+{q:"〈蜘蛛之絲〉的作者是誰？",a:["芥川龍之介","陳義芝","辛波絲卡","余光中"],c:0},
+{q:"故事中的主角是誰？",a:["楊過","犍陀多","阿Q","孔子"],c:1},
+{q:"釋迦佛用什麼幫助犍陀多？",a:["一條蜘蛛絲","一把寶劍","一朵蓮花","一盞燈"],c:0},
+{q:"故事主要提醒我們什麼？",a:["善念可貴，也要持續","金錢最重要","力量能解決一切","不要幫助別人"],c:0}
+],
+"第四課・燈下削筆":[
+{q:"〈燈下削筆〉的作者是誰？",a:["芥川龍之介","陳義芝","辛波絲卡","白居易"],c:1},
+{q:"詩中「削筆」可以象徵什麼？",a:["整理自己、反省內心","追求財富","旅行遠方","慶祝節日"],c:0},
+{q:"詩歌運用意象主要呈現什麼？",a:["外在環境與內心世界","人物身高","地理位置","天氣預報"],c:0},
+{q:"讀詩時應注意什麼？",a:["節奏、停頓與情感","只讀最後一句","越快越好","完全沒有停頓"],c:0}
+]};
+let lesson="第三課・蜘蛛之絲",score=0,round=0,mode=1,pairFirst=null,matched=0,fillIndex=0,tries=0,reported=false,ready=false;
+(function(){const inp=document.getElementById('sid'),msg=document.getElementById('loginMsg');
+try{const s=keyagentGetActiveStudentNumber();if(s)inp.value=s}catch(e){}
+function go(){const v=inp.value.trim();if(!/^[A-Za-z0-9_-]{2,12}$/.test(v)){msg.textContent='請輸入正確的學號（2～12 個英文或數字）';return}
+try{localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:v,verified:false}))}catch(e){}
+ready=true;document.getElementById('login').style.display='none'}
+document.getElementById('loginBtn').onclick=go;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()})})();
+const STAGE={1:'選擇挑戰島',2:'連連看島',3:'拼音配對島',4:'填空挑戰島'};
+/* 一局結束：回報給教師後台（只在完整完成一座島時算一局） */
+function reportRound(){if(reported)return;reported=true;try{
+ const right=(mode===1||mode===4)?score/10:matched,total=(mode===1||mode===4)?4:Math.max(tries,matched);
+ const L=mode===1?(lesson.indexOf('第四課')===0?'4':'3'):'';
+ const id='I'+mode+(L?'-L'+L:''),nm=STAGE[mode]+(L?'・第'+(L==='3'?'三':'四')+'課':'');
+ finishRound({stageId:id,stageName:nm,score:Math.round(right/total*100),right:right,total:total,stars:right===total?3:right/total>=.6?2:1,types:[{key:'q',label:nm,right:right,total:total}]})}catch(e){}}
+function replay(){round=0;score=0;matched=0;tries=0;pairFirst=null;reported=false;tStart();render()}
+const modes={one:"選擇題：選出正確答案",two:"連連看：配對詞語與意思",three:"拼音配對：配對漢字與拼音",four:"填空題：選出適合的詞語"};
+const pairData={
+two:[["犍陀多","故事主角"],["釋迦佛","佛陀"],["蜘蛛絲","救人的細絲"],["極樂世界","美好的世界"]],
+three:[["善念","shàn niàn"],["蜘蛛","zhī zhū"],["地獄","dì yù"],["佛陀","fó tuó"]]
+};
+const fillData=[
+{q:"犍陀多看見一條＿＿，便想起蜘蛛。",a:["蜘蛛絲","寶劍","蠟燭"],c:0},
+{q:"〈燈下削筆〉的作者是＿＿。",a:["陳義芝","芥川龍之介","辛波絲卡"],c:0},
+{q:"善良的心意可以稱為＿＿。",a:["善念","名利","競爭"],c:0},
+{q:"詩中透過意象表達作者的＿＿世界。",a:["內心","市場","校園"],c:0}
+];
+const world=document.getElementById('world'),player=document.getElementById('player'),bears=['b1','b2','b3'].map(x=>document.getElementById(x));let x=.5,y=.77,near=null,timer=null;
+function place(){player.style.left=x*100+'%';player.style.top=y*100+'%';bears.forEach((b,i)=>{b.style.left=(x*100+(i-1)*3)+'%';b.style.top=(y*100+5+i%2*3)+'%'});
+let best=null,dist=99;document.querySelectorAll('.island').forEach(el=>{let r=el.getBoundingClientRect(),w=world.getBoundingClientRect(),ix=(r.left+r.width/2-w.left)/w.width,iy=(r.top+r.height/2-w.top)/w.height,d=Math.hypot((x-ix)*1.1,y-iy);if(d<dist){dist=d;best=el}});near=dist<.13?best:null;document.querySelectorAll('.island').forEach(e=>e.classList.toggle('near',e===near));document.getElementById('status').textContent=near?'已抵達：'+near.dataset.name:'走到想挑戰的島嶼附近';}
+function step(dx,dy){x=Math.max(.03,Math.min(.97,x+dx));y=Math.max(.06,Math.min(.95,y+dy));place()}
+function stop(){clearInterval(timer);timer=null}function start(d){stop();if(!ready)return;let v={up:[0,-.012],down:[0,.012],left:[-.012,0],right:[.012,0]}[d];step(...v);timer=setInterval(()=>step(...v),45)}
+document.querySelectorAll('[data-d]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();start(b.dataset.d)};['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,stop))});
+document.addEventListener('keydown',e=>{let d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key];if(d&&!e.repeat)start(d);if(e.key==='Enter')enterIsland()});document.addEventListener('keyup',stop);
+function enterIsland(){if(!ready)return;if(!near){document.getElementById('status').textContent='請先走到島嶼旁邊！';return}if(near.id==='home'){document.getElementById('dlgtitle').textContent='起點小屋';document.getElementById('progress').textContent='請選擇要學習的課程';document.getElementById('game').innerHTML='';['第三課・蜘蛛之絲','第四課・燈下削筆'].forEach(l=>{let b=document.createElement('button');b.className='choice';b.textContent=l;b.onclick=()=>{lesson=l;document.getElementById('feedback').textContent='已選擇 '+l;};document.getElementById('game').appendChild(b)});document.getElementById('panel').style.display='flex';return}
+mode=({one:1,two:2,three:3,four:4})[near.id];lesson=lesson||'第三課・蜘蛛之絲';round=0;score=0;matched=0;tries=0;reported=false;pairFirst=null;tStart();document.getElementById('dlgtitle').textContent=near.dataset.name;document.getElementById('panel').style.display='flex';render();}
+function render(){document.getElementById('feedback').textContent='';document.getElementById('progress').textContent='課程：'+lesson+'｜得分：'+score;
+const g=document.getElementById('game');g.innerHTML='';
+if(mode===1){let item=bank[lesson][round%bank[lesson].length];g.innerHTML='<div id="question">'+item.q+'</div>';item.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=['Ａ','Ｂ','Ｃ','Ｄ'][i]+'　'+a;b.onclick=()=>answer(b,i===item.c);g.appendChild(b)})}
+if(mode===2||mode===3){let data=pairData[mode===2?'two':'three'];g.innerHTML='<p>請依序選擇左右兩邊相配的項目</p><div id="pairs"></div>';let p=g.querySelector('#pairs'),items=[...data.map((v,i)=>({t:v[0],id:i,side:0})),...data.map((v,i)=>({t:v[1],id:i,side:1}))].sort(()=>Math.random()-.5);items.forEach(it=>{let b=document.createElement('button');b.textContent=it.t;b.dataset.id=it.id;b.dataset.side=it.side;b.onclick=()=>selectPair(b);p.appendChild(b)})}
+if(mode===4){let item=fillData[round%fillData.length];g.innerHTML='<div id="question">'+item.q+'</div>';item.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=a;b.onclick=()=>answer(b,i===item.c);g.appendChild(b)})}
+}
+function answer(btn,ok){document.querySelectorAll('#game button').forEach(b=>b.disabled=true);btn.classList.add(ok?'correct':'wrong');document.getElementById('feedback').textContent=ok?'答對了！真棒！':'再接再厲！';if(ok)score+=10;setTimeout(()=>{round++;if(round>=4){reportRound();document.getElementById('progress').textContent='挑戰完成！得分：'+score;document.getElementById('game').innerHTML='<p>恭喜完成本島挑戰！</p><button class="action" onclick="replay()">再玩一次</button>';document.getElementById('feedback').textContent='';}else render()},850)}
+function selectPair(btn){if(btn.classList.contains('matched'))return;if(!pairFirst){pairFirst=btn;btn.classList.add('selected');return}if(pairFirst===btn)return;let ok=pairFirst.dataset.id===btn.dataset.id&&pairFirst.dataset.side!==btn.dataset.side;if(pairFirst.dataset.side!==btn.dataset.side)tries++;if(ok){pairFirst.classList.remove('selected');pairFirst.classList.add('matched');btn.classList.add('matched');matched++;score+=10;document.getElementById('feedback').textContent='配對成功！'}else{pairFirst.classList.remove('selected');document.getElementById('feedback').textContent='再試一次！'}pairFirst=null;if(matched===4){reportRound();document.getElementById('progress').textContent='配對完成！得分：'+score;document.getElementById('feedback').textContent='太棒了！已完成本島挑戰。';let b=document.createElement('button');b.className='action';b.textContent='再玩一次';b.onclick=replay;document.getElementById('game').appendChild(b)}}
+function closePanel(){document.getElementById('panel').style.display='none'}document.getElementById('enter').onclick=enterIsland;place();window.addEventListener('resize',place);
 </script>
 <script src="../../home-fab.js"></script>
 </body></html>
