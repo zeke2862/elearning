@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>中二數學第一章-寸守濤（沉浸闖關）</title>
+<title>中二數學 · 沉浸闖關</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0f1f;--bg2:#1a1030;--bg3:#07303a;--tx:#f5f1e8;--mut:#a9b2cb;--gl:rgba(255,255,255,.08);--bd:rgba(255,255,255,.2);--ac:#ffd27a;--ac2:#7ae0ff;--ok:#6ef2b0;--no:#ff7a8e;--sh:rgba(0,0,0,.4);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#eef1f8;--bg2:#f6e9dc;--bg3:#dcf1f4;--tx:#1b2036;--mut:#5a627d;--gl:rgba(255,255,255,.55);--bd:rgba(30,40,80,.16);--ac:#b8741a;--ac2:#1c7fa8;--ok:#0f9d63;--no:#d63a55;--sh:rgba(40,50,90,.22)}}
@@ -87,64 +87,8 @@ h1 .ch{color:inherit}
 <div id="app"></div>
 <script src="../../sync-client.js"></script>
 <script>
-/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
-const GAME_KEY = 'math-g8-ch1';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
-
-/* 1) 學號：沒有就強迫輸入 */
-function ensureStudent(done) {
-  const no = keyagentGetActiveStudentNumber();
-  if (no) return done(no);
-  const v = (prompt('請輸入你的學號') || '').trim();
-  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
-  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
-  done(v);
-}
-
-/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
-let T0 = 0, ACC = 0;
-function tStart()  { ACC = 0; T0 = Date.now(); }
-function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
-function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
-function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
-document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
-
-/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
-function finishRound(r) {
-  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
-  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
-  const secs = tTake();
-  keyagentUpdateOtherGame(GAME_KEY, prev => {
-    const stages = Object.assign({}, prev.stages);
-    const s = stages[r.stageId] || {};
-    stages[r.stageId] = {
-      n: r.stageName || r.stageId,
-      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
-      bestScore: Math.max(s.bestScore || 0, r.score || 0),
-      plays: (s.plays || 0) + 1,
-      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
-      totalSecs: (s.totalSecs || 0) + secs,
-      totalQ: (s.totalQ || 0) + (r.total || 0),
-      totalOk: (s.totalOk || 0) + (r.right || 0)
-    };
-    const q = Object.assign({}, prev.q);
-    (r.types || []).forEach(t => {
-      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
-      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
-    });
-    return {
-      nick: r.nick || prev.nick || '',
-      totalPlays: (prev.totalPlays || 0) + 1,
-      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
-      totalSecs: (prev.totalSecs || 0) + secs,
-      totalQ: (prev.totalQ || 0) + (r.total || 0),
-      totalOk: (prev.totalOk || 0) + (r.right || 0),
-      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
-      stages, q
-    };
-  });
-}
-keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
-/* ========== 以上整段不用改 ========== */
+/* 【教師後台】只多送一份回饋到學校後台，原本的回饋流程完全不動 */
+function __fwd(stars,text){try{if(typeof ME!=='undefined'&&ME&&/^[A-Za-z0-9_-]{2,12}$/.test(ME.id))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:ME.id,verified:false}));keyagentSendFeedback('math-g8-ch1',{stars:stars||0,fun:'',reason:String(text||'').slice(0,300)})}catch(e){}}
 </script>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
@@ -191,8 +135,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pk=()=>'m2q_'+(ME?ME.id:'');
 let COIN=0;function loadP(){try{COIN=+localStorage.getItem('m2c_'+ME.id)||0}catch(e){}let a=[];try{a=JSON.parse(localStorage.getItem(pk())||'')||[]}catch(e){}P=Array.from({length:L.length},(_,k)=>+a[k]||0)}
 const save=()=>{try{localStorage.setItem(pk(),JSON.stringify(P))}catch(e){}};
-function setAct(){try{if(ME&&/^[A-Za-z0-9_-]{2,12}$/.test(ME.id))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:ME.id,verified:false}))}catch(e){}}
-if(ME&&ME.id){loadP();setAct()}else ME=null;
+if(ME&&ME.id)loadP();else ME=null;
 const un=i=>i==0||P[i-1]>=2;
 const stars=n=>[0,1,2].map(k=>`<i class="${k<n?'on':''}">★</i>`).join('');
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -224,12 +167,12 @@ function home(){scr(`<div class="hero">${geo(0,'big')}<h1 id="t"></h1><p class="
 reveal($('#t'),'中二數學');reveal($('#s'),'沉浸式闖關・九大關卡・集齊星星',500);$('#go').onclick=()=>{const id=$('#sid').value.trim(),nm=$('#snm').value.trim(),er=$('#er');
 if(!id||!nm){er.textContent='請先填寫學號和姓名才能開始喔！';sfx.no();return}
 if(!/^[A-Za-z0-9]{1,12}$/.test(id)){er.textContent='學號只能用數字或英文字母（最多 12 碼）';sfx.no();return}
-ME={id,name:nm};try{localStorage.setItem('m2me',JSON.stringify(ME))}catch(e){}setAct();loadP();sfx.click();burst(innerWidth/2,innerHeight*.6,24);map()}}
+ME={id,name:nm};try{localStorage.setItem('m2me',JSON.stringify(ME))}catch(e){}loadP();sfx.click();burst(innerWidth/2,innerHeight*.6,24);map()}}
 function map(){if(!ME)return home();scr(`<div class="top"><button class="ib" id="bk">‹</button><h2>選擇關卡</h2><span style="font-size:13px;color:var(--mut);text-align:right">${esc(ME.id)} ${esc(ME.name)}<br>🪙 ${COIN}・${rank()}</span></div><div class="d3" id="d3"></div><div class="grid">${L.map((l,i)=>{const u=un(i);return`<div class="card glass tilt ${u?'':'lk'}" data-i="${i}" style="animation-delay:${i*.09}s"><div class="ic">${u?l.ic:'🔒'}</div><b>第 ${i+1} 關 · ${l.n}</b><small>${u?l.d:'上一關獲 2 星解鎖'}</small><div class="st">${stars(P[i])}</div></div>`}).join('')}</div>`);
 $('#bk').onclick=()=>{sfx.click();home()};mount3d('map');
 document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(!un(i)){sfx.no();c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');return}sfx.click();start(i)})}
 let cur;
-function start(i){cur={i,q:0,ok:0};const go=()=>{tStart();showQ()};if(window.__arena)window.__arena(i,go);else go()}
+function start(i){cur={i,q:0,ok:0};if(window.__arena)window.__arena(i,showQ);else showQ()}
 function showQ(){const l=L[cur.i],q=l.qs[cur.q],ord=shuf([0,1,2,3]);cur.lock=false;
 scr(`<div class="top"><button class="ib" id="bk">‹</button><h2>${l.n}</h2><span style="font-size:13px">🪙 <b id="cn">${COIN}</b></span></div><div class="dots">${[0,1,2].map(k=>`<i class="${k<cur.q?'done':k==cur.q?'on':''}"></i>`).join('')}</div><div class="d3 s" id="d3"></div><div class="q glass" id="q"></div><div class="opts">${ord.map((o,k)=>`<button class="opt" data-o="${o}" style="animation-delay:${.5+k*.08}s">${q[1][o]}</button>`).join('')}</div><div id="fb"></div>`);
 reveal($('#q'),q[0]);mount3d('q');$('#bk').onclick=()=>{sfx.click();map()};
@@ -243,7 +186,7 @@ else{oops();b.classList.add('no');sfx.no();
 $('#fb').innerHTML=`<div class="fb"><div class="msg no">✘ 再看看正確答案</div><div class="th glass"><div class="tag">🇹🇭 คำแปลภาษาไทย ＋ 中文 · ยังไม่ถูก ไม่เป็นไร!</div><p><b>โจทย์:</b> ${q[3]}</p><p><b>อธิบาย:</b> ${q[4]}</p><div class="zh"><p><b>中文題目：</b>${q[0]}</p><p><b>中文解釋：</b>${q[5]}</p></div></div>${nx}</div>`}
 $('#nx').onclick=()=>{sfx.click();if(last)result();else{cur.q++;showQ()}};
 $('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})}
-function result(){const s=cur.ok,i=cur.i,was=un(i+1);try{finishRound({stageId:'L'+(i+1),stageName:'第'+(i+1)+'關 '+L[i].n,score:Math.round(s/3*100),right:s,total:3,stars:s,types:[{key:'q',label:L[i].n,right:s,total:3}]})}catch(e){}if(s>P[i])P[i]=s;save();const nu=i<L.length-1&&!was&&un(i+1);
+function result(){const s=cur.ok,i=cur.i,was=un(i+1);if(s>P[i])P[i]=s;save();const nu=i<L.length-1&&!was&&un(i+1);
 scr(`<div class="res"><h2 id="rt"></h2><p class="sub">答對 ${s} / 3 題</p><div class="big-st">${[0,1,2].map(k=>`<i class="${k<s?'on':''}" style="animation-delay:${.4+k*.5}s">★</i>`).join('')}</div>${nu?`<p class="unl">🔓 已解鎖第 ${i+2} 關！</p>`:s<2&&i<L.length-1&&!un(i+1)?'<p class="sub">獲得 2 星即可解鎖下一關</p>':''}<div class="row"><button class="btn g" id="rt1">再玩一次</button>${i<L.length-1&&un(i+1)?'<button class="btn" id="rt2">下一關 →</button>':''}<button class="btn g" id="rt3">關卡地圖</button></div></div>`);
 reveal($('#rt'),s==3?'完美通關！':s==2?'闖關成功！':s==1?'再接再厲！':'別氣餒，再試一次');
 for(let k=0;k<s;k++)setTimeout(()=>{sfx.star(k);burst(innerWidth/2+(k-1)*74,innerHeight*.38,22)},500+k*500);
@@ -277,18 +220,37 @@ c.fillStyle='#fff';c.textAlign='center';c.font='bold 17px sans-serif';c.fillText
 for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.y+=p.vy;p.vy+=.07;p.l--;if(p.l<=0){pops.splice(k,1);continue}const X=p.x-cam;c.fillStyle='#ffd23d';c.beginPath();c.ellipse(X,p.y,5,7,0,0,7);c.fill();c.strokeStyle='#a66b00';c.lineWidth=1.5;c.stroke();c.font='bold 13px sans-serif';c.fillStyle='#fff';c.strokeStyle='#a66b00';c.strokeText('+10',X+14,p.y-12+p.l*.1);c.fillText('+10',X+14,p.y-12+p.l*.1)}}
 
 /* ---- feedback ---- */
-let rt=0,fbBusy=false;
+(function(){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.style.cssText=c;if(x)e.textContent=x;return e};
+const fab=el('button','position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;padding:10px 14px;border-radius:20px;border:0;background:var(--ac);color:var(--bg);font:700 14px system-ui;box-shadow:0 3px 10px var(--sh)','💬 給作者回饋');
+const ov=el('div','position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px');
+const bx=el('div','width:100%;max-width:380px;padding:16px;border-radius:20px;background:var(--bg2);color:var(--tx);border:1px solid var(--bd)');
+const h=el('div','font-weight:800;font-size:17px;margin-bottom:8px','💬 給作者的回饋');
+const ta=el('textarea','width:100%;height:110px;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--gl);color:var(--tx)');ta.maxLength=300;ta.placeholder='例如：第 3 關太難、想要新角色、發現錯誤……';
+const st=el('div','min-height:1.4em;margin:6px 0;font-size:14px;color:var(--mut)');const row=el('div','display:flex;gap:8px');
+const sb=el('button','flex:1;padding:11px;border:0;border-radius:12px;background:var(--ac);color:var(--bg);font:700 15px system-ui','送出');
+const cb=el('button','padding:11px 16px;border:1px solid var(--bd);border-radius:12px;background:transparent;color:var(--tx);font:700 15px system-ui','關閉');
+row.append(sb,cb);bx.append(h,ta,st,row);ov.append(bx);document.body.append(fab,ov);
+fab.onclick=()=>{st.textContent='';ov.style.display='flex'};cb.onclick=()=>{ov.style.display='none'};
+sb.onclick=async()=>{const t=ta.value.trim();if(t.length<2){st.textContent='請先寫一些內容喔～';return}__fwd(0,t);sb.disabled=true;st.textContent='送出中…';
+try{const db=typeof claude!=='undefined'?await claude.use('db'):null;if(!db){st.textContent='目前無法儲存回饋（需要登入 Claude 並有互動權限）。';sb.disabled=false;return}
+await db.collection('feedback').add({text:t,sid:ME?ME.id:'',name:ME?ME.name:'',level:(typeof cur!=='undefined'&&cur)?cur.i+1:null,t:Date.now(),status:'new'});ta.value='';st.textContent='✅ 已送出，謝謝你的建議！'}catch(e){st.textContent='送出失敗，請稍後再試。'}sb.disabled=false}})();
+
+/* ---- feedback ---- */
+let DB=null,USR=null,rt=0;
+(async()=>{try{if(window.claude){DB=await claude.use('db');USR=await claude.use('user')}}catch(e){}})();
 const fbs='border:0;border-radius:12px;padding:11px;font:inherit;font-weight:700;cursor:pointer;';
 const fbtn=document.createElement('button');fbtn.textContent='💬 給作者回饋';fbtn.style.cssText='position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;padding:9px 13px;border-radius:20px;border:0;background:#6c63ff;color:#fff;font:600 13px inherit;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer';
 const fmd=document.createElement('div');fmd.style.cssText='position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px';
 fmd.innerHTML='<div style="background:#1b2442;color:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:85vh;overflow:auto"><h3 style="margin:0 0 6px">💬 給作者的回饋</h3><div style="font-size:13px;opacity:.8">覺得好玩嗎？先點星星打分數～</div><div id="fst" style="font-size:28px;margin:4px 0"></div><textarea id="ftx" maxlength="300" rows="4" placeholder="寫下你的想法、發現的問題或建議（最多 300 字）" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid #556;background:#0f1730;color:#fff;margin:6px 0"></textarea><div id="fms" style="min-height:1.5em;font-size:14px;margin-bottom:6px"></div><div style="display:flex;gap:8px"><button id="fsd" style="flex:1;background:#6c63ff;color:#fff;'+fbs+'">送出</button><button id="fcl" style="flex:1;background:#3a4570;color:#fff;'+fbs+'">關閉</button></div><div id="fls" style="margin-top:12px"></div></div>';
 document.body.append(fbtn,fmd);
 function fstars(){const b=$('#fst');b.textContent='';for(let k=1;k<=5;k++){const e=document.createElement('span');e.textContent=k<=rt?'⭐':'☆';e.style.cursor='pointer';e.onclick=()=>{rt=k;fstars()};b.appendChild(e)}}
-fbtn.onclick=()=>{fmd.style.display='flex';$('#fms').textContent='';fstars()};
+async function fowner(){const ls=$('#fls');ls.textContent='';try{if(!DB||!USR||!(await USR.isOwner()))return;const h=document.createElement('div');h.textContent='📬 收到的回饋（只有作者看得到）';h.style.fontWeight='700';ls.appendChild(h);const sn=await DB.collection('feedback').orderBy('t','desc').get();if(!sn.docs.length){const e=document.createElement('div');e.textContent='還沒有回饋';ls.appendChild(e)}
+sn.docs.forEach(x=>{const d=x.data()||{};(d.items||[]).slice().reverse().forEach(it=>{const e=document.createElement('div');e.style.cssText='background:#0f1730;border-radius:10px;padding:8px;margin-top:6px;font-size:14px;white-space:pre-wrap';e.textContent=(it.stars?'⭐'.repeat(it.stars)+' ':'')+(d.id||'')+' '+(d.name||'')+'・'+new Date(it.t).toLocaleString()+'\n'+(it.text||'');ls.appendChild(e)})})}catch(e){}}
+fbtn.onclick=()=>{fmd.style.display='flex';$('#fms').textContent='';fstars();fowner()};
 $('#fcl').onclick=()=>{fmd.style.display='none'};
-$('#fsd').onclick=()=>{const t=$('#ftx').value.trim(),ms=$('#fms');if(t.length<2){ms.textContent='請先寫點內容喔～（至少 2 個字）';return}if(fbBusy)return;
-fbBusy=true;ms.textContent='送出中…';
-keyagentSendFeedback(GAME_KEY,{stars:rt,fun:'',reason:t.slice(0,300)}).then(r=>{fbBusy=false;if(r&&r.success){ms.textContent='✅ 已送出，謝謝你的回饋！';$('#ftx').value='';rt=0;fstars()}else ms.textContent='送出失敗，請稍後再試。'});};
+$('#fsd').onclick=async()=>{const t=$('#ftx').value.trim(),ms=$('#fms');if(!t){ms.textContent='請先寫點內容喔～';return}__fwd(rt,t);
+if(!DB||!USR){ms.textContent='目前無法送出：請用已登入 Claude 的帳號開啟頁面才能留言。';return}
+try{const uid=await USR.id(),ref=DB.collection('feedback').doc(uid);let old=[];try{const sn=await ref.get(),dd=sn.data&&sn.data();if(dd&&dd.items)old=dd.items}catch(e){}old.push({stars:rt,text:t.slice(0,300),t:Date.now()});await ref.set({id:ME?ME.id:'',name:ME?ME.name:'',items:old.slice(-20),t:Date.now()});ms.textContent='✅ 已送出，謝謝你的回饋！';$('#ftx').value='';rt=0;fstars()}catch(e){ms.textContent='送出失敗，可能沒有留言權限，請稍後再試。'}};
 
 /* ================= 打怪小遊戲（Canvas 2D） ================= */
 (function(){
@@ -397,6 +359,4 @@ const ab=document.createElement('button');ab.textContent='⚔️ 打怪小遊戲
 })();
 
 home();
-</script>
-<script src="../../home-fab.js"></script>
-</body></html>
+</script></body></html>
