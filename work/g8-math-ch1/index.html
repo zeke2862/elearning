@@ -85,11 +85,6 @@ h1 .ch{color:inherit}
 <canvas id="fx"></canvas>
 <button class="ib mute" id="mu" aria-label="音效">🔊</button>
 <div id="app"></div>
-<script src="../../sync-client.js"></script>
-<script>
-/* 【教師後台】只多送一份回饋到學校後台，原本的回饋流程完全不動 */
-function __fwd(stars,text){try{if(typeof ME!=='undefined'&&ME&&/^[A-Za-z0-9_-]{2,12}$/.test(ME.id))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:ME.id,verified:false}));keyagentSendFeedback('math-g8-ch1',{stars:stars||0,fun:'',reason:String(text||'').slice(0,300)})}catch(e){}}
-</script>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const SH=["M15 80H85L50 20Z M50 20V80","M20 20H80V80H20Z M20 20L80 80 M80 20L20 80","M10 50H90 M50 10V90 M20 80L80 20","M18 78H78V28Z M18 78H78V88H18Z M78 28H88V78H78Z","M15 85H85 M15 85V15 M20 70L40 50L55 60L80 25","M15 80H85 M15 80L60 25 M15 80L75 50","M15 85H85 M15 85V15 M20 80L80 20","M20 20H50V80H20Z M50 40H80V80H50Z","M25 25H75V75H25Z M40 40H41 M60 60H61 M50 50H51"];
@@ -231,7 +226,7 @@ const sb=el('button','flex:1;padding:11px;border:0;border-radius:12px;background
 const cb=el('button','padding:11px 16px;border:1px solid var(--bd);border-radius:12px;background:transparent;color:var(--tx);font:700 15px system-ui','關閉');
 row.append(sb,cb);bx.append(h,ta,st,row);ov.append(bx);document.body.append(fab,ov);
 fab.onclick=()=>{st.textContent='';ov.style.display='flex'};cb.onclick=()=>{ov.style.display='none'};
-sb.onclick=async()=>{const t=ta.value.trim();if(t.length<2){st.textContent='請先寫一些內容喔～';return}__fwd(0,t);sb.disabled=true;st.textContent='送出中…';
+sb.onclick=async()=>{const t=ta.value.trim();if(t.length<2){st.textContent='請先寫一些內容喔～';return}sb.disabled=true;st.textContent='送出中…';
 try{const db=typeof claude!=='undefined'?await claude.use('db'):null;if(!db){st.textContent='目前無法儲存回饋（需要登入 Claude 並有互動權限）。';sb.disabled=false;return}
 await db.collection('feedback').add({text:t,sid:ME?ME.id:'',name:ME?ME.name:'',level:(typeof cur!=='undefined'&&cur)?cur.i+1:null,t:Date.now(),status:'new'});ta.value='';st.textContent='✅ 已送出，謝謝你的建議！'}catch(e){st.textContent='送出失敗，請稍後再試。'}sb.disabled=false}})();
 
@@ -248,7 +243,7 @@ async function fowner(){const ls=$('#fls');ls.textContent='';try{if(!DB||!USR||!
 sn.docs.forEach(x=>{const d=x.data()||{};(d.items||[]).slice().reverse().forEach(it=>{const e=document.createElement('div');e.style.cssText='background:#0f1730;border-radius:10px;padding:8px;margin-top:6px;font-size:14px;white-space:pre-wrap';e.textContent=(it.stars?'⭐'.repeat(it.stars)+' ':'')+(d.id||'')+' '+(d.name||'')+'・'+new Date(it.t).toLocaleString()+'\n'+(it.text||'');ls.appendChild(e)})})}catch(e){}}
 fbtn.onclick=()=>{fmd.style.display='flex';$('#fms').textContent='';fstars();fowner()};
 $('#fcl').onclick=()=>{fmd.style.display='none'};
-$('#fsd').onclick=async()=>{const t=$('#ftx').value.trim(),ms=$('#fms');if(!t){ms.textContent='請先寫點內容喔～';return}__fwd(rt,t);
+$('#fsd').onclick=async()=>{const t=$('#ftx').value.trim(),ms=$('#fms');if(!t){ms.textContent='請先寫點內容喔～';return}
 if(!DB||!USR){ms.textContent='目前無法送出：請用已登入 Claude 的帳號開啟頁面才能留言。';return}
 try{const uid=await USR.id(),ref=DB.collection('feedback').doc(uid);let old=[];try{const sn=await ref.get(),dd=sn.data&&sn.data();if(dd&&dd.items)old=dd.items}catch(e){}old.push({stars:rt,text:t.slice(0,300),t:Date.now()});await ref.set({id:ME?ME.id:'',name:ME?ME.name:'',items:old.slice(-20),t:Date.now()});ms.textContent='✅ 已送出，謝謝你的回饋！';$('#ftx').value='';rt=0;fstars()}catch(e){ms.textContent='送出失敗，可能沒有留言權限，請稍後再試。'}};
 
@@ -359,4 +354,81 @@ const ab=document.createElement('button');ab.textContent='⚔️ 打怪小遊戲
 })();
 
 home();
-</script></body></html>
+</script>
+<!-- ===== 【教師後台】以下為學校後台外掛（學號／成績／回饋），學生程式原樣未改動 ===== -->
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'math-g8-ch1';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+(function(){
+ function act(){try{if(typeof ME!=='undefined'&&ME&&/^[A-Za-z0-9_-]{2,12}$/.test(ME.id))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:ME.id,verified:false}))}catch(e){}}
+ act();
+ var oS=window.start;window.start=function(){T0=0;ACC=0;return oS.apply(this,arguments)};
+ var oQ=window.showQ;window.showQ=function(){try{if(cur&&cur.q===0&&!T0&&!ACC)tStart()}catch(e){}return oQ.apply(this,arguments)};
+ var oR=window.result;window.result=function(){var s=0,i=0;try{s=cur.ok;i=cur.i}catch(e){}var r=oR.apply(this,arguments);
+  try{act();finishRound({stageId:'L'+(i+1),stageName:'第'+(i+1)+'關 '+L[i].n,score:Math.round(s/3*100),right:s,total:3,stars:s,types:[{key:'q',label:L[i].n,right:s,total:3}]})}catch(e){}return r};
+ /* 回饋：學生按「送出」時，多送一份到後台（原本流程不動） */
+ document.addEventListener('click',function(e){try{var b=e.target.closest&&e.target.closest('button');if(!b||b.textContent.trim()!=='送出')return;
+  var n=b;while(n&&!(n.querySelector&&n.querySelector('textarea')))n=n.parentElement;var ta=n&&n.querySelector('textarea');if(!ta)return;
+  var t=ta.value.trim();if(t.length<1)return;act();keyagentSendFeedback('math-g8-ch1',{stars:(ta.id==='ftx'&&typeof rt!=='undefined')?rt:0,fun:'',reason:t.slice(0,300)})}catch(x){}},true);
+})();
+</script>
+</body></html>

@@ -83,4 +83,86 @@ if(mode===4){let item=fillData[round%fillData.length];g.innerHTML='<div id="ques
 function answer(btn,ok){document.querySelectorAll('#game button').forEach(b=>b.disabled=true);btn.classList.add(ok?'correct':'wrong');document.getElementById('feedback').textContent=ok?'答對了！真棒！':'再接再厲！';if(ok)score+=10;setTimeout(()=>{round++;if(round>=4){document.getElementById('progress').textContent='挑戰完成！得分：'+score;document.getElementById('game').innerHTML='<p>恭喜完成本島挑戰！</p><button class="action" onclick="render()">再玩一次</button>';document.getElementById('feedback').textContent='';}else render()},850)}
 function selectPair(btn){if(btn.classList.contains('matched'))return;if(!pairFirst){pairFirst=btn;btn.classList.add('selected');return}if(pairFirst===btn)return;let ok=pairFirst.dataset.id===btn.dataset.id&&pairFirst.dataset.side!==btn.dataset.side;if(ok){pairFirst.classList.remove('selected');pairFirst.classList.add('matched');btn.classList.add('matched');matched++;score+=10;document.getElementById('feedback').textContent='配對成功！'}else{pairFirst.classList.remove('selected');document.getElementById('feedback').textContent='再試一次！'}pairFirst=null;if(matched===4){document.getElementById('progress').textContent='配對完成！得分：'+score;document.getElementById('feedback').textContent='太棒了！已完成連連看挑戰。'}}
 function closePanel(){document.getElementById('panel').style.display='none'}document.getElementById('enter').onclick=enterIsland;place();window.addEventListener('resize',place);
-</script></body></html>
+</script>
+<!-- ===== 【教師後台】以下為學校後台外掛（學號／成績／回饋），學生程式原樣未改動 ===== -->
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'chi-g12-34';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+(function(){
+ var tries=0,fb=document.getElementById('feedback'),pg=document.getElementById('progress'),pn=document.getElementById('panel');
+ function sid(){try{return keyagentGetActiveStudentNumber()}catch(e){return null}}
+ var o={childList:true,characterData:true,subtree:true};
+ new MutationObserver(function(){var t=fb.textContent;if(t==='')tries=0;else if(t==='再試一次！')tries++}).observe(fb,o);
+ new MutationObserver(function(){if(pn.style.display==='none'){T0=0;ACC=0}}).observe(pn,{attributes:true,attributeFilter:['style']});
+ new MutationObserver(function(){try{
+  var t=pg.textContent;
+  if(t.indexOf('課程：')===0){if(!T0&&!ACC)tStart();return}
+  if(!/^(挑戰完成|配對完成)/.test(t))return;
+  if(!sid()){tTake();return}
+  var two=(mode===2||mode===3),total=two?matched+tries:4,right=two?matched:Math.min(4,Math.round(score/10));
+  var names={1:'選擇挑戰島',2:'連連看島',3:'拼音配對島',4:'填空挑戰島'},L=mode===1?(String(lesson).indexOf('第四課')>=0?'4':'3'):'';
+  var nm=names[mode]+(L?'・第'+(L==='3'?'三':'四')+'課':'');
+  finishRound({stageId:'I'+mode+(L?'-L'+L:''),stageName:nm,score:Math.round(right/total*100),right:right,total:total,stars:right===total?3:right/total>=.6?2:1,types:[{key:'q',label:nm,right:right,total:total}]});
+ }catch(e){}}).observe(pg,o);
+})();
+</script>
+</body></html>
