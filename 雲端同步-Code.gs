@@ -31,6 +31,7 @@ function doPost(e) {
     if (data.action === "gLogin" || data.action === "gPull" || data.action === "gPush") return jsonOut_(gHandle_(data));
     if (data.action === "submitWork") return jsonOut_(wSubmit_(data));        // 作品投稿
     // 同名「feedback」有兩種：帶 gameKey 的是遊戲結束後的星級回饋（作品回饋）；其餘是 💬 回饋區的建議（回饋）
+    if (data.action === "authorCode") return jsonOut_(aCreate_(data));          // 產生作者專屬查看碼（只有總管密碼）
     if (data.action === "feedback") return jsonOut_(data.gameKey ? fSubmit_(data) : fbSubmit_(data));
     if (data.action === "rosterSet") return jsonOut_(rosterSet_(data));      // 班級名單存雲端（只有總管密碼能寫）
     if (data.action === "workStatus") return jsonOut_(wSetStatus_(data));
@@ -61,6 +62,7 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === "roster") return rosterGet_(e);   // 讀雲端班級名單（任何有效密碼）
   if (e && e.parameter && e.parameter.action === "works") return wList_(e);      // 作品投稿：清單
   if (e && e.parameter && e.parameter.action === "work") return wGet_(e);
+  if (e && e.parameter && e.parameter.action === "myfeedbacks") return aList_(e);   // 作者看自己遊戲的回饋（匿名）
   if (e && e.parameter && e.parameter.action === "feedbacks") return fList_(e);   // 作品回饋：清單        // 作品投稿：取一份程式碼
   try {
     const sheet = getSheet_();
@@ -809,4 +811,54 @@ function wRecoverFromQueue() {
   const msg = "已搬 " + moved + " 份作品，失敗 " + failed + " 份" + (why.length ? "\n" + why.join("\n") : "");
   Logger.log(msg);
   return msg;
+}
+
+
+// =====================================================================
+// ===== 作者專屬查看碼：讓每位同學看到「自己遊戲」收到的回饋（匿名），老師後台照樣看全部 =====
+// 為什麼不直接用成績後台的密碼？因為那個密碼看得到同學的學號與進度；作者只該看到「建議的內容」。
+// 做法：老師在成績後台「💬 學生回饋」按「產生作者查看碼」→ 得到一個連結 my-feedback.html?c=…
+//       交給作者即可。這個查看碼「只能」讀那一款遊戲的回饋，而且一律不含學號。
+// 試算表「作者查看碼」分頁：A 遊戲代號｜B 查看碼｜C 建立時間。要收回：刪掉那一列。
+// =====================================================================
+const A_SHEET_ = "作者查看碼";
+function aSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(A_SHEET_);
+  if (!sh) { sh = ss.insertSheet(A_SHEET_); sh.appendRow(["遊戲代號", "查看碼", "建立時間"]); sh.setFrozenRows(1); }
+  return sh;
+}
+// 只有總管密碼（JB2_TOKEN）能產生；renew=true 會換一組新碼（舊碼立刻失效）
+function aCreate_(data) {
+  const master = PropertiesService.getScriptProperties().getProperty("JB2_TOKEN");
+  if (!master || String(data.token || "") !== master) return { success: false, message: "forbidden" };
+  const key = String(data.gameKey || "").trim().toLowerCase();
+  if (!/^[a-z0-9_-]{2,31}$/.test(key)) return { success: false, message: "遊戲代號不正確" };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = aSheet_(), row = gFindRow_(sh, 1, key);
+    const fresh = () => (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "").slice(0, 16);
+    if (row && !data.renew) return { success: true, game: key, code: String(sh.getRange(row, 2).getValue()) };
+    const code = fresh();
+    if (row) { sh.getRange(row, 2).setValue(code); sh.getRange(row, 3).setValue(new Date()); }
+    else sh.appendRow([key, code, new Date()]);
+    return { success: true, game: key, code: code };
+  } finally { lock.releaseLock(); }
+}
+// ?action=myfeedbacks&code=查看碼   → 這款遊戲的回饋（不含學號）
+function aList_(e) {
+  const code = String((e.parameter && e.parameter.code) || "");
+  if (!/^[A-Za-z0-9]{12,40}$/.test(code)) return jsonOut_({ success: false, message: "查看碼不正確" });
+  const sa = aSheet_(), row = gFindRow_(sa, 2, code);
+  if (!row) return jsonOut_({ success: false, message: "查看碼不正確" });
+  const game = String(sa.getRange(row, 1).getValue());
+  const sh = fSheet_(), n = sh.getLastRow();
+  const rows = n < 2 ? [] : sh.getRange(Math.max(2, n - 1999), 1, Math.min(n - 1, 2000), 6).getValues();
+  const list = [];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i];
+    if (String(r[1]) !== game) continue;
+    list.push({ at: r[0] instanceof Date ? r[0].getTime() : 0, stars: Number(r[3]) || 0, fun: String(r[4]), reason: String(r[5]) });   // 沒有學號
+  }
+  return jsonOut_({ success: true, game: game, feedbacks: list });
 }

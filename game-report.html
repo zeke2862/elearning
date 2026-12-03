@@ -488,7 +488,7 @@ async function renderFb() {
     FB.busy = false;
   }
   const L = fbVisible();
-  const head = `<div class="bar"><label><input type="checkbox" id="fb-all" ${FB.all ? 'checked' : ''}> 看全部遊戲</label><label><input type="checkbox" id="fb-anon" ${FB.anon ? 'checked' : ''}> 隱藏學號與姓名（要轉給作者時勾選）</label><button class="b" id="fb-copy">複製成文字</button><button class="b ghost" id="fb-csv">匯出 CSV</button></div>`;
+  const head = `<div class="bar"><label><input type="checkbox" id="fb-all" ${FB.all ? 'checked' : ''}> 看全部遊戲</label><label><input type="checkbox" id="fb-anon" ${FB.anon ? 'checked' : ''}> 隱藏學號與姓名（要轉給作者時勾選）</label><button class="b" id="fb-copy">複製成文字</button><button class="b ghost" id="fb-csv">匯出 CSV</button><button class="b ghost" id="fb-author" title="產生一個只能看這款遊戲回饋（不含學號）的連結，交給遊戲作者">🔑 作者查看碼</button></div><div id="fb-author-out" class="msg"></div>`;
   let body = '';
   if (!L.length) body = '<p>這款遊戲目前還沒有學生回饋。（遊戲有接「送出回饋」的才會有；學生按「提交回饋」後就會出現在這裡。）</p>';
   else {
@@ -498,6 +498,24 @@ async function renderFb() {
       L.map(f => `<div class="card" style="margin:8px 0"><div class="msg"><span style="color:#e0a000">${starStr(f.stars)}</span> ${esc(f.fun)} ${FB.all ? '｜' + esc(f.game) : ''} ${FB.anon ? '' : '｜' + esc(fbWho(f))} ｜ ${fmtAt(f.at)}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(f.reason)}</div></div>`).join('');
   }
   $('#v-fb').innerHTML = head + body;
+  $('#fb-author').onclick = async () => {
+    const game = $('#game').value, out = $('#fb-author-out');
+    if (!game) { out.textContent = '請先在上方選一款遊戲'; return; }
+    const mk = async renew => {
+      const url = $('#url').value.trim();
+      const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'authorCode', token: $('#tok').value.trim(), gameKey: game, renew: !!renew})}).then(x => x.json());
+      if (!r.success) throw new Error(r.message === 'forbidden' ? '只有「總管密碼」能產生作者查看碼' : (r.message || '失敗'));
+      return r.code;
+    };
+    const show = code => {
+      const link = new URL('my-feedback.html?c=' + code, location.href).href;
+      out.innerHTML = `「${esc(game)}」的作者專屬連結（只看得到這款遊戲的回饋、看不到學號）：<br><input type="text" readonly value="${esc(link)}" style="width:100%" onclick="this.select()"><br><button class="b" id="fb-acopy">複製連結</button> <button class="b ghost" id="fb-arenew">換一組新碼（舊連結立刻失效）</button>`;
+      $('#fb-acopy').onclick = () => navigator.clipboard.writeText(link).then(() => say('已複製作者連結'), () => say('請手動選取連結複製'));
+      $('#fb-arenew').onclick = async () => { if (!confirm('換新碼後，已經發出去的舊連結會失效。確定嗎？')) return; try { show(await mk(true)); } catch (e) { out.textContent = '❌ ' + e.message; } };
+    };
+    out.textContent = '產生中…';
+    try { show(await mk(false)); } catch (e) { out.textContent = '❌ ' + e.message + '（請確認 Apps Script 已重新部署為最新版本）'; }
+  };
   $('#fb-all').onchange = e => { FB.all = e.target.checked; FB.key = ''; renderFb(); };
   $('#fb-anon').onchange = e => { FB.anon = e.target.checked; renderFb(); };
   const txt = () => fbVisible().map(f => starStr(f.stars) + (f.fun ? '｜' + f.fun : '') + (FB.all ? '｜' + f.game : '') + (FB.anon ? '' : '｜' + fbWho(f)) + '\n' + f.reason).join('\n\n');
