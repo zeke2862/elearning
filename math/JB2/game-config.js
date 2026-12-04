@@ -397,7 +397,7 @@ window.GAME_CONFIG = {
   },
   {
    "n": 3,
-   "name": "比與比例（正比、反比）",
+   "name": "比例",
    "theme": "比例湖域",
    "max": 30,
    "em": "🦊",
