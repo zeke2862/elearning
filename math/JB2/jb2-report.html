@@ -90,7 +90,7 @@ const LS = {url: 'jb2rep-url', tok: 'jb2rep-token', rost: 'jb2rep-roster', grade
 const DEFAULT_URL = '';
 const LAB = window.JB2_LABELS || {};
 const MODE = {easy: '練兵', real: '實戰', hard: '修羅', end: '無極限'};
-const STAGES = GC.chapters.flatMap(c => c.stages.map(s => ({id: s[0], name: s[1], boss: !!s[2], ch: c.n})));
+const STAGES = GC.chapters.flatMap(c => c.stages.map(s => ({id: s[0], name: s[3] || s[1], boss: !!s[2], ch: c.n})));
 const SNAME = {}; STAGES.forEach(s => SNAME[s.id] = s.name);
 
 let ROSTER = [], DATA = {}, ROWS = [], tab = 'prog', view = 'acc', oneNo = '', loaded = false;
