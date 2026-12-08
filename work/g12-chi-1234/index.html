@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>貓咪木頭人・高中國文第六冊闖關遊戲</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', sans-serif;
+      user-select: none;
+    }
+
+    /* Full-screen game viewport */
+    #game-root {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Non-occluding HUD & Question Overlay */
+    .hud-layer {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-interactive {
+      pointer-events: auto;
+    }
+
+    /* Compact non-blocking question dock so the animated cat and track remain clearly visible */
+    #question-dock {
+      pointer-events: auto;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    #question-dock.hidden-dock {
+      opacity: 0;
+      transform: translateY(28px);
+      pointer-events: none;
+    }
+
+    .option-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Custom scrollbar for setup/leaderboard panels on small screens */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+
+    @keyframes pulse-danger {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+    }
+
+    .gaze-alert {
+      animation: pulse-danger 1.2s infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-root">
+    <!-- Full-Screen Animated Cat & Track Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top & Bottom Non-Occluding Gameplay HUD -->
+    <div id="gameplay-hud" class="hud-layer hidden">
+      <!-- Top Status Bar -->
+      <div class="hud-interactive w-full px-3 pt-2.5 sm:px-6 sm:pt-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-2xl px-3 py-1.5 shadow-lg">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="hud-student-badge" class="text-xs sm:text-sm font-bold text-amber-300"></span>
+          <span class="text-slate-600">|</span>
+          <span id="hud-lesson-badge" class="text-xs sm:text-sm font-semibold text-sky-300 truncate max-w-[120px] sm:max-w-[220px]"></span>
+        </div>
+
+        <!-- 20-Step Progress & Timer -->
+        <div class="flex items-center gap-2 sm:gap-3 bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-2xl px-3 py-1.5 shadow-lg">
+          <div class="text-xs sm:text-sm font-bold">
+            <span class="text-slate-400" id="hud-step-label">進度</span>
+            <span id="hud-step-value" class="text-emerald-400 ml-1">0 / 20</span>
+          </div>
+          <span class="text-slate-600">|</span>
+          <div class="text-xs sm:text-sm font-bold">
+            <span class="text-slate-400" id="hud-score-label">得分</span>
+            <span id="hud-score-value" class="text-amber-300 ml-1">0</span>
+          </div>
+          <span class="text-slate-600">|</span>
+          <div id="hud-timer-box" class="text-xs sm:text-sm font-extrabold text-rose-400 tabular-nums">
+            ⏱ <span id="hud-timer-value">120s</span>
+          </div>
+        </div>
+
+        <!-- Sentinel State Pill & Exit/Setup Button -->
+        <div class="flex items-center gap-2">
+          <div id="hud-gaze-pill" class="text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-2xl border shadow-lg bg-emerald-500/20 text-emerald-300 border-emerald-400/50">
+            🟢 前進中
+          </div>
+          <button id="btn-quit-run" class="text-xs sm:text-sm font-bold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/70 rounded-2xl px-3 py-1.5 shadow-lg transition cursor-pointer">
+            選單
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Feedback Toast (e.g., -2 steps penalty / +1 step / question cycled) -->
+      <div class="w-full flex justify-center px-4">
+        <div id="feedback-toast" class="opacity-0 transition-opacity duration-200 bg-slate-950/90 border border-slate-700 text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow-xl">
+        </div>
+      </div>
+
+      <!-- Bottom Compact Question Card (Only visible when Sentinel Cat turns to look; leaves center/upper cat & track unobstructed!) -->
+      <div class="w-full px-2.5 pb-2.5 sm:px-6 sm:pb-4 flex justify-center">
+        <div id="question-dock" class="hidden-dock w-full max-w-3xl bg-slate-900/92 backdrop-blur-xl border-2 border-rose-500/80 rounded-3xl p-3 sm:p-4 shadow-2xl">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40" id="q-gaze-tag">
+                👀 貓咪盯著你！
+              </span>
+              <span class="text-[11px] sm:text-xs text-slate-400 font-semibold" id="q-progress-hint">
+                答錯退 2 步・滿 20 步通關
+              </span>
+            </div>
+            <div class="text-xs font-extrabold text-amber-300" id="q-cycle-timer">
+              換題倒數 6.0s
+            </div>
+          </div>
+
+          <p id="q-prompt" class="text-sm sm:text-base font-bold text-white leading-snug mb-2.5"></p>
+
+          <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pre-Game Setup, Instructions & Student ID Modal -->
+    <div id="setup-screen" class="relative z-20 w-full h-full overflow-y-auto thin-scroll bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+      <div class="w-full max-w-4xl bg-slate-900/95 border border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl my-auto">
+        <!-- Header & Script Switcher -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold mb-1.5">
+              <span>🐱 1-2-3 貓咪木頭人</span>
+              <span>•</span>
+              <span id="badge-book-name">高中國文第六冊</span>
+            </div>
+            <h1 id="title-main" class="text-xl sm:text-3xl font-black text-white tracking-tight">
+              貓咪木頭人：國文經典大闖關
+            </h1>
+          </div>
+
+          <!-- Traditional / Simplified Toggle -->
+          <div class="flex items-center gap-2 self-start sm:self-center bg-slate-800/90 p-1 rounded-2xl border border-slate-700">
+            <span id="label-script" class="text-xs font-bold text-slate-400 pl-2 pr-1">文字模式：</span>
+            <button id="btn-script-hant" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition cursor-pointer">
+              繁體字
+            </button>
+            <button id="btn-script-hans" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white transition cursor-pointer">
+              简体字
+            </button>
+          </div>
+        </div>
+
+        <!-- Instructions Box -->
+        <div class="mt-4 bg-slate-800/65 border border-slate-700/70 rounded-2xl p-3.5 sm:p-4">
+          <h2 id="inst-heading" class="text-sm sm:text-base font-extrabold text-amber-300 mb-2 flex items-center gap-2">
+            <span>📜 遊戲說明與規則</span>
+          </h2>
+          <ul id="inst-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-200 leading-relaxed"></ul>
+        </div>
+
+        <!-- Student ID & Lesson Selection Form -->
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Student ID Input -->
+          <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+            <div>
+              <label for="input-student-id" id="label-student-id" class="block text-xs sm:text-sm font-extrabold text-sky-300 mb-1.5">
+                🎓 學生學號（必填）
+              </label>
+              <input
+                id="input-student-id"
+                type="text"
+                maxlength="24"
+                placeholder="例如：60108 或 S112045"
+                class="w-full bg-slate-950/90 border border-slate-600 focus:border-amber-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold text-white placeholder-slate-500 transition"
+              />
+              <p id="hint-student-id" class="text-[11px] sm:text-xs text-slate-400 mt-1.5">
+                輸入學號後即可開始挑戰，成績將與全班/同場紀錄一同顯示於排行榜。
+              </p>
+            </div>
+            <div id="setup-error" class="hidden mt-2 text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-1.5"></div>
+          </div>
+
+          <!-- Lesson Picker -->
+          <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-3.5 sm:p-4">
+            <div id="label-lesson-select" class="text-xs sm:text-sm font-extrabold text-emerald-300 mb-2">
+              📚 選擇挑戰課文（每課 20 題達終點）
+            </div>
+            <div id="lesson-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <button id="btn-open-board" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 transition cursor-pointer">
+            🏆 查看全體成績排行榜
+          </button>
+          <button id="btn-start-game" class="w-full sm:w-auto px-7 py-3 rounded-2xl text-sm sm:text-base font-black bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/25 transition cursor-pointer">
+            🚀 進入全螢幕開始遊戲
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End-of-Round / Leaderboard Screen -->
+    <div id="result-screen" class="hidden relative z-20 w-full h-full overflow-y-auto thin-scroll bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+      <div class="w-full max-w-4xl bg-slate-900/95 border border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl my-auto">
+        <div id="result-banner" class="rounded-2xl p-4 sm:p-5 border mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div id="result-status-badge" class="inline-block text-xs font-black px-3 py-1 rounded-full mb-1.5"></div>
+            <h2 id="result-title" class="text-xl sm:text-2xl font-black text-white"></h2>
+            <p id="result-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+          </div>
+          <div class="flex items-center gap-4 bg-slate-950/70 rounded-2xl px-4 py-2.5 border border-slate-800">
+            <div>
+              <div class="text-[11px] text-slate-400 font-bold" id="res-label-score">本局得分</div>
+              <div id="res-score" class="text-xl sm:text-2xl font-black text-amber-300">0</div>
+            </div>
+            <div class="w-px h-8 bg-slate-800"></div>
+            <div>
+              <div class="text-[11px] text-slate-400 font-bold" id="res-label-steps">抵達進度</div>
+              <div id="res-steps" class="text-xl sm:text-2xl font-black text-emerald-400">0/20</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboard Section (Everyone's Scores) -->
+        <div class="bg-slate-800/55 border border-slate-700/70 rounded-2xl p-3.5 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 id="lb-heading" class="text-sm sm:text-base font-extrabold text-amber-300">
+              🏆 全體玩家成績排行榜
+            </h3>
+            <div class="flex items-center gap-1.5 flex-wrap" id="lb-filter-bar"></div>
+          </div>
+
+          <div class="overflow-x-auto max-h-60 thin-scroll">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-400 font-bold">
+                  <th class="py-2 px-2">#</th>
+                  <th class="py-2 px-2" id="th-student">學號</th>
+                  <th class="py-2 px-2" id="th-lesson">課文</th>
+                  <th class="py-2 px-2" id="th-progress">進度</th>
+                  <th class="py-2 px-2" id="th-score">分數</th>
+                  <th class="py-2 px-2" id="th-status">結果</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-end gap-2.5">
+          <button id="btn-back-setup" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
+            更換學號 / 課文
+          </button>
+          <button id="btn-play-again" class="px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 shadow-lg transition cursor-pointer">
+            再挑戰一次
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. TRADITIONAL (繁體字) <-> SIMPLIFIED (简体字) CONVERSION ENGINE
+     * =========================================================================
+     * Ensures that switching between 繁體字 and 簡體字 before starting converts
+     * all UI chrome, instructions, lesson titles, questions, options, and
+     * leaderboard records cleanly and accurately.
+     */
+    const HANT_TO_HANS_MAP = {
+      "貓": "猫", "戲": "戏", "國": "国", "語": "语", "體": "体", "闖": "闯", "關": "关",
+      "學": "学", "號": "号", "選": "选", "擇": "择", "簡": "简", "字": "字", "說": "说",
+      "明": "明", "規": "规", "則": "则", "題": "题", "終": "终", "點": "点", "時": "时",
+      "間": "间", "進": "进", "度": "度", "錯": "错", "退": "退", "步": "步", "滿": "满",
+      "通": "通", "過": "过", "試": "试", "未": "未", "達": "达", "標": "标", "結": "结",
+      "束": "束", "顯": "显", "示": "示", "全": "全", "成": "成", "績": "绩", "排": "排",
+      "行": "行", "榜": "榜", "畫": "画", "面": "面", "動": "动", "視": "视", "線": "线",
+      "轉": "转", "向": "向", "問": "问", "會": "会", "連": "连", "續": "续", "換": "换",
+      "離": "离", "開": "开", "看": "看", "見": "见", "螢": "萤", "幕": "幕", "請": "请",
+      "輸": "输", "入": "入", "必": "必", "填": "填", "例": "例", "如": "如", "與": "与",
+      "同": "同", "場": "场", "紀": "纪", "錄": "录", "查": "查", "看": "看", "遊": "游",
+      "本": "本", "局": "局", "得": "得", "分": "分", "抵": "抵", "再": "再", "挑": "挑",
+      "戰": "战", "一": "一", "次": "次", "更": "更", "換": "换", "課": "课", "文": "文",
+      "庖": "庖", "丁": "丁", "解": "解", "牛": "牛", "神": "神", "鵰": "雕", "重": "重",
+      "劍": "剑", "蜘": "蜘", "蛛": "蛛", "之": "之", "絲": "丝", "現": "现", "代": "代",
+      "詩": "诗", "莊": "庄", "周": "周", "養": "养", "生": "生", "主": "主", "金": "金",
+      "庸": "庸", "俠": "侠", "侶": "侣", "芥": "芥", "川": "川", "龍": "龙", "燈": "灯",
+      "下": "下", "削": "削", "筆": "笔", "寫": "写", "履": "履", "歷": "历", "表": "表",
+      "義": "义", "芝": "芝", "辛": "辛", "波": "波", "絲": "丝", "卡": "卡", "前": "前",
+      "後": "后", "對": "对", "應": "应", "詞": "词", "彙": "汇", "義": "义", "為": "为",
+      "何": "何", "者": "者", "敘": "叙", "述": "述", "錯": "错", "誤": "误", "階": "阶",
+      "段": "段", "象": "象", "徵": "征", "寓": "寓", "言": "言", "哲": "哲", "理": "理",
+      "處": "处", "事": "事", "態": "态", "順": "顺", "任": "任", "自": "自", "然": "然",
+      "經": "经", "驗": "验", "積": "积", "累": "累", "掌": "掌", "握": "握", "原": "原",
+      "律": "律", "族": "族", "良": "良", "刀": "刀", "刃": "刃", "磨": "磨", "石": "石",
+      "隙": "隙", "間": "间", "厚": "厚", "餘": "余", "地": "地", "懼": "惧", "謹": "谨",
+      "慎": "慎", "自": "自", "得": "得", "滿": "满", "意": "意", "擦": "擦", "拭": "拭",
+      "藏": "藏", "夢": "梦", "蝶": "蝶", "變": "变", "幻": "幻", "無": "无", "常": "常",
+      "姓": "姓", "職": "职", "業": "业", "稱": "称", "謂": "谓", "割": "割", "雞": "鸡",
+      "焉": "焉", "用": "用", "比": "比", "喻": "喻", "小": "小", "毋": "毋", "需": "需",
+      "才": "才", "楊": "杨", "過": "过", "獨": "独", "孤": "孤", "求": "求", "敗": "败",
+      "塚": "冢", "利": "利", "紫": "紫", "薇": "薇", "軟": "软", "玄": "玄", "鐵": "铁",
+      "腐": "腐", "朽": "朽", "木": "木", "鋒": "锋", "巧": "巧", "工": "工", "峭": "峭",
+      "壁": "壁", "青": "青", "苔": "苔", "洞": "洞", "穴": "穴", "攀": "攀", "援": "援",
+      "臂": "臂", "深": "深", "色": "色", "圓": "圆", "球": "球", "汁": "汁", "液": "液",
+      "療": "疗", "傷": "伤", "靈": "灵", "藥": "药", "釋": "释", "迦": "迦", "佛": "佛",
+      "犍": "犍", "陀": "陀", "多": "多", "極": "极", "樂": "乐", "世": "世", "界": "界",
+      "蓮": "莲", "池": "池", "地": "地", "獄": "狱", "血": "血", "針": "针", "山": "山",
+      "三": "三", "途": "途", "川": "川", "善": "善", "念": "念", "私": "私", "心": "心",
+      "斷": "断", "裂": "裂", "慈": "慈", "悲": "悲", "因": "因", "果": "果", "循": "循",
+      "環": "环", "映": "映", "襯": "衬", "譬": "譬", "喻": "喻", "芥": "芥", "川": "川",
+      "賞": "赏", "直": "直", "木": "木", "獎": "奖", "項": "项", "純": "纯", "文": "文",
+      "學": "学", "大": "大", "眾": "众", "外": "外", "殼": "壳", "卸": "卸", "下": "下",
+      "真": "真", "我": "我", "清": "清", "明": "明", "江": "江", "湖": "湖", "惡": "恶",
+      "劣": "劣", "氣": "气", "候": "候", "規": "规", "矩": "矩", "片": "片", "面": "面",
+      "紀": "纪", "錄": "录", "碎": "碎", "紙": "纸", "機": "机", "莫": "莫", "札": "札",
+      "特": "特", "諾": "诺", "貝": "贝", "爾": "尔", "波": "波", "蘭": "兰", "行": "行",
+      "動": "动", "倒": "倒", "數": "数", "剩": "剩", "餘": "余", "警": "警", "惕": "惕",
+      "穩": "稳", "定": "定", "停": "停", "止": "止", "準": "准", "備": "备", "選": "选",
+      "單": "单", "元": "元", "挑": "挑", "戰": "战", "總": "总", "數": "数", "已": "已",
+      "完": "完", "成": "成", "成": "成", "功": "功", "失": "失", "敗": "败", "超": "超",
+      "時": "时", "倒": "倒", "計": "计", "秒": "秒", "名": "名", "次": "次", "準": "准",
+      "確": "确", "答": "答", "對": "对", "答": "答", "錯": "错", "解": "解", "析": "析",
+      "點": "点", "擊": "击", "選": "选", "項": "项", "作": "作", "答": "答", "無": "无",
+      "法": "法", "後": "后", "退": "退", "起": "起", "跑": "跑", "走": "走", "停": "停",
+      "盯": "盯", "著": "着", "注": "注", "意": "意", "反": "反", "應": "应", "距": "距",
+      "離": "离", "長": "长", "度": "度", "適": "适", "合": "合", "每": "每", "一": "一",
+      "關": "关", "皆": "皆", "需": "需", "集": "集", "中": "中", "精": "精", "神": "神",
+      "並": "并", "且": "且", "儘": "尽", "量": "量", "提": "提", "高": "高", "正": "正",
+      "確": "确", "率": "率", "才": "才", "能": "能", "順": "顺", "利": "利", "抵": "抵",
+      "達": "达", "終": "终", "點": "点", "線": "线", "若": "若", "時": "时", "間": "间",
+      "耗": "耗", "盡": "尽", "尚": "尚", "未": "未", "衝": "冲", "過": "过", "終": "终",
+      "點": "点", "即": "即", "算": "算", "考": "考", "試": "试", "不": "不", "合": "合",
+      "格": "格", "這": "这", "些": "些", "資": "资", "料": "料", "將": "将", "會": "会",
+      "保": "保", "存": "存", "於": "于", "本": "本", "機": "机", "瀏": "浏", "覽": "览",
+      "器": "器", "方": "方", "便": "便", "隨": "随", "時": "时", "檢": "检", "視": "视",
+      "排": "排", "名": "名", "變": "变", "化": "化"
+    };
+
+    const HANS_TO_HANT_MAP = {};
+    for (const [k, v] of Object.entries(HANT_TO_HANS_MAP)) {
+      if (!HANS_TO_HANT_MAP[v]) {
+        HANS_TO_HANT_MAP[v] = k;
+      }
+    }
+    // Refine ambiguous mappings for Traditional Chinese
+    HANS_TO_HANT_MAP["后"] = "後";
+    HANS_TO_HANT_MAP["发"] = "發";
+    HANS_TO_HANT_MAP["里"] = "裡";
+    HANS_TO_HANT_MAP["干"] = "乾";
+    HANS_TO_HANT_MAP["钟"] = "鐘";
+    HANS_TO_HANT_MAP["谷"] = "穀";
+    HANS_TO_HANT_MAP["尽"] = "盡";
+    HANS_TO_HANT_MAP["复"] = "複";
+    HANS_TO_HANT_MAP["云"] = "雲";
+
+    function convertScript(text, targetScript) {
+      if (!text || typeof text !== 'string') return text;
+      const map = targetScript === 'hans' ? HANT_TO_HANS_MAP : HANS_TO_HANT_MAP;
+      let out = '';
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        out += map[ch] || ch;
+      }
+      return out;
+    }
+
+    /**
+     * =========================================================================
+     * 2. QUESTION BANK FROM ALL 4 LESSONS OF 高中國文第六冊
+     * =========================================================================
+     * Each lesson has 20+ questions derived directly from the texts, annotations,
+     * appreciations, cultural notes ("知識+"), and workbook exercises.
+     */
+    const QUESTION_BANK = {
+      L01: {
+        id: 'L01',
+        title: '第一課 庖丁解牛',
+        author: '莊周（《莊子．養生主》）',
+        timeLimit: 135,
+        accent: '#f59e0b',
+        questions: [
+          {
+            q: '〈庖丁解牛〉節選自《莊子》哪一篇？該篇旨在闡釋莊子的何種哲學？',
+            options: ['〈養生主〉／養生哲學', '〈逍遙遊〉／兼愛非攻', '〈秋水〉／尊君卑臣', '〈齊物論〉／法術勢治'],
+            ans: 0,
+            explain: '本文節選自《莊子．養生主》，旨在闡釋順任自然、保養精神的養生哲學。'
+          },
+          {
+            q: '先秦時期平民大多無姓氏，常以職業加人名相稱。「庖丁」的意思是？',
+            options: ['名叫「丁」的廚師', '姓「庖」名「丁」的官員', '擅長切肉的魏國將軍', '居住在庖地的隱士'],
+            ans: 0,
+            explain: '「庖」指廚師，「丁」為其名，意即名為丁的廚師。'
+          },
+          {
+            q: '下列哪一組稱謂的命名方式，與「庖丁」相同（職業＋人名）？',
+            options: ['弈秋、輪扁、師襄', '孔丘、孟軻、荀況', '黃藥師、郭靖、楊過', '太白、香山、東坡'],
+            ans: 0,
+            explain: '「弈秋」（棋士秋）、「輪扁」（造輪工匠扁）、「師襄」（樂師襄）皆為職業加人名。'
+          },
+          {
+            q: '庖丁解牛由生疏到熟練，所經歷的三個階段依序為何？',
+            options: [
+              '所見無非牛者 → 未嘗見全牛 → 以神遇而不以目視',
+              '未嘗見全牛 → 所見無非牛者 → 以神遇而不以目視',
+              '以神遇而不以目視 → 未嘗見全牛 → 所見無非牛者',
+              '所見無非牛者 → 良庖歲更刀 → 族庖月更刀'
+            ],
+            ans: 0,
+            explain: '始解牛「所見無非牛者」，三年後「未嘗見全牛」，方今「以神遇而不以目視」。'
+          },
+          {
+            q: '庖丁說：「臣之所好者，道也，進乎技矣。」其中「進」的意思是？',
+            options: ['超越', '退讓', '模仿', '荒廢'],
+            ans: 0,
+            explain: '「進乎技矣」意謂所追求的「道」已經超越了單純的「技」。'
+          },
+          {
+            q: '「依乎天理，批大郤，導大窾，因其固然」中，「郤」與「窾」的意思分別是？',
+            options: ['通「隙」，空隙／骨骼間的空隙', '大骨／筋骨交錯處', '磨刀石／擦拭刀子', '符合節奏／寬闊樣子'],
+            ans: 0,
+            explain: '「批大郤」指從筋骨空隙處剖開（郤通隙）；「導大窾」指順著骨骼間的空隙。'
+          },
+          {
+            q: '「技經肯綮之未嘗，而況大軱乎？」其中「肯綮」與「大軱」各指什麼？',
+            options: ['骨頭與筋肉結合處／大骨', '刀刃極薄／磨刀石', '舞曲節奏／皮肉分離聲', '一般廚師／自得神態'],
+            ans: 0,
+            explain: '「肯綮」指骨頭和筋肉結合的部位；「大軱」指大骨。'
+          },
+          {
+            q: '「良庖歲更刀，割也；族庖月更刀，折也。」依技藝純熟度由低至高排列為？',
+            options: ['族庖 → 良庖 → 庖丁', '良庖 → 族庖 → 庖丁', '庖丁 → 良庖 → 族庖', '庖丁 → 族庖 → 良庖'],
+            ans: 0,
+            explain: '族庖（一般廚師）用刀劈砍，一月換刀；良庖用刀割肉，一年換刀；庖丁依天理行刀，十九年如新。'
+          },
+          {
+            q: '庖丁的刀使用十九年、解牛數千頭，刀刃仍「若新發於硎」，關鍵原因在於？',
+            options: ['以無厚入有間，順應牛體結構', '刀身以純金打造永不捲刃', '每天用烈火高溫淬鍊刀鋒', '只挑小牛羔羊宰殺不碰大牛'],
+            ans: 0,
+            explain: '牛骨節之間有空隙，而刀刃幾乎沒有厚度，以無厚入有間，自然游刃有餘。'
+          },
+          {
+            q: '遇到「每至於族，吾見其難為」時，庖丁採取的態度與動作是？',
+            options: [
+              '怵然為戒，視為止，行為遲，動刀甚微',
+              '加快速度，用力猛劈硬砍',
+              '直接放下刀子不再解牛',
+              '大聲呼喊請文惠君幫忙'
+            ],
+            ans: 0,
+            explain: '面對筋骨交錯聚結處（族），庖丁心生警惕、目光專注、動作放慢、微動刀鋒，謋然已解。'
+          },
+          {
+            q: '「謋然已解，如土委地」中，「委」的意思是？',
+            options: ['散落、捨棄', '委屈、抱怨', '委託、交辦', '盤旋、圍繞'],
+            ans: 0,
+            explain: '「如土委地」形容解開的骨肉像土塊崩解散落在地上。委，此指散落。'
+          },
+          {
+            q: '解牛完畢後，庖丁「為之四顧，為之躊躇滿志，善刀而藏之」。「躊躇滿志」與「善刀」的意思是？',
+            options: [
+              '自得而心滿意足／擦拭刀子（善通繕）',
+              '猶豫不決而失望／把刀折斷丟棄',
+              '驚慌失措而逃跑／用布包住刀柄',
+              '疲憊不堪而昏倒／向君王請罪'
+            ],
+            ans: 0,
+            explain: '躊躇滿志形容自得心滿意足的樣子；善刀，善通繕，指擦拭刀子。'
+          },
+          {
+            q: '文惠君聽完庖丁解牛之言，感嘆「得養生焉」。莊子的養生之道最貼近下列何者？',
+            options: [
+              '順應自然規律，不強求勉強，以保全身心',
+              '追求極致權勢與財富，稱霸天下',
+              '天天服用長生不老仙丹，閉關不出',
+              '嚴刑峻法規範眾人，賞罰分明'
+            ],
+            ans: 0,
+            explain: '莊子主張依乎天理、因其固然，順任自然以避開矛盾，保養生命與心神。'
+          },
+          {
+            q: '「庖丁解牛」中運用了「象徵」筆法，下列何者對應正確？',
+            options: [
+              '刀刃象徵個人／牛體結構象徵紛雜人世',
+              '庖丁象徵暴君／文惠君象徵小人',
+              '磨刀石象徵監牢／血水象徵財富',
+              '桑林舞曲象徵戰爭／大骨象徵和平'
+            ],
+            ans: 0,
+            explain: '文中以刀刃喻個人，牛體筋絡肌理喻紛雜人世，解牛歷程喻養生處世之道。'
+          },
+          {
+            q: '「技經肯綮之未嘗」與「未嘗技經肯綮」意思相同，屬於何種句法效果？',
+            options: ['倒裝句式，用以調和音節或加強強調', '疑問句式，表達懷疑與反問', '感嘆句式，抒發悲憤與絕望', '假設句式，推論未來的結果'],
+            ans: 0,
+            explain: '將賓語提前並加「之」字，屬於倒裝句，可調和音節並凸顯語意。'
+          },
+          {
+            q: '成語「游刃有餘」出自本課，下列何者使用正確？',
+            options: [
+              '她處理跨國專案經驗豐富，應付起來游刃有餘',
+              '他第一次上臺演講，緊張得游刃有餘',
+              '這道題目太難了，全班都游刃有餘地放棄',
+              '車子拋錨在半路，司機只能游刃有餘地嘆氣'
+            ],
+            ans: 0,
+            explain: '游刃有餘比喻做事熟練，有足夠的餘地與能力應付。'
+          },
+          {
+            q: '知識＋提到「割雞焉用牛刀」，孔子以此比喻什麼道理？',
+            options: ['處理小事不需要動用大才或大費周章', '殺雞時應該換成切牛的厚重菜刀', '治理小城邑必須靠嚴酷刑罰', '學習技藝一定要從最困難的開始'],
+            ans: 0,
+            explain: '「割雞焉用牛刀」比喻辦小事不需用大材，避免大材小用。'
+          },
+          {
+            q: '關於莊子與《莊子》的敘述，下列何者正確？',
+            options: [
+              '戰國宋國人，與孟子同時，道家代表人物',
+              '春秋魯國人，儒家創始人，著《論語》',
+              '戰國秦國人，法家代表，著《韓非子》',
+              '漢代史學家，著《史記》列為六才子書'
+            ],
+            ans: 0,
+            explain: '莊周為戰國時期宋國人，約與孟子同時，是道家代表人物，《莊子》現存三十三篇。'
+          },
+          {
+            q: '〈莊周夢蝶〉一則寓言，主要比喻什麼？',
+            options: ['人生變幻無常，物我界線交融', '蝴蝶的生命週期非常短暫', '做夢時一定要記得清醒過來', '捕捉蝴蝶需要高超的輕功'],
+            ans: 0,
+            explain: '莊周夢蝶展現物化與逍遙境界，後人常以比喻人生變幻無常。'
+          },
+          {
+            q: '「手之所觸，肩之所倚，足之所履，膝之所踦……莫不中音」描寫庖丁解牛具有何種美感？',
+            options: ['動作協調熟練，聲響合乎音樂節奏', '場面血腥混亂，毫無章法', '只靠雙手推擠，完全不用刀', '速度極慢，耗時數日才完成'],
+            ans: 0,
+            explain: '庖丁全身協調施力，聲響契合〈桑林〉之舞與〈經首〉之會，極具節奏美感。'
+          },
+          {
+            q: '清人金聖歎將《莊子》列為「六才子書」之一，凸顯《莊子》在文學上的何種地位？',
+            options: ['想像高妙、譬喻生動，散文風格獨樹一格', '完全使用白話文寫作，缺乏文采', '僅為軍事兵法書，無文學價值', '全書皆為韻文詩歌，不可誦讀'],
+            ans: 0,
+            explain: '《莊子》想像奇特、譬喻生動、辭采瑰麗，對後世文學影響深遠。'
+          }
+        ]
+      },
+      L02: {
+        id: 'L02',
+        title: '第二課 神鵰重劍',
+        author: '金庸（《神鵰俠侶．第二十六回》）',
+        timeLimit: 135,
+        accent: '#38bdf8',
+        questions: [
+          {
+            q: '〈神鵰重劍〉節選自金庸哪一部武俠小說？主角是誰？',
+            options: ['《神鵰俠侶》／楊過', '《倚天屠龍記》／張無忌', '《鹿鼎記》／韋小寶', '《天龍八部》／喬峰'],
+            ans: 0,
+            explain: '本文節選自《神鵰俠侶．第二十六回》，描寫楊過在劍塚遇神鵰並練成重劍之道。'
+          },
+          {
+            q: '金庸本名為誰？曾創辦哪一份重要報刊？',
+            options: ['查良鏞／《明報》', '倪匡／《武俠世界》', '梁羽生／《大公報》', '古龍／《皇冠》'],
+            ans: 0,
+            explain: '金庸本名查良鏞，曾任記者、編劇，並於香港創辦《明報》系列報刊。'
+          },
+          {
+            q: '楊過在離地二十餘丈的峭壁上發現「劍塚」，他如何攀爬上去？',
+            options: [
+              '踏入峭壁青苔與短草掩蓋的積泥小洞穴，運輕功攀上',
+              '用繩索從山頂垂降而下',
+              '騎乘神鵰直接飛上平臺',
+              '架設木梯慢慢爬上去'
+            ],
+            ans: 0,
+            explain: '楊過發現青苔與短草下有前人挖鑿的小穴，踢去軟泥踏足，施展古墓派輕功登頂。'
+          },
+          {
+            q: '劍塚大石上「劍塚」二字旁，刻有哪兩行小字？',
+            options: [
+              '劍魔獨孤求敗既無敵於天下，乃埋劍於斯。嗚呼！群雄俯首，長劍空利，不亦悲夫！',
+              '重劍無鋒，大巧不工。四十歲前恃之橫行天下。',
+              '凌厲剛猛，無堅不摧，弱冠前以之與河朔群雄爭鋒。',
+              '四十歲後，不滯於物，草木竹石均可為劍。'
+            ],
+            ans: 0,
+            explain: '此段石刻道出獨孤求敗「無敵於天下」卻找不到對手的孤寂與慨嘆。'
+          },
+          {
+            q: '獨孤求敗一生佩劍與年歲心境的對應，下列何者正確？',
+            options: [
+              '弱冠前用無名利劍；三十歲前用紫薇軟劍；四十歲前用玄鐵重劍；四十歲後用木劍',
+              '弱冠前用木劍；三十歲前用重劍；四十歲前用軟劍；四十歲後用利劍',
+              '二十歲前用紫薇軟劍；三十歲前用木劍；四十歲後用玄鐵重劍',
+              '一生只使用同一把玄鐵重劍，從未更換'
+            ],
+            ans: 0,
+            explain: '石刻明載弱冠前利劍、三十歲前紫薇軟劍、四十歲前玄鐵重劍、四十歲後木劍與無劍。'
+          },
+          {
+            q: '獨孤求敗三十歲前使用的「紫薇軟劍」，為何後來被拋棄？',
+            options: [
+              '誤傷義士深感不祥與悔恨，乃棄之深谷',
+              '劍身生鏽斷裂，無法再使用',
+              '重量太輕，被狂風吹落山谷',
+              '贈予文惠君作為解牛之刀'
+            ],
+            ans: 0,
+            explain: '石刻記載「紫薇軟劍，三十歲前所用，誤傷義士不祥，悔恨無已，乃棄之深谷。」'
+          },
+          {
+            q: '玄鐵重劍的外形與重量有何特點？',
+            options: [
+              '長三尺多，重約七八十斤，兩邊劍鋒鈍口，劍尖似半球',
+              '長四尺，青光閃閃，削鐵如泥',
+              '輕飄飄渾似無物，劍身已腐朽',
+              '細長柔軟，可纏繞在腰間'
+            ],
+            ans: 0,
+            explain: '玄鐵重劍三尺多長，重七八十斤，無尖無鋒，沉重剛猛。'
+          },
+          {
+            q: '「重劍無鋒，大巧不工」的意思最接近下列何者？',
+            options: [
+              '真正高明的技藝順乎自然，不需刻意雕琢巧飾',
+              '沉重的劍沒有刀鋒，所以只能用來當槌子',
+              '工匠打造兵器時一定要追求華麗花紋',
+              '武功差的人才需要用笨重的武器'
+            ],
+            ans: 0,
+            explain: '「大巧不工」指真正精巧高妙的境界是順其自然、不假刻意造作。'
+          },
+          {
+            q: '獨孤求敗四十歲後的劍境是？',
+            options: [
+              '不滯於物，草木竹石均可為劍，漸進無劍勝有劍',
+              '只用最昂貴的寒鐵鑄劍',
+              '必須在夜晚點燈才能出劍',
+              '放棄所有武功，隱居深山種田'
+            ],
+            ans: 0,
+            explain: '四十歲後不拘泥於外物，草木竹石皆可為劍，進而達到無劍勝有劍之境。'
+          },
+          {
+            q: '神鵰一開始要求楊過使重劍，但楊過改拿第一柄利劍時，神鵰有何反應？',
+            options: [
+              '收攏雙翼，轉過頭不再理睬，神情頗示不屑',
+              '立刻飛撲咬斷利劍',
+              '拍手叫好並向楊過行禮',
+              '跳下懸崖不再出現'
+            ],
+            ans: 0,
+            explain: '神鵰認為楊過適合練重劍，見他拿利劍便轉頭不理，顯露不屑。'
+          },
+          {
+            q: '楊過初次挺重劍與神鵰過招，結果如何？',
+            options: [
+              '遭神鵰左翅勁力壓得無法透氣，眼前一黑暈去',
+              '一劍就將神鵰擊飛十丈遠',
+              '神鵰主動認輸跪地求饒',
+              '重劍脫手飛入雲端不見'
+            ],
+            ans: 0,
+            explain: '楊過初使重劍不得要領，被神鵰左翅拍擊震暈過去。'
+          },
+          {
+            q: '楊過醒來後，神鵰餵他吃下什麼東西？味道與效果如何？',
+            options: [
+              '深紫色圓球／汁液腥臭極苦，但吞下後呼吸順暢、精神大旺',
+              '香甜水蜜桃／吃完立刻想睡覺',
+              '清涼薄荷糖／吃完全身酸痛無力',
+              '滾燙米酒／喝完醉倒不起'
+            ],
+            ans: 0,
+            explain: '神鵰啣來深紫色圓球，汁液腥苦難吃，卻令楊過氣順神旺，成為練劍轉折。'
+          },
+          {
+            q: '楊過與神鵰交手過程中，心境與招式有何轉變？',
+            options: [
+              '由驚轉喜、由鬥變玩，捨棄花俏招式，守以輕功、攻以重劍勁力',
+              '越打越憤怒，決定殺死神鵰',
+              '完全忘記輕功，只會原地發呆',
+              '變得膽小怕事，躲在石頭後不敢出聲'
+            ],
+            ans: 0,
+            explain: '楊過悟出神鵰陪練之意，心境由驚轉喜、由鬥變玩，漸悟重劍沉穩勁力之道。'
+          },
+          {
+            q: '楊過提及「公冶長」的典故，是為了感嘆什麼？',
+            options: [
+              '自己不像公冶長能通鳥語，聽不懂神鵰叫聲',
+              '自己像公冶長一樣被關在牢裡',
+              '神鵰的羽毛像公冶長一樣漂亮',
+              '獨孤求敗是公冶長的師父'
+            ],
+            ans: 0,
+            explain: '傳說孔子弟子公冶長能通鳥語，楊過以此笑稱自己不懂鵰語。'
+          },
+          {
+            q: '「四十歲前恃之橫行天下」中，「橫」的讀音與意思是？',
+            options: ['ㄏㄥˊ／縱橫、不受阻礙', 'ㄏㄥˋ／蠻橫、不講理', 'ㄏㄨㄤˋ／搖晃、擺動', 'ㄏㄨㄥˊ／宏大、響亮'],
+            ans: 0,
+            explain: '「橫行天下」讀ㄏㄥˊ，意為縱橫天下、通行無阻。'
+          },
+          {
+            q: '「拿在手裡卻輕飄飄的『渾』似無物」中，「渾」的意思是？',
+            options: ['簡直、幾乎', '混濁、骯髒', '全體、整個', '愚蠢、糊塗'],
+            ans: 0,
+            explain: '木劍年久腐朽而輕飄飄，「渾似無物」意即簡直像沒有東西一樣。'
+          },
+          {
+            q: '文中寫道「但『賸』下獨臂，攀援大是不便」，「賸」通哪一字？',
+            options: ['剩', '勝', '騰', '瞪'],
+            ans: 0,
+            explain: '「賸」通「剩」，指剩下、餘留。'
+          },
+          {
+            q: '下列哪一句話使用了「誇飾」修辭？',
+            options: [
+              '抬手伸足之際非但不覺困乏，反精神大旺，尤勝平時',
+              '草木蒼翠，山氣清佳',
+              '楊過坐在石頭上休息',
+              '神鵰走了兩步'
+            ],
+            ans: 0,
+            explain: '服下苦汁後精神大旺、勝過平時，帶有誇張渲染的效果。'
+          },
+          {
+            q: '獨孤求敗的五種用劍境界（利劍、軟劍、重劍、木劍、無劍），象徵什麼？',
+            options: [
+              '武學修為提升與內心擺脫名利桎梏的人生領悟',
+              '只代表他很有錢，愛買各式各樣的劍',
+              '說明越老武功越退步，只能拿木頭',
+              '暗示他喜歡收集古董武器開博物館'
+            ],
+            ans: 0,
+            explain: '從爭鋒、悔恨、沉穩到不滯於物，呈現武學境界與人生心境的昇華。'
+          },
+          {
+            q: '知識＋「輕功水上漂」的科學推算指出，在地球上人類難以做到，主因為何？',
+            options: [
+              '受限於重力與人體肌肉力量、速度極限',
+              '因為水面上結了厚厚的冰層',
+              '因為水上沒有空氣阻力',
+              '因為穿蛙鞋會沉入海底'
+            ],
+            ans: 0,
+            explain: '依物理估算，地球重力下需極高力量與速度才能踩水不沉，一般人體難以達成。'
+          }
+        ]
+      },
+      L03: {
+        id: 'L03',
+        title: '第三課 蜘蛛之絲',
+        author: '芥川龍之介（譯：賴祥雲）',
+        timeLimit: 135,
+        accent: '#f43f5e',
+        questions: [
+          {
+            q: '〈蜘蛛之絲〉的作者是哪一位日本作家？他有「文壇什麼才」的稱譽？',
+            options: ['芥川龍之介／「鬼才」', '夏目漱石／「文豪」', '川端康成／「雪國詩人」', '村上春樹／「都市旅人」'],
+            ans: 0,
+            explain: '作者為芥川龍之介，擅長以冷靜犀利筆法刻劃人性，有「鬼才」稱譽。'
+          },
+          {
+            q: '芥川龍之介逝世後，日本文壇為紀念他設立了哪一個重要文學獎？',
+            options: ['芥川賞', '直木賞', '本屋大賞', '谷崎潤一郎賞'],
+            ans: 0,
+            explain: '日本文壇設立「芥川賞」獎勵純文學新秀，另有「直木賞」獎勵大眾文學。'
+          },
+          {
+            q: '故事開頭，釋迦佛在極樂世界的蓮池邊漫步，透過池水往下看，看到什麼景象？',
+            options: [
+              '地獄底層的三途川、針山與血池中的罪人',
+              '人間繁華熱鬧的市集與宮殿',
+              '外太空璀璨的銀河與星球',
+              '深海裡悠游的鯨魚與珊瑚'
+            ],
+            ans: 0,
+            explain: '極樂蓮池下方恰為地獄底層，透過如水晶般的水可清晰看見三途川、針山與血池。'
+          },
+          {
+            q: '大盜犍陀多一生作惡多端，但釋迦佛為何想救他？',
+            options: [
+              '想起犍陀多曾因不忍生命被斷送而放過一隻小蜘蛛',
+              '因為犍陀多是釋迦佛的親戚',
+              '因為犍陀多在地獄裡表現最乖巧',
+              '因為釋迦佛不小心把絲線掉下去'
+            ],
+            ans: 0,
+            explain: '犍陀多曾動了不殺小蜘蛛的善念，釋迦佛因此欲酬報其微小善行。'
+          },
+          {
+            q: '蜘蛛絲垂到血池上方時，犍陀多看到後有何反應？',
+            options: [
+              '情不自禁拍手高興，立刻緊抓蜘蛛絲向上攀爬',
+              '害怕蜘蛛絲有毒，趕緊躲進水裡',
+              '把蜘蛛絲讓給其他罪人先爬',
+              '轉身游向針山不再理會'
+            ],
+            ans: 0,
+            explain: '犍陀多見銀色蜘蛛絲垂下，拍手歡喜並憑藉大盜攀爬本領向上爬。'
+          },
+          {
+            q: '犍陀多爬到中途歇息往下看時，發現什麼情況？',
+            options: [
+              '無數罪人像螞蟻行列般跟在後面向上攀爬',
+              '血池裡的水突然沸騰冒煙',
+              '釋迦佛拿著剪刀準備剪斷絲線',
+              '天空下起傾盆大雨'
+            ],
+            ans: 0,
+            explain: '他發現身後有成百上千的罪人正緊抓蜘蛛絲往上爬。'
+          },
+          {
+            q: '看到其他罪人也往上爬，犍陀多做了什麼事，導致蜘蛛絲斷裂？',
+            options: [
+              '放聲大喊「這條蜘蛛絲是我的，下去！下去！」',
+              '微笑鼓勵大家一起爬上極樂世界',
+              '解下腰帶幫大家加固絲線',
+              '閉上眼睛安靜祈禱'
+            ],
+            ans: 0,
+            explain: '犍陀多因自私恐懼絲線斷裂而驅趕他人，蜘蛛絲隨即從他懸吊處斷裂。'
+          },
+          {
+            q: '蜘蛛絲斷裂後，犍陀多遭遇了什麼下場？',
+            options: [
+              '如陀螺般旋轉，一頭倒栽墜回地獄',
+              '長出翅膀直接飛進極樂世界',
+              '被蜘蛛接住送回人間',
+              '停留在半空中不再移動'
+            ],
+            ans: 0,
+            explain: '絲斷之後，犍陀多像陀螺團團轉，一頭倒栽墜回血池。'
+          },
+          {
+            q: '〈蜘蛛之絲〉中，蜘蛛絲「始於……卻斷裂於……」完整說法是？',
+            options: [
+              '始於對蜘蛛的悲憫，斷裂於不願分享的私心',
+              '始於貪婪的私心，斷裂於慈悲的善念',
+              '始於憤怒的咒罵，斷裂於勇敢的犧牲',
+              '始於謙遜的禮讓，斷裂於誠實的告白'
+            ],
+            ans: 0,
+            explain: '善念引來救贖契機，私心卻使希望破滅，凸顯善念的珍貴與脆弱。'
+          },
+          {
+            q: '文中反覆描寫蜘蛛絲「銀色」、「細微地放著光」，具有何種象徵意涵？',
+            options: [
+              '在黑暗地獄中象徵希望、善念，也映照人性的脆弱',
+              '代表蜘蛛絲是由純銀打造而成',
+              '暗示蜘蛛絲非常粗壯，永遠不會斷',
+              '表示極樂世界正在舉辦煙火晚會'
+            ],
+            ans: 0,
+            explain: '銀色微光在漆黑地獄中代表一線生機與善念，也暗示其脆弱易碎。'
+          },
+          {
+            q: '故事結尾，犍陀多墜落後，釋迦佛的神態與蓮池景象如何？',
+            options: [
+              '釋迦佛面露悲哀漫步離去，白蓮花依舊搖蕩散發芳香',
+              '釋迦佛大笑拍手，蓮花全部枯萎凋謝',
+              '釋迦佛跳入血池救人，池水瞬間乾涸',
+              '釋迦佛震怒降下天雷，毀滅整個地獄'
+            ],
+            ans: 0,
+            explain: '釋迦佛面露悲哀離去，極樂蓮花依舊芬芳寧靜，形成強烈對比。'
+          },
+          {
+            q: '〈蜘蛛之絲〉大量運用「映襯」對比，下列何者不屬於文中的對比？',
+            options: [
+              '雪白芬芳的極樂蓮池 vs. 黑暗惡臭的地獄血池',
+              '慈悲的釋迦佛 vs. 自私的犍陀多',
+              '寧靜祥和的極樂世界 vs. 痛苦絕望的苦難地獄',
+              '勤奮工作的農夫 vs. 懶惰成性的商人'
+            ],
+            ans: 0,
+            explain: '文中透過極樂與地獄、蓮池與血池、佛與罪人的對比，突顯善惡與人性。'
+          },
+          {
+            q: '「就連大盜犍陀多也都在血池裡抽泣著，活像一隻垂死的青蛙」使用了哪種修辭？',
+            options: ['譬喻法（明喻）', '誇飾法', '設問法', '轉品法'],
+            ans: 0,
+            explain: '以「垂死的青蛙」比喻犍陀多在血池中掙扎抽泣的模樣，為譬喻修辭。'
+          },
+          {
+            q: '「霎時，本來還好好的蜘蛛絲，突然從犍陀多懸吊的地方斷了」中，「霎時」意思是？',
+            options: ['極短的時間', '整整一年', '黃昏時刻', '緩慢地'],
+            ans: 0,
+            explain: '「霎時」指極短的時間、頃刻之間。'
+          },
+          {
+            q: '「兀自閃爍著幽微的光」中，「兀自」的意思是？',
+            options: ['還是、獨自', '突然、驚訝', '憤怒、抱怨', '疲倦、昏沉'],
+            ans: 0,
+            explain: '「兀自」在此指蜘蛛絲斷裂後，仍舊在半空中自顧自地閃著微光。'
+          },
+          {
+            q: '「載浮載沉」中，「載」的讀音與意思是？',
+            options: ['ㄗㄞˋ／又', 'ㄗㄞˇ／裝載', 'ㄗㄞˋ／年歲', 'ㄗㄞˇ／記載'],
+            ans: 0,
+            explain: '「載浮載沉」讀ㄗㄞˋ ㄈㄨˊ ㄗㄞˋ ㄔㄣˊ，意為又浮又沉。'
+          },
+          {
+            q: '本課最深層的寓意之一，在於提醒人們救贖與改變往往取決於？',
+            options: [
+              '自我內心的省察與慈悲善念',
+              '他人施捨的財富多寡',
+              '攀爬的速度是否夠快',
+              '聲音是否喊得夠大聲'
+            ],
+            ans: 0,
+            explain: '救贖的關鍵不在外在助力，而在於內心是否能保有慈悲與自我省察。'
+          },
+          {
+            q: '犍陀多一開始不踩死小蜘蛛的念頭，最接近孟子所說的哪一種心？',
+            options: ['惻隱之心', '羞惡之心', '辭讓之心', '是非之心'],
+            ans: 0,
+            explain: '不忍小生命無辜喪命，出自憐憫同情的「惻隱之心」。'
+          },
+          {
+            q: '知識＋介紹蜘蛛吐絲的科學事實，下列何者正確？',
+            options: [
+              '蜘蛛運用腹部末端的絲疣分泌絲液，蜘蛛絲強韌具彈性',
+              '蜘蛛是從嘴巴裡把絲線吐出來的',
+              '蜘蛛絲比同粗細的鋼絲脆弱十倍',
+              '蜘蛛絲只能用來抓蚊子，無法應用於其他領域'
+            ],
+            ans: 0,
+            explain: '蜘蛛絲由腹部末端的絲疣分泌，兼具強韌、彈性與輕盈等特性。'
+          },
+          {
+            q: '〈蜘蛛之絲〉的敘事視角為何？',
+            options: ['第三人稱全知視角', '第一人稱「我」的視角', '第二人稱「你」的視角', '蜘蛛的內心獨白視角'],
+            ans: 0,
+            explain: '全文以第三人稱敘述釋迦佛與犍陀多在兩個時空中的遭遇。'
+          }
+        ]
+      },
+      L04: {
+        id: 'L04',
+        title: '第四課 現代詩選3',
+        author: '陳義芝〈燈下削筆〉・辛波絲卡〈寫履歷表〉',
+        timeLimit: 135,
+        accent: '#10b981',
+        questions: [
+          {
+            q: '〈燈下削筆〉的作者是哪一位詩人？他曾任職於哪一份報紙副刊？',
+            options: ['陳義芝／《聯合報》副刊', '余光中／《中央日報》', '鄭愁予／《中國時報》', '紀弦／《創世紀》'],
+            ans: 0,
+            explain: '陳義芝為花蓮人，曾任《聯合報》副刊組主任，詩風溫柔敦厚。'
+          },
+          {
+            q: '在〈燈下削筆〉中，詩人藉「削筆」這個動作，表達什麼樣的內在意圖？',
+            options: [
+              '卸下外在保護殼與虛偽，回歸本心自我省思',
+              '因為筆芯太鈍，準備拿去丟掉',
+              '為了向別人炫耀自己的小刀很鋒利',
+              '表示自己討厭寫字，想要改行畫畫'
+            ],
+            ans: 0,
+            explain: '「削筆」象徵在夜深人靜時刪除白日的委屈與虛飾，尋找真實本心。'
+          },
+          {
+            q: '〈燈下削筆〉首節寫道「有很多白天不便細述的事藏在心底／趁此一刀刀削去」，凸顯了什麼衝突？',
+            options: [
+              '外在現實規範與內心真實情感的拉扯',
+              '白天太熱與夜晚太冷的氣候差異',
+              '鉛筆太短與橡皮擦太小的困擾',
+              '上課聽講與下課玩樂的時間分配'
+            ],
+            ans: 0,
+            explain: '白天不便細述的心事在燈下藉「削筆」梳理，呈現現實與自我的矛盾。'
+          },
+          {
+            q: '〈燈下削筆〉第三節「要怎樣才能摘下面具／削掉虛假的臉皮」，表達詩人怎樣的心境？',
+            options: [
+              '渴望擺脫偽裝、坦露真誠卻又感到掙扎',
+              '對戴面具參加舞會感到非常興奮',
+              '已經完全失去記憶，不知道自己是誰',
+              '決定永遠不再與任何人交談'
+            ],
+            ans: 0,
+            explain: '「摘下面具」、「削掉虛假的臉皮」反映現代人在人際與社會適應中的自我叩問。'
+          },
+          {
+            q: '〈燈下削筆〉末節「乞求了解的心先跪下，像夜雪飄零／筆才能在千萬隻焦灼注目的眼中／晨光般精神地站起」，意涵為何？',
+            options: [
+              '現實的退讓與沉澱不是放棄，而是為了重新奮起與保有理想',
+              '只要下跪求饒，別人就會立刻同意所有要求',
+              '夜晚下雪會讓筆結冰而無法寫字',
+              '晨光太刺眼，讓人睜不開眼睛'
+            ],
+            ans: 0,
+            explain: '「先跪下」是面對現實的謙抑與沉澱，「晨光般精神地站起」展現希望與生命力。'
+          },
+          {
+            q: '「焦灼注目的眼中」的「焦灼」意思是？',
+            options: ['焦慮、著急', '冰冷、麻木', '歡喜、雀躍', '平靜、安詳'],
+            ans: 0,
+            explain: '「焦灼」指焦急、憂慮的樣子。'
+          },
+          {
+            q: '〈寫履歷表〉的作者是哪一位波蘭詩人？她曾獲得哪一項世界級大獎？',
+            options: ['辛波絲卡／諾貝爾文學獎', '莎士比亞／普立茲獎', '泰戈爾／布克獎', '川端康成／龔古爾獎'],
+            ans: 0,
+            explain: '波蘭詩人辛波絲卡於一九九六年獲頒諾貝爾文學獎，享有「詩界莫札特」美譽。'
+          },
+          {
+            q: '辛波絲卡享有「詩界什麼」的美譽？擅長以何種手法凸顯荒謬？',
+            options: [
+              '「詩界莫札特」／精準的譬喻與反諷',
+              '「詩界貝多芬」／嚴格的格律與押韻',
+              '「現代詩魔」／艱澀難懂的文言詞彙',
+              '「抒情歌王」／長篇史詩敘事'
+            ],
+            ans: 0,
+            explain: '辛波絲卡被譽為「詩界莫札特」，善用幽默、譬喻與反諷挖掘深層生命現象。'
+          },
+          {
+            q: '〈寫履歷表〉中，「風景由地址取代，搖擺的記憶屈服於無可動搖的日期」，讽刺了什麼？',
+            options: [
+              '制式履歷只看冰冷數據與欄位，忽略鮮活的生命經驗',
+              '旅遊時應該多拍風景照，不要記日期',
+              '搬家之後就應該忘記過去所有的回憶',
+              '日期比地址更適合用來寄信'
+            ],
+            ans: 0,
+            explain: '生動的人生風景與記憶，在履歷表中被簡化為地址與固定日期。'
+          },
+          {
+            q: '〈寫履歷表〉第五節「認識你的人比你認識的人重要……光榮紀錄，不問手段」，揭示了什麼現象？',
+            options: [
+              '世俗評斷常重外在光環、人脈與結果，而不問過程與本質',
+              '寫履歷時一定要把所有缺點都寫出來',
+              '出國旅行比在國內旅行更浪費金錢',
+              '參加社團不需要任何理由'
+            ],
+            ans: 0,
+            explain: '詩句反諷功利與表象化的審查標準，只看光鮮紀錄與人脈。'
+          },
+          {
+            q: '〈寫履歷表〉第七節「悄悄略去你的狗，貓，鳥，／灰塵滿佈的紀念品，朋友，和夢」，這些事物代表什麼？',
+            options: [
+              '履歷表寫不下、卻構成真實人生與情感的細節',
+              '家裡養太多寵物造成環境髒亂',
+              '應該立刻丟棄的垃圾與廢物',
+              '求職面試時絕對不能提到的禁忌'
+            ],
+            ans: 0,
+            explain: '寵物、紀念品、朋友與夢想是真實生活的溫度，卻常被履歷表刪略。'
+          },
+          {
+            q: '〈寫履歷表〉最後以「碎紙機嘈雜的聲音」作結，有何深意？',
+            options: [
+              '對表象化履歷與功利評比的沉痛反諷，引人省思人生價值',
+              '提醒大家用完履歷表要記得回收',
+              '辦公室裡的碎紙機故障了',
+              '聽力測驗的音效結束提示'
+            ],
+            ans: 0,
+            explain: '辛心血寫成的簡歷最終可能化為碎紙機聲響，凸顯現實荒謬與人生價值的深思。'
+          },
+          {
+            q: '「價格，無關乎價值，頭銜，非內涵」強調的觀念是？',
+            options: [
+              '外在標價或頭銜不等於一個人真正的內涵與生命價值',
+              '越貴的東西就越有價值，頭銜越大越聰明',
+              '做人不需要任何努力與專業能力',
+              '價格高於價值才是正常的市場現象'
+            ],
+            ans: 0,
+            explain: '外在價格與頭銜只是表象，真正的價值在於內涵與生命歷程。'
+          },
+          {
+            q: '〈燈下削筆〉中「影子垂低了頭不願再說話」運用了哪一種修辭？',
+            options: ['轉化法中的擬人化', '誇飾法', '設問法', '借代法'],
+            ans: 0,
+            explain: '將「影子」賦予「垂低了頭」、「不願再說話」等人的行為，屬於擬人化。'
+          },
+          {
+            q: '鉛筆筆芯標示「HB」與「2B」，其中「H」與「B」分別代表什麼？',
+            options: ['硬度（Hard）／黑度（Black）', '高度（High）／亮度（Bright）', '重量（Heavy）／寬度（Broad）', '長度（Height）／厚度（Breadth）'],
+            ans: 0,
+            explain: 'H代表硬度（Hard），B代表黑度（Black），讀卡機作答通常使用2B鉛筆。'
+          },
+          {
+            q: '知識＋提到「北窗」在古典文學中常被賦予何種意義？',
+            options: ['閒適與隱世的風度', '戰場上的瞭望臺', '商業交易的窗口', '監獄裡的鐵窗'],
+            ans: 0,
+            explain: '陶淵明有「北窗下臥，遇涼風暫至」之句，北窗漸被賦予閒適、隱世之意。'
+          },
+          {
+            q: '下列哪一種現代詩體裁的形式特徵說明正確？',
+            options: [
+              '圖象詩以文字圖象性建構詩歌；散文詩分段而不分行',
+              '十四行詩只有兩行；二行詩必須有十四行',
+              '三行詩每行都必須剛好十個字',
+              '十行詩完全沒有任何段落限制'
+            ],
+            ans: 0,
+            explain: '圖象詩結合繪圖概念，散文詩分段不分行卻富詩意。'
+          },
+          {
+            q: '〈燈下削筆〉與〈寫履歷表〉兩首詩在主題上的共通省思是？',
+            options: [
+              '外在規範或簡化標準與真實自我、生命價值之間的關係',
+              '如何撰寫完美的求職自傳模板',
+              '如何成為一名專業的雕刻師傅',
+              '古代科舉考試的應試技巧'
+            ],
+            ans: 0,
+            explain: '兩首詩都映照出個體在面對外在標準、社會規範時，如何守住本心與真實價值。'
+          },
+          {
+            q: '下列哪一位女詩人曾獲頒諾貝爾文學獎？',
+            options: ['辛波絲卡', '張愛玲', '林徽因', '席慕蓉'],
+            ans: 0,
+            explain: '波蘭詩人辛波絲卡於1996年榮獲諾貝爾文學獎。'
+          },
+          {
+            q: '誦讀現代詩時，「誦」與「讀」的差異在於？',
+            options: [
+              '「誦」會將關鍵字詞聲音相對抬高、拉長並融入情感',
+              '「誦」只能用唱歌的旋律唱出來',
+              '「讀」必須完全沒有任何停頓與語氣變化',
+              '「誦」只能在深夜安靜時默念'
+            ],
+            ans: 0,
+            explain: '「讀」重字正腔圓、抑揚頓挫；「誦」則在關鍵詞句處抬高、拉長聲音並融入感情。'
+          }
+        ]
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. GAME CONSTANTS, LEADERBOARD STORAGE & STATE
+     * =========================================================================
+     */
+    const TOTAL_STEPS = 20;      // 20 questions to reach the finish line
+    const WRONG_PENALTY = 2;     // Wrong answer moves backward 2 steps
+    const QUESTION_CYCLE_MS = 6500; // While sentinel cat is watching, questions cycle every 6.5s
+    const STORAGE_KEY_BOARD = 'cat123_chinese_leaderboard_v1';
+
+    const DEFAULT_CLASS_SCORES = [
+      { id: '60101', lesson: 'L01', steps: 20, score: 190, passed: true, ts: Date.now() - 3600000 * 5 },
+      { id: '60104', lesson: 'L02', steps: 18, score: 150, passed: false, ts: Date.now() - 3600000 * 4 },
+      { id: '60109', lesson: 'L03', steps: 20, score: 180, passed: true, ts: Date.now() - 3600000 * 3 },
+      { id: '60112', lesson: 'L04', steps: 15, score: 120, passed: false, ts: Date.now() - 3600000 * 2 },
+      { id: '60117', lesson: 'L01', steps: 17, score: 140, passed: false, ts: Date.now() - 3600000 * 1 }
+    ];
+
+    const state = {
+      script: 'hant', // 'hant' (繁體字) or 'hans' (简体字)
+      studentId: '',
+      selectedLesson: 'L01',
+      phase: 'setup', // 'setup' | 'playing' | 'result'
+      step: 0,        // 0..20
+      visualStep: 0,  // Smoothly animated cat position along the 20-step track
+      score: 0,
+      answeredCount: 0,
+      correctCount: 0,
+      timeLeft: 135,
+      sentinelLooking: false, // false = looking away (green/moving), true = looking at player (red/question active)
+      sentinelTurnProgress: 0, // 0 (away) -> 1 (looking at player)
+      gazeTimerMs: 0,
+      awayTimerMs: 0,
+      questionCycleMs: 0,
+      currentQuestion: null,
+      usedQuestionIndices: new Set(),
+      leaderboard: [],
+      lbFilter: 'ALL',
+      feedbackTimer: null,
+      catAnimTime: 0,
+      shakeIntensity: 0
+    };
+
+    function loadLeaderboard() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_BOARD);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.leaderboard = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback if storage is unavailable
+      }
+      state.leaderboard = [...DEFAULT_CLASS_SCORES];
+    }
+
+    function saveLeaderboardEntry(entry) {
+      state.leaderboard.push(entry);
+      state.leaderboard.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return b.steps - a.steps;
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY_BOARD, JSON.stringify(state.leaderboard));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. UI TEXT & SCRIPT REFRESH
+     * =========================================================================
+     */
+    function t(str) {
+      return convertScript(str, state.script);
+    }
+
+    function showToast(msg, tone = 'info') {
+      const el = document.getElementById('feedback-toast');
+      el.textContent = t(msg);
+      el.className = 'opacity-100 transition-opacity duration-200 backdrop-blur-md text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full shadow-xl border ';
+      if (tone === 'good') {
+        el.className += 'bg-emerald-950/90 border-emerald-400 text-emerald-200';
+      } else if (tone === 'bad') {
+        el.className += 'bg-rose-950/90 border-rose-400 text-rose-200';
+      } else {
+        el.className += 'bg-slate-900/90 border-amber-400/70 text-amber-200';
+      }
+      if (state.feedbackTimer) clearTimeout(state.feedbackTimer);
+      state.feedbackTimer = setTimeout(() => {
+        el.className = el.className.replace('opacity-100', 'opacity-0');
+      }, 1700);
+    }
+
+    function refreshStaticTexts() {
+      document.documentElement.lang = state.script === 'hant' ? 'zh-Hant' : 'zh-Hans';
+      document.title = t('貓咪木頭人・高中國文第六冊闖關遊戲');
+
+      document.getElementById('badge-book-name').textContent = t('高中國文第六冊');
+      document.getElementById('title-main').textContent = t('貓咪木頭人：國文經典大闖關');
+      document.getElementById('label-script').textContent = t('文字模式：');
+
+      const btnHant = document.getElementById('btn-script-hant');
+      const btnHans = document.getElementById('btn-script-hans');
+      btnHant.textContent = t('繁體字');
+      btnHans.textContent = t('簡體字');
+
+      if (state.script === 'hant') {
+        btnHant.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition cursor-pointer';
+        btnHans.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white transition cursor-pointer';
+      } else {
+        btnHans.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition cursor-pointer';
+        btnHant.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white transition cursor-pointer';
+      }
+
+      document.getElementById('inst-heading').innerHTML = `<span>📜 ${t('遊戲說明與規則')}</span>`;
+      const rules = [
+        '每課賽道長度對應 20 題，答對 20 題抵達終點線即可通關！',
+        '貓咪娃娃背對時，玩家貓咪向前行進，畫面中不會跳出題目。',
+        '當貓咪娃娃轉頭看過來時，題目才會出現，且在注視期間會持續換題。',
+        '答錯題目會讓玩家貓咪往後退 2 步；若時間耗盡未達終點，則考試未通過。',
+        '題目卡緊湊置於下方，不遮擋全螢幕貓咪動畫與賽道，手機也能清楚看見。',
+        '結束後會顯示所有參與玩家的成績排行榜，可切換繁體字或簡體字作答。'
+      ];
+      const instList = document.getElementById('inst-list');
+      instList.innerHTML = rules.map((r, idx) => `
+        <li class="flex items-start gap-2 bg-slate-900/60 rounded-xl p-2.5 border border-slate-700/50">
+          <span class="shrink-0 w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-black text-xs flex items-center justify-center">${idx + 1}</span>
+          <span>${t(r)}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('label-student-id').textContent = t('🎓 學生學號（必填）');
+      document.getElementById('input-student-id').placeholder = t('例如：60108 或 S112045');
+      document.getElementById('hint-student-id').textContent = t('輸入學號後即可開始挑戰，成績將與全班/同場紀錄一同顯示於排行榜。');
+      document.getElementById('label-lesson-select').textContent = t('📚 選擇挑戰課文（每課 20 題達終點）');
+      document.getElementById('btn-open-board').textContent = t('🏆 查看全體成績排行榜');
+      document.getElementById('btn-start-game').textContent = t('🚀 進入全螢幕開始遊戲');
+
+      // Render lesson cards
+      const lessonCards = document.getElementById('lesson-cards');
+      lessonCards.innerHTML = Object.values(QUESTION_BANK).map(lesson => {
+        const active = state.selectedLesson === lesson.id;
+        return `
+          <button type="button" data-lesson="${lesson.id}" class="lesson-choice text-left p-2.5 rounded-xl border transition cursor-pointer ${
+            active
+              ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-md'
+              : 'bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500'
+          }">
+            <div class="text-xs sm:text-sm font-black truncate">${t(lesson.title)}</div>
+            <div class="text-[11px] text-slate-400 truncate mt-0.5">${t(lesson.author)}・${lesson.timeLimit}s</div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.lesson-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedLesson = btn.getAttribute('data-lesson');
+          refreshStaticTexts();
+        });
+      });
+
+      // HUD labels
+      document.getElementById('hud-step-label').textContent = t('進度');
+      document.getElementById('hud-score-label').textContent = t('得分');
+      document.getElementById('q-progress-hint').textContent = t('答錯退 2 步・滿 20 步通關');
+      document.getElementById('btn-quit-run').textContent = t('選單');
+
+      // Result / Leaderboard labels
+      document.getElementById('res-label-score').textContent = t('本局得分');
+      document.getElementById('res-label-steps').textContent = t('抵達進度');
+      document.getElementById('lb-heading').textContent = t('🏆 全體玩家成績排行榜');
+      document.getElementById('th-student').textContent = t('學號');
+      document.getElementById('th-lesson').textContent = t('課文');
+      document.getElementById('th-progress').textContent = t('進度');
+      document.getElementById('th-score').textContent = t('分數');
+      document.getElementById('th-status').textContent = t('結果');
+      document.getElementById('btn-back-setup').textContent = t('更換學號 / 課文');
+      document.getElementById('btn-play-again').textContent = t('再挑戰一次');
+
+      if (state.currentQuestion && state.sentinelLooking) {
+        renderQuestionCard();
+      }
+      if (state.phase === 'result') {
+        renderLeaderboard();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. GAMEPLAY LOGIC (20-STEP TRACK, SENTINEL TURN, QUESTION CYCLING)
+     * =========================================================================
+     */
+    function pickNextQuestion() {
+      const lesson = QUESTION_BANK[state.selectedLesson];
+      const totalQ = lesson.questions.length;
+      if (state.usedQuestionIndices.size >= totalQ) {
+        state.usedQuestionIndices.clear();
+      }
+      const candidates = [];
+      for (let i = 0; i < totalQ; i++) {
+        if (!state.usedQuestionIndices.has(i)) candidates.push(i);
+      }
+      const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      state.usedQuestionIndices.add(chosenIdx);
+      state.currentQuestion = lesson.questions[chosenIdx];
+      state.questionCycleMs = QUESTION_CYCLE_MS;
+      renderQuestionCard();
+    }
+
+    function renderQuestionCard() {
+      const q = state.currentQuestion;
+      if (!q) return;
+      document.getElementById('q-gaze-tag').textContent = t('👀 貓咪盯著你！作答中');
+      document.getElementById('q-prompt').textContent = t(q.q);
+      const optContainer = document.getElementById('q-options');
+      const letters = ['A', 'B', 'C', 'D'];
+      optContainer.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" data-opt="${idx}" class="option-btn text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 hover:border-amber-400 text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-2 cursor-pointer">
+          <span class="shrink-0 w-6 h-6 rounded-lg bg-slate-950 text-amber-300 font-black text-xs flex items-center justify-center border border-slate-700">${letters[idx]}</span>
+          <span class="leading-snug">${t(opt)}</span>
+        </button>
+      `).join('');
+
+      optContainer.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = Number(btn.getAttribute('data-opt'));
+          handleAnswer(chosen);
+        });
+      });
+    }
+
+    function startSentinelLook() {
+      state.sentinelLooking = true;
+      state.gazeTimerMs = 14000; // Sentinel watches for up to 14s per gaze phase, cycling questions inside
+      pickNextQuestion();
+      document.getElementById('question-dock').classList.remove('hidden-dock');
+      const pill = document.getElementById('hud-gaze-pill');
+      pill.textContent = t('👀 貓咪看過來！');
+      pill.className = 'gaze-alert text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-2xl border shadow-lg bg-rose-500/25 text-rose-200 border-rose-400';
+      showToast('貓咪轉頭看過來了！快作答！', 'bad');
+    }
+
+    function startSentinelAway() {
+      state.sentinelLooking = false;
+      state.currentQuestion = null;
+      state.awayTimerMs = 2400 + Math.random() * 1400; // Walking away window
+      document.getElementById('question-dock').classList.add('hidden-dock');
+      const pill = document.getElementById('hud-gaze-pill');
+      pill.textContent = t('🟢 前進中');
+      pill.className = 'text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-2xl border shadow-lg bg-emerald-500/20 text-emerald-300 border-emerald-400/50';
+    }
+
+    function handleAnswer(chosenIdx) {
+      if (!state.currentQuestion || state.phase !== 'playing') return;
+      state.answeredCount += 1;
+
+      if (chosenIdx === state.currentQuestion.ans) {
+        // Correct answer: advance 1 step toward the 20-step finish line & gain points
+        state.correctCount += 1;
+        state.score += 10;
+        state.step = Math.min(TOTAL_STEPS, state.step + 1);
+        showToast('答對了！前進 1 步（+10分）', 'good');
+        updateHud();
+
+        if (state.step >= TOTAL_STEPS) {
+          finishGame(true);
+          return;
+        }
+        // After answering a question, cycle to a new question while cat watches or step forward
+        pickNextQuestion();
+      } else {
+        // Wrong answer: step backward 2 steps
+        const prevStep = state.step;
+        state.step = Math.max(0, state.step - WRONG_PENALTY);
+        state.shakeIntensity = 12;
+        const movedBack = prevStep - state.step;
+        showToast(`答錯了！後退 ${movedBack} 步`, 'bad');
+        updateHud();
+        // Cycle question so player gets a fresh question under the cat's gaze
+        pickNextQuestion();
+      }
+    }
+
+    function updateHud() {
+      const lesson = QUESTION_BANK[state.selectedLesson];
+      document.getElementById('hud-student-badge').textContent = `${t('學號')}：${state.studentId}`;
+      document.getElementById('hud-lesson-badge').textContent = t(lesson.title);
+      document.getElementById('hud-step-value').textContent = `${state.step} / ${TOTAL_STEPS}`;
+      document.getElementById('hud-score-value').textContent = `${state.score}`;
+      document.getElementById('hud-timer-value').textContent = `${Math.ceil(state.timeLeft)}s`;
+
+      if (state.sentinelLooking && state.currentQuestion) {
+        const sec = Math.max(0, state.questionCycleMs / 1000).toFixed(1);
+        document.getElementById('q-cycle-timer').textContent = `${t('換題倒數')} ${sec}s`;
+      }
+    }
+
+    function startGame() {
+      const inputEl = document.getElementById('input-student-id');
+      const errEl = document.getElementById('setup-error');
+      const sid = inputEl.value.trim();
+
+      if (!sid) {
+        errEl.textContent = t('請先輸入您的學生學號才能開始遊戲！');
+        errEl.classList.remove('hidden');
+        inputEl.focus();
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      state.studentId = sid;
+      state.phase = 'playing';
+      state.step = 0;
+      state.visualStep = 0;
+      state.score = 0;
+      state.answeredCount = 0;
+      state.correctCount = 0;
+      state.timeLeft = QUESTION_BANK[state.selectedLesson].timeLimit;
+      state.usedQuestionIndices.clear();
+      state.sentinelTurnProgress = 0;
+      state.shakeIntensity = 0;
+
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('gameplay-hud').classList.remove('hidden');
+
+      startSentinelAway();
+      updateHud();
+    }
+
+    function finishGame(passed) {
+      if (state.phase !== 'playing') return;
+      state.phase = 'result';
+      document.getElementById('question-dock').classList.add('hidden-dock');
+      document.getElementById('gameplay-hud').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      // Time bonus if passed
+      if (passed) {
+        const bonus = Math.round(state.timeLeft);
+        state.score += bonus;
+      }
+
+      saveLeaderboardEntry({
+        id: state.studentId,
+        lesson: state.selectedLesson,
+        steps: state.step,
+        score: state.score,
+        passed: passed,
+        ts: Date.now()
+      });
+
+      const banner = document.getElementById('result-banner');
+      const badge = document.getElementById('result-status-badge');
+      const title = document.getElementById('result-title');
+      const sub = document.getElementById('result-subtitle');
+
+      if (passed) {
+        banner.className = 'rounded-2xl p-4 sm:p-5 border mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-950/50 border-emerald-500/50';
+        badge.className = 'inline-block text-xs font-black px-3 py-1 rounded-full mb-1.5 bg-emerald-500/20 text-emerald-300';
+        badge.textContent = t('🎉 挑戰成功・抵達終點');
+        title.textContent = t('恭喜通關！成功完成 20 題挑戰');
+        sub.textContent = t(`學號 ${state.studentId} 在時間內抵達終點線，表現優異！`);
+      } else {
+        banner.className = 'rounded-2xl p-4 sm:p-5 border mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-rose-950/50 border-rose-500/50';
+        badge.className = 'inline-block text-xs font-black px-3 py-1 rounded-full mb-1.5 bg-rose-500/20 text-rose-300';
+        badge.textContent = t('❌ 時間到・考試未通過');
+        title.textContent = t('未在時間內抵達終點，本次判定未通過');
+        sub.textContent = t(`學號 ${state.studentId} 目前抵達 ${state.step}/${TOTAL_STEPS} 步，再接再厲！`);
+      }
+
+      document.getElementById('res-score').textContent = `${state.score}`;
+      document.getElementById('res-steps').textContent = `${state.step}/${TOTAL_STEPS}`;
+
+      renderLeaderboard();
+    }
+
+    function openLeaderboardOnly() {
+      state.phase = 'result';
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('gameplay-hud').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      const banner = document.getElementById('result-banner');
+      banner.className = 'rounded-2xl p-4 sm:p-5 border mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sky-950/40 border-sky-500/40';
+      document.getElementById('result-status-badge').className = 'inline-block text-xs font-black px-3 py-1 rounded-full mb-1.5 bg-sky-500/20 text-sky-300';
+      document.getElementById('result-status-badge').textContent = t('🏆 成績總覽');
+      document.getElementById('result-title').textContent = t('全體玩家成績排行榜');
+      document.getElementById('result-subtitle').textContent = t('檢視所有學號的挑戰進度、得分與通過狀態');
+      document.getElementById('res-score').textContent = state.score > 0 ? `${state.score}` : '--';
+      document.getElementById('res-steps').textContent = `${state.step}/${TOTAL_STEPS}`;
+
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const filterBar = document.getElementById('lb-filter-bar');
+      const filters = [
+        { key: 'ALL', label: '全部課文' },
+        { key: 'L01', label: '第一課' },
+        { key: 'L02', label: '第二課' },
+        { key: 'L03', label: '第三課' },
+        { key: 'L04', label: '第四課' }
+      ];
+
+      filterBar.innerHTML = filters.map(f => {
+        const active = state.lbFilter === f.key;
+        return `
+          <button type="button" data-lbf="${f.key}" class="lbf-btn px-2.5 py-1 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+            active
+              ? 'bg-amber-500 text-slate-950 border-amber-400'
+              : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+          }">${t(f.label)}</button>
+        `;
+      }).join('');
+
+      filterBar.querySelectorAll('.lbf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lbFilter = btn.getAttribute('data-lbf');
+          renderLeaderboard();
+        });
+      });
+
+      const rows = state.leaderboard.filter(item => state.lbFilter === 'ALL' || item.lesson === state.lbFilter);
+      const tbody = document.getElementById('leaderboard-body');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">${t('目前尚無此課文紀錄')}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((item, idx) => {
+        const isCurrent = state.studentId && item.id === state.studentId;
+        const lessonName = QUESTION_BANK[item.lesson] ? QUESTION_BANK[item.lesson].title : item.lesson;
+        const statusText = item.passed ? t('通過') : t('未通過');
+        const statusCls = item.passed
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+
+        return `
+          <tr class="${isCurrent ? 'bg-amber-500/10' : ''}">
+            <td class="py-2 px-2 font-black text-amber-300">${medal}</td>
+            <td class="py-2 px-2 font-extrabold text-white">${t(item.id)} ${isCurrent ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 ml-1">${t('你')}</span>` : ''}</td>
+            <td class="py-2 px-2 text-slate-300">${t(lessonName)}</td>
+            <td class="py-2 px-2 font-bold text-emerald-300">${item.steps}/${TOTAL_STEPS}</td>
+            <td class="py-2 px-2 font-black text-amber-300">${item.score}</td>
+            <td class="py-2 px-2"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${statusCls}">${statusText}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 6. FULL-SCREEN ANIMATED CAT SCENE (CANVAS RENDERER)
+     * =========================================================================
+     * Renders:
+     * - Sky, distant mountains, sun/moon ambiance, and a 20-step track sized
+     *   proportionally to the 20 questions from start to finish line.
+     * - Sentinel Guard Cat at the top/end of the track turning between facing away
+     *   (back/ears/tail) and facing forward (eyes/whiskers/red gaze cone).
+     * - Animated Player Cat running smoothly along the 20 checkpoints, with leg
+     *   stride animation when moving, startled/backstep reaction on wrong answer,
+     *   and celebration bounce on reaching 20/20.
+     */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawSentinelCat(x, y, scale, turnProg, isLooking) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // Gaze spotlight cone when looking toward the player (downward along track)
+      if (turnProg > 0.25) {
+        const alpha = Math.min(0.28, (turnProg - 0.25) * 0.35) * (isLooking ? 1 : 0.5);
+        const grad = ctx.createLinearGradient(0, 10, 0, 260);
+        grad.addColorStop(0, `rgba(244, 63, 94, ${alpha})`);
+        grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-26, 8);
+        ctx.lineTo(26, 8);
+        ctx.lineTo(140, 260);
+        ctx.lineTo(-140, 260);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Pedestal / Doll Base
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.ellipse(0, 26, 36, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isLooking ? '#fb7185' : '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Body (doll-like stout cat body)
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-22, -16, 44, 40, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Collar
+      ctx.fillStyle = isLooking ? '#f43f5e' : '#10b981';
+      ctx.fillRect(-19, -15, 38, 7);
+
+      // Head turns horizontally using turnProg (0 = facing away/back, 1 = facing front/player)
+      const headScaleX = Math.max(0.18, Math.abs(turnProg * 2 - 1));
+      const showingFront = turnProg >= 0.5;
+
+      ctx.save();
+      ctx.translate(0, -34);
+
+      // Ears
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(-18 * headScaleX, -8);
+      ctx.lineTo(-24 * headScaleX, -28);
+      ctx.lineTo(-5 * headScaleX, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(18 * headScaleX, -8);
+      ctx.lineTo(24 * headScaleX, -28);
+      ctx.lineTo(5 * headScaleX, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Head circle
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24 * headScaleX, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (showingFront) {
+        // Front face: big intense sentinel cat eyes + whiskers
+        ctx.fillStyle = isLooking ? '#f43f5e' : '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-8 * headScaleX, -2, 4.2 * headScaleX, 0, Math.PI * 2);
+        ctx.arc(8 * headScaleX, -2, 4.2 * headScaleX, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eye shine
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-9.2 * headScaleX, -3.2, 1.5 * headScaleX, 0, Math.PI * 2);
+        ctx.arc(6.8 * headScaleX, -3.2, 1.5 * headScaleX, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nose & mouth
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.moveTo(0, 3);
+        ctx.lineTo(-3.5 * headScaleX, 7);
+        ctx.lineTo(3.5 * headScaleX, 7);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Back of head: cute tail/patch
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10 * headScaleX, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawPlayerCat(x, y, scale, stridePhase, isMoving, accentColor, isStartled) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 24, 26, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bounce = isMoving ? Math.abs(Math.sin(stridePhase)) * 7 : Math.sin(stridePhase * 0.4) * 1.5;
+      ctx.translate(0, -bounce);
+
+      // Wagging tail
+      const tailSwing = Math.sin(stridePhase * 1.1) * 0.45;
+      ctx.save();
+      ctx.translate(-18, 6);
+      ctx.rotate(tailSwing - 0.35);
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-14, -10, -18, -22);
+      ctx.stroke();
+      ctx.restore();
+
+      // Four animated paws/legs
+      const legA = isMoving ? Math.sin(stridePhase) * 9 : 0;
+      const legB = isMoving ? Math.sin(stridePhase + Math.PI) * 9 : 0;
+
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.roundRect(-13 + legA, 10, 8, 13, 4);
+      ctx.roundRect(5 + legB, 10, 8, 13, 4);
+      ctx.fill();
+
+      // Cat Body
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 20, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Belly patch
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.ellipse(3, 8, 11, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cat Head
+      ctx.save();
+      ctx.translate(10, -12);
+
+      // Ears
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.moveTo(-12, -5);
+      ctx.lineTo(-16, -21);
+      ctx.lineTo(-2, -11);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(10, -5);
+      ctx.lineTo(14, -21);
+      ctx.lineTo(1, -11);
+      ctx.closePath();
+      ctx.fill();
+
+      // Head oval
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 17, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = '#0f172a';
+      if (isStartled) {
+        // Wide startled eyes
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(5, -2, 4.2, 0, Math.PI * 2);
+        ctx.arc(12, -2, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(5.5, -2, 1.8, 0, Math.PI * 2);
+        ctx.arc(12.5, -2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(5, -2, 2.6, 0, Math.PI * 2);
+        ctx.arc(12, -2, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Pink nose
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.arc(8.8, 2.5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Whiskers
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(2, 3); ctx.lineTo(-8, 1);
+      ctx.moveTo(2, 5); ctx.lineTo(-8, 6);
+      ctx.moveTo(15, 3); ctx.lineTo(24, 1);
+      ctx.moveTo(15, 5); ctx.lineTo(24, 6);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function renderScene() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      if (state.shakeIntensity > 0.2) {
+        const sx = (Math.random() - 0.5) * state.shakeIntensity;
+        const sy = (Math.random() - 0.5) * state.shakeIntensity;
+        ctx.translate(sx, sy);
+      }
+
+      // Sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (state.sentinelLooking) {
+        skyGrad.addColorStop(0, '#1e1b4b');
+        skyGrad.addColorStop(0.55, '#4c1d95');
+        skyGrad.addColorStop(1, '#1e293b');
+      } else {
+        skyGrad.addColorStop(0, '#0f172a');
+        skyGrad.addColorStop(0.55, '#134e4a');
+        skyGrad.addColorStop(1, '#0f172a');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft background hills
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.45);
+      ctx.quadraticCurveTo(w * 0.25, h * 0.32, w * 0.55, h * 0.44);
+      ctx.quadraticCurveTo(w * 0.8, h * 0.52, w, h * 0.38);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Track geometry scaled to fit viewport cleanly without covering UI
+      const marginX = Math.max(44, w * 0.1);
+      const trackStartX = marginX;
+      const trackEndX = w - marginX;
+      const trackY = h * 0.56;
+      const trackWidth = Math.max(120, trackEndX - trackStartX);
+
+      // Track road bed
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+      ctx.beginPath();
+      ctx.roundRect(trackStartX - 18, trackY - 18, trackWidth + 36, 56, 28);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Draw 20 step markers matching the 20-question distance
+      for (let i = 0; i <= TOTAL_STEPS; i++) {
+        const ratio = i / TOTAL_STEPS;
+        const mx = trackStartX + trackWidth * ratio;
+        const reached = state.visualStep >= i - 0.05;
+
+        ctx.fillStyle = i === TOTAL_STEPS ? '#f59e0b' : (reached ? '#34d399' : 'rgba(148, 163, 184, 0.45)');
+        ctx.beginPath();
+        ctx.arc(mx, trackY + 10, i === TOTAL_STEPS ? 8 : 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (i === 0 || i === 5 || i === 10 || i === 15 || i === TOTAL_STEPS) {
+          ctx.fillStyle = i === TOTAL_STEPS ? '#fcd34d' : '#cbd5e1';
+          ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(i === TOTAL_STEPS ? t('終點 20') : `${i}`, mx, trackY + 29);
+        }
+      }
+
+      // Finish flag banner at step 20
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(trackEndX, trackY - 14);
+      ctx.lineTo(trackEndX, trackY - 52);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(trackEndX, trackY - 52);
+      ctx.lineTo(trackEndX + 26, trackY - 43);
+      ctx.lineTo(trackEndX, trackY - 34);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sentinel Cat positioned near the finish line / upper track
+      const sentinelScale = Math.min(1.15, Math.max(0.75, w / 900));
+      drawSentinelCat(
+        trackEndX - 16,
+        trackY - 58,
+        sentinelScale,
+        state.sentinelTurnProgress,
+        state.sentinelLooking
+      );
+
+      // Player Cat positioned smoothly along visualStep (0..20)
+      const clampedVis = Math.max(0, Math.min(TOTAL_STEPS, state.visualStep));
+      const playerX = trackStartX + trackWidth * (clampedVis / TOTAL_STEPS);
+      const playerY = trackY - 4;
+      const playerScale = Math.min(1.25, Math.max(0.82, w / 850));
+      const isMoving = state.phase === 'playing' && !state.sentinelLooking && Math.abs(state.step - state.visualStep) > 0.02;
+
+      const lessonAccent = (QUESTION_BANK[state.selectedLesson] && QUESTION_BANK[state.selectedLesson].accent) || '#f59e0b';
+      drawPlayerCat(
+        playerX,
+        playerY,
+        playerScale,
+        state.catAnimTime * 11,
+        isMoving || (!state.sentinelLooking && state.phase === 'playing'),
+        lessonAccent,
+        state.shakeIntensity > 1
+      );
+
+      ctx.restore();
+    }
+
+    /**
+     * =========================================================================
+     * 7. MAIN ANIMATION & TIMER LOOP
+     * =========================================================================
+     */
+    let lastTimestamp = performance.now();
+
+    function gameLoop(now) {
+      const dtMs = Math.min(100, now - lastTimestamp);
+      const dt = dtMs / 1000;
+      lastTimestamp = now;
+
+      state.catAnimTime += dt;
+      if (state.shakeIntensity > 0) {
+        state.shakeIntensity = Math.max(0, state.shakeIntensity - dt * 35);
+      }
+
+      if (state.phase === 'playing') {
+        // Countdown clock
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHud();
+          finishGame(false);
+        } else {
+          if (!state.sentinelLooking) {
+            // Sentinel facing away: player cat advances smoothly along the track
+            state.awayTimerMs -= dtMs;
+            const walkSpeedStepsPerSec = 1.65;
+            const targetWalkStep = Math.min(TOTAL_STEPS, state.step + walkSpeedStepsPerSec * dt);
+            state.step = targetWalkStep;
+            state.visualStep += (state.step - state.visualStep) * Math.min(1, dt * 12);
+            state.sentinelTurnProgress = Math.max(0, state.sentinelTurnProgress - dt * 4.5);
+
+            if (state.step >= TOTAL_STEPS) {
+              state.visualStep = TOTAL_STEPS;
+              updateHud();
+              finishGame(true);
+            } else if (state.awayTimerMs <= 0) {
+              startSentinelLook();
+            }
+          } else {
+            // Sentinel looking at player: questions appear & cycle while watching
+            state.sentinelTurnProgress = Math.min(1, state.sentinelTurnProgress + dt * 5);
+            state.gazeTimerMs -= dtMs;
+            state.questionCycleMs -= dtMs;
+
+            // Smoothly animate backward 2 steps or forward 1 step
+            state.visualStep += (state.step - state.visualStep) * Math.min(1, dt * 10);
+
+            if (state.questionCycleMs <= 0) {
+              pickNextQuestion();
+              showToast('貓咪持續盯著你，題目已更新！', 'info');
+            }
+
+            if (state.gazeTimerMs <= 0) {
+              startSentinelAway();
+            }
+          }
+          updateHud();
+        }
+      } else {
+        // Gentle idle/transition smoothing
+        state.visualStep += (state.step - state.visualStep) * Math.min(1, dt * 8);
+        state.sentinelTurnProgress = Math.max(0, state.sentinelTurnProgress - dt * 3);
+      }
+
+      renderScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 8. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      renderScene();
+    });
+
+    document.getElementById('btn-script-hant').addEventListener('click', () => {
+      state.script = 'hant';
+      refreshStaticTexts();
+    });
+
+    document.getElementById('btn-script-hans').addEventListener('click', () => {
+      state.script = 'hans';
+      refreshStaticTexts();
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', startGame);
+
+    document.getElementById('btn-open-board').addEventListener('click', openLeaderboardOnly);
+
+    document.getElementById('btn-quit-run').addEventListener('click', () => {
+      state.phase = 'setup';
+      state.sentinelLooking = false;
+      state.currentQuestion = null;
+      document.getElementById('question-dock').classList.add('hidden-dock');
+      document.getElementById('gameplay-hud').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-back-setup').addEventListener('click', () => {
+      state.phase = 'setup';
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      if (!state.studentId) {
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('setup-screen').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('input-student-id').value = state.studentId;
+      startGame();
+    });
+
+    window.addEventListener('load', () => {
+      loadLeaderboard();
+      resizeCanvas();
+      refreshStaticTexts();
+      renderScene();
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+
+<!-- ===== 【教師後台】以下為學校後台外掛（學號／成績），學生程式原樣未改動 ===== -->
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'chi-g12-1234';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+(function(){
+ var LN={L01:'第一課',L02:'第二課',L03:'第三課',L04:'第四課'};
+ function act(){try{if(/^[A-Za-z0-9_-]{2,12}$/.test(state.studentId))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:state.studentId,verified:false}))}catch(e){}}
+ /* 開始（或再玩一次）成功進入遊戲 → 開始計時 */
+ ['btn-start-game','btn-play-again'].forEach(function(id){var el=document.getElementById(id);
+  if(el)el.addEventListener('click',function(){try{if(state.phase==='playing')tStart()}catch(e){}})});
+ /* 中途離開本輪 → 不算一局，計時歸零 */
+ var q=document.getElementById('btn-quit-run');if(q)q.addEventListener('click',function(){try{T0=0;ACC=0}catch(e){}});
+ /* 一輪結束（抵達終點或時間到）→ 回報一局 */
+ var oF=window.finishGame;window.finishGame=function(passed){var was=false;try{was=state.phase==='playing'}catch(e){}
+  var r=oF.apply(this,arguments);
+  try{if(was){var t=state.answeredCount,ok=state.correctCount;
+   if(t>0){act();var pc=Math.round(ok/t*100),nm=LN[state.selectedLesson]||state.selectedLesson;
+    finishRound({stageId:state.selectedLesson,stageName:nm,score:pc,right:ok,total:t,stars:passed?(pc>=90?3:2):(pc>=50?1:0),types:[{key:'q',label:nm,right:ok,total:t}]})}else tTake()}}catch(e){}
+  return r};
+})();
+</script>
+</body>
+</html>
