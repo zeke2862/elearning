@@ -779,7 +779,7 @@ function fbRecoverFromQueue() {
     let d; try { d = JSON.parse(raw); } catch (e) { failed++; continue; }
     if (d.action !== "feedback") continue;
     const r = d.gameKey ? fSubmit_(d) : fbSubmit_(d);
-    if (r && r.success) { sh.getRange(i + first, 4).setValue("moved"); moved++; } else { failed++; }
+    if (r && r.success) { sh.getRange(i + 2, 4).setValue("moved"); moved++; } else { failed++; }
   }
   const msg = "已搬 " + moved + " 則回饋，失敗 " + failed + " 則";
   Logger.log(msg);
