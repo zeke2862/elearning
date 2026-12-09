@@ -28,7 +28,7 @@ label{font-weight:800}.mainbtn{display:block;margin:12px auto;background:#a77bd0
 .platform{width:23%;min-height:95px;border-radius:18px 18px 28px 28px;background:linear-gradient(#fff4c9,#e5b5dc);border:3px solid white;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;box-shadow:0 8px #a783c2}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.wordcard{padding:18px 6px;background:#f4e8ff;border:2px solid #d9c1ee;border-radius:16px;text-align:center;font-size:20px;font-weight:900}
 .wordcard.selected{background:#ffe4a8;border-color:#d99a3d}.wordcard.done{opacity:.35}
-.rating{display:flex;justify-content:center;gap:8px;margin:15px}.star{font-size:36px;padding:4px;background:transparent;box-shadow:none;color:#c6b7d7}.star.on{color:#ffbd35}
+.rating{display:flex;justify-content:center;gap:8px;margin:15px}.gamepad{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}.gamepad button{min-width:48px}.platform.landed{outline:5px solid #ffbd35;transform:translateY(-8px)}.systembar{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px 0}.systemchip{background:#fff9;border:2px solid #fff;border-radius:14px;padding:6px 10px;font-weight:900;font-size:13px}.bossbox,.secretbox{background:linear-gradient(135deg,#fff0fb,#e8ddff);border:3px solid #fff;border-radius:20px;padding:14px;text-align:center;margin:12px 0}.badgegrid{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.badgeitem{background:#fff2c9;border-radius:12px;padding:8px;font-weight:800}.star{font-size:36px;padding:4px;background:transparent;box-shadow:none;color:#c6b7d7}.star.on{color:#ffbd35}
 .small{font-size:13px;text-align:center;color:#79688a}.hide{display:none!important}
 @media(max-width:560px){.map{height:520px}.island{width:118px;height:90px;font-size:13px}.island .ico{font-size:27px}.i0{left:2%;bottom:8%}.i1{left:34%;bottom:14%}.i2{right:1%;bottom:39%}.i3{left:5%;top:16%}.i4{right:25%;top:5%}.avatar{font-size:38px}.controls{align-items:flex-end}}
 </style></head>
@@ -39,23 +39,79 @@ label{font-weight:800}.mainbtn{display:block;margin:12px auto;background:#a77bd0
 <label>學號</label><input id="studentId" placeholder="請輸入學號">
 <button class="mainbtn" onclick="startGame()">開始冒險</button><p class="small">請填寫姓名與學號後開始遊戲</p></div></section>
 <section id="mapScreen" class="screen"><div class="topbar"><b id="playerTag">勇者</b><b id="scoreTag">⭐ 0</b><button onclick="showHelp()">遊戲說明</button><button onclick="showEnd()">結束冒險與評價</button></div>
-<div class="map" id="map">
+<div class="systembar" id="systembar"><span class="systemchip" id="levelTag">Lv.1</span><span class="systemchip" id="expTag">EXP 0</span><span class="systemchip" id="coinTag">🪙 0</span><span class="systemchip" id="badgeTag">🏅 0</span></div><div class="map" id="map">
 <div class="cloud" style="left:8%;top:4%">☁️</div><div class="cloud" style="right:8%;top:40%">☁️</div><div class="cloud" style="left:43%;top:50%">☁️</div>
 <div class="path" style="left:18%;bottom:22%;width:170px;transform:rotate(-8deg)"></div><div class="path" style="left:47%;bottom:29%;width:170px;transform:rotate(-35deg)"></div><div class="path" style="left:42%;bottom:39%;width:220px;transform:rotate(-115deg)"></div><div class="path" style="left:35%;top:27%;width:200px;transform:rotate(-28deg)"></div>
 <div class="island i0" onclick="enterIsland(0)"><span class="ico">🏡</span>起點小屋<small>出發吧！</small></div>
 <div class="island i1" onclick="enterIsland(1)"><span class="ico">🌟</span>第一關<small>選擇挑戰</small></div>
 <div class="island i2" onclick="enterIsland(2)"><span class="ico">🪨</span>第二關<small>跳躍答題</small></div>
 <div class="island i3" onclick="enterIsland(3)"><span class="ico">🧩</span>第三關<small>收集配對</small></div>
-<div class="island i4" onclick="enterIsland(4)"><span class="ico">🚪</span>第四關<small>填空冒險</small></div>
+<div class="island i4" onclick="enterIsland(4)"><span class="ico">🚪</span>第四關<small>填空冒險</small></div><div class="island" id="secretIsland" style="right:3%;top:3%;width:105px;height:76px;background:linear-gradient(#fff8bd,#ffd98b);font-size:12px" onclick="enterSecret()"><span class="ico">🔮</span>神秘島<small>解鎖後開放</small></div>
 <div id="avatar" class="avatar">🐱🎀</div><div class="bearline" id="bears">🐻 🐻 🐻</div>
 </div>
 <div class="controls"><div class="pad"><span></span><button onpointerdown="move(0,-1)">⬆️</button><span></span><button onpointerdown="move(-1,0)">⬅️</button><button onpointerdown="move(0,1)">⬇️</button><button onpointerdown="move(1,0)">➡️</button></div><div style="text-align:right"><button class="jump" onclick="jump()">跳躍</button><p class="small">使用方向鍵移動<br>靠近島嶼後點選進入</p></div></div>
-<div class="status" id="mapStatus">請選擇一座島嶼開始挑戰</div></section>
+<div class="status" id="mapStatus">請選擇一座島嶼開始挑戰</div><div class="systembar"><button onclick="openChest()">🎁 開啟寶箱（🪙 10）</button><button onclick="showBadges()">🏅 我的勳章</button></div></section>
 <section id="lessonScreen" class="screen"><div class="panel"><h2 id="lessonTitle">選擇課文</h2><p style="text-align:center">請選擇想挑戰的課文</p><div class="choices"><button onclick="chooseLesson(3)">第三課<br>蜘蛛之絲</button><button onclick="chooseLesson(4)">第四課<br>燈下削筆</button></div><button class="mainbtn" onclick="backMap()">返回地圖</button></div></section>
-<section id="gameScreen" class="screen"><div class="topbar"><b id="modeTitle">挑戰</b><b id="progress">1 / 5</b><b id="gameScore">⭐ 0</b></div><div class="panel"><div id="question" style="font-size:20px;font-weight:900;text-align:center;margin:12px 0"></div><div id="gameArea"></div><div id="feedback" class="feedback"></div><div id="helperArea" style="text-align:center;margin:8px"></div><button class="mainbtn" onclick="useBear()" id="bearBtn">🐻 請小熊提示</button><button class="mainbtn" onclick="backMap()">返回地圖</button></div></section>
+<section id="gameScreen" class="screen"><div class="topbar"><b id="modeTitle">挑戰</b><b id="progress">1 / 5</b><b id="gameScore">⭐ 0</b></div><div class="panel"><div id="question" style="font-size:20px;font-weight:900;text-align:center;margin:12px 0"></div><div id="gameArea"></div><div id="feedback" class="feedback"></div><div id="helperArea" style="text-align:center;margin:8px"></div><div id="bossArea"></div><button class="mainbtn" onclick="useBear()" id="bearBtn">🐻 請小熊提示</button><button class="mainbtn" onclick="backMap()">返回地圖</button></div></section>
 <section id="endScreen" class="screen"><div class="panel"><h1>🎉 冒險完成！</h1><div id="summary" style="line-height:2;text-align:center;font-weight:800"></div><h2>請為遊戲評分</h2><div class="rating" id="rating"></div><label>請說明給這個分數的原因</label><textarea id="reason" rows="4" placeholder="請寫下喜歡或需要改進的地方"></textarea><button class="mainbtn" onclick="finish()">提交評價並下載紀錄</button><button class="mainbtn" onclick="location.reload()">重新開始</button></div></section>
 <script>
-const $=id=>document.getElementById(id);let name="",sid="",score=0,bears=3,currentIsland=0,lesson=3,step=0,roundScore=0,star=0,selected=null,pairsDone=0,wordPool=[],position={x:23,y:69},completed=[];
+const $=id=>document.getElementById(id);
+let coins=0,exp=0,level=1,badges=[],islandStars={},secretUnlocked=false,bossPending=false,bossHits=0,gameX=1,gameJumped=false;
+function updateSystems(){
+ $('levelTag').textContent='Lv.'+level;
+ $('expTag').textContent='EXP '+exp+'/100';
+ $('coinTag').textContent='🪙 '+coins;
+ $('badgeTag').textContent='🏅 '+badges.length;
+}
+function gainReward(points){
+ coins+=Math.max(1,Math.floor(points/10));
+ exp+=Math.max(5,points);
+ while(exp>=100){exp-=100;level++;coins+=10;alert('🎉 升級了！目前 Lv.'+level+'，獲得 10 枚金幣！');}
+ updateSystems();
+}
+function awardBadge(key,label){
+ if(!badges.includes(key)){badges.push(key);alert('🏅 獲得新勳章：'+label+'！');}
+ updateSystems();
+}
+function showBadges(){
+ alert(badges.length?'我的勳章：\\n'+badges.join('、'):'還沒有勳章，完成島嶼挑戰來收集吧！');
+}
+function openChest(){
+ if(coins<10){alert('金幣不足！完成挑戰可以獲得金幣。');return;}
+ coins-=10;let gifts=['🌸 花朵裝飾','🎀 蝴蝶結','⭐ 星星飾品','🍰 甜點道具'];
+ let gift=gifts[Math.floor(Math.random()*gifts.length)];
+ $('mapStatus').textContent='🎁 寶箱開啟！獲得 '+gift+'！';updateSystems();
+}
+function enterSecret(){
+ if(!secretUnlocked){alert('完成四座挑戰島即可解鎖神秘島！');return;}
+ currentIsland=5;lesson=3;step=0;roundScore=0;startMode();
+}
+function startBoss(){
+ bossPending=true;bossHits=0;
+ $('bossArea').innerHTML='<div class="bossbox"><h2>👾 島嶼守護者出現！</h2><p>回答守護者的加試題，答對即可通過本島！</p><button onclick="bossQuestion()">⚔️ 挑戰守護者</button></div>';
+ $('bearBtn').classList.add('hide');
+}
+function bossQuestion(){
+ let q=data[lesson][(step+2)%data[lesson].length];
+ $('question').textContent='👾 守護者考驗：'+q.q;
+ let area=$('gameArea');area.innerHTML='';
+ let d=document.createElement('div');d.className='choices';
+ q.a.forEach((v,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=['Ａ','Ｂ','Ｃ','Ｄ'][i]+'　'+v;b.onclick=()=>{
+ if(i===q.c){bossHits++;coins+=10;exp+=20;roundScore+=20;score+=20;awardBadge('島嶼守護者','島嶼勇者');updateSystems();completeIsland();}
+ else {$('feedback').innerHTML='<div class="angry">😾🎀</div>守護者還沒被打敗，再試一次！';}
+ };d.appendChild(b)});area.appendChild(d);
+}
+function completeIsland(){
+ bossPending=false;let key='第'+currentIsland+'島';
+ let stars=roundScore>=50?3:roundScore>=30?2:1;
+ islandStars[key]=stars;
+ gainReward(roundScore);
+ if(!badges.includes(key))awardBadge(key,key+'通關');
+ if(Object.keys(islandStars).length>=4){secretUnlocked=true;$('secretIsland').innerHTML='<span class="ico">🔮</span>神秘島<small>已解鎖！</small>';}
+ $('bossArea').innerHTML='<div class="bossbox"><h2>🏆 守護者 defeated！</h2><p>本島獲得 '+ '⭐'.repeat(stars) +'</p><button onclick="backMap()">返回浮島地圖</button></div>';
+ $('question').textContent='本島挑戰完成！';
+}
+let name="",sid="",score=0,bears=3,currentIsland=0,lesson=3,step=0,roundScore=0,star=0,selected=null,pairsDone=0,wordPool=[],position={x:23,y:69},completed=[];
 const data={
 3:[
 {q:"〈蜘蛛之絲〉的作者是誰？",a:["芥川龍之介","陳義芝","徐國能","蔣勳"],c:0},
@@ -78,33 +134,60 @@ const blanks=[
 {q:"朗讀詩歌要注意速度和____。",opts:["停頓","顏色","重量"],ans:"停頓"}
 ];
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
-function startGame(){name=$('studentName').value.trim();sid=$('studentId').value.trim();if(!name||!sid){alert('請填寫姓名與學號');return} $('playerTag').textContent=name+'・'+sid;show('mapScreen')}
-function enterIsland(n){currentIsland=n;if(n===0){$('mapStatus').textContent='起點小屋：請走向四座挑戰島！';return}if(Math.abs(position.x-(n*17+10))>42){$('mapStatus').textContent='請先使用方向鍵走向島嶼，再點選進入！'}show('lessonScreen');}
+function startGame(){updateSystems();name=$('studentName').value.trim();sid=$('studentId').value.trim();if(!name||!sid){alert('請填寫姓名與學號');return} $('playerTag').textContent=name+'・'+sid;show('mapScreen')}
+function enterIsland(n){
+ currentIsland=n;
+ if(n===0){$('mapStatus').textContent='起點小屋：請走向四座挑戰島！';return;}
+ $('mapStatus').textContent='已選擇第'+n+'關，請選擇課文。';
+ show('lessonScreen');
+}
 function backMap(){show('mapScreen')}
 function chooseLesson(l){lesson=l;step=0;roundScore=0;selected=null;pairsDone=0;startMode()}
-function startMode(){show('gameScreen');$('feedback').textContent='';$('helperArea').textContent='🐻 🐻 🐻';$('bearBtn').disabled=bears<=0;const modes=['','選擇挑戰','跳躍答題','收集配對','填空冒險'];$('modeTitle').textContent=modes[currentIsland]+'・第'+lesson+'課';render()}
+function startMode(){show('gameScreen');$('feedback').textContent='';$('helperArea').textContent='🐻 🐻 🐻';$('bearBtn').disabled=bears<=0;const modes=['','選擇挑戰','跳躍答題','收集配對','填空冒險','神秘島・獎勵挑戰'];$('modeTitle').textContent=modes[currentIsland]+'・第'+lesson+'課';$('bossArea').innerHTML='';render()}
 function render(){$('progress').textContent=(step+1)+' / 5';$('gameScore').textContent='⭐ '+roundScore;let area=$('gameArea');area.innerHTML='';
+if(currentIsland===5){let q=data[lesson][step%5];$('question').textContent='🌟 獎勵問題：'+q.q;let d=document.createElement('div');d.className='choices';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=a;b.onclick=()=>{if(i===q.c){roundScore+=20;score+=20;coins+=5;exp+=15;updateSystems();$('feedback').textContent='答對！獲得額外獎勵！';setTimeout(next,650)}else{$('feedback').textContent='再想一想！'}};d.appendChild(b)});area.appendChild(d);}
 if(currentIsland===1){let q=data[lesson][step%5];$('question').textContent=q.q;let d=document.createElement('div');d.className='choices';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=['Ａ','Ｂ','Ｃ','Ｄ'][i]+'　'+a;b.onclick=()=>check(i===q.c);d.appendChild(b)});area.appendChild(d)}
-if(currentIsland===2){let q=data[lesson][step%5];$('question').textContent='跳到正確答案所在的平台：'+q.q;let d=document.createElement('div');d.className='platforms';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='platform';b.textContent=a;b.onclick=()=>check(i===q.c);d.appendChild(b)});area.appendChild(d);let jump=document.createElement('button');jump.className='mainbtn';jump.textContent='🐱 跳到所選平台';jump.onclick=()=>{let chosen=area.querySelector('.platform.chosen');if(!chosen){$('feedback').textContent='請先選擇一個平台';return}check(Number(chosen.dataset.idx)===q.c)};area.appendChild(jump);d.querySelectorAll('.platform').forEach((b,i)=>{b.dataset.idx=i;b.onclick=()=>{d.querySelectorAll('.platform').forEach(x=>x.classList.remove('chosen'));b.classList.add('chosen');$('feedback').textContent='已選擇：'+b.textContent+'，按下跳躍！'}})}
+if(currentIsland===2){let q=data[lesson][step%5];$('question').textContent='移動小貓並跳上正確答案的平台：'+q.q;gameX=1;gameJumped=false;let d=document.createElement('div');d.className='platforms';q.a.forEach((a,i)=>{let b=document.createElement('div');b.className='platform';b.textContent=a;b.dataset.idx=i;d.appendChild(b)});area.appendChild(d);let cat=document.createElement('div');cat.id='gameCat';cat.style.cssText='text-align:center;font-size:34px;margin:6px';cat.textContent='🐱🎀';area.appendChild(cat);let pad=document.createElement('div');pad.className='gamepad';pad.innerHTML='<button onclick="moveGame(-1)">⬅️</button><button onclick="moveGame(1)">➡️</button><button class="jump" onclick="jumpGame()">⬆️ 跳躍</button>';area.appendChild(pad);$('helperArea').textContent='使用左右鍵移動，跳躍後踩在平台上作答。'}
 if(currentIsland===3){$('question').textContent='找出相配的中文與拼音';let p=pairs[(step*2)%pairs.length],items=[p[0],p[1],...pairs[(step*2+2)%pairs.length]];wordPool=items.sort(()=>Math.random()-.5);let d=document.createElement('div');d.className='cards';wordPool.forEach((v,i)=>{let b=document.createElement('button');b.className='wordcard';b.textContent=v;b.onclick=()=>selectPair(b,v);d.appendChild(b)});area.appendChild(d);$('helperArea').textContent='請先選中文字，再選相對應的拼音。'}
 if(currentIsland===4){let q=blanks[(step)%blanks.length];$('question').textContent=q.q;let d=document.createElement('div');d.className='choices';q.opts.forEach(v=>{let b=document.createElement('button');b.className='choice';b.textContent='✨ '+v;b.onclick=()=>check(v===q.ans);d.appendChild(b)});area.appendChild(d)}
 }
+function moveGame(dx){gameX=Math.max(0,Math.min(3,gameX+dx));$('gameCat').textContent='🐱🎀';$('gameCat').style.transform='translateX('+(gameX*18-27)+'px)';$('feedback').textContent='位置：平台 '+(gameX+1);}
+function jumpGame(){gameJumped=true;let platforms=document.querySelectorAll('.platform');platforms.forEach((p,i)=>p.classList.toggle('landed',i===gameX));$('feedback').textContent='🐱 跳到了平台 '+(gameX+1)+'！';if(currentIsland===2){let q=data[lesson][step%5];setTimeout(()=>check(gameX===q.c),250);}}
 function check(ok){if(ok){roundScore+=10;score+=10;$('feedback').textContent='✨ 答對了！太棒了！';$('feedback').style.color='#32976c'}else{$('feedback').innerHTML='<div class="angry">😾🎀</div>答錯了，再試一次！';$('feedback').style.color='#c34d73';} $('scoreTag').textContent='⭐ '+score;if(ok)setTimeout(next,650)}
 function selectPair(btn,v){if(!selected){selected={btn,v};btn.classList.add('selected');return}let a=selected.v,b=v;let expected=pairs[(step*2)%pairs.length];if((a===expected[0]&&b===expected[1])||(b===expected[0]&&a===expected[1])){selected.btn.classList.add('done');btn.classList.add('done');roundScore+=10;score+=10;$('feedback').textContent='✨ 配對成功！';setTimeout(next,650)}else{$('feedback').innerHTML='<div class="angry">😾🎀</div>配對不正確，再試一次！';selected.btn.classList.remove('selected');}selected=null;$('scoreTag').textContent='⭐ '+score}
-function next(){step++;if(step>=5){completed.push('第'+lesson+'課・'+$('modeTitle').textContent.split('・')[0]);$('question').textContent='本島挑戰完成！';$('gameArea').innerHTML='<h2>🎉 恭喜完成！</h2><p style="text-align:center">本次獲得 '+roundScore+' 分</p>'; $('feedback').textContent='';$('bearBtn').classList.add('hide');let b=document.createElement('button');b.className='mainbtn';b.textContent='返回浮島地圖';b.onclick=backMap;$('gameArea').appendChild(b);return}render()}
-function useBear(){if(bears<=0){$('feedback').textContent='小熊提示次數已用完';return}bears--;$('bears').textContent='🐻 '.repeat(bears);$('helperArea').textContent='🐻 小熊提示！仔細看看題目中的關鍵字。剩餘 '+bears+' 次';$('bearBtn').textContent='🐻 小熊提示（剩餘 '+bears+' 次）';}
+function next(){
+ step++;
+ if(step>=5){
+  if(currentIsland===5){gainReward(roundScore);$('question').textContent='神秘島獎勵挑戰完成！';$('gameArea').innerHTML='<h2>🎉 額外挑戰成功！</h2><button class="mainbtn" onclick="backMap()">返回地圖</button>';return;}
+  completed.push('第'+lesson+'課・'+$('modeTitle').textContent.split('・')[0]);
+  $('question').textContent='本島挑戰完成！';
+  $('gameArea').innerHTML='<h2>🎉 關卡完成！</h2><p style="text-align:center">本次獲得 '+roundScore+' 分</p>';
+  $('feedback').textContent='';
+  $('bearBtn').classList.add('hide');
+  startBoss();
+  return;
+ }
+ render();
+}
+function useBear(){if(bears<=0){$('feedback').textContent='小熊提示次數已用完';return}bears--;$('bears').textContent='🐻 '.repeat(bears);let clue='仔細看看題目中的關鍵字。';
+ if(currentIsland===1||currentIsland===2){let q=data[lesson][step%5];clue='提示：正確答案是「'+q.a[q.c]+'」。';}
+ else if(currentIsland===4){let q=blanks[step%blanks.length];clue='提示：答案與「'+q.ans+'」有關。';}
+ $('helperArea').textContent='🐻 小熊提示！'+clue+'剩餘 '+bears+' 次';$('bearBtn').textContent='🐻 小熊提示（剩餘 '+bears+' 次）';}
 function move(dx,dy){position.x=Math.max(2,Math.min(82,position.x+dx*4));position.y=Math.max(4,Math.min(85,position.y+dy*4));$('avatar').style.left=position.x+'%';$('avatar').style.top=position.y+'%';$('avatar').style.bottom='auto';$('bears').style.left=Math.max(0,position.x-7)+'%';$('bears').style.top=Math.min(88,position.y+7)+'%';}
 function jump(){move(1,-1);$('mapStatus').textContent='🐱 跳躍！繼續走向想挑戰的島嶼。'}
 function showHelp(){alert('使用方向鍵控制角色移動。選擇一座島嶼，進入後選擇第三課或第四課。每座島嶼都有不同玩法。小熊可以提示三次。')}
-function finish(){let reason=$('reason').value.trim();if(!star||!reason){alert('請選擇星星並寫下評價原因');return}let record=`姓名,${name}\n學號,${sid}\n總分,${score}\n完成挑戰,${completed.join('；')}\n星級,${star}\n評價原因,${reason}\n`;let blob=new Blob(['\ufeff'+record],{type:'text/csv;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='國文勇者學院_遊戲紀錄.csv';a.click();URL.revokeObjectURL(a.href);alert('感謝你的評價！紀錄已下載。')}
-function showEnd(){ $('summary').innerHTML='姓名：'+name+'<br>學號：'+sid+'<br>遊戲總分：'+score+'<br>完成挑戰：'+completed.join('、');show('endScreen')}
+function finish(){let reason=$('reason').value.trim();if(!star||!reason){alert('請選擇星星並寫下評價原因');return}let record=`姓名,${name}\n學號,${sid}\n總分,${score}\n等級,${level}\n經驗值,${exp}\n金幣,${coins}\n完成挑戰,${completed.join('；')}\n各島星級,${Object.entries(islandStars).map(([k,v])=>k+':'+v+'星').join('；')}\n勳章,${badges.join('；')}\n評價星級,${star}\n評價原因,${reason}\n`;let blob=new Blob(['\ufeff'+record],{type:'text/csv;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='國文勇者學院_遊戲紀錄.csv';a.click();URL.revokeObjectURL(a.href);alert('感謝你的評價！紀錄已下載。')}
+function showEnd(){
+ $('summary').innerHTML='姓名：'+name+'<br>學號：'+sid+'<br>遊戲總分：'+score+'<br>等級：Lv.'+level+'<br>經驗值：'+exp+' EXP<br>金幣：'+coins+'<br>完成挑戰：'+completed.join('、')+'<br>勳章：'+(badges.join('、')||'尚未獲得')+'<br>各島星級：'+Object.entries(islandStars).map(([k,v])=>k+' '+'⭐'.repeat(v)).join('、');
+ show('endScreen');
+}
 $('rating').innerHTML=[1,2,3,4,5].map(n=>`<button class="star" data-star="${n}" onclick="setStar(${n})">★</button>`).join('');
 function setStar(n){star=n;document.querySelectorAll('.star').forEach(b=>b.classList.toggle('on',Number(b.dataset.star)<=n))}
 document.addEventListener('keydown',e=>{if(!$('mapScreen').classList.contains('active'))return;let k=e.key.toLowerCase();if(k==='arrowup'||k==='w')move(0,-1);if(k==='arrowdown'||k==='s')move(0,1);if(k==='arrowleft'||k==='a')move(-1,0);if(k==='arrowright'||k==='d')move(1,0);if(k===' ')jump()});
 const oldBack=backMap;backMap=function(){if($('gameScreen').classList.contains('active')&&step>=5){$('bearBtn').classList.remove('hide')}show('mapScreen')};
 </script>
 
-<!-- ===== 【教師後台】以下為學校後台外掛（學號／成績／回饋），學生程式原樣未改動 ===== -->
+<!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
 <script src="../../sync-client.js"></script>
 <script>
 /* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
@@ -170,9 +253,9 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
 (function(){
  var cur=null,sent=false,lastFb='';
  function act(){try{if(/^[A-Za-z0-9_-]{2,12}$/.test(sid))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:sid,verified:false}))}catch(e){}}
- var NM=['','選擇挑戰','跳躍答題','收集配對','填空冒險'];
+ var NM=['','選擇挑戰','跳躍答題','收集配對','填空冒險','神秘島・獎勵挑戰'];
  /* 選好課文＝一座島開始 */
- var oC=window.chooseLesson;window.chooseLesson=function(){try{cur={r:0,t:0};sent=false;tStart()}catch(e){}return oC.apply(this,arguments)};
+ var oC=window.startMode;window.startMode=function(){try{cur={r:0,t:0};sent=false;tStart()}catch(e){}return oC.apply(this,arguments)};
  /* 每次作答（選擇／跳躍／填空） */
  var oK=window.check;window.check=function(ok){try{if(cur){cur.t++;if(ok)cur.r++}}catch(e){}return oK.apply(this,arguments)};
  /* 配對：第二次點選才算一次作答 */
