@@ -1,986 +1,250 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>國文奇幻冒險 · 騎牛與神鵰</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:#0f172a;color:#1e293b;touch-action:manipulation}
-#app{width:100%;height:100%;position:relative}
-.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
-.screen.active{display:flex}
-.bg-stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 40px 70px,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 90px 40px,#fff,transparent);background-size:200px 200px;animation:twinkle 8s linear infinite;opacity:.5}
-@keyframes twinkle{0%,100%{opacity:.4}50%{opacity:.7}}
-
-/* Title */
-.title-screen{justify-content:center;align-items:center;text-align:center;padding:20px;background:linear-gradient(135deg,#0f172a,#1e3a5f,#0f172a)}
-.title-logo{font-size:clamp(1.8rem,7vw,3.2rem);font-weight:900;background:linear-gradient(90deg,#fbbf24,#f59e0b,#ef4444,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
-.title-sub{color:#94a3b8;margin-bottom:28px;font-size:1rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border:none;border-radius:16px;font-size:1.05rem;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 8px 24px rgba(0,0,0,.3)}
-.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
-.btn-primary:active{transform:scale(.97)}
-.btn-success{background:linear-gradient(135deg,#10b981,#34d399);color:#fff}
-.btn-secondary{background:linear-gradient(135deg,#0ea5e9,#06b6d4);color:#fff}
-
-/* Creator */
-.creator-screen{padding:16px;overflow-y:auto;background:linear-gradient(135deg,#0f172a,#1e3a5f)}
-.creator-header{text-align:center;color:#fff;margin-bottom:14px}
-.creator-header h2{font-size:1.5rem}
-.creator-body{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:880px;margin:0 auto}
-.avatar-preview{width:200px;height:260px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-radius:20px;border:3px solid #fbbf24;display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(251,191,36,.3)}
-.controls{flex:1;min-width:260px;max-width:380px;background:rgba(255,255,255,.96);border-radius:18px;padding:18px}
-.control-group{margin-bottom:12px}
-.control-group label{display:block;font-weight:600;margin-bottom:4px;font-size:.9rem;color:#334155}
-.control-group input,.control-group select{width:100%;padding:10px 12px;border:2px solid #e2e8f0;border-radius:10px;font-size:1rem}
-.color-row{display:flex;gap:8px;flex-wrap:wrap}
-.color-swatch{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer}
-.color-swatch.active{border-color:#1e293b;transform:scale(1.12)}
-.btn-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-
-/* HUD */
-.hud{position:absolute;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:linear-gradient(180deg,rgba(15,23,42,.9),transparent);color:#fff;pointer-events:none;flex-wrap:wrap;gap:4px}
-.hud-item{background:rgba(0,0,0,.5);padding:4px 10px;border-radius:14px;font-size:.8rem;font-weight:600;display:flex;align-items:center;gap:4px;pointer-events:auto}
-.hp-bar{width:80px;height:10px;background:#334155;border-radius:5px;overflow:hidden}
-.hp-fill{height:100%;background:linear-gradient(90deg,#ef4444,#f87171);transition:width .25s}
-.audio-btn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);color:#fff;font-size:.9rem;cursor:pointer;pointer-events:auto}
-.audio-btn.off{opacity:.5}
-
-/* Canvas game area */
-.game-wrap{flex:1;position:relative;overflow:hidden;background:#87CEEB}
-#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
-
-/* Mobile controls */
-.mcontrols{position:absolute;bottom:12px;left:0;right:0;display:none;justify-content:space-between;padding:0 14px;z-index:50;pointer-events:none}
-.mcontrols.show{display:flex}
-.mbtn{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.88);border:3px solid #334155;font-size:1.3rem;display:flex;align-items:center;justify-content:center;pointer-events:auto;user-select:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
-.mbtn:active{transform:scale(.9);background:#e2e8f0}
-.mbtn-group{display:flex;gap:10px}
-
-/* Quiz overlay (for platforms / monsters / kitchen) */
-.quiz-overlay{position:absolute;inset:0;background:rgba(15,23,42,.88);display:none;align-items:center;justify-content:center;z-index:80;padding:14px}
-.quiz-overlay.active{display:flex}
-.quiz-box{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-.quiz-title{font-size:1.1rem;font-weight:800;margin-bottom:8px;color:#1e293b}
-.quiz-q{font-size:1.05rem;font-weight:600;margin-bottom:14px;line-height:1.45}
-.opt{display:block;width:100%;padding:12px 14px;margin-bottom:8px;border:2px solid #e2e8f0;border-radius:12px;background:#f8fafc;text-align:left;font-size:.98rem;cursor:pointer;font-weight:500}
-.opt:hover:not(:disabled){border-color:#6366f1;background:#eef2ff}
-.opt.correct{border-color:#10b981;background:#d1fae5;color:#065f46}
-.opt.wrong{border-color:#ef4444;background:#fee2e2;color:#991b1b}
-.opt:disabled{cursor:default}
-.fb{margin-top:10px;padding:10px;border-radius:10px;font-size:.92rem;display:none}
-.fb.show{display:block}
-.fb.ok{background:#d1fae5;color:#065f46}
-.fb.bad{background:#fee2e2;color:#991b1b}
-.encourage{margin-top:4px;color:#b45309;font-weight:600;font-size:.88rem}
-
-/* Story / transition */
-.story-overlay{position:absolute;inset:0;background:rgba(15,23,42,.92);display:none;align-items:flex-end;justify-content:center;z-index:70;padding:16px}
-.story-overlay.active{display:flex}
-.story-box{background:linear-gradient(180deg,#fffbeb,#fef3c7);border:3px solid #d97706;border-radius:18px;padding:18px;width:100%;max-width:460px}
-.story-name{font-weight:800;color:#78350f;margin-bottom:8px}
-.story-text{font-size:1.02rem;line-height:1.55;color:#451a03;margin-bottom:14px;min-height:50px}
-
-/* Kitchen UI */
-.kitchen-panel{position:absolute;left:50%;transform:translateX(-50%);top:52%;z-index:55;background:linear-gradient(135deg,#fef3c7,#fde68a);padding:14px 22px;border-radius:18px;font-weight:800;color:#78350f;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;border:3px solid #d97706;text-align:center;max-width:90%;pointer-events:auto;cursor:pointer;user-select:none}
-.kitchen-panel.show{display:block}
-.kitchen-panel .kp-sub{font-size:.85rem;font-weight:600;color:#92400e;margin-top:4px}
-.kitchen-hit{position:absolute;inset:0;z-index:50;display:none;cursor:pointer;background:transparent}
-.kitchen-hit.show{display:block}
-
-/* Result */
-.result-screen{justify-content:center;align-items:center;padding:20px;background:linear-gradient(135deg,#0f172a,#1e3a5f);overflow-y:auto}
-.result-card{background:#fff;border-radius:22px;padding:24px;width:100%;max-width:440px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.3)}
-.stat-row{display:flex;justify-content:space-around;margin:14px 0;flex-wrap:wrap;gap:8px}
-.stat{background:#f1f5f9;padding:10px 14px;border-radius:12px;min-width:90px}
-.stat-value{font-size:1.35rem;font-weight:800;color:#4f46e5}
-.stat-label{font-size:.8rem;color:#64748b}
-
-/* Feedback */
-.feedback-screen{justify-content:center;align-items:center;padding:20px;background:linear-gradient(135deg,#0f172a,#1e3a5f);overflow-y:auto}
-.feedback-card{background:#fff;border-radius:22px;padding:24px;width:100%;max-width:440px;text-align:center}
-.feedback-form label{display:block;text-align:left;font-weight:600;margin:10px 0 4px;color:#334155;font-size:.9rem}
-.feedback-form textarea,.feedback-form select{width:100%;padding:9px;border:2px solid #e2e8f0;border-radius:10px;font-size:.95rem;font-family:inherit}
-.feedback-form textarea{min-height:60px;resize:vertical}
-
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 20px;border-radius:12px;font-weight:600;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
-.toast.show{opacity:1}
-
-@media(max-width:600px){
-  .creator-body{flex-direction:column;align-items:center}
-  .avatar-preview{width:160px;height:210px}
-  .mcontrols.show{display:flex}
-}
-</style>
-</head>
-<body>
-<div id="app">
-  <div class="screen title-screen active" id="screen-title">
-    <div class="bg-stars"></div>
-    <div class="title-logo">國文奇幻冒險</div>
-    <div class="title-sub">騎牛解牛 · 神鵰飛劍</div>
-    <button class="btn btn-primary" id="btn-start" style="font-size:1.15rem;padding:15px 36px">開始冒險</button>
-    <p style="margin-top:20px;color:#64748b;font-size:.88rem">高中國文 · 第六冊 庖丁解牛 × 神鵰重劍</p>
-  </div>
-
-  <div class="screen creator-screen" id="screen-creator">
-    <div class="bg-stars"></div>
-    <div class="creator-header"><h2>打造你的冒險者</h2><p style="color:#94a3b8;font-size:.9rem">自訂外觀並輸入姓名學號</p></div>
-    <div class="creator-body">
-      <div class="avatar-preview" id="avatar-preview"></div>
-      <div class="controls">
-        <div class="control-group"><label>姓名</label><input type="text" id="input-name" maxlength="12" placeholder="請輸入姓名"></div>
-        <div class="control-group"><label>學號</label><input type="text" id="input-id" maxlength="15" placeholder="請輸入學號"></div>
-        <div class="control-group"><label>髮型</label>
-          <select id="select-hair"><option value="short">短髮</option><option value="long">長髮</option><option value="ponytail">馬尾</option><option value="spiky">刺頭</option></select>
-        </div>
-        <div class="control-group"><label>髮色</label><div class="color-row" id="hair-colors"></div></div>
-        <div class="control-group"><label>服裝</label><div class="color-row" id="cloth-colors"></div></div>
-        <div class="control-group"><label>膚色</label><div class="color-row" id="skin-colors"></div></div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="btn-confirm">確認進入</button>
-          <button class="btn btn-secondary" id="btn-back">返回</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="screen" id="screen-game" style="flex-direction:column">
-    <div class="hud">
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <div class="hud-item">❤️<div class="hp-bar"><div class="hp-fill" id="hp-fill" style="width:100%"></div></div></div>
-        <div class="hud-item">🏆 <span id="hud-score">0</span></div>
-        <div class="hud-item">📋 <span id="hud-progress">0/10</span></div>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <div class="hud-item" id="hud-phase">騎牛冒險</div>
-        <button class="audio-btn" id="btn-music" title="音樂">🎵</button>
-        <button class="audio-btn" id="btn-sfx" title="音效">🔊</button>
-      </div>
-    </div>
-    <div class="game-wrap" id="game-wrap">
-      <canvas id="gameCanvas"></canvas>
-      <div class="kitchen-hit" id="kitchen-hit"></div>
-      <div class="kitchen-panel" id="kitchen-panel">廚房任務 1/10<div class="kp-sub">點這裡開始</div></div>
-      <div class="mcontrols" id="mcontrols">
-        <div class="mbtn-group">
-          <div class="mbtn" id="m-left">◀</div>
-          <div class="mbtn" id="m-right">▶</div>
-        </div>
-        <div class="mbtn-group">
-          <div class="mbtn" id="m-up">▲</div>
-          <div class="mbtn" id="m-down">▼</div>
-          <div class="mbtn" id="m-jump">⬆</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="quiz-overlay" id="quiz-overlay">
-    <div class="quiz-box">
-      <div class="quiz-title" id="quiz-title">題目</div>
-      <div class="quiz-q" id="quiz-q"></div>
-      <div id="quiz-opts"></div>
-      <div class="fb" id="quiz-fb"></div>
-      <div style="margin-top:12px;text-align:right">
-        <button class="btn btn-primary" id="btn-quiz-next" style="display:none;padding:10px 18px;font-size:.95rem">繼續</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="story-overlay" id="story-overlay">
-    <div class="story-box">
-      <div class="story-name" id="story-name">說書人</div>
-      <div class="story-text" id="story-text"></div>
-      <div style="text-align:right"><button class="btn btn-primary" id="btn-story" style="padding:10px 20px;font-size:.95rem">繼續</button></div>
-    </div>
-  </div>
-
-  <div class="screen result-screen" id="screen-result">
-    <div class="bg-stars"></div>
-    <div class="result-card">
-      <h2 style="font-size:1.7rem;margin-bottom:6px">🎉 恭喜通關！</h2>
-      <p style="color:#64748b;margin-bottom:8px">三關完成 · 全員大集合</p>
-      <div id="end-avatar" style="margin:8px auto;width:90px;height:120px"></div>
-      <div class="stat-row">
-        <div class="stat"><div class="stat-value" id="end-score">0</div><div class="stat-label">總分</div></div>
-        <div class="stat"><div class="stat-value" id="end-hp">0</div><div class="stat-label">剩餘 HP</div></div>
-        <div class="stat"><div class="stat-value" id="end-acc">0%</div><div class="stat-label">正確率</div></div>
-      </div>
-      <p id="end-player" style="font-weight:600;margin:10px 0"></p>
-      <p style="font-size:.9rem;color:#64748b;margin-bottom:14px" id="end-summary"></p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px">
-        <button class="btn btn-success" id="btn-replay" style="padding:12px 20px">再玩一次</button>
-        <button class="btn btn-primary" id="btn-to-fb" style="padding:12px 20px">填寫回饋表</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="screen feedback-screen" id="screen-feedback">
-    <div class="bg-stars"></div>
-    <div class="feedback-card">
-      <h2>遊戲回饋表</h2>
-      <p style="color:#64748b;margin-bottom:12px;font-size:.9rem">資料僅本機保存，不會自動傳送</p>
-      <div class="feedback-form" id="fb-form">
-        <label>1. 好玩嗎？</label>
-        <select id="fb-fun"><option value="">請選擇</option><option>非常好玩</option><option>好玩</option><option>普通</option><option>不太好玩</option></select>
-        <label>2. 最喜歡哪個部分？</label>
-        <textarea id="fb-like" placeholder="騎牛、飛行、廚房、怪物挑戰…"></textarea>
-        <label>3. 題目難度？</label>
-        <select id="fb-diff"><option value="">請選擇</option><option>太簡單</option><option>適中</option><option>有點難</option><option>很難</option></select>
-        <label>4. 建議</label>
-        <textarea id="fb-suggest"></textarea>
-        <label>5. 遇到的問題</label>
-        <textarea id="fb-bug"></textarea>
-        <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <button class="btn btn-primary" id="btn-copy-fb">複製回饋</button>
-          <button class="btn btn-secondary" id="btn-dl-fb">下載回饋</button>
-        </div>
-      </div>
-      <div id="fb-thanks" style="display:none;margin-top:16px">
-        <h3 style="color:#10b981">感謝回饋！</h3>
-        <p style="color:#64748b;margin:10px 0;font-size:.9rem">已複製或下載，請自行傳給老師。</p>
-        <button class="btn btn-success" id="btn-restart">再玩一次</button>
-      </div>
-    </div>
-  </div>
-  <div class="toast" id="toast"></div>
-</div>
-
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>問道劍塚</title><meta name="claude:search" content="Chinese literature adventure game for high school students on Zhuangzi's Pao Ding Cuts Up an Ox and Jin Yong's Divine Condor and Heavy Sword. Walk around seven cartoon maps, collect clues, talk to NPCs, fight bosses with quiz questions, then see a score report and fill in a feedback form saved as JSON or CSV."><style>
+:root{--bg:#1b1330;--p:#2c2150;--t:#fff;--a:#ffd166;--g:#06d6a0;--r:#ef476f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1330;--p:#2c2150;--t:#fff}}
+:root[data-theme=dark]{--bg:#1b1330;--p:#2c2150;--t:#fff}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--t);font-family:system-ui,"Noto Sans TC","PingFang TC",sans-serif}
+*{box-sizing:border-box}button,input,select,textarea{font:inherit}
+.scr{height:100%;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}.scr[hidden]{display:none!important}
+h1{margin:6px 0;font-size:34px;color:var(--a);text-shadow:0 3px 0 #0006}.card{background:var(--p);border-radius:16px;padding:14px;width:100%;max-width:560px}
+button{background:#5b3fa8;color:var(--t);border:0;border-radius:12px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.4}button:active{transform:scale(.96)}
+.go{background:var(--g);color:#06231b;font-weight:700;font-size:18px}.sel{outline:3px solid var(--a)}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:2px solid #5b3fa8;background:#150e26;color:var(--t);margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.big{font-size:30px;padding:8px 12px}.sw{width:38px;height:38px;border-radius:50%;padding:0}
+#game{padding:0;gap:0}#hud{width:100%;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:6px 10px;background:#0006;font-size:14px}#hud button{padding:4px 8px}
+#cv{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:none;background:#000}#task{width:100%;padding:6px;text-align:center;background:#0006;font-size:14px}
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px;z-index:5}.ov[hidden]{display:none}
+.ov .card{max-height:92vh;overflow:auto;animation:pop .25s}@keyframes pop{from{transform:scale(.8);opacity:0}}
+.qh{color:var(--a);font-size:14px;margin-bottom:6px}.qs{font-size:19px;line-height:1.55;margin:8px 0;white-space:pre-wrap}.op{display:block;width:100%;text-align:left;margin:6px 0;font-size:16px}
+.mr{display:flex;gap:8px;align-items:center}.mr span{flex:1}.pl{min-height:40px;margin:6px 0;color:var(--a)}.ok{color:var(--g);font-size:22px;font-weight:700}.no{color:var(--r);font-size:22px;font-weight:700}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 16px;border-radius:20px;z-index:9;pointer-events:none}
+#joy{position:fixed;width:90px;height:90px;border:3px solid #fff8;border-radius:50%;margin:-45px 0 0 -45px;pointer-events:none;z-index:3}
+table{width:100%;border-collapse:collapse}td{padding:4px;border-bottom:1px solid #fff3}
+.ov.bt{background:transparent;align-items:flex-end;pointer-events:none}.ov.bt .card{pointer-events:auto;max-height:52vh}.atkb{position:fixed;right:14px;bottom:62px;z-index:4;width:68px;height:68px;border-radius:50%;background:#e63946;font-size:15px;box-shadow:0 4px 0 #8d1f2b}
+#rl button{font-size:17px;padding:10px 14px}#al button,#wl button{font-size:16px;padding:8px 12px}#ab button{padding:5px 9px;font-size:13px}
+</style></head><body>
+<div id="start" class="scr"><h1>⚔️ 問道劍塚</h1><div class="card" style="text-align:center"><canvas id="pv" width="260" height="330" style="display:block;margin:0 auto;max-width:100%"></canvas><div class="row" id="rl" style="margin-top:6px"></div><div class="row" id="ab" style="margin-top:8px"></div>
+<p>衣服顏色</p><div class="row" id="cl"></div><p>配件</p><div class="row" id="al"></div><p>手持</p><div class="row" id="wl"></div>
+<div style="text-align:left;margin-top:12px">姓名<input id="nm" maxlength="20" placeholder="姓名（必填）">學號<input id="sid" maxlength="20" placeholder="學號（必填）"></div>
+<button class="go" id="gob" style="width:100%;margin-top:8px">開始冒險</button><p style="font-size:13px;opacity:.85;text-align:left">《道經》被執念魔打碎成七頁，請拾回並領悟「技」與「道」。操作：電腦用 WASD／方向鍵移動，Shift 奔跑，空白鍵跳躍，J 或 X 攻擊；手機在畫面上按住拖動（拖遠會奔跑），輕點畫面跳躍，右下角按鈕攻擊。姓名與學號只存在這台裝置。</p></div></div>
+<div id="world" class="scr" hidden><h1>🗺️ 世界地圖</h1><div class="card"><p id="pg" style="text-align:center;margin:0 0 8px"></p><div id="wl7"></div><button id="rep" style="width:100%;margin-top:8px" hidden>📊 查看成績報告與回饋表</button><button id="rst" style="width:100%;margin-top:8px;background:#444"></button></div></div>
+<div id="game" class="scr" hidden><div id="hud"></div><canvas id="cv" width="960" height="540"></canvas><div id="task"></div><button class="atkb" id="atkb">⚔ 攻擊</button></div>
+<div id="end" class="scr" hidden><h1>🏆 成績報告</h1><div class="card" id="repb"></div><div class="card" id="fb"></div></div>
+<div id="ovq" class="ov" hidden><div class="card" id="qb"></div></div><div id="ovd" class="ov" hidden><div class="card"><div id="dt" style="font-size:18px;line-height:1.6"></div><button class="go" id="db" style="width:100%;margin-top:10px">繼續</button></div></div>
+<div id="joy" hidden></div>
 <script>
-// ========== QUESTIONS (30 unique, shuffled answers) ==========
-const Q = {
-  cow: [ // 10 for cow jump
-    {q:"「奏刀『騞』然」的「騞」讀音是？",opts:["ㄏㄨㄚˋ","ㄏㄨㄟˋ","ㄏㄨㄛˋ","ㄏㄨˋ"],ans:2,exp:"騞（ㄏㄨㄛˋ）然：刀割物的聲音。"},
-    {q:"「膝之所『踦』」的「踦」讀音是？",opts:["ㄐㄧ","ㄧˇ","ㄑㄧˊ","ㄧˋ"],ans:1,exp:"踦（ㄧˇ）：抵住。"},
-    {q:"「莫不『中』音」的「中」讀音是？",opts:["ㄓㄨㄥ","ㄓㄨㄥˇ","ㄓㄨㄥˊ","ㄓㄨㄥˋ"],ans:3,exp:"中（ㄓㄨㄥˋ）音：符合節奏。"},
-    {q:"「批大『郤』」的「郤」讀音是？",opts:["ㄒㄧˋ","ㄑㄩㄝˋ","ㄒㄧㄝˋ","ㄑㄧˋ"],ans:0,exp:"郤通「隙」，讀ㄒㄧˋ。"},
-    {q:"「新發於『硎』」的「硎」讀音是？",opts:["ㄒㄧㄥ","ㄒㄧㄥˋ","ㄒㄧㄥˊ","ㄒㄧㄥˇ"],ans:2,exp:"硎（ㄒㄧㄥˊ）：磨刀石。"},
-    {q:"「奏刀」意思是？",opts:["收刀","運刀","磨刀","藏刀"],ans:1,exp:"奏刀：運刀。"},
-    {q:"「依乎天理」的天理指？",opts:["天上道理","自然抽象法則","牛體天生肌理經絡","文惠君心意"],ans:2,exp:"指牛體天生的肌理、經絡。"},
-    {q:"「因其固然」意思是？",opts:["因緣巧合","因為本來如此","依照牛體本來結構","順著己意"],ans:2,exp:"依照牛體本來的骨肉結構。"},
-    {q:"「族庖」指？",opts:["優秀廚師","一般的廚師","專解牛者","廚族後代"],ans:1,exp:"族庖：一般的廚師。"},
-    {q:"庖丁解牛由生疏到熟練的第三階段是？",opts:["所見無非牛者","未嘗見全牛","以神遇而不以目視","月更刀"],ans:2,exp:"方今之時，以神遇而不以目視。"}
-  ],
-  kitchen: [ // 10 for kitchen
-    {q:"莊子名周，是哪個時期的人？",opts:["春秋","西漢","戰國時期","東周前期"],ans:2,exp:"戰國時期宋國人。"},
-    {q:"《莊子》一般認為哪部分是莊子所作？",opts:["外篇","雜篇","全部","內篇"],ans:3,exp:"一般認為內篇為莊子所作。"},
-    {q:"〈庖丁解牛〉節選自？",opts:["逍遙遊","齊物論","養生主","人間世"],ans:2,exp:"《莊子．養生主》。"},
-    {q:"莊子與誰並稱老莊？",opts:["孔子","孟子","老子","韓非"],ans:2,exp:"與老子並稱老莊。"},
-    {q:"良庖歲更刀、族庖月更刀，對比凸顯什麼？",opts:["刀的好壞","道的重要","時間長短","力氣大小"],ans:1,exp:"以對比凸顯「道」重於技。"},
-    {q:"由「所見無非牛」到「目無全牛」再到「神遇」是何手法？",opts:["對偶","排比","層遞","借代"],ans:2,exp:"層遞手法說明由技入道。"},
-    {q:"刀刃象徵個人、牛體象徵人世，是？",opts:["比喻","誇飾","象徵","擬人"],ans:2,exp:"象徵筆法。"},
-    {q:"「技經肯綮之未嘗」是何句式？",opts:["省略","倒裝句","判斷","被動"],ans:1,exp:"倒裝，原為未嘗技經肯綮。"},
-    {q:"技藝由低到高？",opts:["良庖→族庖→庖丁","族庖→良庖→庖丁","庖丁→良庖→族庖","族庖→庖丁→良庖"],ans:1,exp:"族庖月更刀，良庖歲更刀，庖丁十九年如新。"},
-    {q:"文惠君「得養生焉」最適切的理解？",opts:["藏刀避爭","審慎不過度勉強以保身","選好刀即可","隨意而為"],ans:1,exp:"順任自然、避開矛盾以保全。"}
-  ],
-  eagle: [ // 10 for monsters (5×2)
-    {q:"「賸下獨臂」的「賸」讀音？",opts:["ㄕㄥˊ","ㄔㄥˊ","ㄕㄥˋ","ㄕㄥ"],ans:2,exp:"賸（ㄕㄥˋ）通「剩」。"},
-    {q:"「軟泥迸出」的「迸」讀音？",opts:["ㄅㄧㄥˋ","ㄅㄥˋ","ㄅㄥ","ㄆㄥˋ"],ans:1,exp:"迸（ㄅㄥˋ）：濺射。"},
-    {q:"「嗆啷一聲」的「啷」讀音？",opts:["ㄌㄤˊ","ㄌㄤˋ","ㄌㄤ","ㄌㄤˇ"],ans:2,exp:"嗆啷：兵器碰擊聲。"},
-    {q:"「金刀大戟」的「戟」讀音？",opts:["ㄐㄧ","ㄐㄧˊ","ㄐㄧˇ","ㄐㄧˋ"],ans:2,exp:"戟（ㄐㄧˇ）。"},
-    {q:"「足脛」的「脛」讀音？",opts:["ㄐㄧㄥ","ㄊㄧㄥˊ","ㄐㄧㄥˋ","ㄐㄧㄥˊ"],ans:2,exp:"脛（ㄐㄧㄥˋ）：小腿。"},
-    {q:"「信步」意思是？",opts:["快速走","小心走","漫無目標任意走","相信腳步"],ans:2,exp:"信步：隨意走。"},
-    {q:"「大巧不工」意思是？",opts:["大技巧不用工","真正精巧順其自然不刻意","不需加工","工匠最高"],ans:1,exp:"真正精巧的技藝順其自然。"},
-    {q:"〈神鵰重劍〉節選自？",opts:["射鵰英雄傳","倚天屠龍記","神鵰俠侶","天龍八部"],ans:2,exp:"《神鵰俠侶》第二十六回。"},
-    {q:"金庸本名？",opts:["查良錚","梁羽生","查良鏞","金庸鏞"],ans:2,exp:"查（ㄓㄚ）良鏞。"},
-    {q:"「重劍無鋒，大巧不工」強調？",opts:["劍要重","無鋒最好","真正精巧在自然不刻意","技巧要複雜"],ans:2,exp:"大巧不工：順其自然。"}
-  ],
-  final: [ // 10 綜合複習（取材自兩課，不刪原題）
-    {q:"【複習】「騞」的正確讀音是？",opts:["ㄏㄨㄚˋ","ㄏㄨㄟˋ","ㄏㄨㄛˋ","ㄏㄨˋ"],ans:2,exp:"騞（ㄏㄨㄛˋ）然：刀割物聲。"},
-    {q:"【複習】「依乎天理」的天理指什麼？",opts:["天上的道理","抽象自然法則","牛體天生的肌理經絡","君主的心意"],ans:2,exp:"指牛體天生的肌理、經絡組織。"},
-    {q:"【複習】〈庖丁解牛〉選自《莊子》哪一篇？",opts:["逍遙遊","齊物論","養生主","人間世"],ans:2,exp:"《莊子．養生主》。"},
-    {q:"【複習】由「所見無非牛」到「神遇」主要使用什麼手法？",opts:["對偶","排比","層遞","借代"],ans:2,exp:"層遞，說明由技入道。"},
-    {q:"【複習】文惠君「得養生焉」啟示我們？",opts:["盡量藏拙","順任自然、避免勉強以保身","只要刀好即可","不必學習"],ans:1,exp:"順任自然、避開矛盾以保全生命。"},
-    {q:"【複習】「大巧不工」的意思是？",opts:["不需要技巧","真正精巧順其自然不刻意雕琢","工匠不用工具","大的工程"],ans:1,exp:"真正精巧的技藝順其自然。"},
-    {q:"【複習】〈神鵰重劍〉節選自哪部作品？",opts:["射鵰英雄傳","倚天屠龍記","神鵰俠侶","天龍八部"],ans:2,exp:"《神鵰俠侶》。"},
-    {q:"【複習】金庸本名是？",opts:["查良錚","梁羽生","查良鏞","金庸鏞"],ans:2,exp:"查良鏞。"},
-    {q:"【複習】「重劍無鋒」與庖丁「游刃有餘」共同強調？",opts:["武器要好","由技入道、掌握根本","力氣最大","速度最快"],ans:1,exp:"兩者都由技術提升到「道」的境界。"},
-    {q:"【複習】「族庖」指的是？",opts:["頂級名廚","一般的廚師","專解牛的人","廚神"],ans:1,exp:"族庖：一般的廚師。"}
-  ]
-};
+const $=i=>document.getElementById(i),h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},cv=$('cv'),cx=cv.getContext('2d'),W=960,H=540;
+const L=[
+{n:'桑林村',bg:'#2d6a4f',d:'🌳',ce:'🪨',cn:'注音石碑',ne:'👴',ns:'村長：石碑上刻著失落的《道經》第一頁。集齊三塊石碑，再去叫醒東邊的石門！（獲得 💡提示×1）',ge:'🚪',b:'',q:[['c',"「砉然」「騞然」「謋然」三個擬聲詞，注音都是？",["ㄏㄨㄛˊ", "ㄏㄨㄛˋ", "ㄎㄨㄛˋ", "ㄍㄨㄛˋ"],1,"課文注釋中，三個詞都標注ㄏㄨㄛˋ。"],['c',"下列「　」中字的讀音，何者前後「不同」？",["批大「郤」／「卻」上心頭", "導大「窾」／深情「款款」", "肩之所「倚」／膝之所「踦」", "「庖」丁解牛／如法「炮」製"],0,"郤ㄒㄧˋ（通「隙」），卻ㄑㄩㄝˋ，讀音不同；其餘三組讀音相同。"],['c',"「庖丁」是什麼意思？",["殺牛的屠夫", "姓丁的富人", "姓庖、名丁的人", "名叫「丁」的廚師"],3,"「庖」是職業（廚師），「丁」才是名字，先秦常以「職業＋名字」稱呼匠人。"],['c',"「刀刃若新發於硎」的「硎」指什麼？",["牛骨", "刀鞘", "磨刀石", "砧板"],2,"注釋：硎是磨刀石，「新發於硎」就是剛從磨刀石上磨出來。"],['c',"「怵然為戒」的「怵」，讀音是？",["ㄔㄨˊ", "ㄔㄨˋ", "ㄒㄩˋ", "ㄓㄨˋ"],1,"怵（ㄔㄨˋ）然，是驚懼的樣子。"]]},
+{n:'解牛坊',bg:'#7f4f24',d:'🍖',ce:'🔪',cn:'廚刀',ne:'👨‍🍳',ns:'老廚師：我這把刀用了十九年，刀刃還像新磨的！先把散落的三把刀找齊，再開灶房的門。（獲得 💡提示×1）',ge:'🚪',b:'',q:[['c',"「奏刀騞然」的「奏刀」是什麼意思？",["運刀", "收刀", "獻刀", "磨刀"],0,"注釋：奏刀即運刀，奏通「走」。"],['c',"「莫不中音」的「中」，意思是？",["射中", "中途", "中間", "符合"],3,"注釋：中（ㄓㄨㄥˋ）音，是符合音樂的節奏。"],['c',"「族庖月更刀」的「族庖」是指？",["宮廷的廚師", "同族的廚師", "一般的廚師", "技藝最高的廚師"],2,"注釋：族，眾，指一般的；族庖就是一般的廚師。"],['c',"「善刀而藏之」的「善刀」是什麼意思？",["把刀送人", "擦拭刀子", "把刀磨快", "善待刀子"],1,"注釋：善通「繕」，修治，此指擦拭刀子。"],['c',"下列何者正確運用了成語「游刃有餘」？",["蓉蓉英文很好，這點翻譯工作對她游刃有餘", "他剛學游泳，在深水區游刃有餘", "面對責任，他總是游刃有餘地逃避", "第一次比賽就遇到強敵，他游刃有餘卻慘敗收場"],0,"「游刃有餘」出自「恢恢乎其於游刃必有餘地」，形容技藝純熟、輕鬆應付。"]]},
+{n:'養生林',bg:'#1b4332',d:'🌲',ce:'🌿',cn:'靈草',ne:'🦋',ns:'蝴蝶：我是莊周夢中之蝶。林深處的「全牛幻影」是執著於表象的化身，集齊靈草才能挑戰它！（獲得 💡提示×1）',ge:'🚪',b:'🐂',q:[['c',"庖丁解牛的三個境界，由生疏到熟練的順序是？",["所見無非牛者→以神遇而不以目視→未嘗見全牛也", "未嘗見全牛也→所見無非牛者→以神遇而不以目視", "以神遇而不以目視→未嘗見全牛也→所見無非牛者", "所見無非牛者→未嘗見全牛也→以神遇而不以目視"],3,"先「所見無非牛者」，三年後「未嘗見全牛」，最後「以神遇而不以目視」，是層遞手法。"],['c',"依技藝純熟度由低到高，何者正確？",["庖丁→良庖→族庖", "庖丁→族庖→良庖", "族庖→良庖→庖丁", "良庖→族庖→庖丁"],2,"族庖月更刀，良庖歲更刀，庖丁十九年才一把，技藝最高。"],['c',"遇到筋骨交錯難解的地方，庖丁怎麼做？",["自信不疑，果決俐落", "戒慎恐懼，小心謹慎", "停在原地，等待時機", "加大力氣，用力猛砍"],1,"課文：「怵然為戒，視為止，行為遲，動刀甚微」。"],['c',"「以無厚入有間，恢恢乎其於游刃必有餘地矣」，表達的道理是？",["順著事物的空隙處理，就能輕鬆自如", "刀越厚，越有力量", "骨頭越硬，越要用力砍", "一定要用新刀才能解牛"],0,"刀刃薄而無厚，進入骨節的間隙，比喻順應事物規律，就能游刃有餘。"],['c',"莊子以解牛的過程比喻養生，其中「刀刃」象徵什麼？",["養生之道", "文惠君", "牛的身體", "個人"],3,"賞析：以刀刃象徵個人，牛體結構象徵紛雜人世，解牛歷程象徵養生之道。"],['c',"莊子是下列哪一家的代表人物？",["儒家", "墨家", "道家", "法家"],2,"莊子主張順任自然、逍遙自得，與老子並稱「老莊」，是道家代表人物。"]]},
+{n:'絕壁攀崖',bg:'#4a4e69',d:'⛰️',ce:'🌱',cn:'青苔小洞',ne:'🦅',ns:'神鵰：（咕咕）劍塚在二十餘丈高的絕壁上，每叢青苔下都有踏足小洞。找齊三處，再攀上去！（獲得 💡提示×1）',ge:'🧗',b:'',q:[['c',"「劍塚」的「塚」是什麼意思？",["山洞", "墳墓", "石碑", "平臺"],1,"注釋：塚，墳墓。劍塚就是埋劍的墳。"],['c',"「橫行天下」的「橫」，讀音是？",["ㄏㄥˊ", "ㄏㄨㄤˊ", "ㄏㄥˋ", "ㄏㄨㄥˊ"],0,"注釋：橫（ㄏㄥˊ），縱橫天下、不受阻礙。"],['c',"「弱冠」是指男子幾歲？",["三十歲", "四十歲", "十五歲", "二十歲"],3,"注釋：弱冠，古代男子年滿二十歲加冠。"],['c',"傳說孔子的學生公冶長能聽懂什麼？",["魚語", "蟲語", "鳥語", "獸語"],2,"注釋：公冶長，傳說能通鳥語。"],['c',"「信步過去觀賞風景」的「信步」是什麼意思？",["快步奔跑", "漫無目標地任意行走", "小心翼翼地走", "沿著小路走"],1,"注釋：信步，漫無目標的任意行走。信，隨意。"]]},
+{n:'劍塚・五劍',bg:'#5c4d7d',d:'🗡️',ce:'🏅',cn:'劍章',ne:'🪦',ns:'石刻：「劍魔獨孤求敗既無敵於天下，乃埋劍於斯。」集齊三枚劍章，才能解開劍塚的封印！（獲得 💡提示×1）',ge:'⚔️',b:'',q:[['c',"獨孤求敗弱冠之前使用的是哪一種劍？",["凌厲剛猛的無名利劍", "腐朽木劍", "紫薇軟劍", "玄鐵重劍"],0,"石刻：「凌厲剛猛，無堅不摧，弱冠前以之與河朔群雄爭鋒」。"],['c',"劍塚裡為什麼沒有紫薇軟劍？",["被神鵰叼走了", "被楊過拿走了", "被義士折斷了", "獨孤求敗誤傷義士，悔恨而把它丟棄在深谷"],3,"石刻：「誤傷義士不祥，悔恨無已，乃棄之深谷」。"],['c',"關於玄鐵重劍，下列何者正確？",["輕巧靈便，適合快攻", "刀刃薄如蟬翼", "兩邊劍鋒是鈍口，劍尖圓如半球", "劍鋒銳利，劍尖尖細"],2,"課文：重劍兩邊劍鋒都是鈍口，劍尖圓圓的似是個半球，重七八十斤。"],['c',"「重劍無鋒，大巧不工」的意思最接近？",["重劍沒有鋒口，所以不好用", "真正高明的技藝順其自然，不需刻意雕琢", "工匠不必費力製作重劍", "只有力氣大的人才能用重劍"],1,"注釋：大巧不工，真正精巧的技藝是順其自然，不需要刻意的打造。"],['c',"四十歲後，獨孤求敗改用木劍，象徵什麼？",["不滯於物，草木竹石均可為劍", "喜歡收藏舊物", "仍想與群雄爭鋒", "武功逐漸退步"],0,"石刻：「四十歲後，不滯於物，草木竹石均可為劍」，不再依賴利器。"],['c',"獨孤求敗用劍的五種境界，順序是？",["利劍→重劍→軟劍→木劍→無劍", "軟劍→利劍→重劍→木劍→無劍", "利劍→軟劍→木劍→重劍→無劍", "利劍→軟劍→重劍→木劍→無劍"],3,"賞析：利劍、軟劍、重劍、木劍、無劍五種境界。"]]},
+{n:'神鵰試煉',bg:'#6b2737',d:'🪶',ce:'🟣',cn:'苦膽丹',ne:'🧓',ns:'黃藥師的回聲：重劍無鋒，大巧不工。神鵰會逼你用重劍過招，先收集三枚深紫色圓球補力！（獲得 💡提示×1）',ge:'🦅',b:'🦅',q:[['c',"楊過是怎麼爬上劍塚所在的峭壁的？",["由神鵰載上去", "沿著石階走上去", "利用青苔下的小洞當踏足處", "抓著繩索攀爬"],2,"課文：峭壁上每隔數尺有一叢青苔，下面是小洞穴，可以容足。"],['c',"楊過第一次用重劍和神鵰過招，結果如何？",["重劍折斷了", "被擊暈過去", "打敗了神鵰", "神鵰認輸飛走"],1,"課文：「眼前一黑，登時暈去」。"],['c',"神鵰餵楊過吃深紫色圓球，腥苦難吃卻使他精神大旺，最適合用哪個詞形容？",["良藥苦口", "別有風味", "病由口入", "珍饈佳餚"],0,"賞析指出圓囊是情節轉折的關鍵，「良藥苦口」最貼切。"],['c',"楊過叫出「你不能當我是獨孤大俠」後，他有什麼領悟？",["神鵰想搶走重劍", "神鵰要趕他離開劍塚", "神鵰想害他", "神鵰長期陪伴獨孤求敗，曾是他過招的對手，可從牠身上找到前輩遺風"],3,"課文第二十一段：楊過心想獨孤求敗無聊時當神鵰為對手，從牠身上或能尋到遺風。"],['c',"神鵰和楊過的「決鬥」，實際上是？",["為了炫耀武功", "搶奪劍塚的寶物", "名為決鬥，實為協助楊過重生", "神鵰想殺死楊過"],2,"賞析：名為決鬥，實是協助，替斷臂的楊過鋪下脫胎換骨的重生之路。"],['c',"【閱讀】文章指出，地球上最快的風速（龍捲風中心附近）每秒最快三百公尺。若白展堂出招「快如疾風」，速度最接近？",["每小時三百公里的高鐵", "時速一千公里的超級高鐵", "每秒十四萬公里的閃電", "每秒跑二十二公尺的獵豹"],1,"時速一千公里約每秒二百七十八公尺，最接近每秒三百公尺；高鐵每小時三百公里約每秒八十三公尺。"]]},
+{n:'無劍之境',bg:'#10002b',d:'✨',ce:'📜',cn:'道經殘頁',ne:'🧙',ns:'老者：執念魔就在前方！它害怕真正領悟「道」的人。集齊最後的殘頁，迎戰吧！（獲得 💡提示×1）',ge:'👺',b:'👺',q:[['c',"莊子是哪個時代、哪一國的人？",["戰國時期宋國人", "戰國時期魏國人", "秦朝齊國人", "春秋時期魯國人"],0,"作者簡介：莊子名周，戰國時期宋國人，約與孟子同時。"],['c',"金庸的本名是？",["金良鏞", "查金庸", "李良鏞", "查良鏞"],3,"金庸本名查良鏞，浙江海寧人，「金庸」是筆名。"],['c',"〈庖丁解牛〉節選自哪一篇？",["《莊子．逍遙遊》", "《老子》", "《莊子．養生主》", "《孟子》"],2,"題解：本文節選自《莊子．養生主》，旨在闡釋莊子的養生哲學。"],['c',"〈神鵰重劍〉節選自哪一部小說？",["《倚天屠龍記》", "《神鵰俠侶》", "《鹿鼎記》", "《射鵰英雄傳》"],1,"題解：節選自金庸《神鵰俠侶．第二十六回》。"],['c',"獨孤求敗從未正式出場，作者是如何塑造他的形象？",["透過楊過所見的劍塚、石刻與佩劍，側面呈現", "由神鵰說出他的生平", "用大量戰鬥場面正面描寫", "由他自己出場自述"],0,"賞析：透過楊過的視角，側面呈現獨孤求敗的形象。"],['c',"獨孤求敗用劍由利劍到無劍逐層推進，下列何者同樣是「層遞」手法？",["客有吹洞簫者，倚歌而和之，其聲嗚嗚然", "親賢臣，遠小人，此先漢所以興隆也", "雖無絲竹管絃之盛，一觴一詠，亦足以暢敘幽情", "臣之解牛之時，所見無非牛者；三年之後，未嘗見全牛也；方今之時，臣以神遇而不以目視"],3,"解牛的三個境界逐層深入，與五劍境界一樣是層遞（課本L02自我評量第3題）。"],['c',"【終極】庖丁「道進乎技」與獨孤求敗「無劍勝有劍」，共同的啟示是？",["器具越先進越好", "只要拚命苦練就能天下無敵", "要超越對技巧與器物的執著，掌握事物原理、順其自然", "遇到困難應立刻放棄"],2,"L01賞析：掌握原理勝於單純技術；L02賞析：擺脫名利桎梏的人生領悟。"]]}];
+const R=[['🧑‍🎓','書生'],['👨‍🍳','庖丁學徒'],['🥷','俠客'],['🦋','蝴蝶仙']],C=['#ef476f','#118ab2','#06d6a0','#ffd166','#9b5de5'],A=['無','玉佩','披風','圍巾','髮冠'],WP=['長劍','菜刀','摺扇','毛筆'],TT=['書院新生','解牛學徒','游刃學士','目無全牛','劍塚訪客','重劍弟子','無劍高手','問道傳人'];
+let S,li=0,P={x:110,y:430,f:1},K={},J=null,paused=true,mode='start',cl=[],npcD=0,qD=0,rp=0,parts=[],rings=[],sel={r:0,c:0,a:0,w:0},gc=0,mute=false,AC,DL=null;
+try{window.claude&&claude.use('downloads').then(d=>DL=d).catch(()=>{})}catch(e){}
+function snd(f,d=.12,ty='sine',v=.06,t=0){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sOk=()=>{snd(660);snd(880,.15,'sine',.06,.1)},sBad=()=>snd(150,.3,'sawtooth'),sCoin=()=>snd(1040,.1,'square',.04),sWin=()=>[523,659,784,1047].forEach((f,i)=>snd(f,.2,'triangle',.06,i*.12));
+function toast(m){const e=h('div');e.id='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),1900)}
+function scr(id){document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!=id);mode=id}
+function say(t,cb){paused=true;$('dt').textContent=t;$('ovd').hidden=false;$('db').onclick=()=>{$('ovd').hidden=true;paused=false;cb&&cb()}}
+/* start screen */
+function pick(box,arr,key,fn){box.innerHTML='';arr.forEach((v,i)=>{const b=h('button',fn.cls||'big');fn(b,v);b.onclick=()=>{sel[key]=i;pick(box,arr,key,fn);pv()};if(sel[key]==i)b.classList.add('sel');box.append(b)})}
+function ui(){const a=(b,v)=>{b.textContent=v[0]+' '+v[1];b.className=''};a.cls='';
+pick($('rl'),R,'r',(b,v)=>{b.textContent=v[1]});pick($('cl'),C,'c',(b,v)=>{b.className='sw';b.style.background=v});pick($('al'),A,'a',(b,v)=>{b.textContent=v});pick($('wl'),WP,'w',(b,v)=>{b.textContent=v});pv()}
+const sh=(h,k)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.substr(i,2),16)*k))).toString(16).padStart(2,'0')).join('');
+const LB=(c,a,b,d,e,w,f)=>{c.lineCap='round';c.strokeStyle='#2a1a2e';c.lineWidth=w+3;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke();c.strokeStyle=f;c.lineWidth=w;c.stroke()};
+const PF=(c,f,fn,ln=2)=>{c.beginPath();fn();c.fillStyle=f;c.fill();c.strokeStyle='#2a1a2e';c.lineWidth=ln;c.lineJoin='round';c.stroke()};
+const gr=(c,a,b,y0,y1)=>{const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+const NP=[[0,'#8d6e63','#d0d0d0',3],[1,'#f2f2f2','#2a2a2a',1],[3,'#9575cd','#6a3a86',2],[2,'#546e7a','#2a2a2a',0],[0,'#455a64','#bdbdbd',0],[2,'#7b3f3f','#444444',0],[0,'#4527a0','#e0e0e0',3]];
+function wpn(c,w,x,y,ag){c.save();c.translate(x,y);c.rotate(ag);
+if(w==0){PF(c,'#e6eef7',()=>{c.moveTo(-3,-6);c.lineTo(3,-6);c.lineTo(2,-64);c.lineTo(0,-72);c.lineTo(-2,-64);c.closePath()},1.5);PF(c,'#d4af37',()=>{c.rect(-10,-8,20,4)},1.5);PF(c,'#5a3a2a',()=>{c.rect(-2.5,-4,5,12)},1.5)}
+else if(w==1){PF(c,'#cfd8dc',()=>{c.moveTo(-3,-8);c.lineTo(-3,-42);c.lineTo(17,-42);c.quadraticCurveTo(21,-22,15,-8);c.closePath()},1.5);PF(c,'#6d4c41',()=>{c.rect(-3,-8,6,16)},1.5)}
+else if(w==2){PF(c,'#f7e7ce',()=>{c.moveTo(0,-4);c.arc(0,-4,36,-2.5,-.64);c.closePath()},1.5);c.strokeStyle='#b5651d';c.lineWidth=1;for(let n=0;n<6;n++){const a=-2.5+n*.37;c.beginPath();c.moveTo(0,-4);c.lineTo(Math.cos(a)*36,-4+Math.sin(a)*36);c.stroke()}PF(c,'#8d3a3a',()=>{c.rect(-2,-4,4,12)},1)}
+else{c.lineCap='round';c.strokeStyle='#2a1a2e';c.lineWidth=7;c.beginPath();c.moveTo(0,10);c.lineTo(0,-50);c.stroke();c.strokeStyle='#c9a35b';c.lineWidth=4;c.stroke();PF(c,'#1b1b1b',()=>{c.moveTo(-3.5,-50);c.quadraticCurveTo(0,-76,3.5,-50);c.closePath()},1.5)}
+c.restore()}
+function person(c,x,y,o,s,k){
+const t=s.t,r=o.r,col=o.col,run=s.run,mv=s.sp,ph=t*(run?13:8),sw=mv?Math.sin(ph):0,jy=s.jy||0,win=s.win,atk=s.atk||0,hu=s.hurt||0,hov=r==3?Math.sin(t*3)*3-5:0,
+hair=o.hair||['#1b1b2f','#4a3322','#2a2f45','#6a3a86'][r],bob=(mv?-Math.abs(Math.sin(ph))*4:Math.sin(t*2)*1.2)+hov+(win?-Math.abs(Math.sin(t*8))*9:0),pant=['#dcdce8','#6d4c41','#1f2a30','#d1b3f0'][r];
+c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(x,y,22*k*(1-jy/220),6*k,0,0,7);c.fill();
+c.save();c.translate(x,y+(bob-jy)*k);c.scale(k*(s.f||1),k);c.rotate(-hu*.18);
+if(o.a==2)PF(c,'#b3263e',()=>{c.moveTo(-15,-98);c.lineTo(15,-98);c.quadraticCurveTo(26+sw*7,-52,22+Math.sin(t*4)*5,-12);c.quadraticCurveTo(0,-22,-22,-12);c.quadraticCurveTo(-26-sw*7,-52,-15,-98)});
+if(r==3)[-1,1].forEach(d=>{const f=.78+.22*Math.sin(t*(mv?12:5));c.save();c.scale(d*f,1);c.globalAlpha=.9;PF(c,gr(c,'#c8a2ff','#6fd3ff',-150,-40),()=>{c.moveTo(8,-92);c.bezierCurveTo(52,-156,98,-112,46,-80);c.bezierCurveTo(74,-58,40,-28,10,-68)});c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(46,-108,9,6,.6,0,7);c.fill();c.beginPath();c.ellipse(36,-58,6,4,-.5,0,7);c.fill();c.restore()});
+if(r==0)PF(c,hair,()=>{c.moveTo(-20,-132);c.quadraticCurveTo(-27,-100,-16,-76+Math.sin(t*3)*2);c.lineTo(16,-78);c.quadraticCurveTo(27,-100,20,-132);c.closePath()});
+if(r==2)PF(c,hair,()=>{c.moveTo(-14,-146);c.quadraticCurveTo(-42-sw*6,-146+Math.sin(t*6)*6,-38+Math.sin(t*5)*8,-92);c.quadraticCurveTo(-26,-122,-12,-132);c.closePath()});
+if(r==3)PF(c,hair,()=>{c.moveTo(-21,-134);c.quadraticCurveTo(-34,-96,-22+Math.sin(t*3)*4,-56);c.quadraticCurveTo(0,-70,22+Math.sin(t*3+1)*4,-56);c.quadraticCurveTo(34,-96,21,-134);c.closePath()});
+[-1,1].forEach(i=>{const kk=atk&&i==1?Math.sin(atk*Math.PI):0,hx=i*7,fx=(jy?hx+i*5:hx+i*sw*15*mv)+kk*36,fy=(jy?-24:-4-(mv?Math.max(0,-sw*i)*9:0))-kk*32,kx=(hx+fx)/2+i*2;LB(c,hx,-50,kx,-26,13,pant);LB(c,kx,-26,fx,fy-4,11,pant);PF(c,'#3a2a22',()=>{c.moveTo(fx-7,fy-9);c.lineTo(fx+7,fy-9);c.quadraticCurveTo(fx+17,fy-3,fx+14,fy+2);c.lineTo(fx-8,fy+2);c.closePath()},1.5)});
+const hem=[-24,-50,-34,-22][r],fl=[22,18,20,26][r],tr=['#2a9d8f','#8d6e63','#c62828','#ff80ab'][r];
+PF(c,gr(c,sh(col,1.25),sh(col,.72),-98,hem),()=>{c.moveTo(-16,-97);c.quadraticCurveTo(0,-103,16,-97);c.lineTo(13,-62);c.quadraticCurveTo(fl+4,(-62+hem)/2,fl,hem);c.quadraticCurveTo(0,hem+7+sw*2,-fl,hem);c.quadraticCurveTo(-fl-4,(-62+hem)/2,-13,-62);c.closePath()});
+c.strokeStyle=sh(col,1.6);c.lineWidth=3;c.beginPath();c.moveTo(-fl+2,hem-3);c.quadraticCurveTo(0,hem+4,fl-2,hem-3);c.stroke();
+if(r==1)PF(c,'#efe6d0',()=>{c.moveTo(-10,-88);c.lineTo(10,-88);c.lineTo(13,-52);c.lineTo(-13,-52);c.closePath()},1.5);
+PF(c,tr,()=>{c.moveTo(-14,-67);c.lineTo(14,-67);c.lineTo(13,-59);c.lineTo(-13,-59);c.closePath()},1.5);PF(c,tr,()=>{c.moveTo(0,-63);c.lineTo(9,-55);c.lineTo(4,-48);c.lineTo(0,-58);c.lineTo(-4,-48);c.lineTo(-9,-55);c.closePath()},1.2);
+if(o.a==1){c.strokeStyle='#e8d36b';c.lineWidth=2;c.beginPath();c.moveTo(-10,-58);c.lineTo(-10,-46);c.stroke();c.strokeStyle='#26a69a';c.lineWidth=4;c.beginPath();c.arc(-10,-42,5,0,7);c.stroke();c.strokeStyle='#d32f2f';c.lineWidth=2;c.beginPath();c.moveTo(-10,-37);c.lineTo(-10,-28+Math.sin(t*3)*2);c.stroke()}
+PF(c,'#f2c9a5',()=>{c.rect(-5,-105,10,9)},1.5);PF(c,r==1?'#fff':'#f5f0e6',()=>{c.moveTo(-10,-101);c.lineTo(0,-82);c.lineTo(10,-101);c.lineTo(5,-102);c.lineTo(0,-93);c.lineTo(-5,-102);c.closePath()},1.5);
+if(o.a==3){PF(c,'#e53935',()=>{c.moveTo(-12,-102);c.quadraticCurveTo(0,-92,12,-102);c.lineTo(12,-96);c.quadraticCurveTo(0,-86,-12,-96);c.closePath()});PF(c,'#e53935',()=>{c.moveTo(8,-96);c.quadraticCurveTo(26+Math.sin(t*6)*6,-92,34+Math.sin(t*6+1)*8,-72+Math.sin(t*5)*4);c.lineTo(27,-70);c.quadraticCurveTo(20,-86,6,-90);c.closePath()})}
+[-1,1].forEach(i=>{const sx=i*16,a=mv?sw*-i*(run?1:.6):0;let hx,hy;if(atk){hx=i*14+i*atk*34;hy=-96}else if(win){hx=i*25+Math.sin(t*9+i)*3;hy=-134+Math.sin(t*9+i)*5}else if(jy){hx=i*29;hy=-106}else{hx=i*21+a*3;hy=-66+a*9}
+const ex=(sx+hx)/2+i*5,ey=(-92+hy)/2+5;LB(c,sx,-92,ex,ey,11,col);LB(c,ex,ey,hx,hy,r==1?8:10,r==1?'#ffdcc0':sh(col,.88));c.fillStyle='#ffdcc0';c.strokeStyle='#2a1a2e';c.lineWidth=2;c.beginPath();c.ellipse(hx,hy,5.5,6,0,0,7);c.fill();c.stroke();
+if(i==1)wpn(c,o.w,hx,hy,atk?-1.4+atk*2.8:win?-.5:jy?.4:.25+(mv?a*.35:0))});
+c.fillStyle='#ffdcc0';[-1,1].forEach(i=>{c.beginPath();c.ellipse(i*18.5,-122,3,5,0,0,7);c.fill();c.stroke()});
+PF(c,gr(c,'#ffe6d0','#f6c9a6',-146,-97),()=>{c.moveTo(-18,-126);c.bezierCurveTo(-20,-110,-10,-98,0,-97);c.bezierCurveTo(10,-98,20,-110,18,-126);c.bezierCurveTo(16,-146,-16,-146,-18,-126)});
+const bl=Math.sin(t*.9)>.985||hu>.01,ec=['#2b4a7a','#5a3a1a','#1b4a3a','#8a2b7a'][r];
+[-1,1].forEach(i=>{const ex=i*8.5;if(bl){c.strokeStyle='#2a1a2e';c.lineWidth=2;c.beginPath();c.moveTo(ex-4,-120);c.lineTo(ex+4,-120);c.stroke()}else{c.fillStyle='#fff';c.beginPath();c.ellipse(ex,-120,4.6,5.8,0,0,7);c.fill();c.fillStyle=ec;c.beginPath();c.ellipse(ex,-119.5,3.4,4.8,0,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.ellipse(ex,-119,1.8,2.6,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(ex-1.2,-121.5,1.2,1.4,0,0,7);c.fill()}
+c.strokeStyle=hair;c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.moveTo(ex-5,-128+(win?-2:0));c.quadraticCurveTo(ex,-131,ex+5,-127.5);c.stroke();c.fillStyle='rgba(255,120,120,.35)';c.beginPath();c.ellipse(i*13,-112,4,2.5,0,0,7);c.fill()});
+c.strokeStyle='#9c3b3b';c.lineWidth=1.8;c.beginPath();if(win||run||hu>.01){c.fillStyle='#7a1d2a';c.ellipse(0,-108,4,3,0,0,7);c.fill()}else{c.moveTo(-3.5,-109);c.quadraticCurveTo(0,-106,3.5,-109);c.stroke()}
+PF(c,hair,()=>{c.moveTo(-21,-124);c.bezierCurveTo(-27,-156,24,-162,21,-124);c.bezierCurveTo(15,-137,7,-139,1,-130);c.bezierCurveTo(-5,-139,-15,-137,-21,-124)});c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;c.beginPath();c.arc(0,-136,15,3.6,5.4);c.stroke();
+if(r==0||r==3)[-1,1].forEach(i=>PF(c,hair,()=>{c.moveTo(i*19,-128);c.quadraticCurveTo(i*26,-112,i*20,-96);c.quadraticCurveTo(i*15,-110,i*17,-124)},1.5));
+if(r==0){PF(c,'#22223b',()=>{c.moveTo(-17,-143);c.lineTo(-12,-161);c.quadraticCurveTo(0,-167,12,-161);c.lineTo(17,-143);c.quadraticCurveTo(0,-148,-17,-143)});PF(c,'#22223b',()=>{c.moveTo(-14,-144);c.quadraticCurveTo(-34,-132+Math.sin(t*5)*4,-36,-112);c.lineTo(-30,-114);c.quadraticCurveTo(-26,-132,-12,-140)},1.2)}
+if(r==1||r==2){const bc=r==1?'#fff':'#c62828';PF(c,bc,()=>{c.moveTo(-20,-140);c.quadraticCurveTo(0,-152,20,-140);c.lineTo(20,-133);c.quadraticCurveTo(0,-145,-20,-133);c.closePath()},1.5);PF(c,bc,()=>{c.moveTo(-18,-138);c.quadraticCurveTo(-34-sw*4,-132+Math.sin(t*6)*5,-44+Math.sin(t*5)*6,-120);c.lineTo(-38,-120);c.quadraticCurveTo(-28,-132,-16,-134);c.closePath()},1.2)}
+if(r==3){for(let n=0;n<5;n++)PF(c,'#ff80ab',()=>{c.arc(-14+Math.cos(n*1.26)*5,-150+Math.sin(n*1.26)*5,4,0,7)},1);PF(c,'#ffe082',()=>{c.arc(-14,-150,2.5,0,7)},1);PF(c,'#8ecbff',()=>{c.ellipse(14,-152,5,3.5,.5,0,7)},1.2);PF(c,'#e1bee7',()=>{c.ellipse(20,-149,5,3.5,-.5,0,7)},1.2)}
+if(o.a==4)PF(c,'#f4c430',()=>{c.moveTo(-8,-152);c.lineTo(-7,-166);c.lineTo(-2,-158);c.lineTo(0,-170);c.lineTo(2,-158);c.lineTo(7,-166);c.lineTo(8,-152);c.closePath()},1.5);
+c.restore()}
+function pv(){}
+const ENM=['ox','blade','ox','eagle','sword','eagle','demon'],ENN=['野牛','刀靈','全牛幻影','山鷹','劍靈','神鵰','執念魔'],HN=['石碑下的酒壺','遺落的磨刀石','莊周的蝶夢香囊','峭壁上的鷹羽','獨孤求敗的劍穗','黃藥師的信物','《道經》殘頁'];
+const EV=['一頭受驚的野牛衝了過來！答對問題才能安撫牠，別忘了庖丁「所見無非牛者」的故事。','灶房的刀靈甦醒了！它只服膺真正懂得「游刃有餘」的人。','全牛幻影現身！你眼中只有「全牛」，唯有領悟解牛三境界才能擊破它。','絕壁上的山鷹盤旋俯衝而下！答對問題才能安全攀登。','劍塚的劍靈甦醒，要考驗你是否懂得獨孤求敗的劍道。','神鵰張翅撲來！以知識接招，領悟「重劍無鋒，大巧不工」。','執念魔現形！擊敗它，讓《道經》完整歸位。'];
+let B={on:0},E=null,encD=0,hqD=0,ENC=0,lastOk=0,DT=0,T=0;
+function ox(c,x,y,s,t,f,col){c.save();c.translate(x,y);c.scale(s*f,s);const w=Math.sin(t*8)*5;[-28,-14,16,30].forEach((lx,i)=>LB(c,lx,-30,lx+(i%2?w:-w),-3,10,sh(col,.6)));LB(c,-40,-58,-58,-40+Math.sin(t*6)*7,5,sh(col,.6));
+PF(c,gr(c,sh(col,1.2),sh(col,.8),-74,-22),()=>{c.ellipse(0,-50,44,27,0,0,7)});PF(c,sh(col,1.15),()=>{c.ellipse(46,-58,19,16,-.2,0,7)});
+PF(c,'#f1d9b5',()=>{c.moveTo(38,-68);c.quadraticCurveTo(32,-90,48,-94);c.quadraticCurveTo(46,-80,52,-70)},1.5);PF(c,'#f4b6b6',()=>{c.ellipse(60,-52,8,6,0,0,7)},1.5);c.fillStyle='#111';c.beginPath();c.arc(48,-62,2.8,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(47,-63,1,0,7);c.fill();c.restore()}
+function eagle(c,x,y,s,t,f,col){c.save();c.translate(x,y);c.scale(s*f,s);const fl=Math.sin(t*7);[-1,1].forEach(d=>PF(c,sh(col,.85),()=>{c.moveTo(0,-4);c.quadraticCurveTo(d*30,-30-fl*34,d*80,-8-fl*46);c.quadraticCurveTo(d*52,8-fl*10,d*8,16)}));
+PF(c,col,()=>{c.ellipse(0,6,18,28,0,0,7)});PF(c,col,()=>{c.moveTo(-9,30);c.lineTo(-14,56);c.lineTo(0,48);c.lineTo(14,56);c.lineTo(9,30)});PF(c,'#f5f5f5',()=>{c.ellipse(5,-26,12,11,0,0,7)});PF(c,'#f4b400',()=>{c.moveTo(14,-30);c.lineTo(30,-22);c.lineTo(14,-18)},1.5);c.fillStyle='#111';c.beginPath();c.arc(8,-28,2.4,0,7);c.fill();c.restore()}
+function spirit(c,k,x,y,s,t,f){c.save();c.translate(x,y+Math.sin(t*3)*8);c.scale(s*f,s);c.globalAlpha=.35;c.fillStyle=k=='demon'?'#7b2cbf':k=='sword'?'#6fd3ff':'#ffb74d';c.beginPath();c.arc(0,-50,48+Math.sin(t*5)*4,0,7);c.fill();c.globalAlpha=1;
+if(k=='blade'){PF(c,'#cfd8dc',()=>{c.moveTo(-26,-20);c.lineTo(-26,-84);c.lineTo(22,-84);c.quadraticCurveTo(32,-48,20,-20);c.closePath()});PF(c,'#6d4c41',()=>{c.rect(-8,-20,16,28)})}
+else if(k=='sword'){PF(c,'#e6eef7',()=>{c.moveTo(-10,-20);c.lineTo(10,-20);c.lineTo(7,-96);c.lineTo(0,-110);c.lineTo(-7,-96);c.closePath()});PF(c,'#d4af37',()=>{c.rect(-20,-24,40,7)})}
+else{PF(c,'#2b1055',()=>{c.moveTo(0,-106);c.quadraticCurveTo(-42,-80,-40,-8);c.quadraticCurveTo(0,4,40,-8);c.quadraticCurveTo(42,-80,0,-106)});PF(c,'#e8e0f5',()=>{c.ellipse(0,-70,16,19,0,0,7)})}
+c.fillStyle='#ff3b3b';[-1,1].forEach(i=>{c.beginPath();c.ellipse(i*8,k=='blade'?-60:k=='sword'?-72:-74,3.5,5,0,0,7);c.fill()});c.restore()}
+function drawE(c,k,x,y,s,t,f,col){k=='ox'?ox(c,x,y,s,t,f,col||'#8d5a3b'):k=='eagle'?eagle(c,x,y-60*s,s,t,f,col||'#7a5230'):k=='slime'?slime(c,x,y,s,t,f,col||'#7bd88f'):spirit(c,k,x,y,s,t,f)}
+const AM=[['#a5d86e',-18,38],['#ffffff',8,-34],['#cfe8e0',14,0],['#e8e8e8',-260,8],['#ffd54f',6,-70],['#f5f5f5',-28,42],['#c77dff',0,0]],AP=Array.from({length:24},()=>({x:Math.random()*W,y:Math.random()*H,p:Math.random()*6}));
+function amb(){const a=AM[li];AP.forEach(p=>{p.x=(p.x+a[1]*DT+W)%W;p.y=(p.y+a[2]*DT+H)%H;cx.fillStyle=a[0];cx.globalAlpha=li==2?.12:li==6?.3+.4*Math.abs(Math.sin(T+p.p)):.55;cx.beginPath();if(li==2)cx.arc(p.x,p.y,26,0,7);else if(li==3)cx.rect(p.x,p.y,28,2);else cx.ellipse(p.x,p.y,li==6?2:4,li==6?2:2.5,p.p,0,7);cx.fill()});cx.globalAlpha=1;if(li==4||li==6){cx.fillStyle='rgba(10,0,40,.22)';cx.fillRect(0,0,W,H)}}
+function bdraw(t){const b=B,du=b.dur||1,ph=b.ea>0?1-b.ea/du:1,ev=b.ev,hit=ev=='hit',hu=ev=='hurt',inn=ev=='in';
+cx.save();if(hit&&ph>.28&&ph<.45)cx.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(-20,-20,W+40,H+40);
+const fl=hu?(ph<.3?ph/.3:ph<.65?1:Math.max(0,1-(ph-.65)/.35)):0,lung=hit?Math.sin(Math.min(1,ph/.45)*Math.PI):0,px=230+lung*150-fl*50;
+cx.save();cx.translate(px,285);cx.rotate(-fl*1.5);person(cx,0,fl*10,S,{t,sp:0,atk:hit&&ph<.5?ph/.5:0,hurt:hu&&ph<.95?1:0,win:b.win,f:1},1.15);cx.restore();
+let ex=700,ey=300,sp=0,al=1;
+if(hit){const q=Math.max(0,(ph-.3)/.7);ex+=q*400;ey-=Math.sin(q*Math.PI)*150;sp=q*12;al=ph<.3?1:Math.max(.15,1-q*.8)}else if(hu)ex-=Math.sin(Math.min(1,ph/.35)*Math.PI)*210;else if(inn){ex+=(1-ph)*320;al=ph}
+if(b.dead)al=Math.max(0,1-b.dd*.8);
+if(!(hit&&b.ea<=0)){cx.globalAlpha=al;cx.save();cx.translate(ex,ey-45);cx.rotate(sp);cx.translate(-ex,-(ey-45));drawE(cx,b.k,ex,ey,b.big?1.4:1,t,-1,b.col);cx.restore();cx.globalAlpha=1}
+if(hit&&ph>.28&&ph<.6){cx.strokeStyle='#fff6a0';cx.lineWidth=5;const r=20+(ph-.28)*160;for(let n=0;n<10;n++){const a=n*.628;cx.beginPath();cx.moveTo(620+Math.cos(a)*r*.5,230+Math.sin(a)*r*.5);cx.lineTo(620+Math.cos(a)*r,230+Math.sin(a)*r);cx.stroke()}}
+if(hu&&fl>.9){cx.fillStyle='#ffe066';cx.font='24px sans-serif';for(let n=0;n<3;n++)cx.fillText('★',px-70+Math.cos(t*5+n*2.1)*30,255+Math.sin(t*5+n*2.1)*8)}
+if(hu&&ph<.4){cx.fillStyle='rgba(255,40,40,'+.35*(1-ph/.4)+')';cx.fillRect(-20,-20,W+40,H+40)}
+cx.fillStyle='#fff';cx.font='bold 30px sans-serif';cx.textAlign='center';if(hit&&ph>.25&&ph<.9)cx.fillText('擊飛！',560,160);if(hu&&ph>.2&&ph<.95)cx.fillText(ph<.65?'被擊倒了…':'再站起來！',230,160);
+cx.fillStyle='#000a';cx.fillRect(280,70,400,16);cx.fillStyle='#e63946';cx.fillRect(282,72,396*Math.max(0,b.hp)/b.max,12);cx.fillStyle='#fff';cx.font='15px sans-serif';cx.fillText(ENN[li]+(b.dead?'　已被擊退！':'　氣血'),480,58);cx.restore()}
+let EA=0,mt=null;
+function music(fast){clearInterval(mt);let i=0;const mel=[523,659,784,659,880,784,659,523,587,740,880,740,784,659,587,523],bs=[262,262,330,330,349,349,294,392];mt=setInterval(()=>{if(mode!='end'){clearInterval(mt);return}snd(mel[i%16],.2,'triangle',.05);if(i%2==0)snd(bs[(i/2|0)%8],.3,'sine',.04);i++},fast?190:320)}
+function endDraw(t){const c=$('fc');if(!c)return;const g=c.getContext('2d'),hi=EA>=80,q=g.createLinearGradient(0,0,0,300);q.addColorStop(0,hi?'#ff9a3c':'#4a3a8a');q.addColorStop(1,hi?'#7b2cbf':'#1b1330');g.fillStyle=q;g.fillRect(0,0,640,300);
+for(let i=0;i<(hi?60:18);i++){g.fillStyle=['#ffd166','#ef476f','#06d6a0','#118ab2','#fff'][i%5];g.globalAlpha=.85;g.fillRect((i*97+t*(20+i%5*8))%640,(i*53+t*(60+i%7*15))%300,6,3+i%4)}g.globalAlpha=1;
+if(hi)for(let k=0;k<3;k++){const r=(t*50+k*40)%110;g.globalAlpha=1-r/110;g.strokeStyle=['#fff','#ffd166','#ff80ab'][k];g.lineWidth=3;g.beginPath();g.arc(120+k*200,70,r,0,7);g.stroke()}g.globalAlpha=1;
+const cs=hi?[1,2,0,3].map(r=>r==S.r?{r,col:S.col,a:S.a,w:S.w}:{r,col:C[r],a:(r+1)%5,w:r}):[{r:S.r,col:S.col,a:S.a,w:S.w}],k=hi?.95:1.5;
+cs.forEach((o,i)=>{const x=(hi?110+i*140:320)+Math.sin(t*3+i)*12;person(g,x,270,o,{t:t+i*.3,sp:1,win:1,f:Math.sin(t*2+i)>0?1:-1},k)});
+g.textAlign='center';g.fillStyle='#fff';g.font='bold 22px sans-serif';g.fillText(hi?'冒險大成功！':'冒險完成！繼續加油！',320,34)}
 
-const HAIR_C=["#1e293b","#78350f","#b45309","#dc2626","#7c3aed","#0891b2","#fbbf24"];
-const CLOTH_C=["#4f46e5","#ef4444","#10b981","#f59e0b","#ec4899","#0ea5e9","#8b5cf6"];
-const SKIN_C=["#fcd5b5","#e8b896","#c68642","#8d5524","#ffe0bd"];
-const ENCOURAGE=["加油！再想一想～","沒關係，下次可以！","錯誤是學習的機會！","繼續努力！","慢慢來就好～"];
-const MONSTER_NAMES=["雲霧小妖","石峰怪","風鈴精","岩雀","霧影兔"];
+let EN=[],ci=0,EC=null,LQ=[],cur=null,curRe=0,DONE=0;
+const LP=[[['ox','#8d5a3b'],['ox','#3b2a22'],['slime','#7bd88f'],['ox','#e8c06a'],['ox','#f2f2f2']],
+[['blade'],['slime','#ffb74d'],['blade'],['slime','#ff8fb1'],['ox','#7a4a2a']],
+[['slime','#6fb1ff'],['ox','#9ad1e0'],['ox','#9ad1e0'],['ox','#9ad1e0',3,1]],
+[['eagle'],['slime','#c5e1a5'],['eagle','#4b3621'],['eagle'],['slime','#ffd54f']],
+[['sword'],['slime','#b39ddb'],['sword'],['blade'],['sword'],['slime','#80deea']],
+[['eagle'],['slime','#ff9e80'],['eagle','#5d4037'],['eagle','#7a5230',3,1]],
+[['slime','#9575cd'],['blade'],['sword'],['eagle','#37474f'],['demon',null,3,1]]],
+NS=['村長：桑林村的野牛被執念魔的氣息驚擾了！依序擊退牠們，每答對一題就能把牠踢飛。（獲得 💡提示×1）','老廚師：灶房的刀靈和小怪物作亂！懂得「游刃有餘」的人才能制伏牠們。（獲得 💡提示×1）','蝴蝶：養生林裡的幻影一個接一個現身，最後是「全牛幻影」！（獲得 💡提示×1）','神鵰的回聲：絕壁上的山鷹會一隻接一隻撲下來，答對才能繼續攀登。（獲得 💡提示×1）','石刻：劍塚裡的劍靈與小怪物守著五劍的祕密，依序擊敗牠們吧！（獲得 💡提示×1）','黃藥師的回聲：重劍無鋒，大巧不工。擊退飛禽，最後面對神鵰！（獲得 💡提示×1）','老者：執念魔的手下就在前方，擊敗全部敵人，《道經》便能歸位！（獲得 💡提示×1）'],
+NM={ox:'野牛',slime:'史萊姆',blade:'刀靈',sword:'劍靈',eagle:'山鷹',demon:'執念魔'};
+function slime(c,x,y,s,t,f,col){c.save();c.translate(x,y);c.scale(s*f,s);const b=Math.abs(Math.sin(t*4)),sq=1+.12*Math.sin(t*8);c.scale(1/sq,sq);
+PF(c,gr(c,sh(col,1.25),sh(col,.8),-70,0),()=>{c.moveTo(-34,0);c.bezierCurveTo(-40,-60-b*10,40,-60-b*10,34,0);c.closePath()});
+[-1,1].forEach(i=>{c.fillStyle='#fff';c.beginPath();c.ellipse(i*12,-34,7,9,0,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.ellipse(i*12+1,-33,3.5,5,0,0,7);c.fill();c.fillStyle='rgba(255,120,150,.5)';c.beginPath();c.ellipse(i*22,-22,5,3,0,0,7);c.fill()});
+c.strokeStyle='#2a1a2e';c.lineWidth=2.5;c.beginPath();c.arc(0,-24,6,.2,2.9);c.stroke();c.restore()}
+function drawX(t){EN.forEach((e,i)=>{if(!e.alive)return;cx.globalAlpha=i==ci?1:.55;drawE(cx,e.k,e.x,e.y,e.big?1.2:.9,t+i,e.f||-1,e.col);cx.globalAlpha=1;if(i==ci){const y=e.y-(e.k=='eagle'?125:105)*(e.big?1.2:1)+Math.sin(t*5)*5;cx.fillStyle='#ffd166';cx.beginPath();cx.moveTo(e.x-9,y);cx.lineTo(e.x+9,y);cx.lineTo(e.x,y+14);cx.fill()}})}
+function UE(dt){const e=EN[ci];if(!e||!e.alive)return;const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;
+if(d<230){const sp={ox:125,slime:85,blade:75,sword:75,demon:60,eagle:140}[e.k];e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.f=dx<0?-1:1}
+e.x=Math.min(W-40,Math.max(40,e.x));e.y=Math.min(H-40,Math.max(110,e.y));if(!paused&&Math.hypot(P.x-e.x,P.y-(e.y-(e.k=='eagle'?55:40)))<(e.big?62:48))startEnc(e)}
+function atk(){if(mode=='game'&&!paused&&!(P.at>0)){P.at=.45;snd(300,.12,'sawtooth',.05);burst(P.x+P.f*40,P.y);const e=EN[ci];if(e&&e.alive&&Math.hypot(P.x-e.x,P.y-e.y)<130){if(!rp)S.score+=20;toast('⚔️ 先發制人 +20');startEnc(e)}}}
+function startEnc(e){paused=true;EC=e;say(e.big?`BOSS「${ENN[li]}」現身！需要連續答對 ${e.nq} 題才能擊破牠！`:`遭遇「${NM[e.k]}」！答對題目就能把牠踢飛，答錯會被擊倒。`,beginFight)}
+function beginFight(){paused=true;EC.need=EC.nq;B={on:1,k:EC.k,col:EC.col,hp:EC.nq,max:EC.nq,ev:'',ea:0,dead:0,dd:0,big:EC.big};$('ovq').className='ov bt';$('ovq').hidden=false;nextQ()}
+function endFight(){$('ovq').hidden=true;EC.alive=false;ci++;burst(EC.x,EC.y);if(ci>=EN.length){endLevel();return}B.on=0;paused=false;hud();save();toast(`擊敗了 ${ci}/${EN.length} 個敵人，繼續前進！`)}
+let pa=0;function pvd(t){const c=$('pv').getContext('2d');c.clearRect(0,0,260,330);const g=c.createRadialGradient(130,200,10,130,200,170);g.addColorStop(0,'#5b3fa8');g.addColorStop(1,'#1b1330');c.fillStyle=g;c.fillRect(0,0,260,330);c.fillStyle='rgba(255,255,255,.08)';c.beginPath();c.ellipse(130,305,80,14,0,0,7);c.fill();
+person(c,130,305,{r:sel.r,col:C[sel.c],a:sel.a,w:sel.w},{t,sp:pa==1||pa==2?1:0,run:pa==2,jy:pa==3?Math.abs(Math.sin(t*3))*45:0,win:pa==6,atk:pa==4?(t*1.5)%1:0,hurt:pa==5?Math.abs(Math.sin(t*3)):0,f:pa==7?Math.cos(t*2):1},1.7)}
 
-// ========== STATE ==========
-const S={
-  name:"",id:"",hair:"short",hairColor:HAIR_C[0],clothColor:CLOTH_C[0],skinColor:SKIN_C[0],
-  hp:5,maxHp:5,score:0,correct:0,answered:0,
-  phase:"cow", // cow | kitchen | fly | monster | end
-  cowQuizPending:false,invuln:0,checkpoints:[],obstacles:[],platforms:[],
-  qIndex:0,
-  musicOn:true,sfxOn:true,
-  keys:{},
-  // physics
-  px:80,py:0,vx:0,vy:0,onGround:false,facing:1,
-  camX:0,
-  platforms:[],obstacles:[],
-  cowFrame:0,
-  monsterIdx:0,monsterHp:2,
-  kitchenStep:0,
-  paused:false,
-  storyQueue:[],storyIdx:0,storyCb:null
-};
+$('gob').onclick=()=>{const n=$('nm').value.trim(),id=$('sid').value.trim();if(!n||!id){toast('請先填寫姓名和學號');return}
+let d=null;try{d=JSON.parse(localStorage.getItem('wdjk2_'+id))}catch(e){}
+const look={role:sel.r,col:C[sel.c],acc:sel.a,wp:sel.w,r:sel.r,a:sel.a,w:sel.w};
+S=d&&d.id==id?Object.assign(d,look,{name:n}):Object.assign({name:n,id,score:0,exp:0,combo:0,hp:5,items:{h:2,s:1,t:1},right:0,wrong:0,wl:[],unl:1,stars:[],done:[],t0:Date.now(),fin:0},look);
+{let ok=1;const dn=Array.from({length:7},(_,i)=>{ok=ok&&!!(S.done&&S.done[i]===true);return ok});S.done=dn;S.stars=S.stars?S.stars.map((v,i)=>dn[i]?v:0):[]}S.t0=Date.now()-(S.el||0);S.col=C[sel.c];snd(523);world()};
+function save(){try{S.el=Date.now()-S.t0;localStorage.setItem('wdjk2_'+S.id,JSON.stringify(S))}catch(e){}}
+const lvl=()=>Math.min(8,1+Math.floor(S.exp/300));
+const canEnter=i=>i==0||S.done[i-1]===true;
+function resetP(){S.done=[];S.stars=[];S.score=0;S.exp=0;S.combo=0;S.hp=5;S.items={h:2,s:1,t:1};S.right=0;S.wrong=0;S.wl=[];S.fin=0;S.el=0;S.t0=Date.now();save();world();toast('進度已清除，只剩第 1 關')}
+function world(){scr('world');paused=true;const b=$('wl7');b.innerHTML='';L.forEach((l,i)=>{const k=h('button','op'),st=S.stars[i],ok=canEnter(i);k.textContent=(ok?'':'🔒 ')+`第${i+1}關 ${l.n}${l.b?' 👑BOSS':''} ${S.done[i]===true?'✔ '+'★'.repeat(st||1):''}${ok?'':'（先完成第'+i+'關）'}`;k.disabled=!ok;k.onclick=()=>{if(canEnter(i))startLevel(i)};b.append(k)});
+$('pg').textContent='已完成 '+S.done.filter(x=>x===true).length+' / 7 關';$('rep').hidden=S.done[6]!==true;$('rep').onclick=showEnd;let rc=0;$('rst').textContent='🔄 清除進度重新開始';$('rst').onclick=()=>{if(!rc){rc=1;$('rst').textContent='再按一次確認清除';setTimeout(()=>{rc=0;$('rst').textContent='🔄 清除進度重新開始'},3000)}else{rc=0;resetP()}}}
+function startLevel(i){if(!canEnter(i)){toast('🔒 請先完成上一關');return}li=i;npcD=0;qD=0;lr=0;lw=0;rev=0;DONE=0;ci=0;B={on:0};E=null;rp=S.done[i]===true;
+const pl=LP[i],n=pl.length;EN=pl.map((a,j)=>({k:a[0],col:a[1]||null,nq:a[2]||1,big:!!a[3],x:380+j*450/(n-1),y:[370,240,400,230,380,250][j%6],alive:true,f:-1}));
+LQ=L[i].q.map((_,j)=>({i:j,re:0}));P={x:110,y:430,f:1};scr('game');hud();
+say(`第${i+1}關・${L[i].n}\n任務：依序擊敗 ${n} 個敵人${EN.some(e=>e.big)?'（最後是 BOSS：'+ENN[i]+'）':''}。靠近敵人展開戰鬥：答對題目就把牠踢飛；答錯會被擊倒，站起來後繼續回答。`+(rp?'\n（重玩：不計入總成績）':''),()=>{paused=false})}
 
-// ========== AUDIO ==========
-let actx=null;
-function ensureAud(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}
-function tone(f,d,type="sine",v=0.08){if(!S.sfxOn)return;try{ensureAud();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.stop(actx.currentTime+d)}catch(e){}}
-function sfxOk(){tone(523,.08);setTimeout(()=>tone(659,.08),70);setTimeout(()=>tone(784,.15),140)}
-function sfxBad(){tone(200,.25,"triangle",.06)}
-function sfxClick(){tone(400,.04,"square",.04)}
-function sfxJump(){tone(300,.1,"triangle",.05)}
-function sfxHit(){tone(150,.15,"sawtooth",.07)}
-let bgmT=null,bgmI=0;
-const BGM=[262,294,330,392,440,392,330,294];
-function startBGM(){if(!S.musicOn||bgmT)return;ensureAud();const tick=()=>{if(!S.musicOn)return;try{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=BGM[bgmI%BGM.length];g.gain.value=0.022;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+.35);o.stop(actx.currentTime+.4)}catch(e){}bgmI++;bgmT=setTimeout(tick,420)};tick()}
-function stopBGM(){if(bgmT){clearTimeout(bgmT);bgmT=null}}
+function hud(){const l=L[li];$('hud').innerHTML=`<span>${'❤️'.repeat(S.hp)}${'🖤'.repeat(Math.max(0,5-S.hp))}</span><span>🏆${S.score}</span><span>Lv${lvl()} ${TT[lvl()-1]}</span><span>💡${S.items.h} 🛡${S.items.s} ⏱${S.items.t}</span><button id="mb">${mute?'🔇':'🔊'}</button><button id="wb">🗺️</button>`;
+$('mb').onclick=()=>{mute=!mute;hud()};$('wb').onclick=()=>{save();world()};
+$('task').textContent=`第${li+1}關　·　已擊敗 ${ci}/${EN.length} 個敵人　·　答對 ${DONE}/${L[li].q.length} 題`}
+/* input */
+addEventListener('keydown',e=>{if(e.key==' '){e.preventDefault();if(mode=='game'&&!paused&&!(P.jt>0))P.jt=.6}if(e.key=='j'||e.key=='x')atk();K[e.key.toLowerCase()]=1});$('atkb').onclick=atk;addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0});
+cv.onpointerdown=e=>{J={x:e.clientX,y:e.clientY,dx:0,dy:0,t0:performance.now()};cv.setPointerCapture(e.pointerId);const j=$('joy');j.hidden=false;j.style.left=e.clientX+'px';j.style.top=e.clientY+'px'};
+cv.onpointermove=e=>{if(J){J.dx=e.clientX-J.x;J.dy=e.clientY-J.y}};
+const jend=()=>{if(J&&performance.now()-J.t0<220&&Math.hypot(J.dx,J.dy)<10&&!paused&&!(P.jt>0))P.jt=.6;J=null;$('joy').hidden=true};cv.onpointerup=jend;cv.onpointercancel=jend;
+const cp=(i,k)=>[170+(k*270+i*95)%620,110+(k*140+i*70)%300];
+function burst(x,y){rings.push({x,y,r:10,l:1});for(let i=0;i<14;i++)parts.push({x,y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,l:1})}
+function upd(dt){let vx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),vy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);
+if(J){const m=Math.hypot(J.dx,J.dy);if(m>8){vx=J.dx/Math.max(m,45);vy=J.dy/Math.max(m,45)}}
+const n=Math.hypot(vx,vy);if(n>1){vx/=n;vy/=n}P.m=n>.05;P.run=n>.05&&!!(K.shift||(J&&Math.hypot(J.dx,J.dy)>80));if(vx)P.f=vx<0?-1:1;P.x=Math.min(W-25,Math.max(25,P.x+vx*(P.run?320:230)*dt));P.y=Math.min(H-25,Math.max(70,P.y+vy*(P.run?320:230)*dt));
+UE(dt);if(!paused&&!npcD&&Math.hypot(P.x-110,P.y-200)<55){npcD=1;sCoin();say(NS[li],()=>{S.items.h++;hud()})}}
 
-// ========== AVATAR ==========
-function renderAvatar(el,sc=1){
-  const h=S.hair,hc=S.hairColor,cc=S.clothColor,sk=S.skinColor;
-  let hair="";
-  if(h==="short")hair=`<ellipse cx="50" cy="28" rx="28" ry="18" fill="${hc}"/>`;
-  else if(h==="long")hair=`<ellipse cx="50" cy="28" rx="28" ry="18" fill="${hc}"/><rect x="22" y="30" width="12" height="48" rx="4" fill="${hc}"/><rect x="66" y="30" width="12" height="48" rx="4" fill="${hc}"/>`;
-  else if(h==="ponytail")hair=`<ellipse cx="50" cy="28" rx="26" ry="16" fill="${hc}"/><ellipse cx="78" cy="40" rx="10" ry="18" fill="${hc}"/>`;
-  else hair=`<path d="M25,35 Q30,10 50,12 Q70,10 75,35 L70,30 Q50,5 30,30 Z" fill="${hc}"/>`;
-  el.innerHTML=`<svg viewBox="0 0 100 140" style="width:100%;height:100%;transform:scale(${sc})"><rect x="30" y="70" width="40" height="45" rx="8" fill="${cc}"/><rect x="18" y="72" width="14" height="28" rx="6" fill="${sk}"/><rect x="68" y="72" width="14" height="28" rx="6" fill="${sk}"/><circle cx="50" cy="42" r="28" fill="${sk}"/>${hair}<circle cx="40" cy="40" r="4" fill="#1e293b"/><circle cx="60" cy="40" r="4" fill="#1e293b"/><path d="M40,52 Q50,60 60,52" stroke="#1e293b" stroke-width="2" fill="none"/><rect x="34" y="112" width="12" height="22" rx="4" fill="#334155"/><rect x="54" y="112" width="12" height="22" rx="4" fill="#334155"/></svg>`;
-}
-function setupColors(){
-  const mk=(id,arr,key)=>{const el=document.getElementById(id);el.innerHTML="";arr.forEach(c=>{const d=document.createElement("div");d.className="color-swatch"+(S[key]===c?" active":"");d.style.background=c;d.onclick=()=>{S[key]=c;el.querySelectorAll(".color-swatch").forEach(x=>x.classList.remove("active"));d.classList.add("active");renderAvatar(document.getElementById("avatar-preview"))};el.appendChild(d)})};
-  mk("hair-colors",HAIR_C,"hairColor");mk("cloth-colors",CLOTH_C,"clothColor");mk("skin-colors",SKIN_C,"skinColor");
-}
-
-// ========== UI HELPERS ==========
-function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
-function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000)}
-function updateHUD(){
-  document.getElementById("hp-fill").style.width=(S.hp/S.maxHp*100)+"%";
-  document.getElementById("hud-score").textContent=S.score;
-  const total=10;
-  let cur=S.qIndex;
-  if(S.phase==="monster") cur=S.monsterIdx*2+(2-S.monsterHp);
-  if(S.phase==="kitchen") cur=S.kitchenStep||S.qIndex;
-  document.getElementById("hud-progress").textContent=Math.min(cur,total)+"/"+total;
-  const names={cow:"騎牛冒險",kitchen:"廚房任務",fly:"神鵰飛行",monster:"怪物挑戰",final:"知識總復習",ending:"全員大集合"};
-  document.getElementById("hud-phase").textContent=names[S.phase]||"";
-  document.getElementById("btn-music").classList.toggle("off",!S.musicOn);
-  document.getElementById("btn-sfx").classList.toggle("off",!S.sfxOn);
-}
-
-// ========== STORY ==========
-const STORIES={
-  cow:["在戰國時代，庖丁為文惠君解牛，刀刃用了十九年仍如新發於硎。","他依乎天理、因其固然，達到游刃有餘。現在，請騎上這頭乖巧的牛，前進到旗幟處答題吧！"],
-  kitchen:["庖丁的廚房裡，刀工與道合一。請完成十項可愛的料理任務，每一項都會考考你對課文的理解。","記住：畫面是卡通風格，沒有任何血腥，只有美味與智慧！"],
-  fly:["楊過在劍塚遇見神鵰。重劍無鋒，大巧不工。現在騎上神鵰，在雲海與山峰間飛行！","躲避障礙，準備迎戰五隻可愛的奇幻小怪物。"],
-  monster:["每隻小怪物會提出兩道關於《神鵰重劍》的問題。答對後神鵰會放出光芒封印牠們。","完成後將進入最終的知識總復習！"],
-  final:["恭喜通過騎牛解牛與神鵰飛劍！","現在進入第三關：知識總復習。題目融合兩課精華，答完就能迎接全員大集合結局！"]
-};
-function openStory(key,cb){
-  S.storyQueue=STORIES[key]||[];S.storyIdx=0;S.storyCb=cb;
-  document.getElementById("story-name").textContent="說書人";
-  document.getElementById("story-text").textContent=S.storyQueue[0]||"";
-  document.getElementById("btn-story").textContent=S.storyQueue.length<=1?"開始":"繼續";
-  document.getElementById("story-overlay").classList.add("active");
-}
-document.getElementById("btn-story").onclick=()=>{
-  sfxClick();S.storyIdx++;
-  if(S.storyIdx>=S.storyQueue.length){document.getElementById("story-overlay").classList.remove("active");if(S.storyCb)S.storyCb()}
-  else{document.getElementById("story-text").textContent=S.storyQueue[S.storyIdx];document.getElementById("btn-story").textContent=S.storyIdx===S.storyQueue.length-1?"開始":"繼續"}
-};
-
-// ========== QUIZ ==========
-let quizResolve=null;
-function askQuiz(list,idx,title){
-  return new Promise(resolve=>{
-    quizResolve=resolve;
-    const item=list[idx];
-    document.getElementById("quiz-title").textContent=title||"題目";
-    document.getElementById("quiz-q").textContent=item.q;
-    const box=document.getElementById("quiz-opts");box.innerHTML="";
-    item.opts.forEach((o,i)=>{
-      const b=document.createElement("button");b.className="opt";b.textContent=(i+1)+". "+o;
-      b.onclick=()=>answerQuiz(i,item);box.appendChild(b);
-    });
-    document.getElementById("quiz-fb").className="fb";document.getElementById("quiz-fb").innerHTML="";
-    document.getElementById("btn-quiz-next").style.display="none";
-    document.getElementById("quiz-overlay").classList.add("active");
-    S.paused=true;
-  });
-}
-function answerQuiz(i,item){
-  const btns=document.querySelectorAll(".opt");btns.forEach(b=>b.disabled=true);
-  const fb=document.getElementById("quiz-fb");S.answered++;
-  if(i===item.ans){
-    btns[i].classList.add("correct");fb.className="fb show ok";fb.innerHTML="✅ 正確！"+(item.exp||"");
-    S.correct++;S.score+=10;sfxOk();
-  }else{
-    btns[i].classList.add("wrong");btns[item.ans].classList.add("correct");
-    fb.className="fb show bad";fb.innerHTML="❌ 正確答案："+item.opts[item.ans]+"。 "+(item.exp||"")+"<div class='encourage'>"+ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)]+"</div>";
-    S.hp=Math.max(0,S.hp-1);sfxBad();
-    if(S.hp<=0){setTimeout(()=>{toast("HP 歸零，再試一次！");S.hp=S.maxHp;document.getElementById("quiz-overlay").classList.remove("active");S.paused=false;if(quizResolve)quizResolve(false)},1600);updateHUD();return}
-  }
-  updateHUD();
-  const nbtn=document.getElementById("btn-quiz-next");nbtn.style.display="inline-flex";nbtn.style.padding="14px 28px";nbtn.style.fontSize="1.05rem";nbtn.textContent="下一題 ▶";
-  document.getElementById("btn-quiz-next").onclick=()=>{
-    document.getElementById("quiz-overlay").classList.remove("active");S.paused=false;
-    if(quizResolve)quizResolve(i===item.ans);
-  };
-}
-
-// ========== CANVAS GAME ==========
-const canvas=document.getElementById("gameCanvas");
-const ctx=canvas.getContext("2d");
-let W=800,H=450,groundY=0;
-
-function resize(){
-  const wrap=document.getElementById("game-wrap");
-  W=Math.max(320, wrap.clientWidth||window.innerWidth);
-  H=Math.max(240, wrap.clientHeight||(window.innerHeight-60));
-  canvas.width=W;canvas.height=H;
-  groundY=H*0.78;
-}
-window.addEventListener("resize",resize);
-
-function buildCowLevel(){
-  S.platforms=[];S.obstacles=[];S.checkpoints=[];
-  S.px=80;S.py=groundY-30;S.vx=0;S.vy=0;S.camX=0;S.qIndex=0;S.cowQuizPending=false;S.invuln=0;S.onGround=true;
-  // One long continuous ground - no death pits
-  S.platforms.push({x:-200,y:0,w:6000,h:80,type:"ground"});
-  // Soft obstacles (knockback only, not lethal)
-  for(let i=0;i<8;i++){
-    S.obstacles.push({x:350+i*520,y:-36,w:28,h:36,type:"rock"});
-  }
-  // Checkpoint triggers for each of 10 questions (x positions)
-  for(let i=0;i<10;i++){
-    S.checkpoints.push({x:280+i*480, triggered:false, qIdx:i});
-  }
-}
-
-function buildFlyLevel(){
-  S.platforms=[];S.obstacles=[];S.px=80;S.py=H*0.5;S.vx=0;S.vy=0;S.camX=0;
-  for(let i=0;i<20;i++){
-    S.obstacles.push({x:300+i*180,y:80+Math.random()*(H-200),w:50+Math.random()*40,h:30+Math.random()*50,type:"cloud"});
-    if(i%3===0)S.obstacles.push({x:400+i*180,y:H-100,w:70,h:80,type:"peak"});
-  }
-}
-
-// Draw helpers
-function drawCow(x,y,face){
-  ctx.save();ctx.translate(x,y);if(face<0)ctx.scale(-1,1);
-  // body
-  ctx.fillStyle="#f5f5f4";roundRect(-28,-20,50,32,12);ctx.fill();
-  ctx.fillStyle="#e7e5e4";roundRect(-28,-20,12,32,6);ctx.fill();
-  // head
-  ctx.fillStyle="#fafaf9";ctx.beginPath();ctx.arc(28,-8,14,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(24,-10,2.5,0,Math.PI*2);ctx.arc(32,-10,2.5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#fda4af";roundRect(22,-2,12,7,3);ctx.fill();
-  // legs
-  ctx.fillStyle="#a8a29e";
-  const leg=Math.sin(S.cowFrame)*4;
-  roundRect(-20,10,8,16+leg,3);ctx.fill();roundRect(-6,10,8,16-leg,3);ctx.fill();
-  roundRect(8,10,8,16+leg,3);ctx.fill();roundRect(18,10,8,16-leg,3);ctx.fill();
-  // rider
-  ctx.fillStyle=S.clothColor;roundRect(-8,-42,18,24,6);ctx.fill();
-  ctx.fillStyle=S.skinColor;ctx.beginPath();ctx.arc(1,-48,10,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=S.hairColor;ctx.beginPath();ctx.ellipse(1,-54,11,7,0,0,Math.PI*2);ctx.fill();
-  ctx.restore();
-}
-function drawEagle(x,y){
-  ctx.save();ctx.translate(x,y);
-  const flap=Math.sin(Date.now()/200)*12;
-  ctx.fillStyle="#78716c";ctx.beginPath();ctx.ellipse(-20,-5-flap/2,22,10, -0.3,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.ellipse(20,-5+flap/2,22,10,0.3,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#57534e";roundRect(-12,-12,28,22,10);ctx.fill();
-  ctx.fillStyle="#44403c";ctx.beginPath();ctx.arc(16,-8,10,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#f59e0b";roundRect(22,-6,12,5,2);ctx.fill();
-  ctx.fillStyle="#fef08a";ctx.beginPath();ctx.arc(18,-10,2.5,0,Math.PI*2);ctx.fill();
-  // rider
-  ctx.fillStyle=S.clothColor;roundRect(-6,-28,16,18,5);ctx.fill();
-  ctx.fillStyle=S.skinColor;ctx.beginPath();ctx.arc(2,-34,8,0,Math.PI*2);ctx.fill();
-  ctx.restore();
-}
-function drawMonster(x,y,name,idx){
-  const colors=["#a78bfa","#34d399","#fbbf24","#f472b6","#60a5fa"];
-  ctx.save();ctx.translate(x,y);
-  ctx.fillStyle=colors[idx%5];
-  ctx.beginPath();ctx.arc(0,0,28,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-10,-5,6,0,Math.PI*2);ctx.arc(10,-5,6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(-10,-5,3,0,Math.PI*2);ctx.arc(10,-5,3,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(0,10,6,0,Math.PI);ctx.stroke();
-  ctx.fillStyle="#fff";ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillText(name,0,45);
-  ctx.restore();
-}
-function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-
-function drawBackground(theme){
-  if(theme==="cow"||theme==="kitchen"){
-    const g=ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,"#87CEEB");g.addColorStop(0.6,"#a8e6cf");g.addColorStop(1,"#4ade80");
-    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    // clouds
-    ctx.fillStyle="rgba(255,255,255,.7)";
-    for(let i=0;i<5;i++){const cx=((i*180-S.camX*0.3)%(W+100))-50;ctx.beginPath();ctx.ellipse(cx,40+i*15,40,18,0,0,Math.PI*2);ctx.fill()}
-    if(theme==="kitchen"){
-      ctx.fillStyle="#fef3c7";ctx.fillRect(0,groundY-20,W,H-groundY+20);
-      ctx.fillStyle="#d97706";ctx.fillRect(0,groundY-20,W,8);
-      // simple kitchen props
-      ctx.fillStyle="#fbbf24";roundRect(W*0.7,groundY-80,60,60,8);ctx.fill();
-      ctx.fillStyle="#78350f";ctx.font="28px serif";ctx.fillText("🍲",W*0.72,groundY-35);
-    }
-  }else{
-    const g=ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,"#1e3a5f");g.addColorStop(0.5,"#64748b");g.addColorStop(1,"#94a3b8");
-    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle="rgba(255,255,255,.35)";
-    for(let i=0;i<6;i++){const cx=((i*160-S.camX*0.2)%(W+120))-60;ctx.beginPath();ctx.ellipse(cx,50+i*20,50,16,0,0,Math.PI*2);ctx.fill()}
-  }
-}
-
-function updateCow(dt){
-  if(S.paused||S.cowQuizPending)return;
-  const speed=200;
-  if(S.keys.left){S.vx=-speed;S.facing=-1}
-  else if(S.keys.right){S.vx=speed;S.facing=1}
-  else S.vx*=0.82;
-  // gravity relative to ground line at groundY
-  const foot=groundY-30; // resting py
-  S.vy+=1200*dt;
-  S.px+=S.vx*dt;
-  S.py+=S.vy*dt;
-  // ground collision - continuous floor
-  if(S.py>=foot){
-    S.py=foot;S.vy=0;S.onGround=true;
-  } else {
-    S.onGround=false;
-  }
-  // soft obstacles - knockback only, never kill from jump
-  if(S.invuln>0)S.invuln-=dt;
-  for(const o of (S.obstacles||[])){
-    const ox=o.x, oy=groundY+o.y;
-    if(S.invuln<=0 && S.px+22>ox && S.px-12<ox+o.w && S.py+28>oy && S.py<oy+o.h){
-      S.hp=Math.max(0,S.hp-1);
-      S.px=ox-40;S.vy=-280;S.invuln=1.2;
-      sfxHit();updateHUD();
-      toast(S.hp>0?"撞到石頭了！-1 HP":"HP 歸零，休息一下再出發");
-      if(S.hp<=0){S.hp=S.maxHp;S.px=Math.max(80,S.px-150)}
-    }
-  }
-  // checkpoints -> open quiz modal (do NOT kill)
-  if(S.qIndex<10){
-    for(const cp of (S.checkpoints||[])){
-      if(!cp.triggered && cp.qIdx===S.qIndex && S.px>=cp.x){
-        cp.triggered=true;
-        S.cowQuizPending=true;
-        S.vx=0;S.vy=0;
-        // show quiz
-        askQuiz(Q.cow, S.qIndex, "騎牛挑戰 "+(S.qIndex+1)+"/10").then(ok=>{
-          S.cowQuizPending=false;
-          if(ok){
-            S.qIndex++;
-            toast("答對了！繼續前進");
-            updateHUD();
-            if(S.qIndex>=10){
-              setTimeout(()=>startKitchen(),900);
-            }
-          } else {
-            // wrong: HP already deducted in askQuiz; allow re-trigger by moving back slightly then forward
-            cp.triggered=false;
-            S.px=Math.max(80, cp.x-60);
-            toast("再靠近一次重新作答");
-            updateHUD();
-          }
-        });
-        break;
-      }
-    }
-  }
-  // never fall off world
-  if(S.px<40)S.px=40;
-  S.camX=Math.max(0,S.px-W*0.32);
-  S.cowFrame+=dt*8;
-}
-
-function drawCowScene(){
-  drawBackground("cow");
-  ctx.save();ctx.translate(-S.camX,0);
-  // continuous grass ground
-  ctx.fillStyle="#16a34a";
-  ctx.fillRect(-200,groundY,6000,H-groundY+40);
-  ctx.fillStyle="#15803d";
-  ctx.fillRect(-200,groundY,6000,8);
-  // decorative grass blades
-  ctx.fillStyle="#22c55e";
-  for(let i=0;i<80;i++){
-    const gx=i*70;
-    ctx.fillRect(gx,groundY-12,3,12);
-  }
-  // soft rocks
-  for(const o of S.obstacles){
-    ctx.fillStyle="#78716c";
-    roundRect(o.x, groundY+o.y, o.w, o.h, 6);ctx.fill();
-  }
-  // checkpoint flags
-  for(const cp of (S.checkpoints||[])){
-    const done=cp.qIdx<S.qIndex;
-    ctx.fillStyle=done?"#10b981":(cp.qIdx===S.qIndex?"#f59e0b":"#94a3b8");
-    ctx.fillRect(cp.x, groundY-70, 6, 70);
-    ctx.beginPath();
-    ctx.moveTo(cp.x+6, groundY-70);
-    ctx.lineTo(cp.x+36, groundY-58);
-    ctx.lineTo(cp.x+6, groundY-46);
-    ctx.fill();
-    ctx.fillStyle="#1e293b";
-    ctx.font="bold 12px sans-serif";
-    ctx.textAlign="center";
-    ctx.fillText("Q"+(cp.qIdx+1), cp.x+18, groundY-78);
-  }
-  drawCow(S.px, S.py, S.facing);
-  ctx.restore();
-  // top hint
-  ctx.fillStyle="rgba(0,0,0,.55)";
-  roundRect(10,48,Math.min(W-20,420),32,10);ctx.fill();
-  ctx.fillStyle="#fff";ctx.font="13px sans-serif";ctx.textAlign="left";
-  if(S.qIndex<10){
-    ctx.fillText("前進到旗幟處答題（"+ (S.qIndex+1) +"/10）· 空白鍵跳躍",18,70);
-  } else {
-    ctx.fillText("本段完成！",18,70);
-  }
-}
-
-async function startKitchen(){
-  S.phase="kitchen";S.qIndex=0;S.kitchenStep=0;S.paused=false;S.cowQuizPending=false;updateHUD();
-  // hide mobile controls during kitchen - they block taps
-  const mc=document.getElementById("mcontrols");
-  if(mc) mc.classList.remove("show");
-  openStory("kitchen",async()=>{
-    const panel=document.getElementById("kitchen-panel");
-    const hit=document.getElementById("kitchen-hit");
-    if(hit) hit.classList.remove("show");
-
-    for(let i=0;i<10;i++){
-      S.kitchenStep=i;
-      S.qIndex=i;
-      updateHUD();
-      if(panel){
-        panel.classList.add("show");
-        panel.innerHTML="廚房任務 "+(i+1)+"/10<div class=\"kp-sub\">即將出題…</div>";
-      }
-      // brief pause so player sees which task, then auto open quiz
-      await new Promise(r=>setTimeout(r,600));
-      if(panel) panel.innerHTML="廚房任務 "+(i+1)+"/10<div class=\"kp-sub\">請回答題目</div>";
-
-      // always show quiz - no click needed
-      let ok=false;
-      // allow retry until correct OR player accepts wrong and continues once
-      ok=await askQuiz(Q.kitchen,i,"廚房任務 "+(i+1)+"/10");
-      if(ok) toast("任務 "+(i+1)+" 完成！");
-      else toast("已記錄，進入下一項");
-      S.qIndex=i+1;
-      S.kitchenStep=i+1;
-      updateHUD();
-      if(S.hp<=0) S.hp=S.maxHp;
-      updateHUD();
-    }
-    if(panel) panel.classList.remove("show");
-    if(hit) hit.classList.remove("show");
-    document.getElementById("quiz-overlay").classList.remove("active");
-    S.paused=false;
-    S.kitchenStep=10;S.qIndex=10;updateHUD();
-    toast("第一關完成！進入第二關");
-    sfxOk();
-    // 強制切到第二關，避免卡在廚房
-    setTimeout(()=>{
-      try{ startFly(); }
-      catch(e){ console.error(e); toast("切換關卡中…"); startFly(); }
-    }, 700);
-  });
-}
+function draw(t){const l=L[li];cx.fillStyle=l.bg;cx.fillRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<W;i+=60)for(let j=0;j<H;j+=60)if((i+j)/60%2==0)cx.fillRect(i,j,60,60);
+cx.textAlign='center';cx.textBaseline='middle';cx.font='34px serif';cx.globalAlpha=.5;for(let i=0;i<14;i++)cx.fillText(l.d,(i*173+li*61)%880+40,(i*97+li*43)%380+110);cx.globalAlpha=1;
+amb();if(B.on){bdraw(t);return}
+{const n=NP[li];person(cx,110,232,{r:n[0],col:n[1],a:0,w:n[3],hair:n[2]},{t,sp:0,f:1},.62)}if(!npcD){cx.font='22px serif';cx.fillText('💬',140,165)}
 
 
-function startFly(){
-  // Level 2 start - leave kitchen completely
-  S.phase="fly";
-  S.qIndex=0;
-  S.kitchenStep=0;
-  S.paused=false;
-  S.cowQuizPending=false;
-  S.levelTransitionLock=false;
-  // clean UI
-  document.getElementById("quiz-overlay").classList.remove("active");
-  document.getElementById("story-overlay").classList.remove("active");
-  const panel=document.getElementById("kitchen-panel");
-  if(panel) panel.classList.remove("show");
-  const hit=document.getElementById("kitchen-hit");
-  if(hit) hit.classList.remove("show");
-  // mobile controls for flight
-  const mc=document.getElementById("mcontrols");
-  if(mc && ("ontouchstart" in window || navigator.maxTouchPoints>0)) mc.classList.add("show");
-  openStory("fly",()=>{
-    resize();
-    buildFlyLevel();
-    S.px=80;S.py=H*0.5;S.vx=0;S.vy=0;S.camX=0;
-    updateHUD();
-    toast("控制神鵰飛行！飛到遠處進入怪物挑戰");
-  });
-}
-
-function updateFly(dt){
-  if(S.paused)return;
-  const sp=160;
-  if(S.keys.up||S.keys.jump)S.vy=-sp;
-  else if(S.keys.down)S.vy=sp;
-  else S.vy*=0.9;
-  if(S.keys.left){S.vx=-sp*0.6;S.facing=-1}
-  else if(S.keys.right){S.vx=sp;S.facing=1}
-  else S.vx=sp*0.5;
-  S.px+=S.vx*dt;S.py+=S.vy*dt;
-  if(S.py<40)S.py=40;if(S.py>H-60)S.py=H-60;
-  S.camX=Math.max(0,S.px-W*0.3);
-  // collide obstacles
-  for(const o of S.obstacles){
-    if(S.px+20>o.x&&S.px-10<o.x+o.w&&S.py+15>o.y&&S.py-10<o.y+o.h){
-      S.hp=Math.max(0,S.hp-1);S.px-=50;sfxHit();updateHUD();
-      if(S.hp<=0){toast("HP 歸零");S.hp=S.maxHp}
-    }
-  }
-  // after flying distance, start monsters
-  if(S.px>2800&&S.phase==="fly"){S.phase="monster";S.monsterIdx=0;S.monsterHp=2;startMonsterSeq()}
-}
-
-function drawFlyScene(){
-  drawBackground("fly");
-  ctx.save();ctx.translate(-S.camX,0);
-  for(const o of S.obstacles){
-    if(o.type==="cloud"){ctx.fillStyle="rgba(255,255,255,.5)";ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);ctx.fill()}
-    else{ctx.fillStyle="#475569";ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+o.w/2,o.y);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.fill()}
-  }
-  drawEagle(S.px,S.py);
-  ctx.restore();
-  ctx.fillStyle="rgba(0,0,0,.45)";roundRect(10,48,200,28,8);ctx.fill();
-  ctx.fillStyle="#fff";ctx.font="13px sans-serif";ctx.fillText("飛行中… 躲避山峰與雲霧",18,68);
-}
-
-async function startMonsterSeq(){
-  openStory("monster",async()=>{
-    for(let m=0;m<5;m++){
-      S.monsterIdx=m;S.monsterHp=2;updateHUD();
-      // show monster
-      S.paused=true;
-      await new Promise(r=>{
-        let t=0;
-        const anim=()=>{
-          drawBackground("fly");
-          drawEagle(W*0.3,H*0.5);
-          drawMonster(W*0.7,H*0.45,MONSTER_NAMES[m],m);
-          ctx.fillStyle="#fff";ctx.font="bold 18px sans-serif";ctx.textAlign="center";
-          ctx.fillText("遭遇 "+MONSTER_NAMES[m]+"！",W/2,40);
-          t++;if(t<60)requestAnimationFrame(anim);else r();
-        };
-        anim();
-      });
-      for(let q=0;q<2;q++){
-        const qi=m*2+q;
-        let ok=false;
-        while(!ok){
-          ok=await askQuiz(Q.eagle,qi,MONSTER_NAMES[m]+" 挑戰 "+(q+1)+"/2");
-          if(!ok)toast("再試一次封印牠！");
-        }
-        S.monsterHp--;
-        // attack animation
-        sfxOk();toast("神鵰光芒封印！");
-        await new Promise(r=>setTimeout(r,600));
-      }
-      toast(MONSTER_NAMES[m]+" 已被封印！");
-    }
-    // 進入第三關，不要直接結束
-    setTimeout(()=>{
-      try{ startFinalReview(); }
-      catch(e){ console.error(e); startFinalReview(); }
-    }, 700);
-  });
-}
-
-async function startFinalReview(){
-  S.phase="final";S.qIndex=0;S.kitchenStep=0;S.paused=false;updateHUD();
-  const mc=document.getElementById("mcontrols");
-  if(mc) mc.classList.remove("show");
-  const panel=document.getElementById("kitchen-panel");
-  if(panel) panel.classList.remove("show");
-  openStory("final",async()=>{
-    for(let i=0;i<10;i++){
-      S.qIndex=i;S.kitchenStep=i;updateHUD();
-      await askQuiz(Q.final,i,"知識總復習 "+(i+1)+"/10");
-      S.qIndex=i+1;S.kitchenStep=i+1;updateHUD();
-      if(S.hp<=0){S.hp=S.maxHp;updateHUD()}
-    }
-    // 第三關完成 → 結局，不再回廚房
-    document.getElementById("quiz-overlay").classList.remove("active");
-    S.paused=false;
-    S.qIndex=10;S.kitchenStep=10;updateHUD();
-    toast("三關全部完成！");
-    setTimeout(()=>{
-      try{ showEndingCelebration(); }
-      catch(e){ console.error(e); finishGame(); }
-    }, 600);
-  });
-}
-
-function showEndingCelebration(){
-  S.phase="ending";
-  S.paused=true;
-  stopBGM();sfxOk();
-  // hide overlays
-  document.getElementById("quiz-overlay").classList.remove("active");
-  document.getElementById("story-overlay").classList.remove("active");
-  const panel=document.getElementById("kitchen-panel");
-  if(panel) panel.classList.remove("show");
-  const hit=document.getElementById("kitchen-hit");
-  if(hit) hit.classList.remove("show");
-  // draw celebration for a moment then result
-  let t=0;
-  const anim=()=>{
-    // party background
-    const g=ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,"#1e3a5f");g.addColorStop(1,"#0f172a");
-    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    // confetti dots
-    for(let i=0;i<30;i++){
-      ctx.fillStyle=["#fbbf24","#f472b6","#34d399","#60a5fa","#a78bfa"][i%5];
-      const cx=(i*37+t*2)%W, cy=(i*53+t)%H;
-      ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();
-    }
-    ctx.fillStyle="#fbbf24";ctx.font="bold 28px sans-serif";ctx.textAlign="center";
-    ctx.fillText("🎉 恭喜通關！",W/2,50);
-    ctx.fillStyle="#fff";ctx.font="16px sans-serif";
-    ctx.fillText("全員大集合",W/2,80);
-    // characters
-    drawCow(W*0.22, groundY-30, 1);
-    drawEagle(W*0.55, H*0.42);
-    drawMonster(W*0.82, H*0.5, "小妖", 0);
-    // wave arms illusion
-    ctx.fillStyle="#fef3c7";ctx.font="14px sans-serif";
-    ctx.fillText("庖丁與神鵰為你鼓掌！",W/2,H-40);
-    t++;
-    if(t<90) requestAnimationFrame(anim);
-    else finishGame();
-  };
-  // ensure on game screen for canvas
-  showScreen("screen-game");
-  resize();
-  requestAnimationFrame(anim);
-}
-
-function finishGame(){
-  S.phase="end";stopBGM();sfxOk();
-  document.getElementById("end-score").textContent=S.score;
-  document.getElementById("end-hp").textContent=S.hp;
-  const acc=S.answered?Math.round(S.correct/S.answered*100):0;
-  document.getElementById("end-acc").textContent=acc+"%";
-  document.getElementById("end-player").textContent=S.name+"（"+S.id+"）";
-  document.getElementById("end-summary").textContent="三關完成！共回答 "+S.answered+" 題，正確 "+S.correct+" 題。你已走完庖丁之道與神鵰之境。";
-  renderAvatar(document.getElementById("end-avatar"),0.9);
-  // ensure restart button exists path via feedback
-  showScreen("screen-result");
-}
-
-// main loop
-let last=performance.now();
-function loop(now){
-  const dt=Math.min(0.05,(now-last)/1000);last=now;
-  if(document.getElementById("screen-game").classList.contains("active")){
-    if(S.phase==="cow"){
-      if(!S.checkpoints||!S.checkpoints.length){drawBackground("cow");}
-      else{updateCow(dt);drawCowScene()}
-    }
-    else if(S.phase==="kitchen"){
-      drawBackground("kitchen");drawCow(W*0.35,groundY-30,1);
-      ctx.fillStyle="#78350f";ctx.font="20px serif";ctx.textAlign="center";
-      if((S.kitchenStep|0)>=10){
-        ctx.fillText("🍲 第一關完成！正在進入第二關…",W/2,H*0.4);
-        if(!S._transKitchen){S._transKitchen=true;setTimeout(()=>startFly(),500);}
-      } else {
-        ctx.fillText("🍲 廚房任務進行中",W/2,H*0.4);
-      }
-    }
-    else if(S.phase==="fly"){updateFly(dt);drawFlyScene()}
-    else if(S.phase==="monster"&&!S.paused){drawBackground("fly");drawEagle(W*0.3,H*0.5);if(S.monsterIdx<5)drawMonster(W*0.7,H*0.45,MONSTER_NAMES[S.monsterIdx],S.monsterIdx)}
-    else if(S.phase==="final"){drawBackground("cow");ctx.fillStyle="rgba(0,0,0,.4)";roundRect(W/2-120,H/2-30,240,50,12);ctx.fill();ctx.fillStyle="#fff";ctx.font="18px sans-serif";ctx.textAlign="center";ctx.fillText("知識總復習進行中…",W/2,H/2);}
-  }
-  requestAnimationFrame(loop);
-}
-
-function jump(){
-  if(S.phase!=="cow"||S.paused||S.cowQuizPending)return;
-  if(S.onGround){S.vy=-520;S.onGround=false;sfxJump()}
-}
-
-// controls
-window.addEventListener("keydown",e=>{
-  if(["ArrowLeft","a","A"].includes(e.key))S.keys.left=true;
-  if(["ArrowRight","d","D"].includes(e.key))S.keys.right=true;
-  if(["ArrowUp","w","W"].includes(e.key))S.keys.up=true;
-  if(["ArrowDown","s","S"].includes(e.key))S.keys.down=true;
-  if(e.key===" "||e.key==="ArrowUp"){e.preventDefault();if(S.phase==="cow")jump();else S.keys.jump=true}
-});
-window.addEventListener("keyup",e=>{
-  if(["ArrowLeft","a","A"].includes(e.key))S.keys.left=false;
-  if(["ArrowRight","d","D"].includes(e.key))S.keys.right=false;
-  if(["ArrowUp","w","W"].includes(e.key))S.keys.up=false;
-  if(["ArrowDown","s","S"].includes(e.key))S.keys.down=false;
-  if(e.key===" "||e.key==="ArrowUp")S.keys.jump=false;
-});
-function bindM(id,key,isJump){
-  const el=document.getElementById(id);
-  const on=e=>{e.preventDefault();if(isJump)jump();else S.keys[key]=true};
-  const off=e=>{e.preventDefault();if(!isJump)S.keys[key]=false};
-  el.addEventListener("touchstart",on,{passive:false});el.addEventListener("touchend",off,{passive:false});
-  el.addEventListener("mousedown",on);el.addEventListener("mouseup",off);el.addEventListener("mouseleave",off);
-}
-bindM("m-left","left");bindM("m-right","right");bindM("m-up","up");bindM("m-down","down");bindM("m-jump","jump",true);
-
-// ========== FLOW ==========
-document.getElementById("btn-start").onclick=()=>{sfxClick();ensureAud();showScreen("screen-creator");setupColors();renderAvatar(document.getElementById("avatar-preview"))};
-document.getElementById("select-hair").onchange=e=>{S.hair=e.target.value;renderAvatar(document.getElementById("avatar-preview"))};
-document.getElementById("btn-back").onclick=()=>showScreen("screen-title");
-document.getElementById("btn-confirm").onclick=()=>{
-  const n=document.getElementById("input-name").value.trim(),id=document.getElementById("input-id").value.trim();
-  if(!n||!id){toast("請填寫姓名與學號");return}
-  S.name=n;S.id=id;sfxClick();
-  showScreen("screen-game");resize();
-  if("ontouchstart" in window||navigator.maxTouchPoints>0)document.getElementById("mcontrols").classList.add("show");
-  startBGM();
-  openStory("cow",()=>{
-    S.phase="cow";
-    resize();
-    buildCowLevel();
-    S.py=groundY-30;
-    S.px=80;
-    updateHUD();
-  });
-};
-document.getElementById("btn-music").onclick=()=>{S.musicOn=!S.musicOn;if(S.musicOn)startBGM();else stopBGM();updateHUD();sfxClick()};
-document.getElementById("btn-sfx").onclick=()=>{S.sfxOn=!S.sfxOn;updateHUD();sfxClick()};
-document.getElementById("btn-to-fb").onclick=()=>showScreen("screen-feedback");
-document.getElementById("btn-replay").onclick=()=>{sfxClick();location.reload();};
-document.getElementById("btn-copy-fb").onclick=()=>{
-  const t=buildFb();navigator.clipboard.writeText(t).then(()=>{document.getElementById("fb-form").style.display="none";document.getElementById("fb-thanks").style.display="block";toast("已複製")}).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();document.getElementById("fb-form").style.display="none";document.getElementById("fb-thanks").style.display="block"})
-};
-document.getElementById("btn-dl-fb").onclick=()=>{
-  const t=buildFb();const b=new Blob([t],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="國文奇幻冒險_回饋.txt";a.click();
-  document.getElementById("fb-form").style.display="none";document.getElementById("fb-thanks").style.display="block";
-};
-function buildFb(){return`【國文奇幻冒險 回饋】\n姓名：${S.name}\n學號：${S.id}\n總分：${S.score}\n正確率：${S.answered?Math.round(S.correct/S.answered*100):0}%\n\n1.好玩嗎？ ${document.getElementById("fb-fun").value||"未填"}\n2.最喜歡：\n${document.getElementById("fb-like").value||"未填"}\n3.難度： ${document.getElementById("fb-diff").value||"未填"}\n4.建議：\n${document.getElementById("fb-suggest").value||"未填"}\n5.問題：\n${document.getElementById("fb-bug").value||"未填"}\n\n（本機產生，不自動傳送）`}
-document.getElementById("btn-restart").onclick=()=>location.reload();
-
-requestAnimationFrame(loop);
+drawX(t);person(cx,P.x,P.y+30,S,{t,sp:P.m&&!P.win?1:0,run:P.run,jy:P.jt>0?Math.sin(Math.PI*(1-P.jt/.6))*50:0,win:P.win,atk:P.at>0?1-P.at/.45:0,hurt:P.ht>0?P.ht/.6:0,f:P.f},.62);
+parts.forEach(p=>{cx.globalAlpha=Math.max(0,p.l);cx.font='18px serif';cx.fillText('✨',p.x,p.y)});cx.globalAlpha=1;rings.forEach(r=>{cx.globalAlpha=Math.max(0,r.l);cx.strokeStyle='#ffe066';cx.lineWidth=4;cx.beginPath();cx.arc(r.x,r.y,r.r,0,7);cx.stroke()});cx.globalAlpha=1}
+let lt=0;function loop(n){const dt=Math.min(.05,(n-lt)/1000||0);lt=n;DT=dt;T=n/1000;if(P.jt>0)P.jt-=dt;if(P.at>0)P.at-=dt;if(P.ht>0)P.ht-=dt;if(E&&E.out>0)E.out-=dt;if(B.on){B.ea-=dt;if(B.dead)B.dd+=dt}parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*1.4});parts=parts.filter(p=>p.l>0);rings.forEach(r=>{r.r+=140*dt;r.l-=dt*1.6});rings=rings.filter(r=>r.l>0);if(mode=='game'){if(!paused)upd(dt);draw(n/1000)}else if(mode=='start')pvd(n/1000);else if(mode=='end')endDraw(n/1000);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+/* quiz */
+let qs,qi,lr,lw,rev,tt,done;
+function ansTxt(q){const t=q[0];return t=='c'?String.fromCharCode(65+q[3])+'. '+q[2][q[3]]:t=='t'?(q[2]?'正確':'錯誤'):t=='f'?q[2][0]:t=='m'?q[2].map(p=>p[0]+'→'+p[1]).join('；'):q[2].join(' → ')}
+function nextQ(){clearInterval(tt);if(EC.need<=0)return endFight();cur=LQ.shift();curRe=cur.re;qs=[L[li].q[cur.i]];qi=0;showQ()}
+function showQ(){const q=qs[qi],t=q[0],bx=$('qb'),l=L[li];done=0;if(B.on&&B.ev=='hit'){B.ev='in';B.dur=.4;B.ea=.4}bx.innerHTML='';let hint=()=>false;
+const hd=h('div','qh');hd.innerHTML=(EC.big?`BOSS氣血 ${'▮'.repeat(B.hp)}${'▯'.repeat(B.max-B.hp)}　`:'')+`${curRe?'複習題':'第'+(DONE+1)+'/'+L[li].q.length+'題'}　⏱<b id="tm"></b>`;bx.append(hd);
+const st=h('div','qs',q[1]);bx.append(st);const body=h('div');bx.append(body);
+if(t=='c'){const bt=[];q[2].forEach((o,i)=>{const b=h('button','op',String.fromCharCode(65+i)+'. '+o);b.onclick=()=>fin(i==q[3]);body.append(b);bt[i]=b});hint=()=>{let n=0;bt.forEach((b,i)=>{if(i!=q[3]&&n<2&&!b.disabled){b.disabled=true;n++}});return n>0}}
+else if(t=='t'){[['✔ 正確',true],['✘ 錯誤',false]].forEach(([x,v])=>{const b=h('button','op',x);b.onclick=()=>fin(v==q[2]);body.append(b)})}
+else if(t=='f'){const i=h('input');i.placeholder='輸入答案';body.append(i);const b=h('button','go','確認');b.style.width='100%';b.onclick=()=>fin(q[2].includes(i.value.trim().replace(/\s/g,'')));body.append(b);hint=()=>{i.placeholder='首字：'+q[2][0][0];return true}}
+else if(t=='m'){const os=[...new Set(q[2].map(p=>p[1]))].sort(()=>Math.random()-.5),ss=[];q[2].forEach(p=>{const r=h('div','mr');r.append(h('span','',p[0]));const s=h('select');s.innerHTML='<option value="">選擇…</option>'+os.map(o=>`<option>${o}</option>`).join('');r.append(s);ss.push(s);body.append(r)});
+const b=h('button','go','確認');b.style.width='100%';b.onclick=()=>{if(ss.some(s=>!s.value)){toast('請完成所有配對');return}fin(ss.every((s,i)=>s.value==q[2][i][1]))};body.append(b);hint=()=>{const k=ss.findIndex((s,i)=>s.value!=q[2][i][1]);if(k<0)return false;ss[k].value=q[2][k][1];ss[k].disabled=true;return true}}
+else{const od=[],pl=h('div','pl'),pool=h('div');const dr=()=>{pl.textContent=od.length?od.map((i,n)=>(n+1)+'. '+q[2][i]).join('　'):'（點選下方項目，依序排列）';pool.innerHTML='';q[2].map((x,i)=>i).sort((a,b)=>((a+1)*5)%7-((b+1)*5)%7).filter(i=>!od.includes(i)).forEach(i=>{const b=h('button','op',q[2][i]);b.onclick=()=>{od.push(i);dr()};pool.append(b)})};
+body.append(pl,pool);const rs=h('button','','重排'),ok=h('button','go','確認');ok.style.margin='0 0 0 8px';rs.onclick=()=>{od.length=0;dr()};ok.onclick=()=>{if(od.length<q[2].length){toast('請排完所有項目');return}fin(od.every((v,n)=>v==n))};body.append(rs,ok);dr();hint=()=>{if(od.length>=q[2].length)return false;od.push(od.length);dr();return true}}
+const ft=h('div','qh');ft.style.marginTop='10px';const hb=h('button','','💡提示 ×'+S.items.h),tb=h('button','','⏱+6秒 ×'+S.items.t);tb.style.marginLeft='8px';
+hb.onclick=()=>{if(done)return;if(S.items.h>0&&hint()){S.items.h--;hb.textContent='💡提示 ×'+S.items.h;hud()}else toast('沒有提示可用')};tb.onclick=()=>{if(done||S.items.t<1)return;S.items.t--;tm+=6;tb.textContent='⏱+6秒 ×'+S.items.t};ft.append(hb,tb);bx.append(ft);
+let tm=t=='c'||t=='t'?30:60;const tk=()=>{$('tm').textContent=tm};tk();tt=setInterval(()=>{tm--;tk();if(tm<=0)fin(false)},1000);
+function fin(ok){if(done)return;done=1;clearInterval(tt);let msg='',pts=0;const base={c:100,t:100}[t]||150;
+if(ok){S.combo++;pts=Math.round(base*(S.combo>=5?1.5:S.combo>=3?1.2:1));if(curRe)pts=0;if(!rp&&!curRe){S.score+=pts;S.exp+=pts;S.right++}if(!curRe)lr++;EC.need--;DONE++;sOk();if(S.combo%5==0){S.items.h++;msg='🎁 連續答對獎勵：💡提示+1'}}
+else{S.combo=0;if(!curRe)lw++;sBad();if(!rp&&!curRe){S.wrong++;S.wl.push([q[1],ansTxt(q)])}LQ.push({i:cur.i,re:1});if(S.items.s>0){S.items.s--;msg='🛡 護盾抵擋了這次傷害'}else{S.hp--;if(S.hp<=0){S.hp=5;rev++;msg='💫 夢蝶復活！生命回滿，繼續挑戰（本關星級降低）'}}}
+lastOk=ok;if(B.on){B.ev=ok?'hit':'hurt';B.dur=ok?1:1.3;B.ea=B.dur;if(ok)B.hp--;ok?(snd(180,.2,'square',.09),snd(720,.25,'triangle',.05,.1),snd(140,.3,'sawtooth',.06,.28)):(snd(90,.4,'sawtooth',.1),snd(70,.3,'square',.08,.35))}hud();save();bx.innerHTML='';bx.append(h('div',ok?'ok':'no',ok?`✔ 答對了！+${pts}分${S.combo>=3?'（連擊×'+S.combo+'）':''}`:'✘ 答錯了'));
+const e=h('div','qs','正確答案：'+ansTxt(q)+'\n解析：'+q[q.length-1]+(msg?'\n'+msg:''));bx.append(e);const nb=h('button','go',EC.need<=0?'完成':'下一題');nb.style.width='100%';nb.onclick=()=>{qi++;nextQ()};if(B.on){nb.disabled=true;setTimeout(()=>{nb.disabled=false},B.dur*1000)}bx.append(nb)}}
+function endLevel(){const acc=lr/L[li].q.length;let st=acc>=.9&&!rev?3:acc>=.7?2:1;$('ovq').hidden=true;qD=1;P.win=1;if(B.on){B.dead=1;B.win=1;B.dd=0}for(let i=0;i<5;i++)setTimeout(()=>burst(180+i*150,180+(i%2)*90),i*220);
+if(!rp){S.stars[li]=st;S.done[li]=true;S.score+=100*st;S.items.s++}S.unl=Math.max(S.unl,li+2);if(S.unl>7)S.unl=8;save();hud();sWin();P.x=780;
+say(`🎉 通關！${'★'.repeat(st)}${'☆'.repeat(3-st)}\n答對 ${lr}/${L[li].q.length}${rp?'':`　獎勵：+${100*st}分、🛡護盾+1`}`,()=>{B.on=0;li==6?showEnd():world()})}
+/* report + feedback */
+const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+'分'+s%60+'秒'};
+function showEnd(){if(!S.fin)S.fin=Date.now()-S.t0;save();scr('end');const n=S.right+S.wrong,acc=n?Math.round(S.right/n*100):0,st=S.stars.reduce((a,b)=>a+(b||0),0),lv=lvl(),ti=S.done[6]===true&&st>=18?TT[7]:TT[lv-1];S.rep={acc,st,ti,lv};
+$('repb').innerHTML=`<canvas id="fc" width="640" height="300" style="width:100%;border-radius:12px"></canvas><p style="font-size:18px;text-align:center">${acc>=80?'🎉 恭喜通關！正確率 '+acc+'%，所有夥伴一起為你慶祝！':'💪 完成冒險！正確率 '+acc+'%，繼續加油，下次一定能讓夥伴們一起來慶祝！'}</p><table><tr><td>玩家</td><td id="rn"></td></tr><tr><td>最終分數</td><td>${S.score}</td></tr><tr><td>正確率</td><td>${acc}%</td></tr><tr><td>答對／答錯</td><td>${S.right}／${S.wrong}</td></tr><tr><td>等級／稱號</td><td>Lv${lv}／${ti}</td></tr><tr><td>總星數</td><td>${'★'.repeat(st)}（${st}/21）</td></tr><tr><td>獎勵道具</td><td>💡${S.items.h} 🛡${S.items.s} ⏱${S.items.t}</td></tr><tr><td>完成時間</td><td>${fmt(S.fin)}</td></tr></table><p><b>錯題複盤</b></p>${S.wl.length?'<ol>'+S.wl.map(w=>`<li>${w[0]}<br><span class="ok" style="font-size:15px">答案：${w[1]}</span></li>`).join('')+'</ol>':'🎉 全部答對！'}<button id="bk" style="width:100%">🗺️ 回世界地圖</button>`;
+$('rn').textContent=S.name+'（學號 '+S.id+'）';$('bk').onclick=world;EA=acc;music(acc>=80);
+const opt=(n,a)=>`<select id="${n}"><option value="">請選擇</option>${a.map(x=>`<option>${x}</option>`).join('')}</select>`;
+$('fb').innerHTML=`<h3>📝 回饋表</h3>遊戲有趣嗎？${opt('f1',['5 非常有趣','4 有趣','3 普通','2 不太有趣','1 無聊'])}難度如何？${opt('f2',['太簡單','適中','太難'])}是否有助於學習課文？${opt('f3',['很有幫助','有一些幫助','沒什麼幫助'])}最喜歡哪個部分？${opt('f4',['角色與地圖探索','BOSS 戰','題目挑戰','道具與音效','故事'])}需要改進的地方<textarea id="f5" rows="2"></textarea>其他建議<textarea id="f6" rows="2"></textarea><button class="go" id="fs" style="width:100%">提交並保存回饋</button><div id="fo" hidden><p class="ok" style="font-size:16px">✔ 已保存在這台裝置。這是靜態網頁，不會自動傳給老師，請下載檔案後交給老師。</p><div class="row"><button id="dj">⬇ 下載 JSON</button><button id="dc">⬇ 下載 CSV</button></div><textarea id="fx" rows="6" readonly></textarea></div>`;
+$('fs').onclick=()=>{const g=i=>$(i).value.trim();if(!g('f1')||!g('f2')||!g('f3')){toast('請先回答前三題');return}
+const r={姓名:S.name,學號:S.id,最終分數:S.score,正確率:acc+'%',答對:S.right,答錯:S.wrong,等級:'Lv'+lv,稱號:ti,總星數:st,完成時間:fmt(S.fin),有趣:g('f1'),難度:g('f2'),有助學習:g('f3'),最喜歡:g('f4'),需改進:g('f5'),其他建議:g('f6'),提交時間:new Date().toLocaleString()};
+const js=JSON.stringify(r,null,2),cs='\uFEFF'+Object.keys(r).join(',')+'\n'+Object.values(r).map(v=>'"'+String(v).replace(/"/g,'""').replace(/\n/g,' ')+'"').join(',');
+try{localStorage.setItem('wdjk_fb_'+S.id,js)}catch(e){}$('fo').hidden=false;$('fx').value=js;sWin();
+const sv=(fn,d)=>{if(DL)DL.save({filename:fn,data:d}).catch(()=>toast('下載未完成，請複製下方文字'));else try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d]));a.download=fn;a.click()}catch(e){toast('請複製下方文字')}};
+$('dj').onclick=()=>sv('回饋_'+S.id+'.json',js);$('dc').onclick=()=>sv('回饋_'+S.id+'.csv',cs)}}
+ui();['待機','走路','跑步','跳躍','攻擊','受傷','勝利','旋轉'].forEach((n,i)=>{const b=h('button','',n);b.onclick=()=>{pa=i};$('ab').append(b)});
 </script>
-
-<!-- ===== 【教師後台】以下為學校後台外掛（學號／成績／回饋），學生程式原樣未改動 ===== -->
+<!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
 <script src="../../sync-client.js"></script>
 <script>
 /* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
@@ -1044,24 +308,20 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
 </script>
 <script>
 (function(){
- var acc={},SN={cow:'L1',kitchen:'L1',monster:'L2',final:'L3'};
- var NM={L1:'第1關 庖丁解牛（騎牛＋廚房）',L2:'第2關 神鵰重劍（怪物挑戰）',L3:'最終關 知識總復習'};
+ var lastFb='';
  function act(){try{if(/^[A-Za-z0-9_-]{2,12}$/.test(S.id))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:S.id,verified:false}))}catch(e){}}
- /* 記錄每一題 */
- var oA=window.answerQuiz;window.answerQuiz=function(i,item){try{var k=SN[S.phase]||'L3';if(!T0&&!ACC)tStart();var a=acc[k]||(acc[k]={r:0,t:0});a.t++;if(i===item.ans)a.r++}catch(e){}return oA.apply(this,arguments)};
- /* 一關結束時回報（中途關掉的不算） */
- function flush(k){try{var a=acc[k];if(!a||!a.t)return;act();finishRound({stageId:k,stageName:NM[k],score:Math.round(a.r/a.t*100),right:a.r,total:a.t,stars:a.r===a.t?3:a.r/a.t>=.6?2:1,types:[{key:'q',label:NM[k],right:a.r,total:a.t}]});acc[k]=null}catch(e){}}
- var oF=window.startFly;window.startFly=function(){flush('L1');return oF.apply(this,arguments)};
- var oV=window.startFinalReview;window.startFinalReview=function(){flush('L2');return oV.apply(this,arguments)};
- var oG=window.finishGame;window.finishGame=function(){flush('L3');return oG.apply(this,arguments)};
- /* 回饋：學生按「複製／下載」時，多送一份到後台（原本流程不動） */
- var last='';
- document.addEventListener('click',function(e){try{if(!(e.target.closest&&e.target.closest('#btn-copy-fb,#btn-dl-fb')))return;
-  var g=function(id){var el=document.getElementById(id);return el?String(el.value||'').trim():''};
-  var fun=g('fb-fun'),txt=['最喜歡：'+g('fb-like'),'難度：'+g('fb-diff'),'建議：'+g('fb-suggest'),'問題：'+g('fb-bug')].join('\n');
-  if(!fun&&!g('fb-like')&&!g('fb-diff')&&!g('fb-suggest')&&!g('fb-bug'))return;
-  var key=fun+txt;if(key===last)return;last=key;act();keyagentSendFeedback('chi-g12-12',{stars:0,fun:fun.slice(0,40),reason:txt.slice(0,600)})}catch(x){}},true);
+ /* 開始一關＝開始計時 */
+ var oS=window.startLevel;window.startLevel=function(){try{tStart()}catch(e){}return oS.apply(this,arguments)};
+ /* 打完一關＝回報一局（中途離開不算） */
+ var oE=window.endLevel;window.endLevel=function(){var r=oE.apply(this,arguments);
+  try{var t=lr+lw;if(t>0){act();var acc=lr/L[li].q.length,st=(acc>=.9&&!rev)?3:acc>=.7?2:1,nm=L[li].n;
+   finishRound({stageId:'L'+(li+1),stageName:'第'+(li+1)+'關 '+nm,score:Math.round(lr/t*100),right:lr,total:t,stars:st,types:[{key:'q',label:nm,right:lr,total:t}]})}else tTake()}catch(e){}return r};
+ /* 回饋表：按「提交並保存回饋」且前三題都答了，多送一份到後台（原流程不動） */
+ document.addEventListener('click',function(e){try{if(!(e.target.closest&&e.target.closest('#fs')))return;
+  var g=function(i){var el=document.getElementById(i);return el?String(el.value||'').trim():''};
+  if(!g('f1')||!g('f2')||!g('f3'))return;
+  var stars=parseInt(g('f1'),10)||0,reason='難度：'+g('f2')+'；有助學習：'+g('f3')+'；最喜歡：'+g('f4')+'；需改進：'+g('f5')+'；其他建議：'+g('f6'),k=g('f1')+reason;
+  if(k===lastFb)return;lastFb=k;act();keyagentSendFeedback('chi-g12-12',{stars:stars,fun:g('f1').slice(0,40),reason:reason.slice(0,600)})}catch(x){}},true);
 })();
 </script>
-</body>
-</html>
+</body></html>
