@@ -235,16 +235,20 @@ function showEnd(){if(!S.fin)S.fin=Date.now()-S.t0;save();scr('end');const n=S.r
 $('repb').innerHTML=`<canvas id="fc" width="640" height="300" style="width:100%;border-radius:12px"></canvas><p style="font-size:18px;text-align:center">${acc>=80?'🎉 恭喜通關！正確率 '+acc+'%，所有夥伴一起為你慶祝！':'💪 完成冒險！正確率 '+acc+'%，繼續加油，下次一定能讓夥伴們一起來慶祝！'}</p><table><tr><td>玩家</td><td id="rn"></td></tr><tr><td>最終分數</td><td>${S.score}</td></tr><tr><td>正確率</td><td>${acc}%</td></tr><tr><td>答對／答錯</td><td>${S.right}／${S.wrong}</td></tr><tr><td>等級／稱號</td><td>Lv${lv}／${ti}</td></tr><tr><td>總星數</td><td>${'★'.repeat(st)}（${st}/21）</td></tr><tr><td>獎勵道具</td><td>💡${S.items.h} 🛡${S.items.s} ⏱${S.items.t}</td></tr><tr><td>完成時間</td><td>${fmt(S.fin)}</td></tr></table><p><b>錯題複盤</b></p>${S.wl.length?'<ol>'+S.wl.map(w=>`<li>${w[0]}<br><span class="ok" style="font-size:15px">答案：${w[1]}</span></li>`).join('')+'</ol>':'🎉 全部答對！'}<button id="bk" style="width:100%">🗺️ 回世界地圖</button>`;
 $('rn').textContent=S.name+'（學號 '+S.id+'）';$('bk').onclick=world;EA=acc;music(acc>=80);
 const opt=(n,a)=>`<select id="${n}"><option value="">請選擇</option>${a.map(x=>`<option>${x}</option>`).join('')}</select>`;
-$('fb').innerHTML=`<h3>📝 回饋表</h3>遊戲有趣嗎？${opt('f1',['5 非常有趣','4 有趣','3 普通','2 不太有趣','1 無聊'])}難度如何？${opt('f2',['太簡單','適中','太難'])}是否有助於學習課文？${opt('f3',['很有幫助','有一些幫助','沒什麼幫助'])}最喜歡哪個部分？${opt('f4',['角色與地圖探索','BOSS 戰','題目挑戰','道具與音效','故事'])}需要改進的地方<textarea id="f5" rows="2"></textarea>其他建議<textarea id="f6" rows="2"></textarea><button class="go" id="fs" style="width:100%">提交並保存回饋</button><div id="fo" hidden><p class="ok" style="font-size:16px">✔ 已保存在這台裝置。這是靜態網頁，不會自動傳給老師，請下載檔案後交給老師。</p><div class="row"><button id="dj">⬇ 下載 JSON</button><button id="dc">⬇ 下載 CSV</button></div><textarea id="fx" rows="6" readonly></textarea></div>`;
-$('fs').onclick=()=>{const g=i=>$(i).value.trim();if(!g('f1')||!g('f2')||!g('f3')){toast('請先回答前三題');return}
-const r={姓名:S.name,學號:S.id,最終分數:S.score,正確率:acc+'%',答對:S.right,答錯:S.wrong,等級:'Lv'+lv,稱號:ti,總星數:st,完成時間:fmt(S.fin),有趣:g('f1'),難度:g('f2'),有助學習:g('f3'),最喜歡:g('f4'),需改進:g('f5'),其他建議:g('f6'),提交時間:new Date().toLocaleString()};
-const js=JSON.stringify(r,null,2),cs='\uFEFF'+Object.keys(r).join(',')+'\n'+Object.values(r).map(v=>'"'+String(v).replace(/"/g,'""').replace(/\n/g,' ')+'"').join(',');
-try{localStorage.setItem('wdjk_fb_'+S.id,js)}catch(e){}$('fo').hidden=false;$('fx').value=js;sWin();
-const sv=(fn,d)=>{if(DL)DL.save({filename:fn,data:d}).catch(()=>toast('下載未完成，請複製下方文字'));else try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d]));a.download=fn;a.click()}catch(e){toast('請複製下方文字')}};
-$('dj').onclick=()=>sv('回饋_'+S.id+'.json',js);$('dc').onclick=()=>sv('回饋_'+S.id+'.csv',cs)}}
+$('fb').innerHTML=`<section style="text-align:center;padding:18px 10px">
+<h3 style="font-size:24px;margin:4px 0 10px">📝 遊戲體驗回饋表</h3>
+<p style="font-size:16px;line-height:1.7;margin:8px 0 16px">感謝你完成「問道劍塚」的冒險！<br>你的意見能幫助我們改進遊戲，讓下一次冒險更加精彩。</p>
+<div style="border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px;margin:12px 0 16px">
+<div style="font-size:34px;margin-bottom:8px">📋</div>
+<b style="font-size:18px">分享你的遊戲體驗</b>
+<p style="opacity:.85;margin:8px 0 14px">填寫時間約 1–2 分鐘，提交後老師就能查看你的回饋。</p>
+<button class="go" id="openFeedback" style="width:100%">✍️ 填寫回饋表</button>
+</div>
+<p style="font-size:13px;opacity:.75">點擊按鈕後會在新分頁開啟回饋表。請記得完成表單並按下「提交」。</p>
+</section>`;
+$('openFeedback').onclick=()=>{window.open('https://docs.google.com/forms/d/e/1FAIpQLSf3IkIXbDtv-yxJ4Kwe0Im1XRx9UFZTjJKAoqZboViojbdsUw/viewform?usp=publish-editor','_blank','noopener,noreferrer')};}
 ui();['待機','走路','跑步','跳躍','攻擊','受傷','勝利','旋轉'].forEach((n,i)=>{const b=h('button','',n);b.onclick=()=>{pa=i};$('ab').append(b)});
-</script>
-<!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
+</script><!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
 <script src="../../sync-client.js"></script>
 <script>
 /* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
@@ -316,12 +320,7 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
  var oE=window.endLevel;window.endLevel=function(){var r=oE.apply(this,arguments);
   try{var t=lr+lw;if(t>0){act();var acc=lr/L[li].q.length,st=(acc>=.9&&!rev)?3:acc>=.7?2:1,nm=L[li].n;
    finishRound({stageId:'L'+(li+1),stageName:'第'+(li+1)+'關 '+nm,score:Math.round(lr/t*100),right:lr,total:t,stars:st,types:[{key:'q',label:nm,right:lr,total:t}]})}else tTake()}catch(e){}return r};
- /* 回饋表：按「提交並保存回饋」且前三題都答了，多送一份到後台（原流程不動） */
- document.addEventListener('click',function(e){try{if(!(e.target.closest&&e.target.closest('#fs')))return;
-  var g=function(i){var el=document.getElementById(i);return el?String(el.value||'').trim():''};
-  if(!g('f1')||!g('f2')||!g('f3'))return;
-  var stars=parseInt(g('f1'),10)||0,reason='難度：'+g('f2')+'；有助學習：'+g('f3')+'；最喜歡：'+g('f4')+'；需改進：'+g('f5')+'；其他建議：'+g('f6'),k=g('f1')+reason;
-  if(k===lastFb)return;lastFb=k;act();keyagentSendFeedback('chi-g12-12',{stars:stars,fun:g('f1').slice(0,40),reason:reason.slice(0,600)})}catch(x){}},true);
 })();
 </script>
+</body></html>
 </body></html>
