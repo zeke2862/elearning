@@ -94,4 +94,89 @@ $('fcp').onclick=async()=>{const t=text();try{await navigator.clipboard.writeTex
 $('fdl').onclick=()=>{const u=URL.createObjectURL(new Blob(['﻿'+text()],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='遊戲回饋.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('fbm').onclick=openFb;$('fbp').onclick=openFb;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fb').classList.contains('hidden'))closeFb()});
-</script></body></html>
+</script><!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
+<script src="../../sync-client.js"></script>
+<script>
+(function(){
+ /* 四款遊戲是包在 iframe 裡，所以在遊戲載入完成後，把「接後台的程式」從外面放進去（學生的遊戲檔案本身不動）。
+    國文闖關大冒險3D＝chi-g10-123-3d、國文闖關大冒險＝chi-g10-123-adv、錦鯉國文課＝chi-g10-123-quiz；錦鯉吃蓮花不計成績。 */
+ var VALID=/^[A-Za-z0-9_-]{2,12}$/;
+ /* ---- 放進遊戲裡的共用核心（計時＋回報一局） ---- */
+ function CORE(KEY,hook){
+  var T0=0,ACC=0;
+  function tStart(){ACC=0;T0=Date.now()}
+  function tPause(){if(T0){ACC+=Date.now()-T0;T0=0}}
+  function tResume(){if(!T0&&!document.hidden)T0=Date.now()}
+  function tTake(){tPause();var s=Math.min(1800,Math.round(ACC/1000));ACC=0;return s}
+  document.addEventListener('visibilitychange',function(){document.hidden?tPause():tResume()});
+  function finishRound(r){
+   var secs=tTake();
+   keyagentUpdateOtherGame(KEY,function(prev){
+    var stages=Object.assign({},prev.stages),s=stages[r.stageId]||{};
+    stages[r.stageId]={n:r.stageName||r.stageId,bestStars:Math.max(s.bestStars||0,r.stars||0),bestScore:Math.max(s.bestScore||0,r.score||0),plays:(s.plays||0)+1,
+     hist:(s.hist||[]).concat([{at:Date.now(),q:r.total||0,ok:r.right||0,s:secs,st:r.stars||0}]).slice(-30),
+     totalSecs:(s.totalSecs||0)+secs,totalQ:(s.totalQ||0)+(r.total||0),totalOk:(s.totalOk||0)+(r.right||0)};
+    var q=Object.assign({},prev.q);
+    (r.types||[]).forEach(function(t){var k=r.stageId+':'+t.key,o=q[k]||{n:0,ok:0};q[k]={n:o.n+(t.total||0),ok:o.ok+(t.right||0),label:t.label||t.key}});
+    return {nick:r.nick||prev.nick||'',totalPlays:(prev.totalPlays||0)+1,bestScore:Math.max(prev.bestScore||0,r.score||0),totalSecs:(prev.totalSecs||0)+secs,
+     totalQ:(prev.totalQ||0)+(r.total||0),totalOk:(prev.totalOk||0)+(r.right||0),lastScore:r.score||0,lastId:r.stageId,lastName:r.stageName||r.stageId,lastAt:Date.now(),stages:stages,q:q};
+   });
+  }
+  /* 學號合格（2～12 個英數字／-／_）且有作答才記錄；否則只把計時歸零 */
+  function report(id,r){
+   id=String(id||'');
+   if(!/^[A-Za-z0-9_-]{2,12}$/.test(id)||!(r.total>0)){tTake();return}
+   try{if(keyagentGetActiveStudentNumber()!==id)localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:id,verified:false}))}catch(e){}
+   finishRound(r);
+  }
+  keyagentInstallPageHideSync();
+  hook({tStart:tStart,report:report});
+ }
+ /* ---- 各款遊戲：只「監看」結果，不改遊戲 ---- */
+ function HOOK3D(c){
+  var dif='';
+  document.querySelectorAll('[data-d]').forEach(function(b){b.addEventListener('click',function(){dif=b.dataset.d;c.tStart()})});
+  var oF=window.finish;window.finish=function(){
+   try{var n=qs.length,s=score;c.report(sid,{stageId:'3d-'+dif,stageName:'3D大冒險・'+({easy:'簡單',medium:'中級',hard:'高級'}[dif]||dif),score:n?Math.round(s/n*100):0,right:s,total:n,stars:s==n?3:s/n>=.6?2:1,types:[{key:'q'+dif,label:'難度'+dif,right:s,total:n}]})}catch(e){}
+   return oF.apply(this,arguments)};
+ }
+ function HOOKADV(c){
+  var oS=window.setDifficulty;window.setDifficulty=function(){try{c.tStart()}catch(e){}return oS.apply(this,arguments)};
+  var oR=window.showResult;window.showResult=function(){
+   try{var n=questions.length;c.report(studentID,{stageId:'adv-'+difficulty,stageName:'大冒險・'+difficulty,score:n?Math.round(score/n*100):0,right:score,total:n,stars:score==n?3:score/n>=.6?2:1,types:[{key:'q'+difficulty,label:'難度'+difficulty,right:score,total:n}]})}catch(e){}
+   return oR.apply(this,arguments)};
+ }
+ function HOOKQUIZ(c){
+  var AN=0,go=document.getElementById('go'),oG=go.onclick;
+  go.onclick=function(){AN=0;try{c.tStart()}catch(e){}return oG.apply(this,arguments)};
+  var oA=window.answer;window.answer=function(){AN++;return oA.apply(this,arguments)};
+  var oE=window.end;window.end=function(){
+   try{c.report(keyagentGetActiveStudentNumber(),{stageId:'quiz',stageName:'錦鯉國文課',score:AN?Math.round(score/AN*100):0,right:score,total:AN,stars:score>=TOT?3:score>=7?2:score>=4?1:0,types:[{key:'q',label:'錦鯉國文課',right:score,total:AN}]})}catch(e){}
+   return oE.apply(this,arguments)};
+ }
+ var HOOKS=[['chi-g10-123-3d',HOOK3D],['chi-g10-123-adv',HOOKADV],['chi-g10-123-quiz',HOOKQUIZ]];
+ /* ---- 遊戲載入完成後放進 iframe ---- */
+ document.getElementById('fr').addEventListener('load',function(){
+  try{
+   var h=HOOKS[cur];if(!h)return;
+   var w=this.contentWindow,d=this.contentDocument;if(!d||!d.body)return;
+   var s1=d.createElement('script');s1.src=new URL('../../sync-client.js',location.href).href;
+   s1.onload=function(){var s2=d.createElement('script');s2.textContent='('+CORE.toString()+')('+JSON.stringify(h[0])+','+h[1].toString()+');';d.body.appendChild(s2)};
+   d.head.appendChild(s1);
+  }catch(e){}
+ });
+ /* ---- 樂園選單的「意見回饋」：送出時多送一份到後台（原本只存在這台裝置） ---- */
+ var fsb=document.getElementById('fsb'),lastFb='';
+ if(fsb)fsb.addEventListener('click',function(){try{
+  if(document.getElementById('fbForm').classList.contains('hidden')===false)return;      /* 沒通過檢查（沒給星星）就不送 */
+  var a=all(),r=a[a.length-1];if(!r||!r.s)return;
+  var k=r.t+'|'+r.g+'|'+r.s+'|'+r.c;if(k===lastFb)return;lastFb=k;
+  var id='';try{id=keyagentGetActiveStudentNumber()||''}catch(e){}
+  if(!VALID.test(id)&&VALID.test(r.n||''))id=r.n;
+  if(!VALID.test(id))return;                                                              /* 沒有有效學號就不送 */
+  try{if(keyagentGetActiveStudentNumber()!==id)localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:id,verified:false}))}catch(e){}
+  keyagentSendFeedback('chi-g10-123-park',{stars:r.s,fun:String(r.g||'').slice(0,40),reason:('['+(r.tags||[]).join('、')+'] '+(r.c||'')).slice(0,600)});
+ }catch(e){}});
+})();
+</script>
+</body></html>
