@@ -483,6 +483,7 @@ function wAllowed_(token) {
 }
 function wList_(e) {                // ?action=works&token=…   → 清單（不含程式碼）
   if (!wAllowed_(e.parameter.token)) return jsonOut_({ success: false, message: "forbidden" });
+  try { wRecoverFromQueue(500); } catch (err) { Logger.log("auto recover: " + err); }   // 老師按載入時，順便把誤收的投稿搬回來
   const sh = wSheet_(), n = sh.getLastRow();
   const rows = n < 2 ? [] : sh.getRange(2, 1, n - 1, 9).getValues();
   const list = rows.map(function (r) {
@@ -792,21 +793,22 @@ function fbRecoverFromQueue() {
 // 用法：先把最新版貼上並「重新部署新版本」→ 在 Apps Script 編輯器上方選函式 wRecoverFromQueue → 按「執行」。
 // 只搬 action 是 submitWork 的列，學習紀錄不會動；搬過的列狀態會改成 moved，重複執行不會重複搬。
 // =====================================================================
-function wRecoverFromQueue() {
+function wRecoverFromQueue(maxRows) {   // maxRows：只看最後幾列（自動檢查用，比較快）；不填＝全部
   const sh = getSheet_(), last = sh.getLastRow();
   if (last < 2) return "sync_queue 是空的";
-  const vals = sh.getRange(2, 1, last - 1, 4).getValues();
+  const first = maxRows ? Math.max(2, last - maxRows + 1) : 2;
+  const vals = sh.getRange(first, 1, last - first + 1, 4).getValues();
   let moved = 0, failed = 0;
   const why = [];
   for (let i = 0; i < vals.length; i++) {
     if (vals[i][3] === "moved") continue;
     const raw = String(vals[i][2] || "");
     if (raw.indexOf('"action":"submitWork"') < 0) continue;     // 只挑作品投稿
-    let d; try { d = JSON.parse(raw); } catch (e) { failed++; why.push("第 " + (i + 2) + " 列：JSON 壞掉（可能超過一格字數上限被截斷）"); continue; }
+    let d; try { d = JSON.parse(raw); } catch (e) { failed++; why.push("第 " + (i + first) + " 列：JSON 壞掉（可能超過一格字數上限被截斷）"); continue; }
     if (d.action !== "submitWork") continue;
     const r = wSubmit_(d);
-    if (r && r.success) { sh.getRange(i + 2, 4).setValue("moved"); moved++; }
-    else { failed++; why.push("第 " + (i + 2) + " 列：" + (r && r.message || "未知原因")); }
+    if (r && r.success) { sh.getRange(i + first, 4).setValue("moved"); moved++; }
+    else { failed++; why.push("第 " + (i + first) + " 列：" + (r && r.message || "未知原因")); }
   }
   const msg = "已搬 " + moved + " 份作品，失敗 " + failed + " 份" + (why.length ? "\n" + why.join("\n") : "");
   Logger.log(msg);
@@ -862,3 +864,12 @@ function aList_(e) {
   }
   return jsonOut_({ success: true, game: game, feedbacks: list });
 }
+
+
+// 自動鬧鐘：每 10 分鐘自動把誤收的投稿搬回「作品投稿」分頁。只需要執行一次這個函式。
+function wInstallAutoRecover() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "wAutoRecoverTick") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("wAutoRecoverTick").timeBased().everyMinutes(10).create();
+  return "已設定：每 10 分鐘自動檢查一次";
+}
+function wAutoRecoverTick() { wRecoverFromQueue(500); }
