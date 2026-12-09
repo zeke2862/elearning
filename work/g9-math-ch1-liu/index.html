@@ -2090,13 +2090,12 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
    finishRound({stageId:stageId,stageName:nm,score:Math.round(ok/tot*100),right:ok,total:tot,stars:stars,types:[{key:'q'+(fin?4:d+1),label:fin?'最終魔王':dn,right:ok,total:tot}]});
   }catch(e){}
  }).observe(rs,{attributes:true,attributeFilter:['hidden']});
- /* 意見：原本只在 Claude 平台能送；這裡按「送出」且內容合格時，多送一份到後台，並把誤導的錯誤字改成已送出 */
+ /* 意見：按「送出」且內容合格時，在背景多送一份到後台；畫面上的文字、按鈕、提示都不動 */
  var fs=$('fbSend'),last=0;
  if(fs)fs.addEventListener('click',function(){try{
   var t=(($('fbText')||{}).value||'').trim();if(t.length<2||t.length>500||!sid()||Date.now()-last<15000)return;
   var cat=document.querySelector('#fbCats .chip.on'),cn=cat?cat.textContent:'';last=Date.now();
-  keyagentSendFeedback('math-g9-ch1-liu',{stars:0,fun:cn.slice(0,40),reason:t.slice(0,600)}).then(function(r){
-   if(r&&r.success){var e=$('fbErr'),o=$('fbOk');if(e)e.textContent='';if(o)o.textContent='已送出,謝謝你的意見!';var x=$('fbText');if(x)x.value='';var c=$('fbCount');if(c)c.textContent='0 / 500'}})
+  keyagentSendFeedback('math-g9-ch1-liu',{stars:0,fun:cn.slice(0,40),reason:t.slice(0,600)});
  }catch(e){}});
 })();
 </script>
