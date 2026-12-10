@@ -63,7 +63,8 @@ button:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
 </style>
 <script src="../jb2-seal.js?v=2"></script>
 <script src="../jb2-textans.js?v=1"></script>
-<script src="../jb2-typed.js?v=2"></script>
+<script src="../jb2-typed.js?v=3"></script>
+<script src="ch2-asura.js?v=1"></script>
 <script src="../stage-guard.js" data-leave="1"></script>
 </head>
 <body>
@@ -397,7 +398,7 @@ $('#t-cut').onclick=()=>{if(lock||used.cut)return;used.cut=1;$('#t-cut').disable
   sh([...document.querySelectorAll('.opt')].filter(b=>b.dataset.v!==q.ans)).slice(0,2).forEach(b=>b.classList.add('cut'))};
 $('#t-freeze').onclick=()=>{if(lock||used.freeze)return;used.freeze=1;$('#t-freeze').disabled=true;frozenUntil=Date.now()+10000;
   $('#say').classList.remove('hide');say('⏳ 時間凍結 10 秒！慢慢想。')};
-MS.init(MODES, SID);
+CH2A.gen();MS.init(MODES, SID);CH2A.ui();
 </script>
 <script src="../jb2-feedback.js?v=1" data-game="jb2"></script>
 </body>

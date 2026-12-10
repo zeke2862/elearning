@@ -42,7 +42,7 @@
   /* ---------------- 這題能不能用按的？ ---------------- */
   // 回傳 null（維持選擇題），或 { k:'num'|'pair'|'quad', ... }
   function kindOf(Q) {
-    if (!Q) return null;
+    if (!Q || Q.draw) return null;                                     // 畫圖題（Q.draw）由第二章的點坐標面板處理
     var a = String(Q.ans == null ? '' : Q.ans).trim(), t = plain(Q.text), m;
     if ((m = /^第([一二三四])象限$/.exec(a))) return { k: 'quad', v: QUAD[m[1]] };
     var sp = window.JB2Text && JB2Text.specOf(a, t);                    // 算式／方程式／對錯：用手機內建輸入法寫出來（jb2-textans.js）
@@ -53,6 +53,7 @@
     }
     if ((m = /^\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)$/.exec(a))) {
       var x = pn(m[1]), y = pn(m[2]);
+      if (x && y && Q.swap && !(Q.labels && Q.labels.length === 2)) return { k: 'pair', a: y, b: x, labels: ['y', 'x'], coord: true, swap: true };   // 順序顛倒：先填 y 再填 x
       if (x && y) return { k: 'pair', a: x, b: y, labels: (Q.labels && Q.labels.length === 2) ? Q.labels : ['x', 'y'], coord: !(Q.labels && Q.labels.length === 2) };
       return null;
     }
@@ -108,7 +109,7 @@
   }
   function labelsOf(kind) {
     if (kind.k === 'quad') return { pre: '第', post: '象限', labs: [''] };
-    if (kind.k === 'pair') return { pre: '', post: '', labs: kind.coord ? ['x 坐標', 'y 坐標'] : kind.labels.map(function (s) { return kind.ratio ? s : s + ' ='; }) };
+    if (kind.k === 'pair') return { pre: '', post: '', labs: kind.coord ? (kind.swap ? ['y 坐標', 'x 坐標'] : ['x 坐標', 'y 坐標']) : kind.labels.map(function (s) { return kind.ratio ? s : s + ' ='; }) };
     return { pre: '', post: kind.unit || '', labs: [''] };
   }
   function draw() {
