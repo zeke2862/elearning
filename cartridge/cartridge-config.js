@@ -28,6 +28,14 @@ window.CART_CFG = {
   seal:    { questions: 10, eliminate: 1 },              // B 四選一封印：一局題數、刪去法次數
   puzzle:  { size: 3 },                                  // C 機關拼圖：3×3＝答對 9 題
   match:   { pairs: 5, boards: 2 },                      // F 連連看：每盤幾對、幾盤
+  runner:   { gates: 10, rockGap: 1.6, rockDmg: 60 },                 // H 跑酷：看板數、石頭間隔秒、撞石頭扣血
+  race:     { goal: 10, ai: [0.55, 0.75, 1.0], teachSlow: 1.6 },      // I 賽車：答對幾題到終點、三台電腦車速度（× 每題秒數）、教學模式電腦變慢
+  zombie:   { total: 10, maxOnField: 3, gap: 3, slowMul: 2 },         // J 殭屍：總數、同時最多幾隻、出現間隔秒、走路變慢倍率
+  redlight: { goal: 20, stepOk: 2, stepWrong: 1, redBack: 1, greenMin: 5, greenMax: 9, red: 2.5 },  // K 木頭人：終點步數、答對前進、答錯後退、紅燈亂動後退、綠燈秒數範圍、紅燈秒數
+  climb:    { goal: 10, slip: 1, timeMul: 0.6 },                      // L 蜘蛛絲：爬幾格到頂、答錯滑幾格、是非題時間倍率
+  monopoly: { rolls: 10 },                                            // M 大富翁：回合數
+  escape:   { locks: 3 },                                             // N 密室：幾道鎖（每道 3 題）
+  koi:      { size: 8, goal: 10, maxLen: 8, tick: 0.38, tickTeach: 0.6 },  // O 錦鯉：池子格數、吃幾朵過關、最長幾節、每格秒數
   shooter: { waves: [5, 5], speed: 5, speedStep: 1.25, teachSlow: 0.5, spawnGap: 2.6 },  // G 射擊：每波敵人數、下降速度（畫面高度 %／秒）、每波加快倍率、教學放慢、出怪間隔秒
 
   // ---------- 勇者幣（一款遊戲一種錢，整數勇者 9.1）----------

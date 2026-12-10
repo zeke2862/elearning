@@ -225,7 +225,7 @@ h1,h2,h3{margin:.3em 0}
   <!-- 1 選模組 -->
   <section id="s-module" class="screen">
     <div class="step"><b class="n">1</b><h2>選一個遊戲模組</h2></div>
-    <p class="sub">同一份題目，可以用不同玩法來練。每種玩法適合的教材不一樣，看卡片下面的小標籤。</p>
+    <p class="sub">同一份題目，可以用不同玩法來練。每種玩法適合的教材不一樣，看卡片下面的小標籤。📂 是這個玩法在學校原本的哪款遊戲裡出現過。</p>
     <div class="grid" id="module-grid"></div>
     <h3 style="margin-top:18px">🧩 外掛層（任何玩法都能加）</h3>
     <div class="layer"><span style="font-size:1.6rem">🎯</span><div style="flex:1"><b>E 收服</b>：打倒魔王後，用小遊戲三戰兩勝把牠收進圖鑑（輸了得 1 片碎片，3 片保底）。</div><button id="sw-capture" class="switch on" onclick="UI.toggleCapture()" aria-label="收服開關"></button></div>
@@ -267,6 +267,7 @@ h1,h2,h3{margin:.3em 0}
 <script src="content-hero-math.js"></script>
 <script src="relax-break.bundle.js"></script>
 <script src="modules.js"></script>
+<script src="modules2.js"></script>
 <script>
 /* =========================================================
  * 卡帶外殼：選模組 → 選教材 → 選關卡＋模式 → 交給模組
@@ -438,6 +439,7 @@ const UI = {
         <span class="ribbon ${M.off ? '' : 'ok'}">${M.off ? '下一版' : '可試玩'}</span>
         <div class="em">${M.emoji}</div><h3>${M.code} ${M.name}</h3><p>${M.desc}</p>
         ${M.fits.map(f => `<span class="tag">${f}</span>`).join('')}
+        ${M.src ? `<p style="font-size:.78rem;margin-top:6px">📂 來自：${M.src}</p>` : ''}
       </button>`).join('');
   },
   pickModule(id) { SEL.module = id; UI.go('content'); },
@@ -514,6 +516,7 @@ const UI = {
       <div class="bigstars">${starHTML(stars, m.starCap)}</div>
       <div class="sub">${m.emoji} ${m.name}模式最高 ${m.starCap}★　答對率 60% 以上才算通關</div>
       <div class="stat"><div>答對率<b>${Math.round(acc * 100)}%</b></div><div>答對<b>${S.correct}/${S.total}</b></div><div>平均每題<b>${avg} 秒</b></div></div>
+      ${S.note ? `<div class="gentle" style="background:#eef6fa;border-color:#9cc7dc">${S.note}</div>` : ''}
       <div>🪙 勇者幣 +${coin}${first ? '（含首次通關 +' + CFG.coin.firstClear + '）' : ''}　🔥 最高連擊 ${S.maxCombo}</div>
       ${fails[key] >= CFG.failHintAfter && S.mode !== 'teach' ? `<div class="gentle">這一關已經挑戰 ${fails[key]} 次了，先用 🎓 教學模式熟悉一下，再回來一定更順！</div>` : ''}
       ${canCap ? `<div class="gentle" style="background:#e8f4ec;border-color:#7cc396">🎯 可以收服 <b>${esc(S.st.boss)}</b>！小遊戲三戰兩勝。<br><button class="btn green" style="margin-top:8px" onclick="Capture.begin()">開始收服</button></div>` : ''}
