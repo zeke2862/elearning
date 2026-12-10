@@ -1,4 +1,4 @@
-/* ch2-asura.js — 第二章「修羅模式」專用外掛（6 個關卡共用）
+/* ch2-asura.js — 第二章「實戰＋修羅」專用外掛（練兵不套用）（6 個關卡共用）
  *
  *  1. 修羅不給坐標圖：學生要自己在紙上畫（題目文字會把需要的數字都寫出來）。
  *  2. 修羅題目文字裡的提示（例如「（提示：交點在 x 軸上，y = 0）」）全部拿掉。
@@ -8,7 +8,7 @@
  *
  * 用法（每個關卡最後面）：
  *     CH2A.gen();  MS.init(MODES, SID);  CH2A.ui();
- * 只在 mode === 'hard' 時動作；練兵、實戰完全不受影響。
+ * 只在 mode 是 real（實戰）或 hard（修羅）時動作；練兵（教學）完全不受影響。順序顛倒只在修羅（按數字作答）出現。
  */
 (function () {
   'use strict';
@@ -17,7 +17,8 @@
   var rnd = function (a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; };
   var pk = function (a) { return a[rnd(0, a.length - 1)]; };
   var sg = function () { return Math.random() < 0.5 ? 1 : -1; };
-  var isHard = function () { try { return mode === 'hard'; } catch (e) { return false; } };
+  var isHard = function () { try { return mode === 'real' || mode === 'hard'; } catch (e) { return false; } };   // 實戰、修羅都套用；只有練兵（教學）保留圖和提示
+  var isAsura = function () { try { return mode === 'hard'; } catch (e) { return false; } };                      // 修羅才用按的作答，順序顛倒只在這裡有意義
   var sid = function () { try { return SID; } catch (e) { return ''; } };
   var P = function (x, y) { return '(' + x + ', ' + y + ')'; };
   var QN = ['第一象限', '第二象限', '第三象限', '第四象限'];
@@ -41,7 +42,7 @@
     if (!r) return r;
     r.svg = '';
     r.text = stripHint(r.text);
-    if (!r.swap && !r.draw && !r.labels && /^\(\s*-?\d+\s*,\s*-?\d+\s*\)$/.test(String(r.ans))) {
+    if (isAsura() && !r.swap && !r.draw && !r.labels && /^\(\s*-?\d+\s*,\s*-?\d+\s*\)$/.test(String(r.ans))) {
       var k = null; try { k = window.JB2Typed && window.JB2Typed._kindOf(r); } catch (e) {}
       if (k && k.k === 'pair' && k.coord && Math.random() < 0.5) { r.swap = true; r.text += NOTE_YX; }
     }
