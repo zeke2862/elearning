@@ -36,6 +36,9 @@ window.CART_CFG = {
   monopoly: { rolls: 10 },                                            // M 大富翁：回合數
   escape:   { locks: 3 },                                             // N 密室：幾道鎖（每道 3 題）
   koi:      { size: 8, goal: 10, maxLen: 8, tick: 0.38, tickTeach: 0.6 },  // O 錦鯉：池子格數、吃幾朵過關、最長幾節、每格秒數
+  islands:  { count: 4, perIsle: 3, need: 2, bossQ: 4, bossNeed: 3 }, // P 群島：幾座島、每島幾題、答對幾題拿島章、魔王島題數與門檻
+  explore:  { w: 11, h: 9, pages: 7, monsters: 2, monDmg: 80, monStep: 0.9, monStepTeach: 1.6 },  // Q 撿書頁：地圖寬高、書頁數、執念魔數量、碰到扣血、走一步秒數
+  multi:    { boards: 6, cards: 6, minRight: 2, maxRight: 4, timeMul: 0.5 },   // R 多選：幾盤、每盤幾張卡、算對的卡幾張、限時倍率（× 每題秒數 × 卡數）
   shooter: { waves: [5, 5], speed: 5, speedStep: 1.25, teachSlow: 0.5, spawnGap: 2.6 },  // G 射擊：每波敵人數、下降速度（畫面高度 %／秒）、每波加快倍率、教學放慢、出怪間隔秒
 
   // ---------- 勇者幣（一款遊戲一種錢，整數勇者 9.1）----------

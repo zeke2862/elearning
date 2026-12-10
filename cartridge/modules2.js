@@ -67,7 +67,7 @@
   .run .rock{position:absolute;font-size:2rem;transform:translateX(-50%);z-index:2}
   .run .qtop{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:1.5rem;font-weight:900;z-index:4;white-space:nowrap}
   .ctrl{display:flex;gap:10px;justify-content:center;margin:10px 0}
-  .ctrl button{min-width:90px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:1.5rem;box-shadow:0 3px 0 #e2d7c4}
+  .ctrl button{flex:1;max-width:110px;min-width:0;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:1.5rem;box-shadow:0 3px 0 #e2d7c4}
   .track{background:#5b5f66;border-radius:14px;padding:8px;position:relative}
   .track .ln{position:relative;height:48px;border-bottom:2px dashed #fff6;}
   .track .ln:last-child{border-bottom:none}
@@ -92,7 +92,7 @@
   .silk .rope .top{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:1.6rem}
   .tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px;margin:12px auto}
   .tf button{min-height:80px;border-radius:18px;border:3px solid var(--line);background:#fff;font-size:2rem;font-weight:900;box-shadow:0 4px 0 #e2d7c4}
-  .board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:4px;width:min(420px,92vw);aspect-ratio:1;margin:8px auto}
+  .board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:4px;width:100%;max-width:420px;aspect-ratio:1;margin:8px auto}
   .board .sq{border-radius:10px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-size:1.1rem;position:relative}
   .board .sq.t-s{background:#fff1c9}.board .sq.t-c{background:#e7f3ff}.board .sq.t-x{background:#f6e6ff}
   .board .sq .tok{position:absolute;font-size:1.6rem;bottom:-4px;right:-2px}
@@ -106,7 +106,7 @@
   .lock i{width:56px;height:68px;border-radius:12px;background:#222;color:#ffde59;font-style:normal;font-size:2.2rem;font-weight:900;display:grid;place-items:center;border:3px solid #8a7b5a}
   .lock i.ok{color:#5be08a;border-color:#5be08a}
   .locks{font-size:2rem;text-align:center;letter-spacing:8px}
-  .pond{display:grid;gap:2px;width:min(420px,92vw);aspect-ratio:1;margin:6px auto;background:#5fa8c7;border-radius:16px;padding:4px;touch-action:none}
+  .pond{display:grid;gap:2px;width:100%;max-width:420px;aspect-ratio:1;margin:6px auto;background:#5fa8c7;border-radius:16px;padding:4px;touch-action:none}
   .pond div{border-radius:6px;display:grid;place-items:center;font-size:.9rem;font-weight:900;color:#3b3a4a;position:relative}
   .pond .k{background:#ff9a4a}.pond .kh{background:#ff7a1a;font-size:1.3rem}
   .pond .lo{background:#ffd3e6;border:2px solid #e48ab0;font-size:1rem}
