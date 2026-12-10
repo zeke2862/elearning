@@ -133,7 +133,7 @@
       root.querySelector('#bl').onclick = () => move(-1); root.querySelector('#br').onclick = () => move(1);
       KEY.pad = e => { if (e.key === 'ArrowLeft' || e.key === 'a') move(-1); if (e.key === 'ArrowRight' || e.key === 'd') move(1); };
       swipe(run, d => d === 'L' ? move(-1) : d === 'R' ? move(1) : 0);
-      const speed = () => 80 / travel(S);                  // 看板從出現到撞上，剛好是一題的時間
+      const speed = () => 80 / travel(S, C.timeMul);       // 看板從出現到撞上的秒數＝每題限時 × timeMul
       function newGate() {
         const q = S.gen(), opts = shuffle([q.ans, q.wrong[0], q.wrong[1]]);
         const el = document.createElement('div'); el.className = 'gate';

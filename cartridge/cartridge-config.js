@@ -28,7 +28,7 @@ window.CART_CFG = {
   seal:    { questions: 10, eliminate: 1 },              // B 四選一封印：一局題數、刪去法次數
   puzzle:  { size: 3 },                                  // C 機關拼圖：3×3＝答對 9 題
   match:   { pairs: 5, boards: 2 },                      // F 連連看：每盤幾對、幾盤
-  runner:   { gates: 10, rockGap: 1.6, rockDmg: 60 },                 // H 跑酷：看板數、石頭間隔秒、撞石頭扣血
+  runner:   { gates: 10, rockGap: 2.4, rockDmg: 40, timeMul: 0.6 },   // H 跑酷：看板數、石頭間隔秒、撞石頭扣血、看板跑過來的時間（× 每題秒數）
   race:     { goal: 10, ai: [0.55, 0.75, 1.0], teachSlow: 1.6 },      // I 賽車：答對幾題到終點、三台電腦車速度（× 每題秒數）、教學模式電腦變慢
   zombie:   { total: 10, maxOnField: 3, gap: 3, slowMul: 2 },         // J 殭屍：總數、同時最多幾隻、出現間隔秒、走路變慢倍率
   redlight: { goal: 20, stepOk: 2, stepWrong: 1, redBack: 1, greenMin: 5, greenMax: 9, red: 2.5 },  // K 木頭人：終點步數、答對前進、答錯後退、紅燈亂動後退、綠燈秒數範圍、紅燈秒數
