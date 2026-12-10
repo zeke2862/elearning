@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>勇者綜合卡帶</title>
+<style>
+:root{
+  --paper:#fbf6ec; --ink:#3b3a4a; --soft:#7a7487; --line:#e6dccb;
+  --a:#e07a5f; --b:#3d8fb0; --c:#81b29a; --d:#b08bd6; --e:#f2a541; --g:#6c6f93;
+  --ok:#2e8b57; --bad:#c0504d; --gold:#e0a100;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;}
+body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(ellipse at 12% 8%, #f6d9c9aa 0, transparent 45%),
+    radial-gradient(ellipse at 88% 18%, #cfe3eaaa 0, transparent 45%),
+    radial-gradient(ellipse at 70% 92%, #d8ead9aa 0, transparent 50%),
+    radial-gradient(ellipse at 15% 85%, #e9def5aa 0, transparent 45%), var(--paper);
+  background-attachment:fixed;}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:12px 14px 40px}
+
+/* ---------- 上方列 ---------- */
+#topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 14px;
+  background:#fffaf2e8;backdrop-filter:blur(6px);border-bottom:2px dashed var(--line)}
+#topbar .logo{font-weight:900;font-size:1.05rem;white-space:nowrap;cursor:pointer}
+#crumb{flex:1;display:flex;gap:4px;flex-wrap:wrap;font-size:.85rem;color:var(--soft);overflow:hidden}
+#crumb span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+#crumb span.on{border-color:var(--a);color:var(--ink);font-weight:700}
+.tbtn{border:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px;min-height:40px;white-space:nowrap}
+#coins{font-weight:800;color:#8a5a00;white-space:nowrap}
+
+/* ---------- 共用 ---------- */
+.screen{display:none;animation:fade .25s}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1,h2,h3{margin:.3em 0}
+.step{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+.step b.n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#fff;font-size:1.1rem}
+.step h2{font-size:1.3rem}
+.sub{color:var(--soft);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{position:relative;text-align:left;border:2px solid var(--line);border-radius:var(--r);background:#fffdf8;padding:14px;min-height:120px;
+  box-shadow:0 3px 0 #e8dfcf;transition:transform .12s, box-shadow .12s, border-color .12s}
+.card:hover:not(.off){transform:translateY(-2px);box-shadow:0 6px 0 #e0d4bf}
+.card.sel{border-color:var(--a);box-shadow:0 0 0 4px #e07a5f33,0 3px 0 #e8dfcf}
+.card.off{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
+.card .em{font-size:2rem}
+.card h3{font-size:1.12rem}
+.card p{margin:.25em 0;color:var(--soft);font-size:.9rem;line-height:1.45}
+.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:#f1ebdf;color:#6b604d;margin:2px 4px 0 0}
+.tag.hot{background:#ffe3d8;color:#a8442a}
+.ribbon{position:absolute;top:10px;right:10px;font-size:.72rem;background:#ececec;color:#777;border-radius:99px;padding:2px 8px}
+.ribbon.ok{background:#e1f3e7;color:#2e7a4f}
+.btn{border:none;border-radius:14px;padding:12px 22px;font-weight:800;font-size:1.05rem;min-height:50px;background:var(--a);color:#fff;box-shadow:0 4px 0 #b65c45}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b65c45}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #e2d7c4}
+.btn.blue{background:var(--b);box-shadow:0 4px 0 #2b6a84}
+.btn.green{background:var(--ok);box-shadow:0 4px 0 #1f6640}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+.layer{display:flex;gap:10px;align-items:center;border:2px dashed var(--line);border-radius:var(--r);padding:10px 14px;background:#fffdf8;margin-top:10px}
+.switch{width:58px;height:32px;border-radius:99px;border:none;background:#ccc;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--ok)}.switch.on::after{left:30px}
+
+/* ---------- 封面 ---------- */
+#s-cover .cart{max-width:560px;margin:26px auto 10px;background:linear-gradient(160deg,#5d6aa8,#3f4a85);border-radius:26px 26px 14px 14px;padding:20px 22px 26px;color:#fff;
+  box-shadow:0 10px 0 #2d3566, 0 16px 30px #0003;position:relative}
+#s-cover .cart::before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:62%;height:20px;background:#2d3566;border-radius:10px 10px 0 0}
+#s-cover .label{background:var(--paper);color:var(--ink);border-radius:14px;padding:18px;text-align:center;
+  background-image:radial-gradient(ellipse at 20% 20%,#f6d9c9 0,transparent 55%),radial-gradient(ellipse at 80% 80%,#cfe3ea 0,transparent 55%)}
+#s-cover .label img{height:120px;filter:drop-shadow(0 4px 0 #fff)}
+#s-cover .label h1{font-size:2rem;letter-spacing:2px}
+#s-cover .pins{display:flex;gap:6px;justify-content:center;margin-top:14px}
+#s-cover .pins i{width:16px;height:22px;background:#e3c55a;border-radius:3px;display:block}
+.flow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.flow div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:700}
+.flow span{align-self:center;color:var(--soft)}
+
+/* ---------- 教材 ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;min-height:44px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.off{opacity:.5}
+.chap{display:flex;gap:12px;align-items:center}
+.chap .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:1.8rem;color:#fff;flex:none}
+
+/* ---------- 關卡 ---------- */
+.stage{display:flex;gap:10px;align-items:center;min-height:96px}
+.stage img{width:76px;height:76px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 0 #fff)}
+.stars{color:var(--gold);letter-spacing:1px}
+.stars .e{color:#d8d0c0}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.mode{border:2px solid var(--line);border-radius:16px;background:#fff;padding:10px;min-height:86px;text-align:center}
+.mode.sel{border-color:var(--a);background:#fff3ee}
+.mode b{display:block;font-size:1.1rem}
+.mode small{color:var(--soft)}
+
+/* ---------- 遊戲 ---------- */
+#s-play{position:relative}
+#hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.hpbox{flex:1;min-width:200px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 10px;display:flex;gap:8px;align-items:center}
+.hpbox img{width:40px;height:40px;object-fit:contain}
+.bar{flex:1;height:16px;background:#eee6d8;border-radius:99px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#5cc27f,#2e8b57);border-radius:99px;transition:width .3s}
+.bar.mon i{background:linear-gradient(90deg,#e8846b,#c0504d)}
+.bar.time i{background:linear-gradient(90deg,#f2c14e,#e0a100);transition:width .1s linear}
+.bar em{position:absolute;inset:0;text-align:center;font-size:.72rem;font-style:normal;line-height:16px;font-weight:700;color:#333}
+.pill{background:#fff;border:2px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700;white-space:nowrap}
+#arena{position:relative;border-radius:20px;overflow:hidden;border:2px solid var(--line);background:#fff}
+.scene{position:relative;height:230px;background-size:cover;background-position:center}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,#fffdf8 100%)}
+.scene .hero,.scene .mon{position:absolute;bottom:14px;z-index:2;max-height:170px;transition:transform .2s}
+.scene .hero{left:8%;height:150px}
+.scene .mon{right:8%;max-width:42%;height:170px;object-fit:contain}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{position:absolute;z-index:5;font-weight:900;font-size:1.8rem;pointer-events:none;animation:pop 1s forwards;text-shadow:0 2px 0 #fff,0 0 6px #fff}
+@keyframes pop{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-60px) scale(1.3)}}
+.qbox{padding:14px;text-align:center}
+.qtext{font-size:clamp(1.7rem,6vw,2.6rem);font-weight:900;letter-spacing:1px}
+.hintline{background:#fff6d8;border:1px dashed #e0c36a;border-radius:12px;padding:6px 12px;margin:8px auto 0;max-width:560px;font-size:.95rem}
+.ansdisp{display:inline-block;min-width:180px;font-size:2rem;font-weight:900;border-bottom:4px solid var(--ink);margin:10px 0;min-height:48px;padding:0 10px}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:520px;margin:6px auto 0}
+.pad button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:1.4rem;font-weight:800;box-shadow:0 3px 0 #e2d7c4}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.pad .go{grid-column:span 2;background:var(--ok);color:#fff;border-color:var(--ok)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:10px auto 0}
+.choices button{min-height:64px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:1.5rem;font-weight:800;box-shadow:0 3px 0 #e2d7c4}
+.choices button.gone{visibility:hidden}
+.choices button.right{background:#e1f3e7;border-color:var(--ok)}
+.choices button.wrong{background:#fbe4e2;border-color:var(--bad)}
+.seals{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.seals i{width:26px;height:26px;border-radius:50%;border:2px solid #c9bda6;display:grid;place-items:center;font-style:normal;font-size:.8rem;background:#fff}
+.seals i.ok{background:#ffe9a8;border-color:var(--gold)}
+.seals i.no{background:#eee;border-color:#bbb}
+.seals i.cur{box-shadow:0 0 0 3px #e07a5f66}
+/* 拼圖 */
+.puz{display:grid;gap:4px;width:min(330px,80vw);aspect-ratio:1;margin:10px auto;background-size:cover;background-position:center;border-radius:14px;overflow:hidden;border:3px solid #c9bda6}
+.puz div{background:linear-gradient(135deg,#8d7b68,#6c5d4e);border:1px solid #5a4c3f;display:grid;place-items:center;color:#f4e7cf;font-size:1.5rem;transition:opacity .5s, transform .5s}
+.puz div.open{opacity:0;transform:rotateY(90deg)}
+/* 連連看 */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;max-width:640px;margin:10px auto}
+.match button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:1.25rem;font-weight:800;box-shadow:0 3px 0 #e2d7c4}
+.match button.pick{border-color:var(--b);background:#e3f1f7}
+.match button.done{background:#e1f3e7;border-color:var(--ok);color:#2e7a4f}
+.match button.done::before{content:"✔ "}
+.match button.oops{animation:shake .35s;border-color:var(--bad)}
+/* 射擊 */
+.field{position:relative;height:min(52vh,420px);background:linear-gradient(#1d2240,#3a3f6e);overflow:hidden}
+.field .star{position:absolute;width:2px;height:2px;background:#fff8;border-radius:50%}
+.enemy{position:absolute;width:74px;margin-left:-37px;text-align:center;transition:filter .2s}
+.enemy img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 0 4px #fff8)}
+.enemy b{display:block;font-size:.8rem;color:#fff;background:#0007;border-radius:8px;padding:1px 4px;white-space:nowrap}
+.enemy.lock img{filter:drop-shadow(0 0 8px #ffde59) drop-shadow(0 0 3px #ffde59)}
+.enemy.lock::after{content:"🎯";position:absolute;top:-16px;left:50%;transform:translateX(-50%)}
+.ship{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:2.6rem}
+.laser{position:absolute;width:4px;background:linear-gradient(#fff,#ffde59);box-shadow:0 0 10px #ffde59;transform-origin:bottom;z-index:3}
+.boom{position:absolute;font-size:2.4rem;margin:-20px 0 0 -20px;animation:pop .6s forwards}
+.wave{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:2rem;font-weight:900;text-shadow:0 3px 0 #0006;z-index:4}
+/* 解說 */
+#explain{position:absolute;inset:0;z-index:30;background:#3b3a4a66;display:none;align-items:center;justify-content:center;padding:14px}
+#explain.on{display:flex}
+#explain .box{background:#fffdf8;border-radius:20px;max-width:560px;width:100%;padding:18px 20px;border:3px solid var(--b);box-shadow:0 10px 30px #0004}
+#explain h3{margin-top:0}
+#explain .ans{font-size:1.3rem;margin:6px 0}
+#explain .why{background:#eef6fa;border-radius:12px;padding:10px 12px;line-height:1.7}
+/* 結果 */
+.result{max-width:640px;margin:10px auto;text-align:center;background:#fffdf8;border:2px solid var(--line);border-radius:22px;padding:18px}
+.result .big{font-size:3rem;margin:4px 0}
+.result .bigstars{font-size:2.4rem;color:var(--gold);letter-spacing:4px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px}
+.stat b{display:block;font-size:1.4rem}
+.log{text-align:left;margin-top:10px}
+.log details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0}
+.log summary{cursor:pointer;font-weight:700}
+.gentle{background:#fff3d6;border:1px dashed #e0b44a;border-radius:12px;padding:8px 12px;margin:10px 0}
+/* 圖鑑 */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.dex div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;font-size:.85rem}
+.dex img{width:90px;height:90px;object-fit:contain}
+.dex .no img{filter:brightness(0) opacity(.25)}
+#modal{position:fixed;inset:0;z-index:60;background:#3b3a4a77;display:none;align-items:center;justify-content:center;padding:14px}
+#modal.on{display:flex}
+#modal .box{background:#fffdf8;border-radius:22px;padding:18px;max-width:720px;width:100%;max-height:88vh;overflow:auto}
+@media (max-width:560px){
+  .scene{height:180px}.scene .hero{height:110px}.scene .mon{height:130px}
+  .modes{grid-template-columns:1fr}
+  #topbar .logo span{display:none}
+  .stat{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="logo" onclick="UI.home()">🎮 <span>勇者綜合卡帶</span></div>
+  <div id="crumb"></div>
+  <div id="coins">🪙 0</div>
+  <button class="tbtn" onclick="UI.dex()" title="收服圖鑑">📖</button>
+  <button class="tbtn" onclick="UI.zone()" title="小遊戲區">🎲</button>
+</div>
+
+<div class="wrap">
+  <!-- 0 封面 -->
+  <section id="s-cover" class="screen on">
+    <div class="cart">
+      <div class="label">
+        <img id="cover-hero" alt="">
+        <h1>勇者綜合卡帶</h1>
+        <div>一張卡帶，多種玩法 × 多種教材</div>
+      </div>
+      <div class="pins"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="flow"><div>① 選遊戲模組</div><span>➜</span><div>② 選教材</div><span>➜</span><div>③ 選關卡＋模式</div><span>➜</span><div>⚔️ 開始</div></div>
+    <div class="center"><button class="btn" style="font-size:1.25rem;padding:14px 40px" onclick="UI.go('module')">插入卡帶・開始 ▶</button></div>
+    <p class="center sub" style="margin-top:14px" id="cover-ver"></p>
+  </section>
+
+  <!-- 1 選模組 -->
+  <section id="s-module" class="screen">
+    <div class="step"><b class="n">1</b><h2>選一個遊戲模組</h2></div>
+    <p class="sub">同一份題目，可以用不同玩法來練。每種玩法適合的教材不一樣，看卡片下面的小標籤。📂 是這個玩法在學校原本的哪款遊戲裡出現過。</p>
+    <div class="grid" id="module-grid"></div>
+    <h3 style="margin-top:18px">🧩 外掛層（任何玩法都能加）</h3>
+    <div class="layer"><span style="font-size:1.6rem">🎯</span><div style="flex:1"><b>E 收服</b>：打倒魔王後，用小遊戲三戰兩勝把牠收進圖鑑（輸了得 1 片碎片，3 片保底）。</div><button id="sw-capture" class="switch on" onclick="UI.toggleCapture()" aria-label="收服開關"></button></div>
+    <div class="layer"><span style="font-size:1.6rem">🎲</span><div style="flex:1"><b>休息小遊戲</b>：每答 <b id="rb-every"></b> 題或連對 <b id="rb-streak"></b> 題，跳出一局小遊戲放鬆，休息時暫停計時（自動套用）。</div><span class="ribbon ok" style="position:static">已開啟</span></div>
+  </section>
+
+  <!-- 2 選教材 -->
+  <section id="s-content" class="screen">
+    <div class="step"><b class="n" style="background:var(--b)">2</b><h2>選教材</h2></div>
+    <div class="tabs" id="series-tabs"></div>
+    <div class="grid" id="chapter-grid"></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('module')">◀ 換模組</button></div>
+  </section>
+
+  <!-- 3 選關卡 -->
+  <section id="s-stage" class="screen">
+    <div class="step"><b class="n" style="background:var(--c)">3</b><h2 id="stage-title">選關卡</h2></div>
+    <h3>難度模式</h3>
+    <div class="modes" id="mode-row"></div>
+    <div class="grid" id="stage-grid"></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('content')">◀ 換教材</button></div>
+  </section>
+
+  <!-- 4 遊戲 -->
+  <section id="s-play" class="screen">
+    <div id="hud"></div>
+    <div id="arena"></div>
+    <div id="explain"><div class="box"></div></div>
+    <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn ghost" onclick="UI.quit()">🏳️ 離開這一關</button></div>
+  </section>
+
+  <!-- 5 結果 -->
+  <section id="s-result" class="screen"><div class="result" id="result"></div></section>
+</div>
+
+<div id="modal"><div class="box"></div></div>
+
+<script src="cartridge-config.js"></script>
+<script src="content-hero-math.js"></script>
+<script src="relax-break.bundle.js"></script>
+<script src="modules.js"></script>
+<script src="modules2.js"></script>
+<script src="modules3.js"></script>
+<script src="modules4.js"></script>
+<script>
+/* =========================================================
+ * 卡帶外殼：選模組 → 選教材 → 選關卡＋模式 → 交給模組
+ * ========================================================= */
+const CFG = window.CART_CFG, PACKS = window.CONTENT_PACKS, FMT = window.CART_FMT, MODS = window.CART_MODULES;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const starHTML = (n, cap) => { let s = ''; for (let i = 0; i < cap; i++) s += i < n ? '★' : '<span class="e">☆</span>'; return s; };
+
+/* ---------- 存檔（學生裝置 localStorage）---------- */
+const Save = {
+  d: (() => { try { return JSON.parse(localStorage.getItem(CFG.storageKey)) || {}; } catch (e) { return {}; } })(),
+  put() { try { localStorage.setItem(CFG.storageKey, JSON.stringify(this.d)); } catch (e) {} },
+  get(k, def) { return this.d[k] == null ? def : this.d[k]; },
+  set(k, v) { this.d[k] = v; this.put(); }
+};
+const SEL = { module: null, pack: PACKS[0], chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
+const starKey = (m, p, c, s) => [m, p, c, s].join('|');
+
+/* ---------- 休息小遊戲（部門/90）---------- */
+let CUR = null;          // 目前這一局的 Session
+let CAPTURE = null;      // 收服進行中
+RelaxBreak.init(Object.assign({}, CFG.relax, {
+  rewards: {
+    chest: () => { if (CAPTURE) return '收服進度 +1'; addCoins(CFG.coin.relaxChest); return '寶箱：勇者幣 +' + CFG.coin.relaxChest; },
+    stage: () => { if (CAPTURE) return '收服進度 +1'; addCoins(CFG.coin.relaxStage); return '過關獎勵：勇者幣 +' + CFG.coin.relaxStage; }
+  },
+  onStart: () => { if (CUR) CUR.pause(); },
+  onEnd: info => {
+    if (info && info.zone) return;
+    if (CAPTURE) return Capture.onRound(info);
+    if (CUR) { CUR.resume(); const f = CUR.afterBreak; CUR.afterBreak = null; if (f) f(); }
+  }
+}));
+
+function addCoins(n) { Save.set('coins', Math.max(0, Save.get('coins', 0) + Math.round(n))); $('#coins').textContent = '🪙 ' + Save.get('coins', 0); }
+
+/* =========================================================
+ * Session：一局遊戲的共用工具（血量、計時、記錄、解說、休息）
+ * 模組只要呼叫這些，就不用各自重寫規則（鐵律 3～5）
+ * ========================================================= */
+function Session(mod) {
+  const m = CFG.modes[SEL.mode], st = SEL.stage, ch = SEL.chapter, C = CFG.combat, H = CFG.hero;
+  const idx = ch.stages.indexOf(st);
+  const S = {
+    mod, mode: SEL.mode, m, st, ch, pack: SEL.pack, idx,
+    total: 0, correct: 0, times: [], log: [], combo: 0, maxCombo: 0, wrongStreak: 0,
+    hp: H.hp, hpMax: H.hp, ended: false, paused: false, afterBreak: null, timers: [],
+    monAtk: Math.round(C.monAtkMul * H.atk * (1 + C.stageGrowth * idx) * m.atkMul),
+    monDef: Math.round(C.monDefMul * H.def * (1 + C.stageGrowth * idx))
+  };
+  S.dmg = c => Math.max(1, Math.round(H.atk * (1 + C.comboStep * (c - 1)) * C.dmgMul - S.monDef));
+  S.monHpMax = 0; for (let c = 1; c <= C.comboForHp; c++) S.monHpMax += S.dmg(c);
+  S.heal = Math.max(1, Math.round((H.atk * 0.95 - S.monDef) * C.healRate));
+  S.gen = () => ch.gen(st, SEL.mode);
+  S.qTime = () => Math.max(3, Math.round(st.t * m.timeMul));
+  S.fmt = v => FMT(v);
+  S.same = (given, ans) => String(given).replace(/−/g, '-').replace(/\s/g, '').replace(/\.\.\.|⋯/g, '…') === String(ans).replace(/−/g, '-');
+
+  /* 記錄一題 */
+  S.record = (q, ok, given, secs) => {
+    S.total++; S.times.push(secs || 0);
+    if (ok) { S.correct++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.wrongStreak = 0; }
+    else { S.combo = 0; S.wrongStreak++; S.log.push({ q: q.q, ans: FMT(q.ans), given: given == null ? '（時間到）' : FMT(given), explain: q.explain }); }
+  };
+  /* 答錯：怪物攻擊勇者（血量制） */
+  S.hurt = () => {
+    const d = Math.max(1, Math.round(S.monAtk * (1 + C.hurtStep * (S.wrongStreak - 1)) - H.def));
+    S.hp = Math.max(0, S.hp - d); S.hud(); return d;
+  };
+  /* 上方 HUD：勇者血量＋模組自訂 */
+  S.hudExtra = () => '';
+  S.hud = () => {
+    const p = Math.round(S.hp / S.hpMax * 100);
+    $('#hud').innerHTML =
+      (S.noHp ? '' : `<div class="hpbox"><img src="${S.pack.heroImg}" alt="勇者"><div class="bar"><i style="width:${p}%"></i><em>勇者 ${S.hp} / ${S.hpMax}</em></div></div>`) +
+      S.hudExtra() +
+      `<span class="pill">${m.emoji} ${m.name}</span><span class="pill">✔ ${S.correct} / ${S.total}</span>` + (S.combo > 1 ? `<span class="pill">🔥 連擊 ${S.combo}</span>` : '');
+  };
+  /* 浮動數字 */
+  S.pop = (host, text, color, x, y) => {
+    const e = document.createElement('div'); e.className = 'pop'; e.textContent = text; e.style.color = color;
+    e.style.left = x; e.style.top = y; host.appendChild(e); setTimeout(() => e.remove(), 1000);
+  };
+
+  /* ---------- 計時（休息時會暫停）---------- */
+  S.clock = () => { const t = performance.now(); return { t0: t, pausedAt: 0, pausedSum: 0 }; };
+  S.elapsed = ck => ((S.paused ? ck.pausedAt || performance.now() : performance.now()) - ck.t0 - ck.pausedSum) / 1000;
+  S.qclock = null;
+  S.startQ = (onTimeout, barSel) => {          // 每題計時；teach 模式不計時
+    S.stopQ(); S.qclock = S.clock();
+    if (!m.timer || !onTimeout) return;
+    const lim = S.qTime();
+    S.qtimer = setInterval(() => {
+      if (S.paused || S.ended || S.locked) return;
+      const left = lim - S.elapsed(S.qclock), bar = barSel && document.querySelector(barSel);
+      if (bar) { bar.querySelector('i').style.width = Math.max(0, left / lim * 100) + '%'; bar.querySelector('em').textContent = '⏱ ' + Math.max(0, Math.ceil(left)) + ' 秒'; }
+      if (left <= 0) { S.stopQ(); onTimeout(); }
+    }, 100);
+  };
+  S.stopQ = () => { clearInterval(S.qtimer); S.qtimer = null; };
+  S.secs = () => S.qclock ? Math.round(S.elapsed(S.qclock) * 10) / 10 : 0;
+  S.pause = () => { if (S.paused) return; S.paused = true; if (S.qclock) S.qclock.pausedAt = performance.now(); S.onPause && S.onPause(); };
+  S.resume = () => { if (!S.paused) return; S.paused = false; if (S.qclock && S.qclock.pausedAt) { S.qclock.pausedSum += performance.now() - S.qclock.pausedAt; S.qclock.pausedAt = 0; } S.onResume && S.onResume(); };
+
+  /* ---------- 答錯解說（鐵律 5：答錯不懲罰、一定給解說）---------- */
+  S.locked = false;
+  S.explain = (q, given, cont, title) => {
+    S.locked = true;
+    const box = $('#explain .box');
+    box.innerHTML = `<h3>${title || '💡 沒關係，我們一起看一次'}</h3>
+      <div class="ans">題目：<b>${esc(q.q)}</b></div>
+      ${given == null ? '' : `<div>你的答案：<b style="color:var(--bad)">✘ ${esc(FMT(given))}</b></div>`}
+      <div class="ans">正確答案：<b style="color:var(--ok)">✔ ${esc(FMT(q.ans))}</b></div>
+      <div class="why">🐱 小老師說：${esc(q.explain)}</div>
+      ${S.wrongStreak >= 3 ? `<div class="gentle">連續錯了 ${S.wrongStreak} 題，慢慢來！${S.mode !== 'teach' ? '可以先換「教學模式」練習喔。' : ''}</div>` : ''}
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn blue" id="ex-go">繼續 ▶</button></div>`;
+    $('#explain').classList.add('on');
+    const go = () => { $('#explain').classList.remove('on'); S.locked = false; KEY.ex = null; cont && cont(); };
+    $('#ex-go').onclick = go; KEY.ex = go; $('#ex-go').focus();
+  };
+
+  /* ---------- 休息小遊戲 ---------- */
+  S.afterAnswer = (ok, cont) => { if (!S.ended && RelaxBreak.answered(ok)) S.afterBreak = cont; else cont(); };
+  S.between = cont => { if (RelaxBreak.poll()) S.afterBreak = cont; else cont(); };
+
+  /* ---------- 結束 ---------- */
+  S.finish = win => {
+    if (S.ended) return; S.ended = true; S.stopQ(); S.cleanup && S.cleanup(); KEY.pad = null; KEY.ex = null;
+    $('#explain').classList.remove('on');
+    setTimeout(() => UI.result(S, win), 500);
+  };
+  return S;
+}
+
+/* ---------- 鍵盤（數字鍵盤與解說共用）---------- */
+const KEY = { pad: null, ex: null };
+document.addEventListener('keydown', e => {
+  if (RelaxBreak.state && RelaxBreak.state.active) return;
+  if (KEY.ex) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); KEY.ex(); } return; }
+  if (KEY.pad) KEY.pad(e);
+});
+
+/* =========================================================
+ * 畫面
+ * ========================================================= */
+const UI = {
+  go(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+    $('#s-' + name).classList.add('on');
+    window.scrollTo(0, 0);
+    if (UI['r_' + name]) UI['r_' + name]();
+    UI.crumb(name);
+  },
+  home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); UI.go('cover'); },
+  stop() { if (CUR) { CUR.ended = true; CUR.stopQ(); CUR.cleanup && CUR.cleanup(); } CUR = null; KEY.pad = null; KEY.ex = null; $('#explain').classList.remove('on'); },
+  crumb(name) {
+    const M = SEL.module ? MODS.find(x => x.id === SEL.module) : null;
+    const parts = [['module', M ? M.emoji + ' ' + M.name : '① 模組'], ['content', SEL.chapter ? SEL.chapter.emoji + ' ' + SEL.chapter.name : '② 教材'], ['stage', SEL.stage ? '關卡 ' + SEL.stage.id : '③ 關卡']];
+    $('#crumb').innerHTML = name === 'cover' ? '' : parts.map(p => `<span class="${p[0] === name ? 'on' : ''}">${esc(p[1])}</span>`).join('');
+  },
+
+  /* ① 模組 */
+  r_module() {
+    $('#rb-every').textContent = CFG.relax.every; $('#rb-streak').textContent = CFG.relax.streak;
+    $('#sw-capture').classList.toggle('on', SEL.capture);
+    $('#module-grid').innerHTML = MODS.map(M => `
+      <button class="card ${M.off ? 'off' : ''} ${SEL.module === M.id ? 'sel' : ''}" ${M.off ? 'disabled' : ''} onclick="UI.pickModule('${M.id}')">
+        <span class="ribbon ${M.off ? '' : 'ok'}">${M.off ? '下一版' : '可試玩'}</span>
+        <div class="em">${M.emoji}</div><h3>${M.code} ${M.name}</h3><p>${M.desc}</p>
+        ${M.fits.map(f => `<span class="tag">${f}</span>`).join('')}
+        ${M.src ? `<p style="font-size:.78rem;margin-top:6px">📂 來自：${M.src}</p>` : ''}
+      </button>`).join('');
+  },
+  pickModule(id) { SEL.module = id; UI.go('content'); },
+  toggleCapture() { SEL.capture = !SEL.capture; Save.set('capture', SEL.capture); $('#sw-capture').classList.toggle('on', SEL.capture); },
+
+  /* ② 教材 */
+  r_content() {
+    const soon = [['📜', '勇者試煉｜華文', '國文・泰北版'], ['🗺️', '國一上戰略地圖', '數學・JB1'], ['🔮', '數靈召喚師', '數學・JB2']];
+    $('#series-tabs').innerHTML = PACKS.map(p => `<button class="tab ${p === SEL.pack ? 'on' : ''}">${p.emoji} ${p.series}（${p.subject}）</button>`).join('') +
+      soon.map(s => `<button class="tab off" disabled title="下一版">${s[0]} ${s[1]}（${s[2]}）🔒</button>`).join('');
+    $('#chapter-grid').innerHTML = SEL.pack.chapters.map((c, i) => {
+      const got = c.stages.filter(s => Save.get('stars', {})[starKey(SEL.module, SEL.pack.id, c.id, s.id)]).length;
+      return `<button class="card ${SEL.chapter === c ? 'sel' : ''}" onclick="UI.pickChapter(${i})">
+        <div class="chap"><div class="ic" style="background:${c.color}">${c.emoji}</div><div><h3>${c.name}</h3>
+        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p><p>已通過 ${got} 關</p></div></div></button>`;
+    }).join('');
+  },
+  pickChapter(i) { SEL.chapter = SEL.pack.chapters[i]; SEL.stage = null; UI.go('stage'); },
+
+  /* ③ 關卡＋模式 */
+  r_stage() {
+    const M = MODS.find(x => x.id === SEL.module), C = SEL.chapter;
+    $('#stage-title').textContent = `${C.emoji} ${C.name} × ${M.emoji} ${M.name}`;
+    $('#mode-row').innerHTML = Object.entries(CFG.modes).map(([k, m]) =>
+      `<button class="mode ${SEL.mode === k ? 'sel' : ''}" onclick="UI.pickMode('${k}')"><b>${m.emoji} ${m.name}</b><small>${m.desc}</small><div class="stars">最高 ${'★'.repeat(m.starCap)}</div></button>`).join('');
+    const stars = Save.get('stars', {});
+    $('#stage-grid').innerHTML = C.stages.map((s, i) => {
+      const lock = CFG.trialFirstStageOnly && i > 0, n = stars[starKey(SEL.module, SEL.pack.id, C.id, s.id)] || 0;
+      return `<button class="card stage ${lock ? 'off' : ''}" ${lock ? 'disabled' : ''} onclick="UI.start(${i})">
+        <img src="${s.img}" alt="" onerror="this.style.visibility='hidden'">
+        <div><b>${s.id}　${esc(s.boss)}</b><p>${esc(s.desc)}</p>
+        ${lock ? '<span class="tag">🔒 試玩版先開放第一關</span>' : `<div class="stars">${starHTML(n, 5)}</div><span class="tag hot">▶ 開始</span>`}</div></button>`;
+    }).join('');
+  },
+  pickMode(k) { SEL.mode = k; Save.set('mode', k); UI.r_stage(); },
+
+  /* ⚔️ 開始 */
+  start(i) {
+    UI.stop();
+    SEL.stage = SEL.chapter.stages[i];
+    const M = MODS.find(x => x.id === SEL.module);
+    RelaxBreak.configure({ deferred: !!M.deferred });
+    RelaxBreak.reset();
+    UI.go('play');
+    $('#arena').innerHTML = ''; $('#hud').innerHTML = '';
+    CUR = Session(M);
+    M.start(CUR, $('#arena'));
+    CUR.hud();
+  },
+  quit() { if (!confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); UI.go('stage'); },
+  again() { UI.start(SEL.chapter.stages.indexOf(SEL.stage)); },
+
+  /* 結果 */
+  result(S, win) {
+    CUR = null;
+    const acc = S.total ? S.correct / S.total : 0, m = S.m;
+    let stars = 0; CFG.starRates.forEach((r, i) => { if (!stars && acc >= r - 1e-9) stars = 5 - i; });
+    stars = Math.min(stars, m.starCap);
+    const pass = win && S.hp > 0 && acc >= CFG.starRates[CFG.starRates.length - 1];
+    if (!pass) stars = 0;
+    const key = starKey(S.mod.id, S.pack.id, S.ch.id, S.st.id), all = Save.get('stars', {}), first = pass && !all[key];
+    if (pass) { all[key] = Math.max(all[key] || 0, stars); Save.set('stars', all); }
+    // 連續失敗 → 溫柔提示
+    const fails = Save.get('fails', {}); fails[key] = pass ? 0 : (fails[key] || 0) + 1; Save.set('fails', fails);
+    // 勇者幣（一種錢）
+    let coin = S.correct * CFG.coin.perCorrect * m.coinMul;
+    if (pass) coin += CFG.coin.clearBase + stars * CFG.coin.perStar + (first ? CFG.coin.firstClear : 0);
+    coin = Math.round(coin); addCoins(coin);
+    const avg = S.times.length ? (S.times.reduce((a, b) => a + b, 0) / S.times.length).toFixed(1) : '—';
+    const canCap = pass && SEL.capture && !Save.get('dex', {})[S.ch.id + '|' + S.st.id];
+    $('#result').innerHTML = `
+      <div class="big">${pass ? '🏆' : '💪'}</div>
+      <h2>${pass ? `打倒 ${esc(S.st.boss)}！` : (S.hp <= 0 ? '勇者體力用完了' : '差一點點！')}</h2>
+      <div class="bigstars">${starHTML(stars, m.starCap)}</div>
+      <div class="sub">${m.emoji} ${m.name}模式最高 ${m.starCap}★　答對率 60% 以上才算通關</div>
+      <div class="stat"><div>答對率<b>${Math.round(acc * 100)}%</b></div><div>答對<b>${S.correct}/${S.total}</b></div><div>平均每題<b>${avg} 秒</b></div></div>
+      ${S.note ? `<div class="gentle" style="background:#eef6fa;border-color:#9cc7dc">${S.note}</div>` : ''}
+      <div>🪙 勇者幣 +${coin}${first ? '（含首次通關 +' + CFG.coin.firstClear + '）' : ''}　🔥 最高連擊 ${S.maxCombo}</div>
+      ${fails[key] >= CFG.failHintAfter && S.mode !== 'teach' ? `<div class="gentle">這一關已經挑戰 ${fails[key]} 次了，先用 🎓 教學模式熟悉一下，再回來一定更順！</div>` : ''}
+      ${canCap ? `<div class="gentle" style="background:#e8f4ec;border-color:#7cc396">🎯 可以收服 <b>${esc(S.st.boss)}</b>！小遊戲三戰兩勝。<br><button class="btn green" style="margin-top:8px" onclick="Capture.begin()">開始收服</button></div>` : ''}
+      ${S.log.length ? `<div class="log"><h3>📒 錯題日誌（${S.log.length}）</h3>${S.log.map(w => `<details><summary>${esc(w.q)} = ${esc(w.ans)}　<small style="color:var(--bad)">你答 ${esc(w.given)}</small></summary><div class="why" style="margin-top:6px">🐱 ${esc(w.explain)}</div></details>`).join('')}</div>` : ''}
+      <div class="row" style="justify-content:center;margin-top:14px">
+        <button class="btn" onclick="UI.again()">🔁 再玩一次</button>
+        <button class="btn ghost" onclick="UI.go('stage')">換模式／關卡</button>
+        <button class="btn ghost" onclick="UI.go('module')">換玩法</button>
+        <button class="btn ghost" onclick="UI.go('content')">換教材</button>
+      </div>`;
+    Capture.ctx = { ch: S.ch, st: S.st };
+    UI.go('result');
+  },
+
+  /* 遊戲區（休息小遊戲圖鑑） */
+  zone() { if (CUR && !CUR.ended) return alert('先把這一關打完，再去遊戲區玩喔！'); RelaxBreak.openZone(); },
+
+  /* 收服圖鑑 */
+  dex() {
+    const dex = Save.get('dex', {}), sh = Save.get('shards', {});
+    const html = SEL.pack.chapters.map(c => `<h3>${c.emoji} ${c.name}</h3><div class="dex">` + c.stages.map(s => {
+      const k = c.id + '|' + s.id, got = dex[k];
+      return `<div class="${got ? '' : 'no'}"><img src="${s.img}" alt="" onerror="this.style.visibility='hidden'"><br>${got ? esc(s.boss) : '？？？'}${!got && sh[k] ? `<br><small>碎片 ${sh[k]}/${CFG.capture.shardsNeeded}</small>` : ''}</div>`;
+    }).join('') + '</div>').join('');
+    UI.modal(`<h2>📖 收服圖鑑</h2><p class="sub">打倒魔王後選擇收服，小遊戲三戰兩勝就能收進來。</p>${html}`);
+  },
+  modal(html) {
+    $('#modal .box').innerHTML = html + '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="UI.closeModal()">關閉</button></div>';
+    $('#modal').classList.add('on');
+  },
+  closeModal() { $('#modal').classList.remove('on'); }
+};
+
+/* =========================================================
+ * E 收服：小遊戲三戰兩勝，輸了得碎片、集滿保底
+ * ========================================================= */
+const Capture = {
+  ctx: null,
+  begin() {
+    if (!Capture.ctx) return;
+    CAPTURE = { w: 0, l: 0, need: Math.ceil(CFG.capture.bestOf / 2) };
+    RelaxBreak.trigger();
+  },
+  onRound(info) {
+    const c = CAPTURE, k = Capture.ctx.ch.id + '|' + Capture.ctx.st.id;
+    if (info.result === 'win') c.w++; else c.l++;
+    if (c.w >= c.need) return Capture.done(true, k);
+    if (c.l >= c.need) {
+      const sh = Save.get('shards', {}); sh[k] = (sh[k] || 0) + 1; Save.set('shards', sh);
+      if (sh[k] >= CFG.capture.shardsNeeded) return Capture.done(true, k, true);
+      return Capture.done(false, k);
+    }
+    UI.modal(`<h2>🎯 收服挑戰</h2><p style="font-size:1.3rem">目前 <b style="color:var(--ok)">${c.w} 勝</b>　<b style="color:var(--bad)">${c.l} 敗</b></p><p>再一局！</p>`);
+    setTimeout(() => { UI.closeModal(); RelaxBreak.trigger(); }, 1200);
+  },
+  done(ok, k, byShard) {
+    CAPTURE = null;
+    const s = Capture.ctx.st;
+    if (ok) { const d = Save.get('dex', {}); d[k] = 1; Save.set('dex', d); }
+    const sh = Save.get('shards', {})[k] || 0;
+    UI.modal(ok
+      ? `<div class="center"><img src="${s.img}" style="height:140px" alt=""><h2>🎉 收服成功！</h2><p><b>${esc(s.boss)}</b> 住進圖鑑了${byShard ? '（碎片集滿保底收服）' : ''}。</p></div>`
+      : `<div class="center"><h2>這次沒收服到</h2><p>得到 1 片碎片（${sh}/${CFG.capture.shardsNeeded}），集滿就能直接收服！</p></div>`);
+    const btn = document.querySelector('#result .btn.green'); if (btn && ok) btn.parentElement.remove();
+  }
+};
+
+/* 啟動 */
+$('#cover-hero').src = PACKS[0].heroImg;
+$('#cover-ver').textContent = `版本 ${CFG.version}｜目前教材：${PACKS.map(p => p.series).join('、')}｜每章先開放第一關試玩`;
+addCoins(0);
+// 測試用網址：?m=A&c=add&mode=battle 直接進第一關
+(function () {
+  const u = new URLSearchParams(location.search);
+  if (u.get('m') && u.get('c')) {
+    SEL.module = u.get('m'); SEL.chapter = SEL.pack.chapters.find(c => c.id === u.get('c')) || SEL.pack.chapters[0];
+    if (u.get('mode')) SEL.mode = u.get('mode');
+    if (u.get('every')) RelaxBreak.configure({ every: +u.get('every') });
+    UI.start(0);
+  }
+})();
+</script>
+</body>
+</html>
