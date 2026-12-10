@@ -39,6 +39,20 @@ window.CART_CFG = {
   islands:  { count: 4, perIsle: 3, need: 2, bossQ: 4, bossNeed: 3 }, // P 群島：幾座島、每島幾題、答對幾題拿島章、魔王島題數與門檻
   explore:  { w: 11, h: 9, pages: 7, monsters: 2, monDmg: 80, monStep: 0.9, monStepTeach: 1.6 },  // Q 撿書頁：地圖寬高、書頁數、執念魔數量、碰到扣血、走一步秒數
   multi:    { boards: 6, cards: 6, minRight: 2, maxRight: 4, timeMul: 0.5 },   // R 多選：幾盤、每盤幾張卡、算對的卡幾張、限時倍率（× 每題秒數 × 卡數）
+  maze:     { size: 7, minQ: 6, maxQ: 10 },                             // S 答案迷宮：迷宮邊長（格）、岔路題數下限／上限
+  cultivate:{ realms: ['練氣', '築基', '金丹', '元嬰', '化神', '合體', '大乘', '飛升'], need: 30, perOk: 6, perCombo: 2, perWrong: 4, trialLen: 3, trialTime: 0.7, failKeep: 0.6, goal: 2 },  // T 修仙：境界名、修為上限、答對＋修為、連對加成、答錯扣、雷劫題數、雷劫限時倍率、失敗保留比例、本關要突破幾次
+  restore:  { goal: 10, guiltMax: 5, dirtyBack: 1 },                  // U 恢復真身：清幾次恢復、愧疚上限、答錯變髒幾格
+  rpg: {                                                              // D 養成對戰：職業、成長、魔王、經驗、裝備（+%）
+    classes: {
+      paladin:   { name: '聖騎士', emoji: '🛡️', hp: 1300, atk: 45, def: 30, desc: '血厚防高；被打有機會格擋一半傷害' },
+      assassin:  { name: '刺客',   emoji: '🗡️', hp: 900,  atk: 60, def: 15, desc: '攻擊高；答對有機會爆擊 2 倍' },
+      berserker: { name: '狂戰士', emoji: '🪓', hp: 1100, atk: 55, def: 15, desc: '答錯被打時會狂怒回血' },
+      mage:      { name: '大魔導士', emoji: '🔮', hp: 850, atk: 50, def: 15, desc: '每連對 3 題放一次大魔法' }
+    },
+    growHp: 60, growAtk: 4, growDef: 2, bossAtk: 110, bossDef: 18, hitsToWin: 8,
+    critRate: 0.3, blockRate: 0.35, rageHeal: 0.06, mageBurst: 2.5,
+    expWin: 30, expPerOk: 3, expNeed: 60, gearVal: [5, 10, 18, 30]
+  },
   shooter: { waves: [5, 5], speed: 5, speedStep: 1.25, teachSlow: 0.5, spawnGap: 2.6 },  // G 射擊：每波敵人數、下降速度（畫面高度 %／秒）、每波加快倍率、教學放慢、出怪間隔秒
 
   // ---------- 勇者幣（一款遊戲一種錢，整數勇者 9.1）----------
