@@ -2,7 +2,7 @@
 // 輸入法卡帶：畫面切換、選單、結算、開啟原本的打字遊戲
 // 測試網址：index.html?m=parkour&l=en&c=words&b=show
 //   m＝parkour/tower/cards/shop/survival　l＝en/zh　c＝教材代號　k＝鍵位(home/top/bottom/all)　b＝show/onerror/hide
-//   index.html?road=en　直接開檢定之路
+//   index.html?road=en　直接開檢定之路　index.html?exam=zh　直接開輸入法檢定
 // =============================================================
 (function () {
   const C = window.TYPING_CONFIG, TK = window.TK;
@@ -25,7 +25,7 @@
   const TIP_BLIND = `<b>⌨️ 盲打小提醒</b><ul>
     <li>手指放在 <b>A S D F</b>（左手）和 <b>J K L ;</b>（右手），<b>F、J 鍵上有小凸點</b>，不用看就摸得到。</li>
     <li>眼睛看螢幕、不看鍵盤；一開始慢一點沒關係，<b>先求正確再求快</b>。</li>
-    <li>盲打等級：<b>👀 新手</b>顯示螢幕鍵盤和該用哪根手指 → <b>🙈 進階</b>打錯才閃一下 → <b>🕶️ 高手</b>完全不顯示。檢定之路會一關一關把提示拿掉。</li></ul>`;
+    <li>提示鍵盤在遊戲畫面<b>下方</b>，不會擋住字：<b>👀 新手</b>一直顯示 → <b>🙈 進階</b>平常淡淡的，打錯才變清楚 → <b>🕶️ 高手</b>關閉。玩的時候按右上角「提示鍵盤」可以隨時切換。</li></ul>`;
   const TIP_ZH = `<b>🀄 中文輸入法小提醒</b><ul>
     <li>先把電腦切換成<b>中文輸入法</b>（Windows：按 Shift 或 Ctrl＋空白鍵切換）。</li>
     <li>拼音打完要<b>選好字</b>（按空白鍵或數字鍵）才會判斷對錯，組字中不算錯。</li>
@@ -34,11 +34,13 @@
     <li>英文速度用 WPM（每 5 個字元算 1 個字）計算，檢定目標是 30 WPM。</li><li>電腦如果停在中文輸入法，畫面會提醒你切回英文。</li></ul>`;
 
   // ---------------- ① 選玩法 ----------------
+  // 玩法選單：只放名稱，說明改用遊戲畫面截圖（previews/玩法代號.jpg）
+  const pvCard = (cls, onclick, id, icon, name) =>
+    `<button class="card pvcard ${cls}" onclick="${onclick}" title="${esc(name)}"><img class="pv" src="previews/${id}.jpg" alt="" loading="lazy" onerror="this.style.display='none'"><b>${icon} ${esc(name)}</b></button>`;
   function renderHome() {
-    $('#newGrid').innerHTML = NEW_MODES.map(id => { const m = TK.MODES[id];
-      return `<button class="card new" onclick="TK.pickMode('${id}')"><span class="tag">英文／中文</span><div class="em">${m.icon}</div><b>${m.name}</b><small>${esc(m.desc)}</small></button>`; }).join('');
-    $('#classicGrid').innerHTML = C.classics.map(c =>
-      `<button class="card classic" onclick="TK.openClassic('${c.id}')"><span class="tag">${c.lang}</span><div class="em">${c.icon}</div><b>${c.name}</b><small>${esc(c.desc)}</small></button>`).join('');
+    $('#newGrid').innerHTML = NEW_MODES.map(id => { const m = TK.MODES[id]; return pvCard('new', `TK.pickMode('${id}')`, id, m.icon, m.name); }).join('');
+    $('#classicGrid').innerHTML = C.classics.map(c => pvCard('classic', `TK.openClassic('${c.id}')`, c.id, c.icon, c.name)).join('');
+    $('#examGrid').innerHTML = pvCard('road', 'TK.openRoad()', 'road', '🏁', '檢定之路') + pvCard('road', 'TK.openExam()', 'exam', '📝', '輸入法檢定');
     $('#tipsHome').innerHTML = TIP_BLIND + TIP_ZH;
   }
   TK.pickMode = function (id) {
@@ -56,13 +58,18 @@
     $('#matGrid').innerHTML = TK.MATERIALS[s.lang].map(x =>
       `<button class="card ${s.mat === x.id ? 'sel' : ''}" onclick="TK.setSel('mat','${x.id}')"><div class="em">${x.icon}</div><b>${x.name}</b><small>${esc(x.desc)}</small></button>`).join('');
     $('#keysetRow').innerHTML = s.lang === 'en' && s.mat === 'keys'
-      ? '<b>練哪幾排：</b>' + Object.entries(TK.KEYSETS).map(([k, v]) => `<button class="seg ${s.keyset === k ? 'on' : ''}" onclick="TK.setSel('keyset','${k}')" title="${v.hint}">${v.name}</button>`).join('') : '';
+      ? '<b>練哪幾排：</b>' + Object.entries(TK.KEYSETS).map(([k, v]) => `<button class="seg ${s.keyset === k ? 'on' : ''}" onclick="TK.setSel('keyset','${k}')" title="${v.hint}">${v.name}</button>`).join('')
+      : s.mat === 'articles'
+      ? `<span id="artRow"><b>📄 哪一篇：</b><select onchange="TK.setArticle(this.value)"><option value="random">🎲 隨機抽一篇</option>` +
+        TK.bankList(s.lang).map(x => `<option value="${x.id}" ${s.article[s.lang] === x.id ? 'selected' : ''}>${esc(TK.articleTitle(s.lang, x.id))}</option>`).join('') +
+        `</select>　從第一段第一個字開始，玩 ${C.exam.articleSeconds / 60} 分鐘</span>` : '';
     const BL = { show: '👀 新手：顯示鍵盤＋手指', onerror: '🙈 進階：打錯才提示', hide: '🕶️ 高手：完全盲打' };
     $('#blindSeg').innerHTML = Object.entries(BL).map(([k, v]) => `<button class="seg ${s.blind === k ? 'on' : ''}" onclick="TK.setSel('blind','${k}')">${v}</button>`).join('');
     $('#tipsMat').innerHTML = (s.lang === 'zh' ? TIP_ZH : TIP_EN) + TIP_BLIND +
       (s.mode === 'survival' ? '<b>👥 全班生存</b>：這一版是你和 9 位電腦同學比，太慢、打錯 4 次或該回合最慢的人出局。連線全班一起玩，要等接上學校伺服器。' : '');
     TK.crumb();
   }
+  TK.setArticle = v => { TK.sel.article[TK.sel.lang] = v; };
   TK.setSel = function (k, v) {
     TK.sel[k] = v;
     if (k === 'lang') { TK.sel.mat = TK.sel.mode === 'shop' ? 'menu' : TK.MATERIALS[v][1].id; }
@@ -76,7 +83,9 @@
     const iv = setInterval(() => { n--; if (n > 0) cd.textContent = n; else { clearInterval(iv); cd.classList.remove('on'); cb(); } }, 600);
   };
   TK.startSelected = function () {
-    const m = TK.MODES[TK.sel.mode];
+    let m = TK.MODES[TK.sel.mode];
+    // 文章段落：有計時的玩法改成 10 分鐘（和檢定一樣長）
+    if (TK.sel.mat === 'articles' && m.seconds) m = Object.assign({}, m, { seconds: C.exam.articleSeconds });
     TK.examCtx = null;
     TK.go('s-play');
     $('#playTitle').textContent = `${m.icon} ${m.name}　·　${TK.matName()}`;
@@ -126,16 +135,19 @@
     TK.go('s-result');
   };
   TK.showExamResult = function (A, r, rec, secs) {
-    const unit = TK.unit(A.lang);
-    $('#resBox').innerHTML = `<div class="big">${rec.pass ? '🏆 文章看打過關！' : r.disq ? '⚠️ 錯誤率 10% 以上，這次不予計算' : '再練一次就過了！'}</div>
-      <div>${esc(A.art.title)}　用時 ${Math.floor(secs / 60)} 分 ${Math.round(secs % 60)} 秒</div>
-      <div class="stars">${rec.pass ? '⭐⭐⭐' : '☆☆☆'}</div>
+    const unit = TK.unit(A.lang), ok = rec ? rec.pass : (!r.disq && r.speed >= C.goalSpeed);
+    const head = r.disq ? '⚠️ 錯誤率 10% 以上，這次不予計算' : rec ? (rec.pass ? '🏆 文章看打過關！' : '再練一次就過了！') : (ok ? '🎉 達到檢定標準！' : '💪 再練一次！');
+    const again = rec ? `<button class="big-btn" onclick="TK.Road.start(3)">🔁 再考一次</button><button class="big-btn alt" onclick="TK.openRoad()">🏁 回檢定之路</button>`
+      : `<button class="big-btn" onclick="TK.Road.openExam({lang:'${A.lang}',road:false,seconds:${A.seconds},want:'${A.id}'})">🔁 同一篇再考</button><button class="big-btn alt" onclick="TK.openExam('${A.lang}')">📝 回輸入法檢定</button>`;
+    $('#resBox').innerHTML = `<div class="big">${head}</div>
+      <div>${esc(TK.articleTitle(A.lang, A.id))}　用時 ${Math.floor(secs / 60)} 分 ${Math.round(secs % 60)} 秒</div>
+      <div class="stars">${ok ? '⭐⭐⭐' : '☆☆☆'}</div>
       <div class="stats"><div class="stat">速度<b>${r.speed.toFixed(2)}</b>${unit}</div><div class="stat">等級<b style="font-size:1.1rem">${esc(r.level)}</b></div>
       <div class="stat">錯誤率<b>${r.errRate.toFixed(2)}%</b></div><div class="stat">正確率<b>${r.acc.toFixed(2)}%</b></div></div>
       ${goalLine(r.disq ? 0 : r.speed, unit)}
       <p style="color:var(--soft)">${r.lines.map(esc).join('<br>')}<br>（和學校${A.lang === 'en' ? '英文看打（TQC）' : '中文看打（中文輸入技能認證）'}同一套計分規則；正式檢定請用正式看打網頁）</p>
       <h3>📒 錯在哪幾行</h3><div class="errlog">${r.marks.length ? r.marks.map(esc).join('<br>') : '全部正確！'}</div>
-      <div class="row" style="justify-content:center;margin-top:14px"><button class="big-btn" onclick="TK.Road.start(3)">🔁 再考一次</button><button class="big-btn alt" onclick="TK.openRoad()">🏁 回檢定之路</button></div>`;
+      <div class="row" style="justify-content:center;margin-top:14px">${again}</div>`;
     TK.go('s-result');
   };
 
@@ -181,7 +193,8 @@
   renderHome(); TK.crumb();
   const q = new URLSearchParams(location.search);
   if (q.get('l')) TK.sel.lang = q.get('l') === 'zh' ? 'zh' : 'en';
-  if (q.get('road')) { TK.sel.lang = q.get('road') === 'zh' ? 'zh' : 'en'; TK.openRoad(); }
+  if (q.get('exam')) TK.openExam(q.get('exam') === 'zh' ? 'zh' : 'en');
+  else if (q.get('road')) { TK.sel.lang = q.get('road') === 'zh' ? 'zh' : 'en'; TK.openRoad(); }
   else if (q.get('m') && TK.MODES[q.get('m')]) {
     TK.pickMode(q.get('m'));
     if (q.get('c')) TK.setSel('mat', q.get('c'));

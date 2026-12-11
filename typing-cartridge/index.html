@@ -36,6 +36,13 @@ h2{margin:.4em 0 .2em;font-size:1.25rem}
 .card.classic{background:linear-gradient(160deg,#fffdf8 60%,#e7f1f6)}
 .card.road{grid-column:1/-1;background:linear-gradient(120deg,#fff6df,#fde4cf);display:flex;gap:16px;align-items:center}
 .card.road .em{font-size:3.2rem}
+/* 玩法選單：遊戲畫面截圖＋名稱 */
+.card.pvcard{padding:8px 8px 6px;text-align:center}
+.card .pv{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;background:#efe6d6;margin-bottom:6px}
+.card.pvcard b{font-size:1.05rem;margin:2px 0}
+.grid.pv2{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+#exSetup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}#exSetup select{font-size:1rem;padding:4px 6px;border-radius:8px;max-width:min(520px,90vw)}
+#artRow select{font-size:1rem;padding:4px 6px;border-radius:8px;max-width:min(520px,90vw)}
 .tips{border:2px dashed #e8c98f;background:#fff8e6;border-radius:var(--r);padding:12px 16px;margin:14px 0;line-height:1.7}
 .tips h3{margin:0 0 4px;font-size:1.05rem}
 .tips ul{margin:0;padding-left:1.3em}
@@ -139,17 +146,21 @@ h2{margin:.4em 0 .2em;font-size:1.25rem}
 .dr-target .lb{font-size:2rem}.dr-next{margin-top:16px;color:var(--soft);font-size:1.05rem}
 /* 盲打提示：螢幕鍵盤 */
 #stage{position:relative}
-.hint{display:none;background:#fff;border:3px solid #3b3a4a;border-top:none;padding:8px 10px}
-.hint.on{display:block}
-/* 打錯時的提示：浮在畫面上的半透明小視窗，淡入淡出，不推動版面 */
-.hint.float{display:block;position:absolute;left:50%;top:8px;z-index:20;width:max-content;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border:2px solid rgba(59,58,74,.2);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12);pointer-events:none;opacity:0;visibility:hidden;transform:translateX(-50%) scale(.72);transform-origin:top center;transition:opacity .25s,visibility .25s}
-.hint.float .k{opacity:.82}
-.hint.float.on{opacity:.95;visibility:visible}
-.hinttxt{text-align:center;font-size:1rem;height:2em;line-height:2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hinttxt b{background:#ffe27a;border-radius:6px;padding:0 6px}.hinttxt .zh{font-size:1.4rem}
-.kb{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
-.kr{display:flex;gap:4px}.kr.r1{margin-left:28px}.kr.r2{margin-left:44px}.kr.r3{margin-left:0}
-.k{min-width:34px;height:34px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:1px solid #0002;box-shadow:0 2px 0 #0002;font-family:Consolas,monospace}
-.k.wide{min-width:66px}.k.space{min-width:300px}
+.hint{display:none;background:#fff;border:3px solid #3b3a4a;border-top:none;padding:6px 10px 8px}
+/* 提示鍵盤永遠在遊戲畫面下方，不蓋字、不推動版面 */
+.hint.on,.hint.ghost{display:block}
+#stage.with-hint .arena{height:min(46vh,400px);min-height:290px}
+/* 🙈 打錯才亮：平常淡淡的（看得出位置），打錯時變清楚、標出正確的鍵，再慢慢變淡 */
+.hint.ghost .hinttxt,.hint.ghost .kb,.hint.ghost .hands{opacity:.16;transition:opacity .6s}
+.hint.ghost.lit .hinttxt,.hint.ghost.lit .kb,.hint.ghost.lit .hands{opacity:1;transition:opacity .12s}
+.hint.ghost:not(.lit) .k.on{outline:none;transform:none;background:inherit!important}
+.hinttxt{text-align:center;font-size:1rem;height:1.9em;line-height:1.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hinttxt b{background:#ffe27a;border-radius:6px;padding:0 6px}.hinttxt .zh{font-size:1.4rem}
+/* 真實鍵盤比例：每排 15 個鍵寬，--u＝一個鍵的寬度 */
+.kb{--u:34px;display:flex;flex-direction:column;align-items:center;margin-top:2px}
+.kr{display:flex;width:calc(var(--u) * 15)}
+.k,.kgap{flex:none;width:calc(var(--u) * var(--w,1) - 4px);margin:2px;height:calc(var(--u) - 4px)}
+.k{border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:.82rem;border:1px solid #0002;box-shadow:0 2px 0 #0002;font-family:Consolas,monospace;box-sizing:border-box}
+.k.wide{font-size:.72rem;font-family:inherit}
 .k.bump{text-decoration:underline;text-decoration-thickness:3px}
 .k.on{outline:4px solid #e07a5f;transform:translateY(-3px);background:#ffe27a!important}
 .f-L5,.f-R5{background:#f8d7e0}.f-L4,.f-R4{background:#fde9c8}.f-L3,.f-R3{background:#d9f0d3}.f-L2,.f-R2{background:#d4e7fa}.f-T{background:#eee}
@@ -182,7 +193,7 @@ h2{margin:.4em 0 .2em;font-size:1.25rem}
 #exHead b{font-size:1.1rem}#exClock{font-size:1.6rem;font-weight:900;font-family:Consolas,monospace;margin-left:auto}
 #exInfo{font-size:.9rem;color:var(--soft);margin:6px 0}
 #exLines{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;max-height:62vh;overflow:auto}
-.exrow{margin-bottom:6px}.exorig{color:#c0392b;font-size:1.15rem;white-space:pre;font-family:Consolas,"Courier New","Noto Sans TC",monospace}
+.exrow{margin-bottom:6px}.exorig{tab-size:5;color:#c0392b;font-size:1.15rem;white-space:pre;font-family:Consolas,"Courier New","Noto Sans TC",monospace}
 .exin{width:100%;font-size:1.15rem;padding:3px 6px;border:1px solid #ccc;border-radius:6px;font-family:Consolas,"Courier New","Noto Sans TC",monospace;color:#111}
 .exin:disabled{background:#f6f6f6}
 /* 經典遊戲 */
@@ -190,7 +201,7 @@ h2{margin:.4em 0 .2em;font-size:1.25rem}
 #clBar .tip{font-size:.85rem;opacity:.9;flex:1}
 #clFrame{width:100%;height:calc(100vh - 150px);min-height:480px;border:3px solid #3b3a4a;border-top:none;border-radius:0 0 14px 14px;background:#fff}
 #clOut{padding:30px;text-align:center;background:#fff;border:3px solid #3b3a4a;border-top:none;border-radius:0 0 14px 14px}
-@media (max-width:640px){.k{min-width:24px;height:28px;font-size:.7rem}.k.space{min-width:180px}.kr.r1,.kr.r2{margin-left:10px}#tin{width:150px}.sv-p{grid-template-columns:80px 1fr 70px}}
+@media (max-width:640px){.kb{--u:22px}.k{font-size:.62rem}.k.wide{font-size:.5rem}#tin{width:150px}.sv-p{grid-template-columns:80px 1fr 70px}}
 </style>
 </head>
 <body>
@@ -204,14 +215,12 @@ h2{margin:.4em 0 .2em;font-size:1.25rem}
 <!-- ① 選玩法 -->
 <section id="s-home" class="screen on">
   <h2>① 選一種打字玩法</h2>
-  <p class="sub">新玩法用卡帶的教材（英文鍵位／單字／句子／文章、中文常用字／詞語／短句／文章）；原本的打字遊戲維持各自的題庫。</p>
   <h3>🆕 新玩法</h3>
   <div class="grid" id="newGrid"></div>
   <h3>🎮 原本的打字遊戲</h3>
   <div class="grid" id="classicGrid"></div>
   <h3>🏁 檢定版</h3>
-  <div class="grid"><button class="card road" onclick="TK.openRoad()"><div class="em">🏁</div><div><b>檢定之路：鍵位 → 單字 → 句子 → 文章看打</b>
-    <small>四關一路往上，最後一關用學校看打的正式計分規則，馬上知道離 30 WPM（中文 30 字/分）還差多少。英文、中文各一條路。</small></div></button></div>
+  <div class="grid pv2" id="examGrid"></div>
   <div class="tips" id="tipsHome"></div>
 </section>
 
@@ -229,7 +238,7 @@ h2{margin:.4em 0 .2em;font-size:1.25rem}
 
 <!-- 遊戲中 -->
 <section id="s-play" class="screen">
-  <div id="playHead"><span id="playTitle"></span><button class="tbtn" onclick="TK.quitPlay()">✖ 離開</button></div>
+  <div id="playHead"><span id="playTitle"></span><button class="tbtn" id="blindBtn" onclick="TK.cycleBlind()" title="切換提示鍵盤">提示鍵盤</button><button class="tbtn" onclick="TK.quitPlay()">✖ 離開</button></div>
   <div id="hud"></div>
   <div id="stage">
     <div id="arena" class="arena"></div>
@@ -257,6 +266,7 @@ h2{margin:.4em 0 .2em;font-size:1.25rem}
 <section id="s-exam" class="screen">
   <div id="exHead"><b id="exTitle"></b><button class="tbtn" id="exStart" style="color:#3b3a4a" onclick="TK.Road.go()">▶ 開始計時</button>
     <button class="tbtn" id="exEnd" style="color:#3b3a4a;display:none" onclick="TK.Road.finish(true)">⏹ 結束交卷</button><span id="exClock"></span></div>
+  <div id="exSetup"></div>
   <div id="exInfo"></div>
   <div id="exLines"></div>
 </section>
@@ -272,6 +282,7 @@ h2{margin:.4em 0 .2em;font-size:1.25rem}
 
 <script src="typing-config.js"></script>
 <script src="content-typing.js"></script>
+<script src="exam-bank.js"></script>
 <script src="scoring-engines.js"></script>
 <script src="typing-kit.js"></script>
 <script src="modes-new.js"></script>
