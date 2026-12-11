@@ -121,7 +121,13 @@
       function board() {
         if (S.ended) return;
         const seen = new Set(); qs = [];
-        for (let t = 0; qs.length < P && t < 300; t++) { const q = S.gen(), k = String(q.ans); if (!seen.has(k)) { seen.add(k); qs.push(q); } }
+        for (let t = 0; qs.length < P && t < 300; t++) {
+          const q = S.gen();
+          // 配對題（pairs）：一題就是一整盤，左邊、右邊直接拿來用
+          if (q.type === 'pairs' && !qs.length) { q.pairs.slice(0, P).forEach(([l, r]) => { if (!seen.has(String(r))) { seen.add(String(r)); qs.push({ q: l, ans: r, explain: `${l}：${r}。${q.explain || ''}`, _ch: q._ch, _st: q._st, concept: l }); } }); continue; }
+          if (q.type === 'pairs') continue;
+          const k = String(q.ans); if (!seen.has(k)) { seen.add(k); qs.push(q); }
+        }
         rights = shuffle(qs.map((q, i) => i)); done = new Set(); tried = new Set(); picked = null;
         root.querySelector('#hint').innerHTML = S.m.hint ? hintBox(S, qs[0]) : '';
         draw(); S.hud(); lastT = 0; S.startQ(timeout, '#tbar');
