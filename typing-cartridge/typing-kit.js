@@ -68,7 +68,8 @@
     const a = TK.bankList(lang).find(x => x.id === id);
     if (!a) return [];
     if (lang === 'en') return window.LOOKTYPE_EN.parseArticleLines(a.text).map(l => l.rawContent);
-    return a.text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+    // 中文題庫有些篇末尾帶著舊檔案的結束符號（看不見、也打不出來），這裡拿掉
+    return a.text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
   };
   TK.articleTitle = function (lang, id) {
     const a = TK.bankList(lang).find(x => x.id === id);
