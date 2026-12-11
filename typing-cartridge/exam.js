@@ -6,7 +6,7 @@
 // =============================================================
 (function () {
   const C = window.TYPING_CONFIG, D = window.TYPING_DATA, TK = window.TK;
-  const { $, esc, pick } = TK;
+  const { $, esc } = TK;
   const Road = TK.Road = {};
   const MAT = { en: { keys: { mat: 'keys', keyset: 'top' }, words: { mat: 'words' }, sentences: { mat: 'sentences' } },
                 zh: { chars: { mat: 'chars' }, words: { mat: 'words' }, clauses: { mat: 'clauses' } } };
@@ -58,17 +58,46 @@
     return { pass, cfg: s };
   };
 
-  // ---------------------------------------------------------- 第 4 關：文章看打
+  // ---------------------------------------------------------- 文章看打（輸入法檢定題庫）
+  //   檢定之路第 4 關、首頁「輸入法檢定」共用這個畫面
+  //   題目＝exam-bank.js（英文 42 篇、中文 28 篇），可以選「隨機」或指定哪一篇，從第一段第一個字開始
   let A = null;
-  Road.article = function (lang, s) {
-    const art = pick(lang === 'en' ? D.enArticles : D.zhArticles);
-    A = { lang, s, art, start: 0, timer: 0, ended: false, maxLine: 0, active: 0 };
+  Road.article = (lang, s) => Road.openExam({ lang, road: true, seconds: s.seconds, cfg: s, want: TK.sel.article[lang] });
+  TK.openExam = lang => {
+    lang = lang || TK.sel.lang;
+    Road.openExam({ lang, road: false, seconds: TK.store.get('examSecs', C.exam.seconds), want: TK.sel.article[lang] });
+  };
+  Road.openExam = function (o) {
+    if (A && A.timer) clearInterval(A.timer);
+    const id = TK.resolveArticle(o.lang, o.want);
+    A = Object.assign({}, o, { id, lines: TK.examLines(o.lang, id), start: 0, timer: 0, ended: false, maxLine: 0, active: 0 });
+    TK.examCtx = o.road ? { lang: o.lang, i: 3, cfg: o.cfg } : null;
+    TK.sel.mode = null;
     TK.go('s-exam');
-    $('#exTitle').textContent = `📄 檢定之路 第 4 關：文章看打（${lang === 'en' ? '英文' : '中文'}）`;
-    $('#exInfo').innerHTML = `題目：${esc(art.title)}　｜　時間 ${s.seconds / 60} 分鐘　｜　照紅字打在下面那一行，<b>打完一行按 Enter</b> 換下一行` +
+    renderExam();
+  };
+  TK.examSet = function (k, v) {
+    if (!A || A.start) return;
+    const o = { lang: A.lang, road: A.road, seconds: A.seconds, cfg: A.cfg, want: A.want };
+    if (k === 'lang') { o.lang = v; TK.sel.lang = v; o.want = TK.sel.article[v]; }
+    if (k === 'article') { o.want = v; TK.sel.article[o.lang] = v; }
+    if (k === 'secs') { o.seconds = +v; TK.store.set('examSecs', +v); }
+    Road.openExam(o);
+  };
+  function renderExam() {
+    const lang = A.lang, list = TK.bankList(lang);
+    $('#exTitle').textContent = A.road ? `📄 檢定之路 第 4 關：文章看打（${lang === 'en' ? '英文' : '中文'}）` : `📝 輸入法檢定練習（${lang === 'en' ? '英文看打' : '中文看打'}）`;
+    let h = '';
+    if (!A.road) h += ['en', 'zh'].map(l => `<button class="seg ${l === lang ? 'on' : ''}" onclick="TK.examSet('lang','${l}')">${l === 'en' ? '🔤 英文' : '🀄 中文'}</button>`).join('');
+    h += `<label>題目 <select id="exPick" onchange="TK.examSet('article',this.value)"><option value="random" ${A.want === 'random' ? 'selected' : ''}>🎲 隨機抽一篇</option>` +
+      list.map(x => `<option value="${x.id}" ${A.want === x.id ? 'selected' : ''}>${esc(TK.articleTitle(lang, x.id))}</option>`).join('') + '</select></label>';
+    if (A.want === 'random') h += `<button class="tbtn" onclick="TK.examSet('article','random')">🎲 換一篇</button>`;
+    if (!A.road) h += `<label>時間 <select onchange="TK.examSet('secs',this.value)">` + C.exam.choices.map(sec => `<option value="${sec}" ${sec === A.seconds ? 'selected' : ''}>${sec / 60} 分鐘</option>`).join('') + '</select></label>';
+    $('#exSetup').innerHTML = h;
+    $('#exInfo').innerHTML = `這次的題目：<b>${esc(A.id)}</b>　｜　時間 ${A.seconds / 60} 分鐘　｜　從第一行開始，照紅字打在下面那一行，<b>打完一行按 Enter</b> 換下一行，段落開頭按 <b>Tab</b> 縮排` +
       (lang === 'zh' ? '　｜　中文用輸入法打，標點也要打全形' : '　｜　大小寫、標點都要一樣，一個單字錯就扣 10 分');
-    $('#exLines').innerHTML = art.lines.map((l, i) => `<div class="exrow"><div class="exorig">${esc(l)}</div><input class="exin" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" ${i ? 'disabled' : ''}></div>`).join('');
-    $('#exClock').textContent = fmt(s.seconds);
+    $('#exLines').innerHTML = A.lines.map((l, i) => `<div class="exrow"><div class="exorig">${esc(l)}</div><input class="exin" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" ${i ? 'disabled' : ''}></div>`).join('');
+    $('#exClock').textContent = fmt(A.seconds);
     $('#exStart').style.display = ''; $('#exEnd').style.display = 'none';
     const ins = [...document.querySelectorAll('.exin')];
     ins.forEach((inp, i) => {
@@ -81,18 +110,26 @@
           if (i === ins.length - 1) { Road.finish(false); return; }
           ins[i + 1].disabled = false; ins[i + 1].focus(); A.maxLine = Math.max(A.maxLine, i + 1);
         }
-        if (e.key === 'Tab') e.preventDefault();
+        if (e.key === 'Tab') {   // 段落縮排：英文打進一個 Tab（算 5 擊），中文打進和原文一樣的全形空白
+          e.preventDefault();
+          const ind = lang === 'en' ? '\t' : ((A.lines[i].match(/^[　 ]+/) || ['　　'])[0]);
+          const a = inp.selectionStart, b = inp.selectionEnd;
+          inp.value = inp.value.slice(0, a) + ind + inp.value.slice(b);
+          inp.selectionStart = inp.selectionEnd = a + ind.length;
+          inp.dispatchEvent(new Event('input'));
+        }
       });
     });
-  };
+  }
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.max(0, Math.floor(s % 60))).padStart(2, '0')}`;
   Road.go = function () {
     if (A.start) return;
     A.start = Date.now();
+    document.querySelectorAll('#exSetup select,#exSetup button').forEach(x => x.disabled = true);
     $('#exStart').style.display = 'none'; $('#exEnd').style.display = '';
     document.querySelector('.exin').disabled = false; document.querySelector('.exin').focus();
     A.timer = setInterval(() => {
-      const left = A.s.seconds - (Date.now() - A.start) / 1000;
+      const left = A.seconds - (Date.now() - A.start) / 1000;
       $('#exClock').textContent = fmt(left);
       if (left <= 0) Road.finish(true);
     }, 250);
@@ -102,13 +139,13 @@
     A.ended = true; clearInterval(A.timer);
     const ins = [...document.querySelectorAll('.exin')];
     ins.forEach(x => x.disabled = true);
-    const secs = Math.min(A.s.seconds, (Date.now() - A.start) / 1000);
+    const secs = Math.min(A.seconds, (Date.now() - A.start) / 1000);
     const minutes = Math.max(secs / 60, 1 / 60);
     const lastLine = Math.max(A.maxLine, A.active);
     let r;
     if (A.lang === 'en') {
       const E = window.LOOKTYPE_EN;
-      const orig = A.art.lines.map((l, i) => ({ index: i, rawContent: l }));
+      const orig = A.lines.map((l, i) => ({ index: i, rawContent: l }));
       const typed = ins.map((x, i) => (i <= lastLine ? x.value : undefined));
       const sc = E.scoreLookTypeArticle(orig, typed, incomplete, lastLine);
       const m = E.computeLookTypeMetrics(sc.totalStrokes, sc.errorWords, minutes);
@@ -118,7 +155,7 @@
     } else {
       const Z = window.LOOKTYPE_ZH;
       const typed = ins.map((x, i) => (i <= lastLine ? x.value : undefined));
-      const sc = Z.scoreArticle(A.art.lines, typed, lastLine, incomplete);
+      const sc = Z.scoreArticle(A.lines, typed, lastLine, incomplete);
       const speed = sc.totalNet / minutes;
       const wrongRate = sc.totalRequired > 0 ? sc.totalErrors / sc.totalRequired * 100 : 0;
       const disq = wrongRate >= 10;
@@ -126,7 +163,7 @@
         lines: [`打對 ${sc.totalCorrect} 字　錯 ${sc.totalErrors} 字（每錯扣 0.5 字）`, `淨字數 ${sc.totalNet} ÷ ${minutes.toFixed(2)} 分鐘`],
         marks: sc.lineReports.filter(x => x.errors).map(x => `第 ${x.line + 1} 行錯 ${x.errors} 字`) };
     }
-    const rec = Road.record(A.lang, 3, r.disq ? 0 : r.speed, r.acc, !r.disq);
+    const rec = A.road ? Road.record(A.lang, 3, r.disq ? 0 : r.speed, r.acc, !r.disq) : null;
     TK.showExamResult(A, r, rec, secs);
   };
 })();

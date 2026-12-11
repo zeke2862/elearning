@@ -22,19 +22,24 @@ window.TYPING_CONFIG = {
   shop:    { seconds: 100, seats: 3, patienceSec: [16, 10], reputation: 3, goal: [120, 200, 280] },
   survival:{ classmates: 9, rounds: 6, errorsOut: 4, slackStart: 2.0, slackEnd: 1.25, aiWpm: [12, 42] },
 
+  // 輸入法檢定（看打題庫）：題目在 exam-bank.js，和學校英文／中文看打網頁同一套
+  //   seconds＝預設考試時間；choices＝學生可以選的時間（秒）
+  //   articleSeconds＝新玩法選「文章段落」時，有計時的玩法（跑酷、小店）改成玩這麼久
+  exam: { seconds: 600, choices: [180, 300, 600], articleSeconds: 600 },
+
   // 檢定之路：每一關多久、要多快、正確率多少才過關
   road: {
     en: [
       { id: 'keys',      name: '鍵位',     seconds: 60,  pass: 10, acc: 90, blind: 'show' },
       { id: 'words',     name: '單字',     seconds: 60,  pass: 18, acc: 90, blind: 'onerror' },
       { id: 'sentences', name: '句子',     seconds: 90,  pass: 24, acc: 92, blind: 'hide' },
-      { id: 'articles',  name: '文章看打', seconds: 180, pass: 30, acc: 90, blind: 'hide' }
+      { id: 'articles',  name: '文章看打', seconds: 600, pass: 30, acc: 90, blind: 'hide' }
     ],
     zh: [
       { id: 'chars',     name: '常用字',   seconds: 60,  pass: 10, acc: 90, blind: 'show' },
       { id: 'words',     name: '詞語',     seconds: 60,  pass: 18, acc: 90, blind: 'onerror' },
       { id: 'clauses',   name: '短句',     seconds: 90,  pass: 24, acc: 92, blind: 'hide' },
-      { id: 'articles',  name: '文章看打', seconds: 180, pass: 30, acc: 90, blind: 'hide' }
+      { id: 'articles',  name: '文章看打', seconds: 600, pass: 30, acc: 90, blind: 'hide' }
     ]
   },
 

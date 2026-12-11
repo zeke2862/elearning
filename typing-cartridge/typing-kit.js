@@ -16,21 +16,21 @@
   TK.esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------------- 目前選擇 ----------------
-  TK.sel = { lang: 'en', mat: 'words', keyset: 'home', blind: 'onerror', mode: null };
+  TK.sel = { lang: 'en', mat: 'words', keyset: 'home', blind: 'onerror', mode: null, article: { en: 'random', zh: 'random' } };
 
   TK.MATERIALS = {
     en: [
       { id: 'keys',      icon: '⌨️', name: '鍵位練習', desc: '只出這幾排按鍵組成的字，先把手指位置練熟' },
       { id: 'words',     icon: '📝', name: '單字',     desc: '看打文章裡的常用英文單字' },
       { id: 'sentences', icon: '💬', name: '句子',     desc: '整句含大寫、標點，練 Shift 與標點' },
-      { id: 'articles',  icon: '📄', name: '文章段落', desc: '英文看打題庫的文章，照順序一段段打' },
+      { id: 'articles',  icon: '📄', name: '文章段落', desc: '輸入法檢定的英文題目，從第一段第一個字開始照順序打' },
       { id: 'menu',      icon: '🍜', name: '餐廳菜單', desc: '情境單字：pizza、noodles、juice…' }
     ],
     zh: [
       { id: 'chars',     icon: '🔤', name: '常用字',   desc: '中文看打文章裡最常出現的 450 個字' },
       { id: 'words',     icon: '📝', name: '詞語成語', desc: '生活詞語、學校用語、四字成語' },
-      { id: 'clauses',   icon: '💬', name: '短句',     desc: '從看打文章切出來的 5～12 字短句' },
-      { id: 'articles',  icon: '📄', name: '文章段落', desc: '中文看打題庫的文章，照順序一行行打' },
+      { id: 'clauses',   icon: '💬', name: '短句',     desc: '看打文章裡的短句，一個字一個字照順序出' },
+      { id: 'articles',  icon: '📄', name: '文章段落', desc: '輸入法檢定的中文題目，從第一段第一個字開始照順序打' },
       { id: 'menu',      icon: '🍜', name: '菜名',     desc: '情境詞：牛肉麵、珍珠奶茶、打拋豬…' }
     ]
   };
@@ -59,23 +59,88 @@
   function seq(chars, min, max) { let s = ''; const n = Math.round(rand(min, max)); for (let i = 0; i < n; i++) s += pick(chars); return s; }
   const isHan = c => /\p{Script=Han}/u.test(c);
 
-  // 依序讀文章（每次開一局換一篇）
-  function articleReader(list) {
-    const art = pick(list); let li = 0, wi = 0; let words = [];
-    const lineAt = () => art.lines[li % art.lines.length];
+  // ---------------- 輸入法檢定題庫（exam-bank.js）----------------
+  //   英文：和 look-type.html 一樣用 parseArticleLines 切行（段落開頭的縮排照原樣）
+  //   中文：和 chinese-look-type.html 一樣，去掉空白行
+  const BANK = () => window.EXAM_BANK || { en: [], zh: [] };
+  TK.bankList = lang => BANK()[lang] || [];
+  TK.examLines = function (lang, id) {
+    const a = TK.bankList(lang).find(x => x.id === id);
+    if (!a) return [];
+    if (lang === 'en') return window.LOOKTYPE_EN.parseArticleLines(a.text).map(l => l.rawContent);
+    return a.text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+  };
+  TK.articleTitle = function (lang, id) {
+    const a = TK.bankList(lang).find(x => x.id === id);
+    if (!a) return id;
+    const t = a.text.replace(/\s+/g, ' ').trim();
+    return id + '　' + (lang === 'en' ? t.split(' ').slice(0, 6).join(' ') : [...t].slice(0, 12).join('')) + '…';
+  };
+  TK.resolveArticle = (lang, want) => {
+    const list = TK.bankList(lang);
+    if (want && want !== 'random' && list.some(x => x.id === want)) return want;
+    return list.length ? pick(list).id : null;
+  };
+  // 中文拼音：這篇第 i 個中文字的讀音（多音字照課文的讀法）
+  const EP = () => window.EXAM_PINYIN || { def: {}, exc: {} };
+
+  // 依序讀一篇檢定題目：從第一段第一個字開始
+  //   英文 short＝一個一個單字（行尾斷字 su- / pply 會接回 supply）；long＝一行
+  //   中文 short＝一個一個中文字（標點跳過）；long＝一行（含全形標點）
+  function articleReader(lang, id) {
+    // 遊戲裡不用打段落縮排；英文句號後的兩個空白在遊戲裡算一個
+    const lines = TK.examLines(lang, id).map(l => l.replace(/^[\t \u3000]+/, '').replace(/\s+$/, '').replace(/ {2,}/g, ' '));
+    let li = 0, ti = 0;
+    const tokens = [];
+    if (lang === 'en') {
+      lines.forEach(l => l.split(/\s+/).filter(Boolean).forEach(w => tokens.push(w)));
+      for (let i = 0; i < tokens.length - 1; i++) {
+        if (/^[A-Za-z]+-$/.test(tokens[i]) && /^[a-z]/.test(tokens[i + 1])) { tokens[i] = tokens[i].slice(0, -1) + tokens[i + 1]; tokens.splice(i + 1, 1); }
+      }
+    } else {
+      let k = 0;
+      lines.forEach(l => [...l].forEach(c => { if (isHan(c)) tokens.push({ c, i: k++ }); }));
+    }
+    // 中文長題：在標點的地方斷句（斷在逗號、句號…，不會從詞語中間切開），標點不用打
+    const clauses = [];
+    if (lang === 'zh') {
+      let cur = [], k = 0;
+      const push = () => { if (cur.length) clauses.push({ text: cur.map(x => x.c).join(''), pys: cur.map(x => x.i == null ? null : x.i) }); cur = []; };
+      lines.forEach(l => [...l].forEach(c => {
+        if (isHan(c)) cur.push({ c, i: k++ });
+        else if (/[0-9０-９]/.test(c)) cur.push({ c, i: null });
+        else if (/[，。；：！？,.;:!?（）()…—]/.test(c)) push();   // 引號、書名號、頓號不斷句，直接略過
+      }));
+      push();
+    }
+    let ci = 0;
+    const pyAt = i => (EP().exc[id] || {})[i] || null;
     return {
-      title: art.title,
-      line() { const l = lineAt(); li++; wi = 0; words = []; return l; },
-      chunk(lang) {
-        if (!words.length || wi >= words.length) {
-          const l = lineAt(); li++; wi = 0;
-          words = lang === 'en' ? l.split(/\s+/).filter(Boolean)
-            : (l.match(/\p{Script=Han}+/gu) || []).flatMap(run => { const a = [...run], out = []; for (let i = 0; i < a.length;) { const n = Math.min(a.length - i, 2 + Math.floor(Math.random() * 3)); out.push(a.slice(i, i + n).join('')); i += n; } return out; });
-          if (!words.length) return this.chunk(lang);
+      title: TK.articleTitle(lang, id), id,
+      progress: () => ti / Math.max(1, tokens.length),
+      line() {
+        if (lang === 'zh') {
+          if (!clauses.length) return { text: '' };
+          if (ci >= clauses.length) ci = 0;
+          const c = clauses[ci++];
+          return { text: c.text, pys: c.pys.map(i => i == null ? null : pyAt(i)) };
         }
-        return words[wi++];
+        if (!lines.length) return { text: '' };
+        if (li >= lines.length) li = 0;
+        return { text: lines[li++] };
+      },
+      chunk() {
+        if (!tokens.length) return { text: '' };
+        if (ti >= tokens.length) ti = 0;
+        const t = tokens[ti++];
+        return lang === 'en' ? { text: t } : { text: t.c, pys: [pyAt(t.i)] };
       }
     };
+  }
+  // 短句：隨機挑一句，再一個字一個字照順序出
+  function clauseChars() {
+    let q = [];
+    return () => { for (let i = 0; i < 20 && !q.length; i++) q = [...pick(D.zhClauses)].filter(isHan); return q.shift() || pick(D.zhChars); };
   }
 
   TK.makeSource = function (o) {
@@ -93,27 +158,38 @@
         long = () => pick(D.enSentences);
         short = () => { const toks = pick(D.enSentences).split(' ').filter(t => /^[A-Za-z']{2,9}$/.test(t)); return toks.length ? pick(toks) : pick(D.enWords); };
       } else if (mat === 'articles') {
-        reader = articleReader(D.enArticles); long = () => reader.line(); short = () => reader.chunk('en');
+        reader = articleReader('en', TK.resolveArticle('en', o && o.article || TK.sel.article.en)); long = () => reader.line(); short = () => reader.chunk();
       } else { // menu
         short = () => pick(D.menuEn); long = () => Array.from({ length: 3 }, short).join(' ');
       }
     } else {
       if (mat === 'chars') {
-        short = () => pick(D.zhChars); long = () => Array.from({ length: 8 }, short).join('');
+        short = () => pick(D.zhChars); long = short;   // 中文一次一個字
       } else if (mat === 'words') {
-        short = () => pick(D.zhWords); long = () => Array.from({ length: 3 }, short).join('');
+        short = () => pick(D.zhWords); long = short;   // 一次一個完整的詞
       } else if (mat === 'clauses') {
         long = () => pick(D.zhClauses);
-        short = () => { const a = [...pick(D.zhClauses)]; const n = 2 + Math.floor(Math.random() * 3); const s = Math.floor(Math.random() * Math.max(1, a.length - n)); return a.slice(s, s + n).join(''); };
+        short = clauseChars();
       } else if (mat === 'articles') {
-        reader = articleReader(D.zhArticles); long = () => reader.line(); short = () => reader.chunk('zh');
+        reader = articleReader('zh', TK.resolveArticle('zh', o && o.article || TK.sel.article.zh)); long = () => reader.line(); short = () => reader.chunk();
       } else {
-        short = () => pick(D.menuZh); long = () => Array.from({ length: 2 }, short).join('、');
+        short = () => pick(D.menuZh); long = short;
       }
     }
-    // avoid：畫面上已經有的開頭字，盡量不要重複（打第一個字才知道要鎖哪一個）
-    const shortAvoid = avoid => { let s = short(); for (let i = 0; i < 12 && avoid && avoid.has([...s][0]); i++) s = short(); return s; };
-    return { short: shortAvoid, long, title: reader ? reader.title : '' };
+    // 依序出題的教材（文章、短句逐字）不能跳過；其他教材：畫面上已經有的開頭字盡量不要重複（打第一個字才知道要鎖哪一個）
+    const ordered = !!reader || (lang === 'zh' && mat === 'clauses');
+    const src = { title: reader ? reader.title : '', ordered, meta: null, article: reader ? reader.id : null };
+    // 文章裡的字帶著「這一篇的讀音」，記在 pyMap，提示拼音時優先用（多音字才不會錯）
+    src.pyMap = new Map();
+    const wrap = f => () => {
+      const r = f();
+      if (r && typeof r === 'object') { if (r.pys && r.pys.some(Boolean)) { src.pyMap.set(r.text, r.pys); if (src.pyMap.size > 80) src.pyMap.delete(src.pyMap.keys().next().value); } return r.text; }
+      return r;
+    };
+    const sh = wrap(short), lg = wrap(long);
+    src.short = avoid => { let s = sh(); if (!ordered) for (let i = 0; i < 12 && avoid && avoid.has([...s][0]); i++) s = sh(); return s; };
+    src.long = lg;
+    return src;
   };
 
   // 速度：英文 WPM（5 個字元算 1 字）、中文每分鐘字數
@@ -146,16 +222,28 @@
     if (FINGER[ch]) return { key: ch, shift: false };
     return null;
   };
+  // 照真實鍵盤的比例排：每排都是 15 個鍵寬（Tab、Caps、Shift、Enter 比較寬），所以上下排會錯開對齊
+  const KB_ROWS = [
+    [...'`1234567890-='].map(k => [k, 1]).concat([['bksp', 2, '⌫']]),
+    [['tab', 1.5, 'Tab']].concat([...'qwertyuiop[]'].map(k => [k, 1]), [['\\', 1.5]]),
+    [['caps', 1.75, 'Caps']].concat([...("asdfghjkl;'")].map(k => [k, 1]), [['enter', 2.25, 'Enter']]),
+    [['shiftL', 2.25, 'Shift']].concat([...'zxcvbnm,./'].map(k => [k, 1]), [['shiftR', 2.75, 'Shift']]),
+    [['', 3.75], [' ', 6.25, '空白鍵'], ['', 5]]
+  ];
+  const KEY_FINGER = { bksp: 'R5', tab: 'L5', caps: 'L5', enter: 'R5', shiftL: 'L5', shiftR: 'R5' };
   TK.buildKeyboard = function (host) {
     let h = '<div class="kb">';
-    ROWS.forEach(([keys, r]) => {
-      h += `<div class="kr r${r}">`;
-      if (r === 3) h += '<span class="k wide f-L5" data-k="shiftL">Shift</span>';
-      [...keys].forEach(k => { h += `<span class="k f-${FINGER[k]}${k === 'f' || k === 'j' ? ' bump' : ''}" data-k="${TK.esc(k)}">${TK.esc(k.toUpperCase())}</span>`; });
-      if (r === 3) h += '<span class="k wide f-R5" data-k="shiftR">Shift</span>';
+    KB_ROWS.forEach(row => {
+      h += '<div class="kr">';
+      row.forEach(([k, w, label]) => {
+        if (!k) { h += `<span class="kgap" style="--w:${w}"></span>`; return; }
+        const f = FINGER[k] || KEY_FINGER[k] || '';
+        const txt = label || k.toUpperCase();
+        h += `<span class="k f-${f}${k === 'f' || k === 'j' ? ' bump' : ''}${w > 1 ? ' wide' : ''}" style="--w:${w}" data-k="${TK.esc(k)}">${TK.esc(txt)}</span>`;
+      });
       h += '</div>';
     });
-    h += '<div class="kr"><span class="k space f-T" data-k=" ">空白鍵</span></div></div>';
+    h += '</div>';
     h += '<div class="hands"><span class="f-L5">小</span><span class="f-L4">無</span><span class="f-L3">中</span><span class="f-L2">食</span><span class="gap">✋ 左手｜右手 🤚</span><span class="f-R2">食</span><span class="f-R3">中</span><span class="f-R4">無</span><span class="f-R5">小</span></div>';
     host.innerHTML = h;
   };
@@ -176,7 +264,7 @@
   };
   // 多音字：換成課文裡最常見的讀音（例如「乾淨」的乾）
   const PY_FIX = { '乾': 'gān', '長': 'cháng' };
-  TK.pinyinOf = ch => PY_FIX[ch] || (D.pinyin && D.pinyin[ch]) || '';
+  TK.pinyinOf = ch => PY_FIX[ch] || EP().def[ch] || (D.pinyin && D.pinyin[ch]) || '';
   TK.plainPinyin = p => p.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ü/g, 'v');
 
   // =============================================================
@@ -273,12 +361,24 @@
     };
 
     // ---- 盲打提示（螢幕鍵盤＋手指／中文顯示拼音）----
+    //   👀 新手：鍵盤一直清楚顯示在遊戲畫面「下方」
+    //   🙈 進階：鍵盤淡淡的留在下方（位置不變），打錯時才變清楚並標出正確的鍵，過一下再變淡
+    //   🕶️ 高手：不顯示
+    //   提示永遠在遊戲畫面外面，不會蓋住要打的字，也不會讓畫面跳動
     G.hint = $('#hint'); G.compose = '';
-    G.hint.className = 'hint ' + (G.blind === 'show' ? 'on' : 'float');
     G.hint.innerHTML = '<div class="hinttxt"></div><div class="kbhost"></div>';
     TK.buildKeyboard(G.hint.querySelector('.kbhost'));
+    G.setBlind = function (v) {
+      G.blind = v; TK.sel.blind = v;
+      G.hint.className = 'hint ' + ({ show: 'on', onerror: 'ghost' }[v] || 'off');
+      $('#stage').classList.toggle('with-hint', v !== 'hide');
+      const b = $('#blindBtn'); if (b) b.innerHTML = '提示鍵盤：' + { show: '👀 一直顯示', onerror: '🙈 打錯才亮', hide: '🕶️ 關閉' }[v];
+      if (G.running) G.setHud();
+    };
+    G.setBlind(G.blind);
     G.nextChar = function () {
       const t = G.locked && G.locked.alive ? G.locked : (mode.suggest ? mode.suggest(G) : G.targets.filter(x => x.alive && x.targetable).sort((a, b) => b.prio - a.prio)[0]);
+      G.hintTarget = t || null;
       return t ? t.chars[t.pos] : null;
     };
     G.updateHint = function () {
@@ -287,7 +387,8 @@
         const f = TK.highlightKey(host, ch);
         tx.innerHTML = ch == null ? '' : `下一個鍵：<b>${TK.esc(ch === ' ' ? '空白鍵' : ch)}</b>　${f}`;
       } else {
-        const py = ch ? TK.pinyinOf(ch) : '', plain = TK.plainPinyin(py);
+        const t = G.hintTarget, mp = t && G.src.pyMap && G.src.pyMap.get(t.text);
+        const py = ch ? ((mp && mp[t.pos]) || TK.pinyinOf(ch)) : '', plain = TK.plainPinyin(py);
         let k = null;
         if (plain) {
           const c = (G.compose || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -298,7 +399,17 @@
       }
     };
     let flashT = 0;
-    G.flashHint = function () { G.hint.classList.add('on'); clearTimeout(flashT); flashT = setTimeout(() => { if (G.blind !== 'show') G.hint.classList.remove('on'); }, C.blindFlashMs); };
+    G.flashHint = function () {
+      if (G.blind !== 'onerror') return;
+      G.hint.classList.add('lit'); clearTimeout(flashT);
+      flashT = setTimeout(() => G.hint.classList.remove('lit'), C.blindFlashMs);
+    };
+    TK.cycleBlind = function () {
+      const g = TK.current; if (!g || !g.setBlind) return;
+      const order = ['show', 'onerror', 'hide'];
+      g.setBlind(order[(order.indexOf(g.blind) + 1) % 3]); g.updateHint();
+      setTimeout(() => $('#tin').focus(), 0);
+    };
 
     // ---- 迴圈 ----
     let last = 0, raf = 0;

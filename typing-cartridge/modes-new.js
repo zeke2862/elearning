@@ -9,6 +9,9 @@
   const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
   const el = (cls, html, parent) => { const d = document.createElement('div'); d.className = cls; if (html != null) d.innerHTML = html; (parent || TK.current.arena).appendChild(d); return d; };
   const lenUnits = (t, lang) => (lang === 'en' ? t.chars.length : t.chars.length * 2.5);   // 中文一個字約等於英文 2.5 個字母的份量
+  // 塔防魔王：英文一次兩個單字；中文一次一個字（或一個完整的詞），所以中文魔王血多一倍
+  const bossText = G => G.lang === 'en' ? G.src.long().split(' ').filter(Boolean).slice(0, 2).join(' ') : G.src.short();
+  const bossLives = G => C.tower.bossWords * (G.lang === 'en' ? 1 : 2);
   TK.MODES = {};
 
   // ---------------------------------------------------------- 跑酷
@@ -25,8 +28,9 @@
     hudExtra: G => `<span>📏 ${Math.floor(G.dist)} 公尺</span>`,
     suggest: G => G.targets.filter(t => t.targetable).sort((a, b) => a.x - b.x)[0],
     update(G, dt) {
-      const P = C.parkour, k = G.t / P.seconds;
-      G.speed = P.startSpeed + P.speedUpPerSec * G.t;
+      // 速度最多加到第 90 秒的程度（文章段落玩 10 分鐘也不會越跑越快到打不完）
+      const P = C.parkour, ref = Math.min(G.t, P.seconds), k = ref / P.seconds;
+      G.speed = P.startSpeed + P.speedUpPerSec * ref;
       G.dist += G.speed * dt / 20;
       G.arena.style.setProperty('--pk-speed', (60 / G.speed * 6).toFixed(2) + 's');
       G.nextSpawn -= dt;
@@ -80,9 +84,9 @@
         if (G.spawnT <= 0) {
           G.toSpawn--; G.spawnT = rand(1.3, 2.4) - G.wave * 0.12;
           const boss = last;
-          const t = G.addTarget(boss ? G.src.long().split(G.lang === 'en' ? ' ' : '').slice(0, G.lang === 'en' ? 2 : 4).join(G.lang === 'en' ? ' ' : '') : G.src.short(G.firstChars()),
+          const t = G.addTarget(boss ? bossText(G) : G.src.short(G.firstChars()),
             { sprite: boss ? '🐉' : pick(['👾', '👹', '👻', '🧟', '🦇', '🕷️', '🐗']), cls: boss ? 'td-mon boss' : 'td-mon', extra: boss ? '<div class="bossbar"><i></i></div>' : '' });
-          t.boss = boss; t.lives = boss ? T.bossWords : 1;
+          t.boss = boss; t.lives = boss ? bossLives(G) : 1; t.maxLives = t.lives;
           t.x = G.W() + 10; t.y = boss ? G.H() * 0.45 - 60 : pick(lanes);
           const ws = lerp(T.walkSec[0], T.walkSec[1], (G.wave - 1) / (T.waves.length - 1)) * (boss ? 1.6 : 1);
           t.v = (G.W() - 110) / ws;
@@ -109,9 +113,9 @@
       G.score += 10 + lenUnits(t, G.lang) * 3;
       t.lives--;
       if (t.lives > 0) {   // 魔王：要打好幾段才倒
-        const s = G.src.long().split(G.lang === 'en' ? ' ' : '').slice(0, G.lang === 'en' ? 2 : 4).join(G.lang === 'en' ? ' ' : '');
+        const s = bossText(G);
         t.text = s; t.chars = Array.from(s); t.pos = 0; G.drawLabel(t);
-        t.el.querySelector('.bossbar i').style.width = (t.lives / C.tower.bossWords * 100) + '%';
+        t.el.querySelector('.bossbar i').style.width = (t.lives / t.maxLives * 100) + '%';
         t.x = Math.min(G.W() - 80, t.x + 90);
         G.floatText(t.x, t.y, '魔王受傷！', 'good');
       } else { G.floatText(t.x, t.y, '+' + Math.round(10 + lenUnits(t, G.lang) * 3), 'good'); G.remove(t, 'boom'); }
@@ -217,7 +221,7 @@
     hudExtra: G => `<span>💰 $${G.money}</span><span>⭐ 口碑 ${'★'.repeat(Math.max(0, G.rep))}${'☆'.repeat(Math.max(0, C.shop.reputation - G.rep))}</span>`,
     suggest: G => G.targets.filter(t => t.targetable).sort((a, b) => b.prio - a.prio)[0],
     update(G, dt) {
-      const S = C.shop, k = G.t / S.seconds;
+      const S = C.shop, k = Math.min(1, G.t / S.seconds);
       G.seats.forEach(st => {
         if (!st.cust) {
           st.wait -= dt;
