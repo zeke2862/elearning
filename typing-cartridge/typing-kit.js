@@ -174,7 +174,9 @@
     }
     return txt;
   };
-  TK.pinyinOf = ch => (D.pinyin && D.pinyin[ch]) || '';
+  // 多音字：換成課文裡最常見的讀音（例如「乾淨」的乾）
+  const PY_FIX = { '乾': 'gān', '長': 'cháng' };
+  TK.pinyinOf = ch => PY_FIX[ch] || (D.pinyin && D.pinyin[ch]) || '';
   TK.plainPinyin = p => p.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ü/g, 'v');
 
   // =============================================================
