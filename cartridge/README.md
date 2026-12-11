@@ -19,6 +19,7 @@
 | modules7.js | 改版：N 密室逃脫（點東西找紙條＋轉密碼鎖）、T 修仙突破（點靈氣珠／擋雷劫）、U 恢復真身（用海綿刷髒污）、D 養成對戰（回合制選招式） |
 | modules8.js | 新增：H 3D 答題跑酷（取代 2D 版）、S 3D 答案迷宮（取代 2D 版）、V 青蛙過河 |
 | vendor/three.min.js | three.js r128（MIT 授權，3D 跑酷與 3D 迷宮用；要玩 3D 時才載入） |
+| previews/ | 選玩法畫面的預覽圖（每個模組一張 `代號.jpg`，是遊戲實際畫面截圖；新增模組時補一張，沒有圖會改顯示 emoji） |
 | content-hero-math.js | 教材包：加法、減法、乘法、除法、四則、負數勇者的關卡與出題 |
 | cartridge-config.js | 所有可調數字（模式、星等、血量公式、題數、射擊速度、勇者幣、休息小遊戲、收服） |
 | relax-break.bundle.js | 休息小遊戲控制器＋17 款小遊戲（來自遊戲工坊 assets/minigames） |

@@ -288,11 +288,12 @@
           }
           hero.position.set(px, 0, pz); hero.rotation.y = yaw;
           const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
-          cam.position.lerp(new THREE.Vector3(px - fx * 4.2, 3.6, pz - fz * 4.2), Math.min(1, dt * 6)); cam.lookAt(px + fx * 2, 1.2, pz + fz * 2);
+          let back = 0.4; while (back < 4.2 && !block(px - fx * (back + 0.3), pz - fz * (back + 0.3))) back += 0.3;   // 鏡頭不要穿到牆後面
+          cam.position.lerp(new THREE.Vector3(px - fx * back, 3.6, pz - fz * back), Math.min(1, dt * 6)); cam.lookAt(px + fx * 2, 1.2, pz + fz * 2);
           pl.position.set(px, 3, pz); goal.rotation.y += dt;
           drawMini(); ren.render(scene, cam);
         }); return () => { stop(); v3.dispose(); document.removeEventListener('keyup', up); document.removeEventListener('keydown', kd); }; })();
-        cam.position.set(px, 3.6, pz + 4); drawMini();
+        cam.position.set(px, 3.6, pz); drawMini();
       }
     }
   });

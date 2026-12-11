@@ -49,6 +49,11 @@ h1,h2,h3{margin:.3em 0}
 .card.sel{border-color:var(--a);box-shadow:0 0 0 4px #e07a5f33,0 3px 0 #e8dfcf}
 .card.off{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
 .card .em{font-size:2rem}
+.mcard{padding:8px;min-height:0;text-align:center}
+.mcard .pv{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;background:#efe6d6;margin-bottom:6px}
+.mcard div.pv{display:grid;place-items:center;font-size:3rem}
+.mcard h3{margin:0}
+.mcard .ribbon{z-index:2}
 .card h3{font-size:1.12rem}
 .card p{margin:.25em 0;color:var(--soft);font-size:.9rem;line-height:1.45}
 .tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:#f1ebdf;color:#6b604d;margin:2px 4px 0 0}
@@ -225,7 +230,7 @@ h1,h2,h3{margin:.3em 0}
   <!-- 1 選模組 -->
   <section id="s-module" class="screen">
     <div class="step"><b class="n">1</b><h2>選一個遊戲模組</h2></div>
-    <p class="sub">同一份題目，可以用不同玩法來練。每種玩法適合的教材不一樣，看卡片下面的小標籤。📂 是這個玩法在學校原本的哪款遊戲裡出現過。</p>
+    <p class="sub">同一份題目，可以用不同玩法來練。看圖挑一個喜歡的玩法！</p>
     <div class="grid" id="module-grid"></div>
     <h3 style="margin-top:18px">🧩 外掛層（任何玩法都能加）</h3>
     <div class="layer"><span style="font-size:1.6rem">🎯</span><div style="flex:1"><b>E 收服</b>：打倒魔王後，用小遊戲三戰兩勝把牠收進圖鑑（輸了得 1 片碎片，3 片保底）。</div><button id="sw-capture" class="switch on" onclick="UI.toggleCapture()" aria-label="收服開關"></button></div>
@@ -443,11 +448,10 @@ const UI = {
 
     $('#sw-capture').classList.toggle('on', SEL.capture);
     $('#module-grid').innerHTML = MODS.map(M => `
-      <button class="card ${M.off ? 'off' : ''} ${SEL.module === M.id ? 'sel' : ''}" ${M.off ? 'disabled' : ''} onclick="UI.pickModule('${M.id}')">
-        <span class="ribbon ${M.off ? '' : 'ok'}">${M.off ? '下一版' : '可試玩'}</span>
-        <div class="em">${M.emoji}</div><h3>${M.code} ${M.name}</h3><p>${M.desc}</p>
-        ${M.fits.map(f => `<span class="tag">${f}</span>`).join('')}
-        ${M.src ? `<p style="font-size:.78rem;margin-top:6px">📂 來自：${M.src}</p>` : ''}
+      <button class="card mcard ${M.off ? 'off' : ''} ${SEL.module === M.id ? 'sel' : ''}" ${M.off ? 'disabled' : ''} onclick="UI.pickModule('${M.id}')">
+        ${M.off ? '<span class="ribbon">下一版</span>' : ''}
+        <img class="pv" src="previews/${M.id}.jpg" alt="${M.name}畫面預覽" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pv em',textContent:'${M.emoji}'}))">
+        <h3>${M.emoji} ${M.name}</h3>
       </button>`).join('');
   },
   pickModule(id) { SEL.module = id; UI.go('content'); },
