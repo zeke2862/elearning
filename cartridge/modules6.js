@@ -23,6 +23,21 @@
   .road .finl{position:absolute;left:6%;right:6%;height:16px;background:repeating-linear-gradient(90deg,#fff 0 16px,#222 16px 32px);transform:translateY(-50%)}
   .mini{position:relative;height:14px;background:#eee6d8;border-radius:99px;margin:6px auto;max-width:520px}
   .mini span{position:absolute;top:-8px;font-size:1rem;transform:translateX(-50%)}
+  .gw{position:relative;height:min(56vh,440px);overflow:hidden;touch-action:none;user-select:none;perspective:320px;background:#2b2545}
+  .gw .sky{position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(#2b2545,#7a5c8f 70%,#c99a7a)}
+  .gw .ground{position:absolute;inset:0;width:100%;height:100%}
+  .gw .ghost{position:absolute;left:50%;transform:translate(-50%,-100%);z-index:2;transition:filter .2s;filter:drop-shadow(0 0 8px #fff8)}
+  .gw .ghost.look{filter:drop-shadow(0 0 14px #ff4040)}
+  .gw .ghost.away{filter:brightness(.55) blur(.5px);opacity:.85}
+  .gw .ghost.away::after{content:'背對你';position:absolute;left:50%;bottom:-1.2em;transform:translateX(-50%);font-size:12px;color:#fff;white-space:nowrap}
+  .gw .me{position:absolute;left:50%;top:86%;font-size:2.6rem;z-index:4}
+  .gw .light{position:absolute;top:8px;left:8px;font-weight:900;padding:4px 12px;border-radius:99px;color:#fff;z-index:5}
+  .gw .say:empty{display:none}
+  .gw .say{position:absolute;top:8px;right:8px;font-weight:900;background:#fff;border-radius:12px;padding:4px 10px;z-index:5}
+  .gw .sign{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%) scale(0);background:#f3e2b8;border:4px solid #8a6a3a;border-radius:10px;padding:6px 16px;font-size:2rem;font-weight:900;color:#3b3a4a;z-index:6;transition:transform .25s;white-space:nowrap}
+  .gw .sign.on{transform:translate(-50%,-50%) scale(1)}
+  .gw .dist{position:absolute;left:10%;right:10%;bottom:6px;height:6px;background:#0004;border-radius:6px;z-index:5}.gw .dist i{display:block;height:100%;background:#ffde59;border-radius:6px}
+  .gw.caught{animation:flashr .5s}
   .rl2{position:relative;height:min(56vh,440px);overflow:hidden;background:linear-gradient(#e8d9b5,#d9c49a);touch-action:none;user-select:none}
   .rl2 .doll{position:absolute;left:50%;transform:translateX(-50%);font-size:3.4rem;z-index:2;transition:transform .3s}
   .rl2 .doll.look{transform:translateX(-50%) scale(1.2)}
@@ -39,6 +54,7 @@
   .walk{min-height:64px;font-size:1.3rem}
   .walk.on{background:var(--ok);color:#fff}
   .silk2{position:relative;height:min(56vh,440px);overflow:hidden;background:linear-gradient(#2c2b4a,#5a4a7a 60%,#7a3a4a);touch-action:none}
+  .silk2 .web{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
   .silk2 .rope{position:absolute;top:0;bottom:0;width:4px;background:#eee;opacity:.8;cursor:pointer}
   .silk2 .rope::before{content:"";position:absolute;left:-40px;right:-40px;top:0;bottom:0}
   .silk2 .lbl{position:absolute;bottom:8px;transform:translateX(-50%);font-size:1.4rem;font-weight:900;color:#fff;background:#0006;border-radius:10px;padding:2px 12px}
@@ -104,7 +120,11 @@
         tt += dt; me.boost -= dt; me.spin -= dt;
         const v = v0 * (me.boost > 0 ? C.nitro : me.spin > 0 ? C.spinMul : 1);
         me.d += v * dt; me.x += (LX[me.lane] - me.x) * Math.min(1, dt * 10);
-        ai.forEach(a => { if (a.d < L) a.d += a.v * dt; else if (!a.done) a.done = 1; if (Math.random() < dt * 0.25) a.lane = R(0, 2); a.x += (LX[a.lane] - a.x) * Math.min(1, dt * 3); });
+        ai.forEach(a => {
+          // 橡皮筋（Eric 12-11）：電腦車領先太多會慢下來、落後會追上來，再加上隨機「衝刺／失誤」，像一群人在比賽
+          a.mt = (a.mt || 0) - dt; if (a.mt <= 0) { a.mt = 3 + Math.random() * 5; a.mood = C.mood[0] + Math.random() * (C.mood[1] - C.mood[0]); }
+          const diff = (a.d - me.d) / gap; let band = Math.max(C.band[1], Math.min(C.band[2], 1 - C.band[0] * diff)); if (me.d > L * 0.85) band = 1 + (band - 1) * 0.4;
+          if (a.d < L) a.d += a.v * a.mood * band * dt; else if (!a.done) a.done = 1; if (Math.random() < dt * 0.25) a.lane = R(0, 2); a.x += (LX[a.lane] - a.x) * Math.min(1, dt * 3); });
         if (boards.length === 0 && bi < C.goal && (bi + 1) * gap - me.d < view) addBoard(bi);
         const nb = boards[0];
         if (nb) { nb.age += dt; nb.el.style.top = sy(nb.d) + '%'; root.querySelector('#qt').textContent = '🚩 ' + nb.q.q + ' = ?'; if (nb.age < dt * 1.5) root.querySelector('#hint').innerHTML = hint(S, nb.q); if (me.d >= nb.d) pass(nb); }
@@ -123,70 +143,70 @@
   });
 
   /* =========================================================
-   * K 一二三木頭人
+   * K 一二三木頭人（Eric 12-11 改版）：遠方有一隻鬼，我們在平地往前走；
+   * 走到隨機的距離會冒出題目路牌，答對才能繼續走。鬼回頭（紅燈）時在動就退回上一個路牌。
    * ========================================================= */
   put({
-    id: 'K', code: 'K', name: '一二三木頭人', emoji: '🎎', src: '貓咪木頭人',
-    desc: '按住「走」往前走，娃娃喊完「一二三木頭人」轉頭（紅燈）時要放開！走到小河要跳上寫著正確答案的石頭。被娃娃看到在動，就退回上一條河。',
+    id: 'K', code: 'K', name: '一二三木頭人', emoji: '👻', src: '貓咪木頭人',
+    desc: '遠方有一隻鬼背對著你。按住「走」往前走，鬼喊完「一二三木頭人」回頭時要停！走一段路會冒出題目路牌，答對才能繼續走。被鬼看到在動，就退回上一個路牌。走到鬼面前拍牠一下就贏了！',
     fits: ['反應型', '要專心看燈號', '低年級友善'],
     start(S, root) {
       const C = CFG.redlight; S.noHp = true;
-      const RV = Array.from({ length: C.rivers }, (_, i) => (i + 1) * 100 / (C.rivers + 1)), U = 3.2;
-      let p = 0, walking = false, light = 'g', tl = R(C.greenMin, C.greenMax), ri = 0, q = null, vals = [], caught = 0, qAge = 0;
+      const seg = 88 / C.questions, STOP = Array.from({ length: C.questions }, (_, i) => 4 + seg * i + seg * (0.25 + Math.random() * 0.65));
+      let p = 0, walking = false, light = 'g', tl = R(C.greenMin, C.greenMax), si = 0, q = null, vals = [], caught = 0, qAge = 0, safe = 0, t = 0;
       const warn = S.mode === 'teach' ? C.teachWarn : C.warn;
-      S.hudExtra = () => `<span class="pill">🌊 過河 ${ri} / ${C.rivers}</span><span class="pill">👀 被抓 ${caught}</span>`;
-      root.innerHTML = `<div class="rl2" id="rl"><span class="light" id="lt"></span><span class="say" id="say"></span>
-        <span class="doll" id="doll">🎎</span><span class="eyes" id="eyes"></span>
-        ${RV.map((y, i) => `<div class="river" id="rv${i}"><b data-k="0"></b><b data-k="1"></b><b data-k="2"></b></div>`).join('')}<span class="me" id="me">🐱</span></div>
-        <div class="qtext" id="qt" style="font-size:1.5rem;min-height:2rem;text-align:center"></div><div id="hint"></div>
-        <div class="ctrl"><button class="walk" id="walk" style="max-width:260px">🚶 按住往前走</button></div><small class="sub" style="display:block;text-align:center">電腦：按住空白鍵或 ↑ 走；到河邊按 1～3 或點石頭</small>`;
-      const rl = root.querySelector('#rl'), me = root.querySelector('#me'), wb = root.querySelector('#walk');
-      const sy = v => 86 - (v - p) * U;
-      const setWalk = on => { walking = on && !S.locked && !S.paused; wb.classList.toggle('on', walking); };
+      S.hudExtra = () => `<span class="pill">🪧 路牌 ${si} / ${C.questions}</span><span class="pill">👀 被抓 ${caught}</span>`;
+      root.innerHTML = `<div class="gw" id="rl"><div class="sky"></div><svg class="ground" id="gd" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        <span class="ghost" id="gh">👻</span><span class="say" id="say"></span><span class="light" id="lt"></span>
+        <div class="sign" id="sign"></div><span class="me" id="me">🧒</span><div class="dist"><i id="dbar"></i></div></div>
+        <div id="hint"></div><div class="choices" id="ch" style="max-width:520px;margin:6px auto"></div>
+        <div class="ctrl"><button class="walk" id="walk" style="max-width:260px">🚶 按住往前走</button></div><small class="sub" style="display:block;text-align:center">電腦：按住空白鍵或 ↑ 走；路牌題目按 1～3 或點選項</small>`;
+      const rl = root.querySelector('#rl'), me = root.querySelector('#me'), wb = root.querySelector('#walk'), gh = root.querySelector('#gh'), gd = root.querySelector('#gd');
+      const setWalk = on => { walking = on && !S.locked && !S.paused && !q; wb.classList.toggle('on', walking); };
       K.hold(wb, setWalk);
       KEY.pad = e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); setWalk(true); } const n = +e.key; if (n >= 1 && n <= 3) pick(n - 1); };
       const up = e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') setWalk(false); };
       document.addEventListener('keyup', up);
-      RV.forEach((y, i) => root.querySelectorAll(`#rv${i} b`).forEach(b => b.addEventListener('pointerdown', ev => { ev.preventDefault(); if (i === ri) pick(+b.dataset.k); })));
       function ui() {
-        const lt = root.querySelector('#lt'); lt.textContent = light === 'r' ? '🔴 紅燈！不要動' : light === 'w' ? '🟡 一、二、三……' : '🟢 綠燈 快走'; lt.style.background = light === 'r' ? '#c0504d' : light === 'w' ? '#e0a100' : '#2e8b57';
-        root.querySelector('#say').textContent = light === 'w' ? '木頭人！' : ''; root.querySelector('#doll').classList.toggle('look', light === 'r'); root.querySelector('#eyes').textContent = light === 'r' ? '👀' : '';
+        const lt = root.querySelector('#lt'); lt.textContent = light === 'r' ? '🔴 鬼回頭了！不要動' : light === 'w' ? '🟡 一、二、三……' : '🟢 鬼沒在看 快走'; lt.style.background = light === 'r' ? '#c0504d' : light === 'w' ? '#e0a100' : '#2e8b57';
+        root.querySelector('#say').textContent = light === 'w' ? '木頭人！' : light === 'r' ? '👀 我看到你囉～' : '';
+        gh.classList.toggle('look', light === 'r'); gh.classList.toggle('away', light !== 'r');
       }
       function ask() {
-        q = S.gen(); qAge = 0; vals = shuffle([q.ans, q.wrong[0], q.wrong[1]]);
-        root.querySelectorAll(`#rv${ri} b`).forEach((b, k) => { b.innerHTML = lb(vals[k]); b.classList.add('lit'); });
-        root.querySelector('#qt').textContent = '🌊 ' + q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        q = S.gen(); qAge = 0; vals = shuffle([q.ans, q.wrong[0], q.wrong[1]]); setWalk(false);
+        root.querySelector('#sign').innerHTML = `🪧 ${esc(q.q)} = ?`; root.querySelector('#sign').classList.add('on');
+        const ch = root.querySelector('#ch'); ch.innerHTML = vals.map((v, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(v)}</button>`).join('');
+        ch.querySelectorAll('button').forEach(b => b.onclick = () => pick(+b.dataset.k));
+        root.querySelector('#hint').innerHTML = hint(S, q);
       }
       function back(msg) {
         caught++; rl.classList.remove('caught'); void rl.offsetWidth; rl.classList.add('caught'); setWalk(false);
-        if (q) { root.querySelectorAll(`#rv${ri} b`).forEach(b => { b.textContent = ''; b.classList.remove('lit'); }); q = null; root.querySelector('#qt').textContent = ''; }
-        p = ri > 0 ? RV[ri - 1] + 2 : 0; S.pop(rl, msg || '👀 被看到了！退回去', '#c0504d', '30%', '40%'); S.hud();
+        p = safe; S.pop(rl, msg || '👀 被鬼看到了！退回上一個路牌', '#c0504d', '20%', '45%'); S.hud();
       }
       function pick(k) {
         if (!q || S.locked || S.paused || S.ended) return;
-        if (light === 'r') return back('👀 紅燈還在跳！退回去');
         const cq = q, v = vals[k], ok = S.same(v, cq.ans); S.record(cq, ok, v, Math.round(qAge * 10) / 10);
-        if (ok) {
-          root.querySelectorAll(`#rv${ri} b`).forEach(b => { b.classList.remove('lit'); b.textContent = ''; });
-          q = null; p = RV[ri] + 2; ri++; root.querySelector('#qt').textContent = ri >= C.rivers ? '最後衝刺！走到娃娃那裡' : '✨ 過河了！繼續走'; S.hud();
-          S.afterAnswer(true, () => {});
-        } else {
-          S.pop(rl, '💦 撲通！', '#3d8fb0', (20 + k * 30) + '%', '70%'); q = null;
-          S.explain(cq, v, () => S.afterAnswer(false, () => { if (!S.ended) ask(); }), '💦 掉進河裡了！');
-        }
+        root.querySelector('#ch').innerHTML = ''; root.querySelector('#sign').classList.remove('on'); q = null;
+        if (ok) { si++; safe = p; S.hud(); S.pop(rl, '✨ 答對！繼續走', '#2e8b57', '35%', '55%'); return; }
+        S.explain(cq, v, () => { if (!S.ended) ask(); }, '😵 答錯了，路牌不讓你過，再答一題！');
       }
       const doCleanup = K.Loop(S, dt => {
-        tl -= dt; if (q) qAge += dt;
-        if (tl <= 0) { light = light === 'g' ? 'w' : light === 'w' ? 'r' : 'g'; tl = light === 'w' ? warn : light === 'r' ? C.red : R(C.greenMin, C.greenMax); ui(); }
+        t += dt; if (q) qAge += dt;
+        if (!q) { tl -= dt; if (tl <= 0) { light = light === 'g' ? 'w' : light === 'w' ? 'r' : 'g'; tl = light === 'w' ? warn : light === 'r' ? C.red : R(C.greenMin, C.greenMax); ui(); } }
         if (walking && light === 'r') back();
         if (walking && !q) {
           p += C.walk * dt;
-          if (ri < C.rivers && p >= RV[ri] - 2) { p = RV[ri] - 2; setWalk(false); ask(); }
-          if (p >= 100) { S.note = `🎎 碰到娃娃了！被抓到 ${caught} 次`; return S.finish(true); }
+          if (si < C.questions && p >= STOP[si]) { p = STOP[si]; ask(); }
+          if (p >= 100) { S.note = `👻 拍到鬼了！被抓到 ${caught} 次`; return S.finish(true); }
         }
-        RV.forEach((y, i) => { root.querySelector('#rv' + i).style.top = sy(y) + '%'; });
-        const dy = sy(104); root.querySelector('#doll').style.top = (dy - 6) + '%'; root.querySelector('#eyes').style.top = (dy - 10) + '%';
-        me.style.top = '86%'; me.style.left = '50%';
+        const k = p / 100;
+        gh.style.fontSize = (2 + k * k * 7) + 'rem'; gh.style.top = (30 + k * 6) + '%';
+        const HZ = 33, yz = z => HZ + (100 - HZ) / z, hw = y => 1.2 + (y - HZ) / (100 - HZ) * 22, off = (p * 0.9) % 2; let dk = '', rd = '';
+        for (let j = 0; j < 30; j++) { const z0 = Math.max(1, 1 + 2 * j - off), z1 = 2 + 2 * j - off; if (z1 <= 1) continue; const yb = yz(z0), yt = yz(z1);
+          dk += `M0 ${yt}H100V${yb}H0Z`; rd += `M${50 - hw(yt)} ${yt}H${50 + hw(yt)}L${50 + hw(yb)} ${yb}H${50 - hw(yb)}Z`; }
+        gd.innerHTML = `<rect y="${HZ}" width="100" height="${100 - HZ}" fill="#8fb36a"/><path d="${dk}" fill="#7da55a"/><path d="M${50 - hw(HZ)} ${HZ}H${50 + hw(HZ)}L${50 + hw(100)} 100H${50 - hw(100)}Z" fill="#e8d9b5"/><path d="${rd}" fill="#d9c49a"/>`;
+        me.style.transform = `translate(-50%,-50%) translateY(${walking ? Math.abs(Math.sin(t * 12)) * -8 : 0}px)`;
+        root.querySelector('#dbar').style.width = Math.min(100, p) + '%';
       });
       S.cleanup = () => { doCleanup(); document.removeEventListener('keyup', up); };
       ui();
@@ -198,16 +218,17 @@
    * ========================================================= */
   put({
     id: 'L', code: 'L', name: '蜘蛛絲爬升', emoji: '🕸️', src: '蜘蛛絲大逃亡、國文密室逃脫',
-    desc: '大蜘蛛從下面一直追上來！看上面的算式：對就跳到左邊 ⭕ 絲，錯就跳到右邊 ❌ 絲。判斷正確往上爬一格，錯了往下滑。爬到蓮花就逃脫！',
+    desc: '你掉在一張超大的蜘蛛網上，大蜘蛛順著你爬過的絲一路追上來！看上面的算式：對就往左上爬（⭕），錯就往右上爬（❌）。判斷正確往上爬一格，錯了往下滑。爬到網子頂端的蓮花就逃脫！',
     fits: ['概念型', '快速判斷', '被追很刺激'],
     start(S, root) {
       const C = CFG.climb; S.noHp = true;
       const spd = 1 / (travel(S, C.timeMul) * C.spiderMul) * (S.mode === 'teach' ? 0.5 : 1), Uy = 11;
-      let h = 0, sp = -C.gap, cam = 0, side = 0, q = null, qAge = 0, wait = 0;
+      const XS = [12, 31, 50, 69, 88], TOP = C.goal + 3, BOT = -C.gap - 6;
+      let side = 0, h = 0, sp = -C.gap, cam = 0, col = 2, q = null, qAge = 0, wait = 0; const trail = {}; trail[0] = 2;
       S.hudExtra = () => `<span class="pill">🕸️ ${h} / ${C.goal}</span>`;
       root.innerHTML = `<div class="silk2" id="sk"><div class="stmt" id="qt"></div><div class="gapw" id="gw"></div>
-        <div class="rope" id="r0" style="left:30%"></div><div class="rope" id="r1" style="left:70%"></div>
-        <span class="lbl" style="left:30%">⭕ 對</span><span class="lbl" style="left:70%">❌ 錯</span>
+<svg class="web" id="web" preserveAspectRatio="none" viewBox="0 0 100 90"></svg>
+        <span class="lbl" style="left:22%">↖ ⭕ 對</span><span class="lbl" style="left:78%">❌ 錯 ↗</span>
         <span class="lotus" id="lo">🪷</span><span class="spd" id="sp">🕷️</span><span class="who" id="who">🧗</span></div>
         <div id="soft"></div><div id="hint"></div>
         <div class="tf"><button id="t1">⭕ 對（←）</button><button id="t2">❌ 錯（→）</button></div>`;
@@ -220,22 +241,35 @@
       function pick(v) {
         if (!q || S.locked || S.paused || S.ended) return;
         const cq = q, ok = v === cq.ans; q = null; side = v === '對' ? -1 : 1; S.record(cq, ok, v, Math.round(qAge * 10) / 10);
-        if (ok) { h++; S.pop(sk, '⬆ 往上爬！', '#5be08a', side < 0 ? '20%' : '60%', '50%'); }
+        if (ok) { h++; col = Math.max(0, Math.min(4, col + side)); S.pop(sk, '⬆ 往上爬！', '#5be08a', XS[col] + '%', '50%'); }
         else { h = Math.max(0, h - C.slip); soft(cq, v, '✘ 判斷錯了，滑下來！'); }
+        trail[h] = col;
         S.hud(); S.afterAnswer(ok, () => {});
         if (h >= C.goal) { S.note = '🪷 爬到蓮花了，成功逃脫！'; return S.finish(true); }
         wait = 0.3;
       }
       root.querySelector('#t1').onclick = () => pick('對'); root.querySelector('#t2').onclick = () => pick('錯');
-      root.querySelector('#r0').onclick = () => pick('對'); root.querySelector('#r1').onclick = () => pick('錯');
+      sk.addEventListener('pointerdown', e => { if (e.target.closest('.stmt')) return; const r = sk.getBoundingClientRect(); pick(e.clientX - r.left < r.width / 2 ? '對' : '錯'); });
+      /* 畫一整張大蜘蛛網：直絲＋每層下垂的橫絲＋斜絲（座標：每格高 10） */
+      (function drawWeb() {
+        let d = '';
+        XS.forEach(x => { d += `M${x} ${-TOP * 10}L${x} ${-BOT * 10}`; });
+        for (let r = BOT; r <= TOP; r++) {
+          const y = -r * 10; d += `M0 ${y}`; XS.concat([100]).forEach((x, i) => { const px = i ? XS[i - 1] : 0; d += `Q${(px + x) / 2} ${y + 3} ${x} ${y}`; });
+          if (r < TOP) XS.forEach((x, i) => { if (i < 4) d += `M${x} ${y}L${XS[i + 1]} ${y - 10}M${XS[i + 1]} ${y}L${x} ${y - 10}`; });
+        }
+        root.querySelector('#web').innerHTML = `<path d="${d}" fill="none" stroke="#e8e8f0" stroke-opacity=".75" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+      })();
+      const tc = r => { const lo = Math.floor(r), f = r - lo, a = trail[lo] != null ? trail[lo] : 2, b = trail[lo + 1] != null ? trail[lo + 1] : a; return XS[a] + (XS[b] - XS[a]) * f; };
       KEY.pad = e => { if (e.key === 'ArrowLeft' || e.key === 'o' || e.key === '1') pick('對'); if (e.key === 'ArrowRight' || e.key === 'x' || e.key === '2') pick('錯'); };
       K.swipe(sk, d => d === 'L' ? pick('對') : d === 'R' ? pick('錯') : 0);
       S.cleanup = K.Loop(S, dt => {
         if (q) qAge += dt; if (!q && wait > 0) { wait -= dt; if (wait <= 0) next(); }
         sp += spd * dt; cam += (h - cam) * Math.min(1, dt * 4);
-        const y = v => 66 - (v - cam) * Uy;
-        root.querySelector('#who').style.top = y(h) + '%'; root.querySelector('#who').style.left = side < 0 ? '30%' : side > 0 ? '70%' : '50%';
-        root.querySelector('#sp').style.top = (y(sp) + 8) + '%'; root.querySelector('#lo').style.top = y(C.goal + 0.6) + '%';
+        const y = v => 66 - (v - cam) * Uy, Y0 = -cam * 10 - 66 / Uy * 10;
+        root.querySelector('#web').setAttribute('viewBox', `0 ${Y0} 100 ${1000 / Uy}`);
+        root.querySelector('#who').style.top = y(h) + '%'; root.querySelector('#who').style.left = XS[col] + '%';
+        root.querySelector('#sp').style.top = y(sp) + '%'; root.querySelector('#sp').style.left = tc(sp) + '%'; root.querySelector('#lo').style.top = y(C.goal + 0.6) + '%';
         const g = h - sp; root.querySelector('#gw').textContent = g < 1.5 ? '⚠️ 蜘蛛快追到了！' : '';
         if (sp >= h - 0.15) { S.note = '🕷️ 被蜘蛛追到了……判斷再快一點！'; S.finish(false); }
       });

@@ -1,0 +1,369 @@
+/* =========================================================
+ * 遊戲模組（第八批：3D 與新玩法）
+ *   H 3D 答題跑酷（參考張芮琳「湯姆貓國文跑酷」的 3D 跑酷玩法；角色是我們自己做的「小勇者」）
+ *   S 3D 答案迷宮（參考陳玉玲「数道登仙」的 3D 迷宮；每條岔路入口都有題目門）
+ *   V 青蛙過河（新玩法：踩著漂流的荷葉跳到對岸）
+ * 3D 用 vendor/three.min.js（three.js r128，MIT），要玩 3D 時才載入。
+ * 學生原檔不動，只借玩法、程式全部重寫。
+ * ========================================================= */
+(function () {
+  const K = window.CART_KIT, { shuffle, esc, R, lb, put, hint, travel } = K;
+
+  K.need3D = cb => {
+    if (window.THREE) return cb();
+    let s = document.querySelector('script[data-three]');
+    if (!s) { s = document.createElement('script'); s.src = 'vendor/three.min.js'; s.dataset.three = '1'; document.head.appendChild(s); }
+    s.addEventListener('load', () => cb());
+    s.addEventListener('error', () => cb(new Error('load')));
+  };
+  /* 3D 畫面共用：建立 renderer，失敗就顯示提示 */
+  function mk3D(S, host, canvas) {
+    let ren;
+    try { ren = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { return null; }
+    ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const cam = new THREE.PerspectiveCamera(62, 1, 0.1, 300);
+    const fit = () => { const w = host.clientWidth, h = host.clientHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    fit(); window.addEventListener('resize', fit);
+    return { ren, cam, fit, dispose() { window.removeEventListener('resize', fit); ren.dispose(); } };
+  }
+  const no3D = root => { root.innerHTML = '<div class="qbox"><h3>😢 這台裝置打不開 3D 畫面</h3><p class="sub">請換一種玩法，或用比較新的瀏覽器（Chrome、Edge、Safari）再試一次。</p></div>'; };
+  /* 文字貼圖（看板、門上的字） */
+  function textTex(txt, bg, fg, w, h) {
+    const c = document.createElement('canvas'); c.width = w || 256; c.height = h || 128; const x = c.getContext('2d');
+    x.fillStyle = bg || '#fffdf8'; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = '#e0a100'; x.lineWidth = 10; x.strokeRect(5, 5, c.width - 10, c.height - 10);
+    x.fillStyle = fg || '#3b3a4a'; let f = 72; x.font = `900 ${f}px sans-serif`; while (x.measureText(txt).width > c.width - 30 && f > 20) { f -= 4; x.font = `900 ${f}px sans-serif`; }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, c.width / 2, c.height / 2 + 4);
+    return new THREE.CanvasTexture(c);
+  }
+  /* 我們自己的角色「小勇者」：圓頭、紅披風、背上一把木劍 */
+  function mkHero() {
+    const g = new THREE.Group(), M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .65 }, o || {}));
+    const add = (geo, m, x, y, z, p) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); (p || g).add(o); return o; };
+    const skin = M(0xffd9b3), tunic = M(0x3d8fb0), hair = M(0x4a2f1c), cape = M(0xd94f3d, { side: THREE.DoubleSide }), boot = M(0x5a3a22);
+    add(new THREE.SphereGeometry(.55, 20, 16), skin, 0, 2.05, 0);
+    add(new THREE.SphereGeometry(.58, 20, 16, 0, Math.PI * 2, 0, Math.PI * .5), hair, 0, 2.12, .03);
+    [-.2, .2].forEach(x => add(new THREE.SphereGeometry(.07, 8, 8), M(0x222222), x, 2.08, -.5));
+    add(new THREE.BoxGeometry(.85, .95, .5), tunic, 0, 1.2, 0);
+    add(new THREE.BoxGeometry(.9, .14, .55), M(0xe0a100), 0, .8, 0);
+    const cp = add(new THREE.PlaneGeometry(.9, 1.1), cape, 0, 1.25, .3); cp.rotation.x = .15;
+    const sw = add(new THREE.BoxGeometry(.12, 1.1, .08), M(0xc9a26b), .25, 1.45, .36); sw.rotation.z = .5;
+    const limb = (x, y, len, m, tip) => { const p = new THREE.Group(); p.position.set(x, y, 0); g.add(p); add(new THREE.CylinderGeometry(.13, .13, len, 10), m, 0, -len / 2, 0, p); add(new THREE.SphereGeometry(.16, 10, 8), tip, 0, -len, 0, p); return p; };
+    g.u = { aL: limb(-.55, 1.6, .7, tunic, skin), aR: limb(.55, 1.6, .7, tunic, skin), lL: limb(-.22, .75, .6, M(0x2c3e50), boot), lR: limb(.22, .75, .6, M(0x2c3e50), boot), cape: cp };
+    g.anim = (t, run) => { const s = Math.sin(t * 11) * .9 * run; g.u.aL.rotation.x = s; g.u.aR.rotation.x = -s; g.u.lL.rotation.x = -s; g.u.lR.rotation.x = s; g.u.cape.rotation.x = .15 + Math.abs(s) * .3; };
+    return g;
+  }
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .w3{position:relative;height:min(58vh,460px);border-radius:16px;overflow:hidden;background:#9fd3ef;touch-action:none;user-select:none}
+  .w3 canvas{width:100%;height:100%;display:block}
+  .w3 .q3{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:1.45rem;font-weight:900;z-index:5;white-space:nowrap;pointer-events:none}
+  .w3 .mini3{position:absolute;right:8px;top:8px;width:110px;height:110px;background:#0007;border-radius:10px;z-index:5}
+  .w3 .card3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,440px);background:#fffdf8;border-radius:16px;padding:12px;z-index:8;box-shadow:0 10px 30px #0008;text-align:center}
+  .w3 .load{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:#3b3a4a}
+  .river{position:relative;height:min(60vh,480px);border-radius:16px;overflow:hidden;touch-action:none;user-select:none;background:linear-gradient(#7cc36a 0 7%,#3f8fc0 7% 91%,#7cc36a 91%)}
+  .river .ln{position:absolute;left:0;right:0;height:2px;background:#ffffff22}
+  .river .pad{position:absolute;width:74px;height:52px;margin:-26px 0 0 -37px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#8fd16a,#3e9a3a);box-shadow:0 3px 0 #2a6a28;display:grid;place-items:center;cursor:pointer;z-index:2}
+  .river .pad b{background:#fffdf8;border-radius:10px;padding:1px 7px;font-size:1.05rem;color:#3b3a4a}
+  .river .pad.far{opacity:.55}.river .pad.near{box-shadow:0 0 0 4px #ffde59,0 3px 0 #2a6a28}
+  .river .frog{position:absolute;font-size:2.3rem;transform:translate(-50%,-60%);z-index:4;transition:top .25s}
+  .river .frog.edge::after{content:'⚠️ 快漂走了！';position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:.8rem;white-space:nowrap;background:#c0504d;color:#fff;border-radius:8px;padding:0 6px}
+  .river .frog.hop{animation:hop .4s}
+  @keyframes hop{50%{transform:translate(-50%,-120%) scale(1.2)}}
+  .river .bank{position:absolute;left:8px;font-weight:900;color:#245a1f;z-index:3;font-size:.85rem}
+  `;
+  document.head.appendChild(css);
+
+  /* =========================================================
+   * H 3D 答題跑酷
+   * ========================================================= */
+  put({
+    id: 'H', code: 'H', name: '3D 答題跑酷', emoji: '🏃', src: '中三張芮琳「湯姆貓國文跑酷」3D 版、乘法極速跑酷',
+    desc: '3D 跑酷！小勇者在三條跑道上一直往前跑，左右換跑道衝進寫著正確答案的看板，看到柵欄要跳過去。',
+    fits: ['3D 動作', '反應型', '學生最愛'],
+    start(S, root) {
+      const C = CFG.runner3d;
+      root.innerHTML = `<div class="w3" id="w3"><canvas id="cv"></canvas><div class="q3" id="qt">準備起跑…</div><div class="load" id="ld">載入 3D 中…</div></div>
+        <div id="soft"></div><div id="hint"></div>
+        <div class="ctrl"><button id="bl">◀</button><button id="bj">⤒ 跳</button><button id="br">▶</button></div>
+        <small class="sub" style="display:block;text-align:center">電腦：← → 換跑道、↑ 或空白鍵跳｜手機：左右滑換跑道、往上滑跳</small>`;
+      const host = root.querySelector('#w3'), soft = K.soft(root.querySelector('#soft'));
+      K.need3D(err => { if (S.ended) return; if (err || !window.THREE) return no3D(root); init(); });
+      function init() {
+        const v3 = mk3D(S, host, root.querySelector('#cv')); if (!v3) return no3D(root);
+        root.querySelector('#ld').remove();
+        const { ren, cam } = v3, scene = new THREE.Scene(), LX = [-3, 0, 3];
+        scene.background = new THREE.Color(0x9fd3ef); scene.fog = new THREE.Fog(0x9fd3ef, 30, 90);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x88aa66, .95)); const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(5, 12, 6); scene.add(sun);
+        const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .8 });
+        const grass = new THREE.Mesh(new THREE.PlaneGeometry(200, 400), M(0x6cc24a)); grass.rotation.x = -Math.PI / 2; grass.position.z = -150; scene.add(grass);
+        const rc = document.createElement('canvas'); rc.width = 64; rc.height = 64; const rx = rc.getContext('2d'); rx.fillStyle = '#5a5f86'; rx.fillRect(0, 0, 64, 64); rx.fillStyle = '#ffffffaa'; rx.fillRect(20, 0, 2, 32); rx.fillRect(42, 0, 2, 32);
+        const rtex = new THREE.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = THREE.RepeatWrapping; rtex.repeat.set(1, 60);
+        const road = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 400), new THREE.MeshStandardMaterial({ map: rtex })); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -150); scene.add(road);
+        const hero = mkHero(); hero.rotation.y = Math.PI; scene.add(hero);
+        cam.position.set(0, 5.2, 8.5); cam.lookAt(0, 1.4, -10);
+        let lane = 1, hx = 0, hy = 0, vy = 0, t = 0, gates = 0, gate = null, obs = [], deco = [], wait = .8, since = 0;
+        const v = () => C.spawn / travel(S, C.timeMul);
+        S.hudExtra = () => `<span class="pill">🚩 看板 ${gates} / ${C.gates}</span>`; S.hud();
+        const mv = d => { if (!S.locked && !S.paused) lane = Math.max(0, Math.min(2, lane + d)); };
+        const jump = () => { if (hy < .05 && !S.locked && !S.paused) vy = C.jumpV; };
+        root.querySelector('#bl').onclick = () => mv(-1); root.querySelector('#br').onclick = () => mv(1); root.querySelector('#bj').onclick = jump;
+        KEY.pad = e => { if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); mv(-1); } else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); mv(1); } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') { e.preventDefault(); jump(); } };
+        K.swipe(host, d => d === 'L' ? mv(-1) : d === 'R' ? mv(1) : d === 'U' ? jump() : 0);
+        function newGate() {
+          const q = S.gen(), vals = shuffle([q.ans, q.wrong[0], q.wrong[1]]), g = new THREE.Group();
+          vals.forEach((val, k) => {
+            const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, .2), [M(0xe0a100), M(0xe0a100), M(0xe0a100), M(0xe0a100), new THREE.MeshBasicMaterial({ map: textTex(FMT(val)) }), M(0xe0a100)]);
+            b.position.set(LX[k], 3.1, 0); g.add(b);
+            [-1.25, 1.25].forEach(dx => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 3.1, 6), M(0x777777)); p.position.set(LX[k] + dx, 1.55, 0); g.add(p); });
+          });
+          g.position.z = -C.spawn; scene.add(g); gate = { q, vals, g, age: 0 };
+          root.querySelector('#qt').textContent = q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        }
+        window.__H = () => gate ? gate.vals.findIndex(x => S.same(x, gate.q.ans)) : null; window.__Hl = () => lane;   // 自動測試用
+        function judge() {
+          const G = gate; gate = null; scene.remove(G.g); gates++;
+          const val = G.vals[lane], ok = S.same(val, G.q.ans); S.record(G.q, ok, val, Math.round(G.age * 10) / 10);
+          if (ok) { S.pop(host, '⭐ 答對！', '#e0a100', '45%', '40%'); }
+          else { const hd = S.hurt(); S.pop(host, '−' + hd, '#c0504d', '45%', '45%'); soft(G.q, val, '✘ 衝錯看板了！'); }
+          S.hud(); root.querySelector('#qt').textContent = ok ? '✨ 答對！繼續跑' : '加油，下一題！'; wait = .7;
+          if (S.hp <= 0) return S.finish(false);
+          if (gates >= C.gates) return S.finish(true);
+        }
+        function addObs() {
+          const l = R(0, 2), o = new THREE.Group();
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(2.6, .45, .3), M(0xe63946)); bar.position.y = .75; o.add(bar);
+          [-1.1, 1.1].forEach(dx => { const p = new THREE.Mesh(new THREE.BoxGeometry(.2, .9, .2), M(0xffffff)); p.position.set(dx, .45, 0); o.add(p); });
+          o.position.set(LX[l], 0, -C.spawn); scene.add(o); obs.push({ o, l });
+        }
+        function addTree() {
+          const s = Math.random() < .5 ? -1 : 1, tr = new THREE.Group();
+          const tk = new THREE.Mesh(new THREE.CylinderGeometry(.25, .35, 1.6, 6), M(0x6b4a2b)); tk.position.y = .8; tr.add(tk);
+          const lf = new THREE.Mesh(new THREE.ConeGeometry(1.3, 3, 8), M(0x2f9e44)); lf.position.y = 3; tr.add(lf);
+          tr.position.set(s * (7 + Math.random() * 6), 0, -C.spawn - 10); scene.add(tr); deco.push(tr);
+        }
+        for (let z = 0; z < C.spawn; z += 8) { addTree(); deco[deco.length - 1].position.z = -z; }
+        S.cleanup = (() => { const stop = K.Loop(S, dt => {
+          t += dt; const sp = v();
+          if (!gate && gates < C.gates) { wait -= dt; if (wait <= 0) newGate(); }
+          if (gate) { gate.g.position.z += sp * dt; gate.age += dt; if (gate.g.position.z >= 0) judge(); if (S.ended) return; }
+          since += dt; if (since > C.obsGap && gate && gate.g.position.z < -C.spawn * .55 && gate.g.position.z > -C.spawn * .85) { since = 0; addObs(); }
+          if (Math.random() < dt * 1.2) addTree();
+          for (const ob of obs.slice()) {
+            ob.o.position.z += sp * dt;
+            if (!ob.hit && ob.l === lane && Math.abs(ob.o.position.z) < .6 && hy < .9) { ob.hit = 1; S.hp = Math.max(0, S.hp - C.obsDmg); S.hud(); S.pop(host, '💥 −' + C.obsDmg, '#c0504d', '45%', '55%'); if (S.hp <= 0) return S.finish(false); }
+            if (ob.o.position.z > 10) { scene.remove(ob.o); obs = obs.filter(x => x !== ob); }
+          }
+          deco = deco.filter(d => { d.position.z += sp * dt; if (d.position.z > 12) { scene.remove(d); return false; } return true; });
+          rtex.offset.y += sp * dt / 400 * 60 * -1 / 6.6;
+          vy -= C.grav * dt; hy = Math.max(0, hy + vy * dt); if (hy === 0) vy = Math.max(0, vy);
+          hx += (LX[lane] - hx) * Math.min(1, dt * 12); hero.position.set(hx, hy, 0); hero.anim(t, hy > 0 ? .3 : 1);
+          ren.render(scene, cam);
+        }); ren.render(scene, cam); return () => { stop(); v3.dispose(); }; })();
+      }
+    }
+  });
+
+  /* =========================================================
+   * S 3D 答案迷宮：岔路口的每一條路都有題目門，答對門才打開，答錯要再答一題
+   * ========================================================= */
+  put({
+    id: 'S', code: 'S', name: '3D 答案迷宮', emoji: '🌀', src: '中二陳玉玲「数道登仙」3D 迷宮、貓抓老鼠大迷宮',
+    desc: '3D 迷宮探險！每個岔路口的每一條路（不管是不是死路）都有題目門，答對門才會打開；答錯打不開，要再答一題。看右上角的小地圖，找到出口 🏁！',
+    fits: ['3D 探索', '自己找路', '有冒險感'],
+    start(S, root) {
+      const C = CFG.maze3d, N = C.size, CS = 6;
+      // 隨機 Prim 迷宮（岔路多）
+      let open;
+      for (let tries = 0; tries < 200; tries++) {
+        open = Array.from({ length: N * N }, () => []); const inM = new Set([0]), fr = [];
+        const add = c => { const r = Math.floor(c / N), k = c % N; [[r - 1, k], [r + 1, k], [r, k - 1], [r, k + 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < N && b < N && !inM.has(a * N + b)) fr.push([c, a * N + b]); }); };
+        add(0); while (fr.length) { const [c, n] = fr.splice(R(0, fr.length - 1), 1)[0]; if (inM.has(n)) continue; inM.add(n); open[c].push(n); open[n].push(c); add(n); }
+        const forks = open.filter(o => o.length >= 3).length; if (forks >= C.minForks && forks <= C.maxForks) break;
+      }
+      const ek = (a, b) => Math.min(a, b) + '-' + Math.max(a, b);
+      const gates = {}; open.forEach((o, c) => { if (o.length >= 3) o.forEach(n => { if (!gates[ek(c, n)]) gates[ek(c, n)] = { a: c, b: n, open: false }; }); });
+      delete gates[ek(0, open[0][0])];                     // 起點第一扇門不放，先讓學生熟悉操作
+      const GOAL = N * N - 1, nGates = Object.keys(gates).length;
+      let px = 0, pz = 0, yaw = Math.PI, asking = null, seen = new Set([0]), opened = 0, t = 0;
+      const keys = {};
+      S.hudExtra = () => `<span class="pill">🚪 開門 ${opened} / ${nGates}</span>`;
+      root.innerHTML = `<div class="w3" id="w3"><canvas id="cv"></canvas><canvas class="mini3" id="mini" width="220" height="220"></canvas><div class="q3" id="qt">找到出口 🏁</div><div class="load" id="ld">載入 3D 中…</div></div>
+        <div id="hint"></div>
+        <div class="ctrl"><button data-k="L">↺ 左轉</button><button data-k="U">▲ 前進</button><button data-k="D">▼ 後退</button><button data-k="R">↻ 右轉</button></div>
+        <small class="sub" style="display:block;text-align:center">電腦：↑↓ 前進後退、← → 轉向（或 WASD）｜手機：按住下面的按鈕</small>`;
+      const host = root.querySelector('#w3');
+      K.need3D(err => { if (S.ended) return; if (err || !window.THREE) return no3D(root); init(); });
+      function init() {
+        const v3 = mk3D(S, host, root.querySelector('#cv')); if (!v3) return no3D(root);
+        root.querySelector('#ld').remove();
+        const { ren, cam } = v3, scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x1d2240); scene.fog = new THREE.Fog(0x1d2240, 8, 34);
+        scene.add(new THREE.HemisphereLight(0xc8d0ff, 0x30304a, .9)); const pl = new THREE.PointLight(0xffd9a0, 1.2, 18); scene.add(pl);
+        const M = (c, e) => new THREE.MeshStandardMaterial({ color: c, roughness: .9, emissive: e || 0 });
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(N * CS + 10, N * CS + 10), M(0x3a4a44)); floor.rotation.x = -Math.PI / 2; floor.position.set((N - 1) * CS / 2, 0, (N - 1) * CS / 2); scene.add(floor);
+        const wm = M(0x6d6455), H = 3.6, T = .5;
+        const wall = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), wm); m.position.set(x, H / 2, z); scene.add(m); };
+        for (let c = 0; c < N * N; c++) {
+          const i = c % N, j = Math.floor(c / N), x = i * CS, z = j * CS;
+          if (!open[c].includes(c + 1) || i === N - 1) wall(x + CS / 2, z, T, CS + T);
+          if (!open[c].includes(c + N) || j === N - 1) wall(x, z + CS / 2, CS + T, T);
+          if (i === 0) wall(x - CS / 2, z, T, CS + T); if (j === 0) wall(x, z - CS / 2, CS + T, T);
+          if (Math.random() < .25) { const tc = new THREE.Mesh(new THREE.SphereGeometry(.15, 8, 8), M(0xff8a20, 0xff6a00)); tc.position.set(x + (Math.random() < .5 ? -1 : 1) * (CS / 2 - .4), 2.6, z); scene.add(tc); }
+        }
+        Object.values(gates).forEach(g => {
+          const ax = g.a % N, az = Math.floor(g.a / N), bx = g.b % N, bz = Math.floor(g.b / N);
+          const gx = (ax + bx) / 2 * CS, gz = (az + bz) / 2 * CS, horiz = az !== bz;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(horiz ? CS - .6 : .3, H - .4, horiz ? .3 : CS - .6), new THREE.MeshStandardMaterial({ color: 0x7a30d0, emissive: 0x3a1070, transparent: true, opacity: .85 }));
+          m.position.set(gx, H / 2, gz); scene.add(m); g.mesh = m;
+          const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .8), new THREE.MeshBasicMaterial({ map: textTex('？', '#2a1050', '#ffde59', 128, 72), side: THREE.DoubleSide }));
+          sign.position.set(gx, 2.2, gz); if (!horiz) sign.rotation.y = Math.PI / 2; scene.add(sign); g.sign = sign;
+        });
+        const goal = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 10, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x66ffcc, transparent: true, opacity: .35, side: THREE.DoubleSide }));
+        goal.position.set((N - 1) * CS, 5, (N - 1) * CS); scene.add(goal);
+        const hero = mkHero(); hero.scale.setScalar(.8); scene.add(hero);
+        const cellOf = (x, z) => Math.round(z / CS) * N + Math.round(x / CS);
+        // 撞牆檢查：回傳 true（牆）或擋路的門
+        function block(x, z) {
+          const i = Math.round(x / CS), j = Math.round(z / CS), c = j * N + i, lx = x - i * CS, lz = z - j * CS, lim = CS / 2 - T / 2 - .55;
+          const side = (n, ok) => { if (!ok || !open[c].includes(n)) return true; const g = gates[ek(c, n)]; return g && !g.open ? g : false; };
+          if (Math.abs(lx) > lim && Math.abs(lz) > lim) return true;
+          if (lx > lim) { const r = side(c + 1, i < N - 1); if (r) return r; }
+          if (lx < -lim) { const r = side(c - 1, i > 0); if (r) return r; }
+          if (lz > lim) { const r = side(c + N, j < N - 1); if (r) return r; }
+          if (lz < -lim) { const r = side(c - N, j > 0); if (r) return r; }
+          return false;
+        }
+        const mini = root.querySelector('#mini'), mx = mini.getContext('2d');
+        function drawMini() {
+          const s = 220 / N; mx.clearRect(0, 0, 220, 220);
+          for (let c = 0; c < N * N; c++) {
+            if (!seen.has(c)) continue; const i = c % N, j = Math.floor(c / N);
+            mx.fillStyle = c === GOAL ? '#66ffcc' : '#ffffff55'; mx.fillRect(i * s + 3, j * s + 3, s - 6, s - 6);
+            open[c].forEach(n => { const g = gates[ek(c, n)]; const ni = n % N, nj = Math.floor(n / N); mx.fillStyle = g ? (g.open ? '#5be08a' : '#b040ff') : '#ffffff55'; mx.fillRect(Math.min(i, ni) * s + (i === ni ? s / 2 - 3 : s - 3), Math.min(j, nj) * s + (j === nj ? s / 2 - 3 : s - 3), i === ni ? 6 : 6, j === nj ? 6 : 6); });
+          }
+          mx.fillStyle = '#66ffcc'; mx.fillText('🏁', (N - 1) * s + s / 2 - 6, (N - 1) * s + s / 2 + 4);
+          mx.fillStyle = '#ffde59'; mx.beginPath(); mx.arc(px / CS * s + s / 2, pz / CS * s + s / 2, 5, 0, 7); mx.fill();
+        }
+        function ask(g) {
+          if (asking || S.ended) return; asking = g; keys.U = keys.D = keys.L = keys.R = 0;
+          const q = S.gen(), opts = K.opts(q);
+          const card = document.createElement('div'); card.className = 'card3';
+          card.innerHTML = `<b>🚪 題目門：答對門就打開</b><div class="qtext" style="font-size:1.6rem;margin:4px 0">${esc(q.q)} = ?</div>${hint(S, q)}<div class="choices" style="margin:6px 0">${opts.map((o, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(o)}</button>`).join('')}</div><button class="btn ghost" id="leave">↩ 先不開，退回去</button>${K.timeBar(S)}`;
+          host.appendChild(card);
+          const close = () => { card.remove(); asking = null; KEY.pad = moveKey; };
+          const pick = v => {
+            if (S.locked || S.paused) return; const secs = S.secs(); S.stopQ(); KEY.pad = null;
+            const ok = v != null && S.same(v, q.ans); S.record(q, ok, v, secs); card.remove();
+            if (ok) { g.open = true; opened++; scene.remove(g.mesh); scene.remove(g.sign); S.hud(); S.pop(host, '🔓 門開了！', '#5be08a', '40%', '40%'); asking = null; KEY.pad = moveKey; return; }
+            const hd = S.hurt(); S.hud();
+            S.explain(q, v, () => { if (S.hp <= 0) return S.finish(false); asking = null; ask(g); }, (v == null ? '⏰ 時間到' : '🔒 門打不開') + `，再答一題！（勇者 −${hd}）`);
+          };
+          card.querySelectorAll('.choices button').forEach(b => b.onclick = () => pick(opts[+b.dataset.k]));
+          card.querySelector('#leave').onclick = () => { S.stopQ(); const fx = -Math.sin(yaw), fz = -Math.cos(yaw); px -= fx * 1.2; pz -= fz * 1.2; close(); };
+          KEY.pad = e => { const n = +e.key; if (n >= 1 && n <= 4) pick(opts[n - 1]); if (e.key === 'Escape') card.querySelector('#leave').click(); };
+          S.startQ(() => pick(null), '.card3 #tbar');
+        }
+        window.__S3 = { st: () => ({ px, pz, yaw, asking: !!asking }), yaw: y => { yaw = y; }, keys, open, N, CS, GOAL };   // 自動測試用
+        const KM = { ArrowUp: 'U', w: 'U', ArrowDown: 'D', s: 'D', ArrowLeft: 'L', a: 'L', ArrowRight: 'R', d: 'R' };
+        const moveKey = e => { const k = KM[e.key]; if (k) { e.preventDefault(); keys[k] = 1; } };
+        const up = e => { const k = KM[e.key]; if (k) keys[k] = 0; };
+        document.addEventListener('keyup', up); KEY.pad = moveKey;
+        root.querySelectorAll('.ctrl button').forEach(b => K.hold(b, on => { keys[b.dataset.k] = on ? 1 : 0; }));
+        // 鍵盤只會送 keydown 給 KEY.pad，放開靠 keyup；保險起見每 0.25 秒沒有新 keydown 就停（避免卡住）
+        let lastKey = 0; const kd = e => { if (KM[e.key]) lastKey = performance.now(); }; document.addEventListener('keydown', kd);
+        S.cleanup = (() => { const stop = K.Loop(S, dt => {
+          t += dt;
+          if (!asking) {
+            const turn = (keys.R ? 1 : 0) - (keys.L ? 1 : 0), fwd = (keys.U ? 1 : 0) - (keys.D ? 1 : 0);
+            yaw -= turn * C.turn * dt;
+            if (fwd) {
+              const fx = -Math.sin(yaw) * fwd * C.speed * dt, fz = -Math.cos(yaw) * fwd * C.speed * dt;
+              let b = block(px + fx, pz); if (!b) px += fx; else if (b !== true) ask(b);
+              b = block(px, pz + fz); if (!b) pz += fz; else if (b !== true && !asking) ask(b);
+              seen.add(cellOf(px, pz)); open[cellOf(px, pz)].forEach(n => seen.add(n));
+            }
+            hero.anim(t, fwd ? 1 : 0);
+            if (cellOf(px, pz) === GOAL) { S.note = `🏁 走出迷宮了！打開了 ${opened} 扇題目門`; return S.finish(S.hp > 0); }
+          }
+          hero.position.set(px, 0, pz); hero.rotation.y = yaw;
+          const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+          cam.position.lerp(new THREE.Vector3(px - fx * 4.2, 3.6, pz - fz * 4.2), Math.min(1, dt * 6)); cam.lookAt(px + fx * 2, 1.2, pz + fz * 2);
+          pl.position.set(px, 3, pz); goal.rotation.y += dt;
+          drawMini(); ren.render(scene, cam);
+        }); return () => { stop(); v3.dispose(); document.removeEventListener('keyup', up); document.removeEventListener('keydown', kd); }; })();
+        cam.position.set(px, 3.6, pz + 4); drawMini();
+      }
+    }
+  });
+
+  /* =========================================================
+   * V 青蛙過河：寬寬的河上有 6 排漂流的荷葉，每排流速、方向都不一樣；
+   * 下一排荷葉寫著答案，跳上正確答案的荷葉。答錯＝原地跳、少一次機會。
+   * ========================================================= */
+  put({
+    id: 'V', code: 'V', name: '青蛙過河', emoji: '🐸', src: '新玩法（Eric 12-11 設計）',
+    desc: '小青蛙要踩著漂過來的荷葉過河！下一排荷葉寫著答案，等正確的荷葉漂到附近（發黃光）就點它跳過去，踩過 6 片荷葉就到對岸。跳錯會原地跳、少一次機會；站在荷葉上被沖出河道也會少一次機會。',
+    fits: ['看時機', '每排流速不同', '低年級喜歡'],
+    start(S, root) {
+      const C = CFG.frog; S.noHp = true;
+      const L = C.lanes.length, mul = (S.mode === 'teach' ? C.teachSlow : 1) / S.m.timeMul * (1 + C.stageGrow * S.idx);
+      const Y = k => 91 - (k) * (84 / (L + 1));          // k＝0 起點岸，1..L 河道，L+1 對岸
+      const lanes = C.lanes.map(([sp, dir], k) => ({ sp: sp * mul, dir, pads: Array.from({ length: C.pads }, (_, j) => ({ x: j * 116 / C.pads - 8 + R(0, 8), v: null, el: null })) }));
+      let li = 0, fx = 50, on = null, lives = C.lives, q = null, qAge = 0;
+      S.hudExtra = () => `<span class="pill">🪷 ${li} / ${L}</span><span class="pill">🐸 機會 ${'❤️'.repeat(lives)}${'🤍'.repeat(Math.max(0, C.lives - lives))}</span>`;
+      root.innerHTML = `<div class="qtext" id="qt" style="font-size:1.5rem;margin:0 0 6px;text-align:center"></div>
+        <div class="river" id="rv"><span class="bank" style="top:1%">🏁 對岸</span><span class="bank" style="bottom:1%">起點岸</span>
+        ${lanes.map((ln, k) => `<div class="ln" style="top:${Y(k + 1)}%"></div>`).join('')}<span class="frog" id="fg">🐸</span></div>
+        <div id="soft"></div><div id="hint"></div>
+        <div class="ctrl"><button id="bl">◀</button><button id="br">▶</button></div>
+        <small class="sub" style="display:block;text-align:center">點發黃光的荷葉跳過去（鍵盤按 1～3，從左數）；在岸上可以用 ← → 走動</small>`;
+      const rv = root.querySelector('#rv'), fg = root.querySelector('#fg'), soft = K.soft(root.querySelector('#soft'));
+      lanes.forEach((ln, k) => ln.pads.forEach(p => { p.el = document.createElement('div'); p.el.className = 'pad'; p.el.style.top = Y(k + 1) + '%'; p.el.addEventListener('pointerdown', e => { e.preventDefault(); tap(k, p); }); rv.appendChild(p.el); }));
+      const reach = p => Math.abs(p.x - fx) <= C.reach;
+      function ask() {
+        if (S.ended) return; q = S.gen(); qAge = 0;
+        const ln = lanes[li], vals = shuffle([q.ans].concat(q.wrong.slice(0, C.pads - 1)));
+        lanes.forEach(l => l.pads.forEach(p => { p.v = null; p.el.innerHTML = ''; }));
+        ln.pads.forEach((p, j) => { p.v = vals[j]; p.el.innerHTML = `<b>${lb(vals[j])}</b>`; });
+        root.querySelector('#qt').textContent = '🐸 ' + q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+      }
+      function hop() { fg.classList.remove('hop'); void fg.offsetWidth; fg.classList.add('hop'); }
+      function tap(k, p) {
+        if (!q || S.locked || S.paused || S.ended || k !== li) return;
+        if (!reach(p)) return S.pop(rv, '太遠了！等它漂近一點', '#fff', Math.max(5, Math.min(70, p.x)) + '%', Y(k + 1) - 6 + '%');
+        const cq = q, ok = S.same(p.v, cq.ans); q = null; S.record(cq, ok, p.v, Math.round(qAge * 10) / 10);
+        if (ok) {
+          on = p; li++; hop(); S.hud(); S.afterAnswer(true, () => {});
+          if (li >= L) { setTimeout(() => { on = null; li = L + 1; fx = 50; hop(); S.note = `🐸 安全到達對岸！剩下 ${lives} 次機會`; setTimeout(() => S.finish(true), 600); }, 500); return; }
+          return ask();
+        }
+        lives--; hop(); S.hud();
+        S.explain(cq, p.v, () => { if (lives <= 0) { S.note = '🐸 機會用完了……換教學模式練一練再來！'; return S.finish(false); } S.afterAnswer(false, ask); }, `💦 跳錯了，原地跳一下（剩 ${lives} 次機會）`);
+      }
+      function fall() {
+        if (S.mode === 'teach') { soft({ q: '小青蛙差點被沖走', ans: '要在荷葉漂出河道前跳到下一片', explain: '教學模式不扣機會，注意荷葉往哪邊漂喔！' }, null, '🌊 差點被沖走！'); }
+        else { lives--; S.hud(); soft({ q: '小青蛙被河水沖走', ans: '要在荷葉漂出河道前跳到下一片', explain: '注意荷葉往哪邊漂，太靠邊時要快點作答喔！' }, null, '🌊 被沖走了！少一次機會');
+        if (lives <= 0) { S.note = '🐸 機會用完了……'; return S.finish(false); } }
+        const ln = lanes[li - 1]; on = ln.pads.reduce((a, b) => Math.abs(b.x - 50) < Math.abs(a.x - 50) ? b : a);
+      }
+      const walk = d => { if (li === 0 && !S.locked) fx = Math.max(5, Math.min(95, fx + d * 6)); };
+      root.querySelector('#bl').onclick = () => walk(-1); root.querySelector('#br').onclick = () => walk(1);
+      KEY.pad = e => {
+        if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); walk(-1); } else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); walk(1); }
+        const n = +e.key; if (n >= 1 && n <= C.pads && li < L) { const ps = lanes[li].pads.slice().sort((a, b) => a.x - b.x); tap(li, ps[n - 1]); }
+      };
+      S.cleanup = K.Loop(S, dt => {
+        if (q) qAge += dt;
+        lanes.forEach((ln, k) => ln.pads.forEach(p => {
+          p.x += ln.sp * ln.dir * dt; if (p.x > 108) p.x -= 116; if (p.x < -8) p.x += 116;
+          p.el.style.left = p.x + '%'; const nx = k === li && li < L; p.el.classList.toggle('near', nx && reach(p)); p.el.classList.toggle('far', nx && !reach(p));
+        }));
+        if (on) { fx = on.x; fg.classList.toggle('edge', fx < 16 || fx > 84); if (fx < 3 || fx > 97) fall(); }
+        fg.style.left = fx + '%'; fg.style.top = Y(li) + '%';
+      });
+      ask();
+    }
+  });
+  window.CART_MODULES.sort((a, b) => a.code.localeCompare(b.code));
+})();

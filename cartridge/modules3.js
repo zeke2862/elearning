@@ -31,6 +31,8 @@
   .dots{display:flex;gap:6px;justify-content:center;margin:6px 0}
   .dots i{width:22px;height:22px;border-radius:50%;border:2px solid #c9bda6;background:#fff;font-style:normal;font-size:.75rem;display:grid;place-items:center}
   .dots i.ok{background:#bfe8c9;border-color:var(--ok)}.dots i.no{background:#f6d0cc;border-color:var(--bad)}
+  .maze .danger{box-shadow:inset 0 0 0 3px #c0504d;animation:shake .4s infinite}
+  .maze.caught{animation:flashr .5s}
   .maze{display:grid;gap:2px;width:100%;max-width:560px;margin:6px auto;background:#a9c98a;border-radius:14px;padding:4px;touch-action:none}
   .maze div{aspect-ratio:1;border-radius:5px;display:grid;place-items:center;font-size:clamp(.9rem,3.2vw,1.5rem)}
   .maze .w{background:#6b8f4e}.maze .f{background:#c7dfa9}
@@ -129,7 +131,7 @@
    * ========================================================= */
   MODULES.push({
     id: 'Q', code: 'Q', name: '探索撿書頁', emoji: '📜', src: '問道劍塚',
-    desc: '用方向鍵（手機按按鈕或滑動）在森林裡走，撿到散落的書頁就答一題，答對才能收進背包。小心到處亂晃的執念魔！',
+    desc: '用方向鍵（手機按按鈕或滑動）在森林裡走，撿到散落的書頁就答一題，答對才能收進背包。小心！執念魔會慢慢追著你跑，被抓到會扣血、還會被搶走一頁書頁！',
     fits: ['探索型', '自己決定路線', '有冒險感'],
     start(S, root) {
       const C = CFG.explore, W = C.w, H = C.h;
@@ -150,9 +152,10 @@
           const r = Math.floor(i / W), c = i % W;
           let t = w ? '🌲' : '';
           if (pages.some(p => p[0] === r && p[1] === c)) t = '📜';
+          const near = !w && mons.some(m => Math.abs(m.r - r) + Math.abs(m.c - c) === 1 && me[0] === r && me[1] === c);
           if (mons.some(m => m.r === r && m.c === c)) t = '👻';
-          if (me[0] === r && me[1] === c) t = '🧑‍🎓';
-          return `<div class="${w ? 'w' : 'f'}">${t}</div>`;
+          if (me[0] === r && me[1] === c) t = inv > 0 ? '😵' : '🧑‍🎓';
+          return `<div class="${w ? 'w' : 'f'}${near ? ' danger' : ''}">${t}</div>`;
         }).join('');
       }
       const D = { L: [0, -1], R: [0, 1], U: [-1, 0], D: [1, 0] };
@@ -165,9 +168,15 @@
       }
       function touch() {
         if (inv > 0) return;
-        if (mons.some(m => m.r === me[0] && m.c === me[1])) {
-          const d = C.monDmg; S.hp = Math.max(0, S.hp - d); S.hud(); inv = 1.2;
-          S.pop(mz, '👻 −' + d, '#c0504d', '40%', '40%'); if (S.hp <= 0) S.finish(false);
+        const m = mons.find(m => m.r === me[0] && m.c === me[1]);
+        if (m) {                                         // Eric 12-11：被抓到要有感——扣血、搶走一頁、鬼退回遠處
+          const d = S.hurt(); inv = C.inv; let lost = '';
+          if (got > 0) { got--; pages.push(free()); lost = '，被搶走一頁書頁！'; }
+          S.hud(); mz.classList.remove('caught'); void mz.offsetWidth; mz.classList.add('caught');
+          S.pop(mz, `👻 抓到你了 −${d}${lost}`, '#c0504d', '20%', '40%');
+          let best = null, bd = -1; for (let k = 0; k < 30; k++) { const [r, c] = free(); const dd = Math.abs(r - me[0]) + Math.abs(c - me[1]); if (dd > bd) { bd = dd; best = [r, c]; } }
+          m.r = best[0]; m.c = best[1];
+          if (S.hp <= 0) S.finish(false);
         }
       }
       root.querySelectorAll('.ctrl button').forEach(b => b.onclick = () => move(b.dataset.d));
@@ -218,7 +227,15 @@
           acc += dt;
           if (acc >= (S.mode === 'teach' ? C.monStepTeach : C.monStep * S.m.timeMul)) {
             acc = 0;
-            mons.forEach(m => { const ds = shuffle(Object.values(D)); for (const d of ds) { const r = m.r + d[0], c = m.c + d[1]; if (!at(r, c) && !pages.some(p => p[0] === r && p[1] === c)) { m.r = r; m.c = c; break; } } });
+            // 執念魔慢慢追玩家（走最短路；偶爾亂晃一步，才有機會甩掉牠）
+            const dist = Array(W * H).fill(-1), qu = [me[0] * W + me[1]]; dist[qu[0]] = 0;
+            while (qu.length) { const i = qu.shift(), r = Math.floor(i / W), c = i % W; Object.values(D).forEach(d => { const j = (r + d[0]) * W + c + d[1]; if (!at(r + d[0], c + d[1]) && dist[j] < 0) { dist[j] = dist[i] + 1; qu.push(j); } }); }
+            mons.forEach(m => {
+              const ds = shuffle(Object.values(D)).filter(d => !at(m.r + d[0], m.c + d[1]) && !mons.some(o => o !== m && o.r === m.r + d[0] && o.c === m.c + d[1]));
+              if (!ds.length) return;
+              const d = Math.random() < C.wander ? ds[0] : ds.sort((a, b) => dist[(m.r + a[0]) * W + m.c + a[1]] - dist[(m.r + b[0]) * W + m.c + b[1]])[0];
+              m.r += d[0]; m.c += d[1];
+            });
             touch(); draw();
           }
         }

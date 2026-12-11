@@ -229,7 +229,7 @@ h1,h2,h3{margin:.3em 0}
     <div class="grid" id="module-grid"></div>
     <h3 style="margin-top:18px">🧩 外掛層（任何玩法都能加）</h3>
     <div class="layer"><span style="font-size:1.6rem">🎯</span><div style="flex:1"><b>E 收服</b>：打倒魔王後，用小遊戲三戰兩勝把牠收進圖鑑（輸了得 1 片碎片，3 片保底）。</div><button id="sw-capture" class="switch on" onclick="UI.toggleCapture()" aria-label="收服開關"></button></div>
-    <div class="layer"><span style="font-size:1.6rem">🎲</span><div style="flex:1"><b>休息小遊戲</b>：每答 <b id="rb-every"></b> 題或連對 <b id="rb-streak"></b> 題，跳出一局小遊戲放鬆，休息時暫停計時（自動套用）。</div><span class="ribbon ok" style="position:static">已開啟</span></div>
+    <div class="layer"><span style="font-size:1.6rem">🎲</span><div style="flex:1"><b>休息小遊戲</b>：遊戲中不會跳出來打斷；<b>打完整關並達到通關標準</b>（答對率 60% 以上）後，就能玩一局小遊戲當獎勵。</div><span class="ribbon ok" style="position:static">通關後開放</span></div>
   </section>
 
   <!-- 2 選教材 -->
@@ -273,6 +273,7 @@ h1,h2,h3{margin:.3em 0}
 <script src="modules5.js"></script>
 <script src="modules6.js"></script>
 <script src="modules7.js"></script>
+<script src="modules8.js"></script>
 <script>
 /* =========================================================
  * 卡帶外殼：選模組 → 選教材 → 選關卡＋模式 → 交給模組
@@ -295,6 +296,7 @@ const starKey = (m, p, c, s) => [m, p, c, s].join('|');
 /* ---------- 休息小遊戲（部門/90）---------- */
 let CUR = null;          // 目前這一局的 Session
 let CAPTURE = null;      // 收服進行中
+let LASTPASS = false;    // 上一局有沒有通關（通關後才開放小遊戲）
 RelaxBreak.init(Object.assign({}, CFG.relax, {
   rewards: {
     chest: () => { if (CAPTURE) return '收服進度 +1'; addCoins(CFG.coin.relaxChest); return '寶箱：勇者幣 +' + CFG.coin.relaxChest; },
@@ -396,8 +398,9 @@ function Session(mod) {
   };
 
   /* ---------- 休息小遊戲 ---------- */
-  S.afterAnswer = (ok, cont) => { if (!S.ended && RelaxBreak.answered(ok)) S.afterBreak = cont; else cont(); };
-  S.between = cont => { if (RelaxBreak.poll()) S.afterBreak = cont; else cont(); };
+  // Eric 12-11：打完整關、達到通關標準前不跳小遊戲（通關後在結算畫面開放）
+  S.afterAnswer = (ok, cont) => cont();
+  S.between = cont => cont();
 
   /* ---------- 結束 ---------- */
   S.finish = win => {
@@ -437,7 +440,7 @@ const UI = {
 
   /* ① 模組 */
   r_module() {
-    $('#rb-every').textContent = CFG.relax.every; $('#rb-streak').textContent = CFG.relax.streak;
+
     $('#sw-capture').classList.toggle('on', SEL.capture);
     $('#module-grid').innerHTML = MODS.map(M => `
       <button class="card ${M.off ? 'off' : ''} ${SEL.module === M.id ? 'sel' : ''}" ${M.off ? 'disabled' : ''} onclick="UI.pickModule('${M.id}')">
@@ -524,6 +527,7 @@ const UI = {
       ${S.note ? `<div class="gentle" style="background:#eef6fa;border-color:#9cc7dc">${S.note}</div>` : ''}
       <div>🪙 勇者幣 +${coin}${first ? '（含首次通關 +' + CFG.coin.firstClear + '）' : ''}　🔥 最高連擊 ${S.maxCombo}</div>
       ${fails[key] >= CFG.failHintAfter && S.mode !== 'teach' ? `<div class="gentle">這一關已經挑戰 ${fails[key]} 次了，先用 🎓 教學模式熟悉一下，再回來一定更順！</div>` : ''}
+      ${pass ? `<div class="gentle" style="background:#fff6d8;border-color:#e0c36a">🎮 通關獎勵：可以玩一局休息小遊戲！<br><button class="btn" style="margin-top:8px" onclick="UI.reward()">玩小遊戲</button></div>` : '<div class="sub">💡 達到通關標準（答對率 60% 以上、打完整關）就能玩休息小遊戲</div>'}
       ${canCap ? `<div class="gentle" style="background:#e8f4ec;border-color:#7cc396">🎯 可以收服 <b>${esc(S.st.boss)}</b>！小遊戲三戰兩勝。<br><button class="btn green" style="margin-top:8px" onclick="Capture.begin()">開始收服</button></div>` : ''}
       ${S.log.length ? `<div class="log"><h3>📒 錯題日誌（${S.log.length}）</h3>${S.log.map(w => `<details><summary>${esc(w.q)} = ${esc(w.ans)}　<small style="color:var(--bad)">你答 ${esc(w.given)}</small></summary><div class="why" style="margin-top:6px">🐱 ${esc(w.explain)}</div></details>`).join('')}</div>` : ''}
       <div class="row" style="justify-content:center;margin-top:14px">
@@ -532,12 +536,13 @@ const UI = {
         <button class="btn ghost" onclick="UI.go('module')">換玩法</button>
         <button class="btn ghost" onclick="UI.go('content')">換教材</button>
       </div>`;
-    Capture.ctx = { ch: S.ch, st: S.st };
+    Capture.ctx = { ch: S.ch, st: S.st }; LASTPASS = pass;
     UI.go('result');
   },
 
   /* 遊戲區（休息小遊戲圖鑑） */
-  zone() { if (CUR && !CUR.ended) return alert('先把這一關打完，再去遊戲區玩喔！'); RelaxBreak.openZone(); },
+  zone() { if (CUR && !CUR.ended) return alert('先把這一關打完，再去遊戲區玩喔！'); if (!LASTPASS) return alert('先打完一關並達到通關標準（答對率 60% 以上），就能玩小遊戲喔！'); RelaxBreak.openZone(); },
+  reward() { RelaxBreak.trigger(); },
 
   /* 收服圖鑑 */
   dex() {
