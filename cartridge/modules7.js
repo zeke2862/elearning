@@ -14,6 +14,7 @@
   .room3 .ob:hover{transform:translate(-50%,-50%) scale(1.12)}
   .room3 .ob.done{opacity:.45}.room3 .ob.nope{animation:shake .35s}
   .room3 .door{position:absolute;right:3%;top:16%;width:20%;height:58%;background:linear-gradient(#8a5a3a,#6a4228);border:4px solid #3a2618;border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;gap:4px}
+  .room3 .deco{position:absolute;top:10%;font-size:2rem;opacity:.85;pointer-events:none}
   .room3 .door .ord{font-size:1.3rem;background:#0006;border-radius:8px;padding:2px 6px}
   .room3 .say{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#fff;border-radius:12px;padding:3px 12px;font-weight:800;z-index:5;white-space:nowrap}
   .clues{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
@@ -25,7 +26,19 @@
   .notepop{position:absolute;inset:0;background:#0007;display:grid;place-items:center;z-index:20}
   .notepop .pp{background:#f6ecd2;border-radius:14px;padding:14px;width:min(92%,440px);text-align:center;transform:rotate(-1deg);box-shadow:0 8px 24px #0006}
   .xian2{position:relative;height:min(52vh,400px);border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#fff6d8,#e9dcf5 45%,#c7d5ee);touch-action:manipulation;transition:background .4s}
-  .xian2.storm{background:radial-gradient(circle at 50% 60%,#8a86b0,#3a3560 60%,#1e1b38)}
+  .xian2 .env{position:absolute;inset:0;transition:background 1s}
+  .xian2::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#8a86b0aa,#3a3560dd 60%,#1e1b38ee);opacity:0;transition:opacity .4s;pointer-events:none;z-index:1}
+  .xian2.storm::after{opacity:1}
+  .xian2 .sage2{position:absolute;left:50%;top:58%;width:min(230px,58%);aspect-ratio:200/220;transform:translate(-50%,-50%);z-index:2;transition:transform .5s}
+  .xian2 .xf{width:100%;height:100%;overflow:visible}
+  .xian2 .flame{transform-origin:100px 125px;animation:xfl 1.6s ease-in-out infinite}
+  .xian2 .spin{transform-origin:100px 125px;animation:xsp 12s linear infinite}.xian2 .spin2{transform-origin:100px 125px;animation:xsp 5s linear infinite}
+  .xian2 .spark{animation:xsk .9s steps(2) infinite}.xian2 .core{animation:xfl 1s ease-in-out infinite;transform-origin:100px 140px}
+  .xian2 .baby{animation:xbb 3s ease-in-out infinite}
+  .xian2.evolve .sage2{animation:xev 1.2s}
+  @keyframes xfl{50%{transform:scale(1.06)}}@keyframes xsp{to{transform:rotate(360deg)}}@keyframes xsk{50%{opacity:0}}
+  @keyframes xbb{0%,100%{transform:translate(150px,70px)}50%{transform:translate(150px,60px)}}
+  @keyframes xev{0%{filter:brightness(4) blur(2px)}100%{filter:none}}
   .xian2 .sage{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);font-size:4rem;z-index:2}
   .xian2 .aura{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffe58a99,#ffe58a00 70%);transition:width .5s,height .5s}
   .xian2 .realm{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#ffe58a;border-radius:99px;padding:3px 14px;font-weight:900;z-index:3;white-space:nowrap}
@@ -86,8 +99,16 @@
     deferred: true,
     start(S, root) {
       const C = CFG.escape; S.noHp = true;
-      const OBJ = ['🖼️', '🕰️', '🪴', '📚', '🗄️', '🧸', '💡', '📦', '🪞', '🎻', '🧺', '🛢️'];
-      const POS = [[10, 28], [30, 22], [52, 26], [12, 78], [32, 74], [52, 80], [68, 86], [22, 50], [44, 52], [64, 56]];
+      /* 每個房間主題不同（Eric 12-11）：牆壁、地板、裝飾、可以點的東西、門的位置都不一樣 */
+      const THEMES = shuffle([
+        { name: '古老書房', bg: 'linear-gradient(#6b5545 0 62%,#4a3a30 62%)', deco: ['🪟', '🖼️'], obj: ['📚', '🖋️', '🕰️', '🗄️', '💡', '🪑', '📜', '🌐', '🧾', '🪔', '📦', '🎻'] },
+        { name: '奶奶的廚房', bg: 'repeating-linear-gradient(90deg,#f4f1e8 0 22px,#d8e8f0 22px 44px) 0 0/100% 62% no-repeat,repeating-conic-gradient(#e9e2d0 0 25%,#b9ad94 0 50%) 0 0/36px 36px', deco: ['🪟', '🕰️'], obj: ['🍳', '🫖', '🧂', '🥫', '🍞', '🧺', '🥄', '🍯', '🫙', '🧊', '🍎', '🧁'] },
+        { name: '神祕實驗室', bg: 'linear-gradient(#35586a 0 62%,#1f3540 62%)', deco: ['🧯', '📡'], obj: ['🧪', '⚗️', '🔬', '🧫', '🧲', '💻', '🔋', '🧬', '🗜️', '🩺', '📟', '⚙️'] },
+        { name: '星星兒童房', bg: 'radial-gradient(circle,#fff6 1.5px,transparent 2px) 0 0/28px 28px,linear-gradient(#c98aa0 0 62%,#8a6a5a 62%)', deco: ['🌙', '⭐'], obj: ['🧸', '🛏️', '🪀', '🎨', '🧩', '🪁', '🎈', '📻', '👟', '🪆', '🚂', '🎹'] },
+        { name: '玻璃溫室', bg: 'linear-gradient(90deg,#ffffff22 2px,transparent 2px) 0 0/40px 100%,linear-gradient(#8fd3b0 0 62%,#6a5a3a 62%)', deco: ['☀️', '🦋'], obj: ['🪴', '🌵', '🌻', '🪺', '🐞', '🚿', '🧤', '🪣', '🍄', '🌷', '🐌', '🪨'] },
+        { name: '海盜船艙', bg: 'repeating-linear-gradient(#5a3a22 0 18px,#4a2e1a 18px 20px) 0 0/100% 62% no-repeat,linear-gradient(#3a2a1a,#2a1d12)', deco: ['🏴‍☠️', '🪟'], obj: ['🗺️', '🧭', '⚓', '🛢️', '🦜', '🪝', '🔭', '💰', '🕯️', '🪙', '🦴', '🎒'] },
+      ]);
+      const DOORX = [3, 40, 77];
       const COL = ['🔴', '🟢', '🔵'];
       const digit = a => { const n = typeof a === 'number' ? a : parseInt(String(a).replace('−', '-').split('…')[0], 10); return Math.abs(n) % 10; };
       let room = 0, clues, order, dial;
@@ -98,10 +119,13 @@
       const rm = root.querySelector('#rm');
       function newRoom() {
         if (S.ended) return;
-        const objs = shuffle(OBJ).slice(0, POS.length), hide = shuffle([...POS.keys()]).slice(0, 3);
+        const th = THEMES[room % THEMES.length], dx = DOORX[R(0, 2)];
+        const POS = shuffle([22, 42, 62, 82].flatMap(y => [10, 24, 38, 52, 66, 80, 92].map(x => [x + R(-3, 3), y + R(-3, 3)])).filter(([x, y]) => x < dx - 4 || x > dx + 24)).slice(0, 10);
+        const objs = shuffle(th.obj).slice(0, POS.length), hide = shuffle([...POS.keys()]).slice(0, 3);
+        rm.style.background = th.bg;
         clues = COL.map((c, k) => ({ c, at: hide[k], q: S.gen(), ok: false }));
         order = shuffle(COL); dial = [0, 0, 0];
-        rm.innerHTML = `<span class="say" id="say">房間 ${room + 1}：找出 3 張紙條！</span><div class="door">🚪<span class="ord">${order.join('')}</span><small>照顏色順序</small></div>` +
+        rm.innerHTML = `<span class="say" id="say">${th.name}：找出 3 張紙條！</span>${th.deco.map((d, k) => `<span class="deco" style="left:${[6, 30, 64, 90].filter(x => x < dx - 6 || x > dx + 24)[k]}%">${d}</span>`).join('')}<div class="door" style="left:${dx}%;right:auto">🚪<span class="ord">${order.join('')}</span><small>照顏色順序</small></div>` +
           POS.map(([x, y], i) => `<button class="ob" data-i="${i}" style="left:${x}%;top:${y}%">${objs[i]}</button>`).join('');
         rm.querySelectorAll('.ob').forEach(b => b.onclick = () => look(+b.dataset.i, b));
         draw();
@@ -141,24 +165,73 @@
     }
   });
 
+  /* 修仙外型與環境（Eric 12-11）：境界越高越厲害——頭髮、氣場、光環、法寶一層一層加上去。
+   * 造型是我們自己設計的，不是照抄任何動漫角色。 */
+  const XIAN_ENV = [
+    'linear-gradient(#bfe3ff,#e8f6ff 55%,#cfe8b0 55%,#a9d08a)',                                                         // 練氣：山腳小院
+    'repeating-linear-gradient(90deg,#0000 0 46px,#3f8f4a55 46px 52px),linear-gradient(#cdeccf,#e9f7e4 60%,#9fcf86 60%)', // 築基：竹林
+    'linear-gradient(#ffb36b,#ffd9a0 45%,#c98a5a 45% 52%,#8a5a3a 70%)',                                                  // 金丹：夕陽山頂
+    'radial-gradient(ellipse at 20% 80%,#fff 0 18%,#0000 19%),radial-gradient(ellipse at 80% 85%,#fff 0 20%,#0000 21%),linear-gradient(#7fb8ff,#dcecff)',  // 元嬰：雲海之上
+    'radial-gradient(circle at 80% 18%,#fffbe0 0 6%,#0000 7%),radial-gradient(circle,#fff 1px,#0000 1.5px) 0 0/34px 34px,linear-gradient(#0f1c4a,#2a3f8a)',  // 化神：月夜星空
+    'radial-gradient(ellipse at 30% 40%,#ff6bd666,#0000 50%),radial-gradient(ellipse at 70% 60%,#6bb8ff66,#0000 50%),radial-gradient(circle,#fff 1px,#0000 1.5px) 0 0/26px 26px,#1a0f3a',  // 合體：星雲
+    'repeating-conic-gradient(from 0deg at 50% 60%,#fff3c455 0 6deg,#0000 6deg 18deg),radial-gradient(circle at 50% 60%,#fff8dc,#ffd76a 50%,#c99a2a)',  // 大乘：天宮金光
+    'repeating-conic-gradient(from 0deg at 50% 60%,#ffffff22 0 3deg,#0000 3deg 30deg),radial-gradient(circle,#fff 1px,#0000 1.6px) 0 0/22px 22px,radial-gradient(circle at 50% 60%,#5a3aa0,#120a2a 60%,#000)',  // 飛升：宇宙
+  ];
+  const XIAN_LOOK = [
+    { robe: '#9a9a9a', hair: '#2b2b2b', aura: '#ffffff', glow: 0 },
+    { robe: '#4f86c6', hair: '#2b2b2b', aura: '#8fe3ff', glow: 1 },
+    { robe: '#c9a03a', hair: '#3a2a10', tip: '#ffd34a', aura: '#ffd34a', glow: 2 },
+    { robe: '#7a4fc0', hair: '#f5d76e', aura: '#ffb02e', glow: 3, spiky: 1 },
+    { robe: '#2f4f8f', hair: '#dfe9f5', aura: '#5ab0ff', glow: 4, spiky: 2, eyes: '#7fe0ff' },
+    { robe: '#8f2f2f', hair: '#ff8a5c', aura: '#ff4a3a', glow: 5, spiky: 2, eyes: '#ffd34a' },
+    { robe: '#d8b860', hair: '#fff3c4', aura: '#ffe58a', glow: 6, spiky: 3, eyes: '#fff' },
+    { robe: 'url(#stars)', hair: '#ffffff', aura: '#c8a8ff', glow: 7, spiky: 3, eyes: '#fff' },
+  ];
+  window.__xian = r => ({ svg: xianForm(r), env: XIAN_ENV[r] });   // 預覽／測試用
+  function xianForm(r) {
+    const L = XIAN_LOOK[Math.min(r, XIAN_LOOK.length - 1)], g = L.glow, A = L.aura;
+    const spikes = n => { let d = 'M70 68'; const k = 5 + n * 2; for (let i = 0; i <= k; i++) { const x = 70 + i * 60 / k, up = i % 2 ? 0 : (18 + n * 10); d += `L${x} ${52 - up + (i % 2 ? 12 : 0)}`; } return d + 'L130 68Z'; };
+    const hair = L.spiky ? `<path d="${spikes(L.spiky)}" fill="${L.hair}"/>` : `<path d="M73 66Q74 40 100 40Q126 40 127 66Q115 52 100 54Q85 52 73 66Z" fill="${L.hair}"/>${L.tip ? `<path d="M80 50Q100 38 120 50" stroke="${L.tip}" stroke-width="6" fill="none"/>` : ''}`;
+    return `<svg viewBox="0 0 200 220" class="xf">
+      <defs><radialGradient id="au${r}"><stop offset="0" stop-color="${A}" stop-opacity=".9"/><stop offset=".6" stop-color="${A}" stop-opacity=".35"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></radialGradient>
+        <pattern id="stars" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#1a1040"/><circle cx="3" cy="4" r="1" fill="#fff"/><circle cx="9" cy="9" r=".7" fill="#c8a8ff"/></pattern></defs>
+      <g class="flame"><ellipse cx="100" cy="125" rx="${60 + g * 6}" ry="${80 + g * 9}" fill="url(#au${r})"/>${g >= 3 ? `<path d="M${55 - g * 3} 190Q${60 - g * 2} 100 100 ${20 - g * 4}Q${140 + g * 2} 100 ${145 + g * 3} 190Z" fill="${A}" opacity=".25"/>` : ''}</g>
+      ${g >= 4 ? `<g class="spin"><circle cx="100" cy="125" r="${84 + g * 2}" fill="none" stroke="${A}" stroke-width="2" stroke-dasharray="6 10" opacity=".8"/>${[0, 1, 2, 3, 4, 5].map(i => `<text x="${100 + Math.cos(i) * (84 + g * 2)}" y="${129 + Math.sin(i) * (84 + g * 2)}" font-size="12" fill="${A}" text-anchor="middle">☯</text>`).join('')}</g>` : ''}
+      ${g >= 6 ? `<circle cx="100" cy="66" r="44" fill="none" stroke="#fff6c8" stroke-width="5" opacity=".9"/><path d="M60 120Q10 80 20 40Q45 90 75 110ZM140 120Q190 80 180 40Q155 90 125 110Z" fill="#fffbe6" opacity=".75" class="wing"/>` : ''}
+      ${g >= 5 ? `<g class="spark"><path d="M40 60l10 12-8 4 12 14" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M160 150l-10 12 8 4-12 14" stroke="#fff" stroke-width="2.5" fill="none"/></g>` : ''}
+      <ellipse cx="100" cy="186" rx="52" ry="16" fill="${L.robe}" stroke="#0003"/>
+      <path d="M70 100Q100 88 130 100L140 180H60Z" fill="${L.robe}" stroke="#0003"/>
+      <path d="M72 110Q60 150 88 168M128 110Q140 150 112 168" stroke="${L.robe}" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <circle cx="100" cy="166" r="8" fill="#ffd9b3"/>
+      ${g >= 2 ? `<circle cx="100" cy="140" r="${6 + g}" fill="#ffd34a" class="core"/>` : ''}
+      <rect x="92" y="86" width="16" height="14" fill="#ffd9b3"/>
+      <circle cx="100" cy="70" r="27" fill="#ffd9b3"/>
+      ${hair}
+      <path d="M88 74q4-3 8 0M104 74q4-3 8 0" stroke="${L.eyes || '#333'}" stroke-width="${L.eyes ? 3 : 2}" fill="none"/>${L.eyes ? `<path d="M88 74q4-3 8 0M104 74q4-3 8 0" stroke="${L.eyes}" stroke-width="7" opacity=".35" fill="none"/>` : ''}
+      ${g >= 3 ? `<g class="baby" transform="translate(150 70)"><circle r="16" fill="${A}" opacity=".35"/><circle cy="-4" r="7" fill="#fff8e0"/><path d="M-7 2Q0 -2 7 2L6 12H-6Z" fill="#fff8e0"/></g>` : ''}
+      ${g >= 6 ? `<g class="spin2">${[0, 1, 2, 3].map(i => `<g transform="rotate(${i * 90} 100 125) translate(100 ${125 - 100})"><path d="M0 -14L3 6H-3Z" fill="#e8f4ff" stroke="#8ab" stroke-width=".8"/><rect x="-5" y="6" width="10" height="2" fill="#c9a03a"/></g>`).join('')}</g>` : ''}
+    </svg>`;
+  }
+
   /* =========================================================
    * T 修仙突破（點靈氣珠）
    * ========================================================= */
   put({
     id: 'T', code: 'T', name: '修仙突破', emoji: '🧘', src: '打字修仙傳（五鍵飛升）',
-    desc: '打坐時靈氣珠在身邊繞圈，每顆寫著一個答案，點「正確答案」那顆吸收修為！修為滿了要渡雷劫：天上劈下閃電，點對的那道才擋得住。境界會存起來，下次接著修。',
+    desc: '打坐時靈氣珠在身邊繞圈，每顆寫著一個答案，點「正確答案」那顆吸收修為！修為滿了要渡雷劫：天上劈下閃電，點對的那道才擋得住。每突破一個境界，外型和修練的地方都會變得更厲害（共 8 種型態）！境界會存起來，下次接著修。',
     fits: ['長期養成', '點移動目標', '高年級喜歡'],
     start(S, root) {
       const C = CFG.cultivate, RL = C.realms;
-      let realm = Math.min(Save.get('realm', 0), RL.length - 2), xp = 0, broke = 0, trial = 0, q = null, orbs = [], ang = 0, age = 0, life = 0;
+      let shown = -1, realm = Math.min(Save.get('realm', 0), RL.length - 2), xp = 0, broke = 0, trial = 0, q = null, orbs = [], ang = 0, age = 0, life = 0;
       S.hudExtra = () => `<span class="pill">🧘 ${RL[realm]}</span><span class="pill">⚡ 本關突破 ${broke} / ${C.goal}</span>`;
-      root.innerHTML = `<div class="xian2" id="xi"><span class="aura" id="au"></span><span class="sage">🧘</span><span class="realm" id="rl"></span><div class="qtop" id="qt"></div></div>
+      root.innerHTML = `<div class="xian2" id="xi"><div class="env" id="env"></div><div class="sage2" id="sg"></div><span class="realm" id="rl"></span><div class="qtop" id="qt"></div></div>
         <div class="ladder" id="ld"></div><div class="bar" style="max-width:520px;margin:4px auto"><i id="xp" style="width:0;background:linear-gradient(90deg,#ffe58a,#e0a100)"></i><em id="xpt"></em></div>
         <div id="hint"></div><small class="sub" style="display:block;text-align:center">點靈氣珠吸收；鍵盤按 1～4</small>`;
       const xi = root.querySelector('#xi');
       function ui() {
         root.querySelector('#rl').textContent = trial ? `⚡ 雷劫 ${trial}/${C.trialLen}：${RL[realm]} → ${RL[realm + 1]}` : `境界：${RL[realm]}`;
-        const au = root.querySelector('#au'), sz = 90 + realm * 26 + xp / C.need * 30; au.style.width = au.style.height = sz + 'px';
+        if (shown !== realm) { shown = realm; root.querySelector('#sg').innerHTML = xianForm(realm); root.querySelector('#env').style.background = XIAN_ENV[Math.min(realm, XIAN_ENV.length - 1)]; }
+        root.querySelector('#sg').style.transform = `translate(-50%,-50%) scale(${1 + Math.min(1, xp / C.need) * 0.12})`;
         root.querySelector('#ld').innerHTML = RL.map((r, i) => `<span class="${i < realm ? 'done' : i === realm ? 'on' : ''}">${r}</span>`).join('');
         root.querySelector('#xp').style.width = Math.min(100, xp / C.need * 100) + '%'; root.querySelector('#xpt').textContent = `修為 ${Math.min(xp, C.need)} / ${C.need}`;
         xi.classList.toggle('storm', trial > 0); S.hud();
@@ -180,7 +253,7 @@
           if (trial) {
             if (trial >= C.trialLen) {
               trial = 0; xp = 0; realm = Math.min(RL.length - 1, realm + 1); broke++; Save.set('realm', Math.max(Save.get('realm', 0), realm));
-              S.pop(xi, `🎉 突破！${RL[realm]}`, '#e0a100', '25%', '30%'); ui();
+              S.pop(xi, `🎉 突破！${RL[realm]}`, '#e0a100', '25%', '30%'); xi.classList.remove('evolve'); void xi.offsetWidth; xi.classList.add('evolve'); ui();
               if (broke >= C.goal || realm >= RL.length - 1) return setTimeout(() => S.finish(true), 800);
             } else { trial++; S.pop(xi, '⚡ 擋下雷劫！', '#ffe58a', '30%', '40%'); }
           } else {
