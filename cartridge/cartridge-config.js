@@ -75,5 +75,69 @@ window.CART_CFG = {
   },
 
   // ---------- E 收服（打倒魔王後）----------
-  capture: { bestOf: 3, shardsNeeded: 3 }
+  capture: { bestOf: 3, shardsNeeded: 3 },
+
+  // ================= 第四輪（Eric 12-11）：題型、分類、共用角色、錯題複習、7 種新玩法 =================
+  // ---------- 題型標籤：教材每題帶 type，玩法寫明吃哪些題型 ----------
+  // choice 單選（一個答案＋三個誘答，沒寫 type 就是它）、number 數字填答（也能當單選用）、fill 填空（也能當單選用）
+  // tf 是非、pairs 配對、order 排序（句子重組）
+  qtypes: { choice: '單選', number: '數字', fill: '填空', tf: '是非', pairs: '配對', order: '排序' },
+
+  // ---------- 玩法分類：四區＋推薦＋最近玩過 ----------
+  moduleCats: [['action', '⚡', '動作'], ['puzzle', '🧩', '益智'], ['adventure', '🗺️', '冒險'], ['strategy', '♟️', '策略']],
+  // 每個玩法：分區（cat）、吃哪些題型（accepts，沒寫＝choice）、適合年級（grade，只顯示用）
+  moduleInfo: {
+    A: { cat: 'adventure', accepts: ['number'] }, B: { cat: 'action' }, C: { cat: 'puzzle' }, D: { cat: 'strategy' },
+    F: { cat: 'puzzle', accepts: ['choice', 'pairs'] }, G: { cat: 'action' }, H: { cat: 'action' }, I: { cat: 'action' },
+    J: { cat: 'action', accepts: ['number'] }, K: { cat: 'action' }, L: { cat: 'action', accepts: ['choice', 'tf'] }, M: { cat: 'strategy' },
+    N: { cat: 'puzzle', accepts: ['number'] }, O: { cat: 'action' }, P: { cat: 'adventure' }, Q: { cat: 'adventure' },
+    R: { cat: 'puzzle' }, S: { cat: 'adventure' }, T: { cat: 'adventure' }, U: { cat: 'puzzle' }, V: { cat: 'action' },
+    W: { cat: 'strategy', grade: '國小' }, X: { cat: 'puzzle', grade: '國小' }, Y: { cat: 'adventure', grade: '國小' },
+    Z: { cat: 'strategy', grade: '國中' }, TD: { cat: 'strategy', grade: '國中' }, SV: { cat: 'action', grade: '國中' }, SB: { cat: 'adventure', grade: '國中' }
+  },
+  recommend: ['A', 'B', 'W', 'Y', 'X', 'V', 'Z', 'SB'],   // 「推薦」分頁放哪些玩法
+  recentMax: 6,                                           // 「最近玩過」最多記幾個
+
+  // ---------- 錯題跨玩法回來（同一個觀念換一題新的）----------
+  // rate：每次出題有多少機率改出複習題；clearAfter：複習答對幾次才算清掉；max：最多記幾個觀念；
+  // gap：同一局裡答錯後至少隔幾題才回來；scope：'chapter' 只從同一章找、'pack' 整份教材都可以
+  review: { enabled: true, rate: 0.25, clearAfter: 2, max: 30, gap: 4, scope: 'chapter' },
+
+  // ---------- 共用角色換裝（用勇者幣買，所有玩法都看得到）----------
+  avatar: {
+    slots: { hat: '🎩 帽子', hand: '🗡️ 手上', pet: '🐾 夥伴', aura: '✨ 光環' },
+    items: [
+      { id: 'hat-bow', slot: 'hat', emoji: '🎀', name: '蝴蝶結', price: 40 },
+      { id: 'hat-top', slot: 'hat', emoji: '🎩', name: '紳士帽', price: 50 },
+      { id: 'hat-grad', slot: 'hat', emoji: '🎓', name: '學士帽', price: 80 },
+      { id: 'hat-helm', slot: 'hat', emoji: '⛑️', name: '冒險頭盔', price: 90 },
+      { id: 'hat-crown', slot: 'hat', emoji: '👑', name: '小王冠', price: 150 },
+      { id: 'hand-umb', slot: 'hand', emoji: '🌂', name: '小雨傘', price: 30 },
+      { id: 'hand-lan', slot: 'hand', emoji: '🏮', name: '燈籠', price: 50 },
+      { id: 'hand-sword', slot: 'hand', emoji: '🗡️', name: '小短劍', price: 70 },
+      { id: 'hand-shield', slot: 'hand', emoji: '🛡️', name: '小圓盾', price: 70 },
+      { id: 'hand-wand', slot: 'hand', emoji: '🪄', name: '魔法杖', price: 110 },
+      { id: 'pet-chick', slot: 'pet', emoji: '🐣', name: '小雞', price: 40 },
+      { id: 'pet-cat', slot: 'pet', emoji: '🐱', name: '小貓', price: 80 },
+      { id: 'pet-dog', slot: 'pet', emoji: '🐶', name: '小狗', price: 80 },
+      { id: 'pet-owl', slot: 'pet', emoji: '🦉', name: '貓頭鷹', price: 120 },
+      { id: 'pet-dragon', slot: 'pet', emoji: '🐉', name: '小龍', price: 220 },
+      { id: 'aura-gold', slot: 'aura', emoji: '🌟', name: '金色光環', price: 100, color: '#ffcf3a' },
+      { id: 'aura-blue', slot: 'aura', emoji: '💠', name: '藍色光環', price: 100, color: '#4cc3ff' },
+      { id: 'aura-pink', slot: 'aura', emoji: '🌸', name: '粉紅光環', price: 100, color: '#ff7fc8' },
+      { id: 'aura-green', slot: 'aura', emoji: '🍀', name: '森林光環', price: 100, color: '#5be08a' }
+    ]
+  },
+
+  // ---------- 7 種新玩法（modules9.js）----------
+  shop:    { customers: 10, queue: 3, pay: [20, 40], tip: 10, lvUp: [80, 200, 360], patienceMul: 1.2 },   // W 經營小店：一天幾位客人、排隊顯示幾位、商品價格範圍、連對小費、店升級門檻（營業額）、耐心＝每題限時×patienceMul
+  sandbox: { questions: 10, cols: 10, rows: 6, reward: 3, saveKey: 'build' },   // X 沙盒建造：一局答幾題、工地寬高、答對一次拿幾塊積木、作品存檔名稱（會一直保留）
+  dress:   { questions: 9, hangers: 3, unlockEvery: 3 },                         // Y 換裝秀：一局幾題、每輪幾個衣架、連對幾題把身上那件「永久收進衣櫃」
+  cards:   { deckSize: 6, hand: 3, enemyHp: 7, playerHp: 100, enemyAtk: 8, teachAtkMul: 0.6, intents: [[1, '⚔️ 攻擊'], [1.6, '💥 重擊'], [0, '🛡️ 防禦']],
+             pool: [['slash', '⚔️', '斬擊', '造成 1 倍傷害', 1], ['heavy', '🔨', '重擊', '造成 1.8 倍傷害，但這回合被打會多痛 50%', 1.8], ['guard', '🛡️', '鐵壁', '擋下這回合的攻擊', 0],
+                    ['heal', '💚', '治療', '回復 30% 體力', 0], ['focus', '🔆', '蓄力', '下一張攻擊牌 2 倍', 0], ['pierce', '🗡️', '穿刺', '1.3 倍傷害、無視防禦', 1.3],
+                    ['drain', '🩸', '吸血', '0.8 倍傷害並回復同樣體力', 0.8], ['swift', '💨', '連擊', '0.6 倍傷害，還能再出 1 張牌', 0.6]] },   // Z 卡牌對戰：牌組張數、手牌、魔王要被打幾「單位」、你的血量、魔王攻擊力、教學模式攻擊力倍率、魔王招式［倍率, 名稱］、卡池［代號, 圖示, 名稱, 說明, 傷害倍率］
+  tower:   { waves: 3, perWave: [5, 7, 9], hpMul: [1, 1.4, 1.9], speed: [9, 11, 13], gap: 2.2, castle: 10, slots: 6, maxLv: 3, dps: [0, 1.0, 1.7, 2.6], range: 34, optTime: 1.4 },  // TD 塔防：幾波、每波怪數、每波血量倍率、怪速度（畫面寬 %／秒）、出怪間隔秒、城堡血量、塔位數、最高等級、每級每秒傷害、射程（%）、選項限時＝每題限時×optTime
+  survive: { players: 12, lives: 2, teachLives: 4, count: 6, teachCount: 10, aiSkill: [0.8, 0.6], rounds: 10 },   // SV 生存淘汰：總人數（含你）、你有幾條命、倒數秒數、電腦答對率［第一回合, 最後一回合］、最多幾回合
+  story:   { bossQ: 3, helperElim: 1 }                                                // SB 劇情分支：魔王戰幾題、救過小狐狸可刪去幾個錯誤選項
 };

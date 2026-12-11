@@ -234,8 +234,9 @@
         <div class="tf"><button id="t1">⭕ 對（←）</button><button id="t2">❌ 錯（→）</button></div>`;
       const sk = root.querySelector('#sk'), soft = K.soft(root.querySelector('#soft'));
       function next() {
-        const b = S.gen(), yes = Math.random() < .5, shown = yes ? b.ans : b.wrong[R(0, 2)];
-        q = { q: `${b.q} = ${FMT(shown)}`, ans: yes ? '對' : '錯', explain: `${b.q} 的正確答案是 ${FMT(b.ans)}，所以這句「${yes ? '對' : '錯'}」。${b.explain}`, hint: b.hint };
+        const b = S.gen(), yes = Math.random() < .5, shown = yes ? b.ans : b.wrong && b.wrong[R(0, 2)];
+        q = b.type === 'tf' ? { q: b.q, ans: b.ans ? '對' : '錯', explain: b.explain, hint: b.hint, _ch: b._ch, _st: b._st, _rv: b._rv, concept: b.concept }   // 是非題直接用
+          : { q: `${b.q} = ${FMT(shown)}`, ans: yes ? '對' : '錯', explain: `${b.q} 的正確答案是 ${FMT(b.ans)}，所以這句「${yes ? '對' : '錯'}」。${b.explain}`, hint: b.hint, _ch: b._ch, _st: b._st, _rv: b._rv, concept: b.concept };
         qAge = 0; root.querySelector('#qt').textContent = q.q + '　？'; root.querySelector('#hint').innerHTML = hint(S, q);
       }
       function pick(v) {

@@ -190,6 +190,26 @@ h1,h2,h3{margin:.3em 0}
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .dex div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;font-size:.85rem}
 .dex img{width:90px;height:90px;object-fit:contain}
+/* 第四輪：分區分頁、題型標籤、共用角色、複習提示 */
+.cattabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.cattabs .tab small{color:inherit;opacity:.7}
+.mcard .tags{margin-top:2px}
+.ava{position:relative;display:inline-block;flex:none;vertical-align:middle}
+.ava img{width:100%;height:100%;object-fit:contain;display:block}
+.ava i{position:absolute;font-style:normal;line-height:1;pointer-events:none}
+.ava .ah{top:-18%;left:50%;transform:translateX(-50%)}
+.ava .ai{right:-14%;top:42%}
+.ava .ap{left:-18%;bottom:-6%}
+.ava-pill{display:inline-flex;align-items:center;padding:2px 8px}
+#ava-btn{display:inline-flex;align-items:center;gap:4px;padding:2px 8px}
+.wardrobe{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.wardrobe div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.wardrobe div.on{border-color:var(--ok);background:#eefaf2}
+.wardrobe .ie{font-size:2rem;display:block}
+.wardrobe button{margin-top:4px;border:none;border-radius:10px;padding:6px 10px;background:var(--b);color:#fff;font-weight:700;min-height:36px}
+.wardrobe button.ghost{background:#eee;color:#555}
+#rv-toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:70;background:#3b3a4aee;color:#fff;border-radius:99px;padding:6px 16px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s}
+#rv-toast.on{opacity:1}
 .dex .no img{filter:brightness(0) opacity(.25)}
 #modal{position:fixed;inset:0;z-index:60;background:#3b3a4a77;display:none;align-items:center;justify-content:center;padding:14px}
 #modal.on{display:flex}
@@ -207,6 +227,7 @@ h1,h2,h3{margin:.3em 0}
   <div class="logo" onclick="UI.home()">🎮 <span>勇者綜合卡帶</span></div>
   <div id="crumb"></div>
   <div id="coins">🪙 0</div>
+  <button class="tbtn" id="ava-btn" onclick="Avatar.shop()" title="角色換裝">👕</button>
   <button class="tbtn" onclick="UI.dex()" title="收服圖鑑">📖</button>
   <button class="tbtn" onclick="UI.zone()" title="小遊戲區">🎲</button>
 </div>
@@ -216,7 +237,7 @@ h1,h2,h3{margin:.3em 0}
   <section id="s-cover" class="screen on">
     <div class="cart">
       <div class="label">
-        <img id="cover-hero" alt="">
+        <span class="ava-slot" data-size="120"></span>
         <h1>勇者綜合卡帶</h1>
         <div>一張卡帶，多種玩法 × 多種教材</div>
       </div>
@@ -231,6 +252,9 @@ h1,h2,h3{margin:.3em 0}
   <section id="s-module" class="screen">
     <div class="step"><b class="n">1</b><h2>選一個遊戲模組</h2></div>
     <p class="sub">同一份題目，可以用不同玩法來練。看圖挑一個喜歡的玩法！</p>
+    <div class="row" style="gap:6px"><b>📚 要練的教材：</b><div class="tabs" id="mat-tabs" style="margin:0"></div></div>
+    <div class="cattabs" id="cat-tabs"></div>
+    <p class="sub" id="mod-note" style="margin:-4px 0 8px"></p>
     <div class="grid" id="module-grid"></div>
     <h3 style="margin-top:18px">🧩 外掛層（任何玩法都能加）</h3>
     <div class="layer"><span style="font-size:1.6rem">🎯</span><div style="flex:1"><b>E 收服</b>：打倒魔王後，用小遊戲三戰兩勝把牠收進圖鑑（輸了得 1 片碎片，3 片保底）。</div><button id="sw-capture" class="switch on" onclick="UI.toggleCapture()" aria-label="收服開關"></button></div>
@@ -270,6 +294,7 @@ h1,h2,h3{margin:.3em 0}
 
 <script src="cartridge-config.js"></script>
 <script src="content-hero-math.js"></script>
+<script src="content-sample-chinese.js"></script>
 <script src="relax-break.bundle.js"></script>
 <script src="modules.js"></script>
 <script src="modules2.js"></script>
@@ -279,11 +304,16 @@ h1,h2,h3{margin:.3em 0}
 <script src="modules6.js"></script>
 <script src="modules7.js"></script>
 <script src="modules8.js"></script>
+<script src="modules9.js"></script>
 <script>
 /* =========================================================
  * 卡帶外殼：選模組 → 選教材 → 選關卡＋模式 → 交給模組
  * ========================================================= */
-const CFG = window.CART_CFG, PACKS = window.CONTENT_PACKS, FMT = window.CART_FMT, MODS = window.CART_MODULES;
+const CFG = window.CART_CFG, PACKS = window.CONTENT_PACKS, MODS = window.CART_MODULES;
+/* 答案顯示：是非題顯示 ○／✕、排序題把詞接起來，其他交給教材自己的格式 */
+const FMT0 = window.CART_FMT || String;
+const FMT = v => v === true ? '○ 對' : v === false ? '✕ 錯' : Array.isArray(v) ? v.map(FMT0).join(v.every(x => /^[^\x00-\x7f]+$/.test(String(x))) ? '' : ' ') : FMT0(v);
+window.CART_FMT = FMT;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const starHTML = (n, cap) => { let s = ''; for (let i = 0; i < cap; i++) s += i < n ? '★' : '<span class="e">☆</span>'; return s; };
@@ -295,7 +325,7 @@ const Save = {
   get(k, def) { return this.d[k] == null ? def : this.d[k]; },
   set(k, v) { this.d[k] = v; this.put(); }
 };
-const SEL = { module: null, pack: PACKS[0], chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
+const SEL = { module: null, pack: PACKS.find(p => p.id === Save.get('pack')) || PACKS[0], cat: null, chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
 const starKey = (m, p, c, s) => [m, p, c, s].join('|');
 
 /* ---------- 休息小遊戲（部門/90）---------- */
@@ -318,6 +348,115 @@ RelaxBreak.init(Object.assign({}, CFG.relax, {
 function addCoins(n) { Save.set('coins', Math.max(0, Save.get('coins', 0) + Math.round(n))); $('#coins').textContent = '🪙 ' + Save.get('coins', 0); }
 
 /* =========================================================
+ * 題型標籤（Eric 12-11 第四輪）
+ *   教材：每章 types＝會出哪些題型（沒寫就看整包的 types，再沒有就是 choice）；每題帶 type
+ *   玩法：accepts＝吃得下哪些題型（模組自己寫，或寫在 cartridge-config.js 的 moduleInfo）
+ *   number、fill 也能當 choice 用（都有一個答案＋三個誘答）
+ * ========================================================= */
+const QT = window.CART_QT = {
+  CHOICE_LIKE: ['choice', 'number', 'fill'],
+  info: M => (CFG.moduleInfo || {})[M.id] || {},
+  accepts: M => M.accepts || QT.info(M).accepts || ['choice'],
+  chTypes: (ch, p) => ch.types || (p || SEL.pack).types || ['choice'],
+  itemOk: (t, acc) => acc.includes(t) || (acc.includes('choice') && QT.CHOICE_LIKE.includes(t)),
+  usable: (M, ch, p) => QT.chTypes(ch, p).filter(t => QT.itemOk(t, QT.accepts(M))),
+  fits: (M, ch, p) => QT.usable(M, ch, p).length > 0,
+  packFits: (M, p) => p.chapters.some(c => QT.fits(M, c, p)),
+  /* 出一題：只出這個玩法吃得下的題型；concept＝錯題複習時要同一個觀念；avoid＝不要跟上次一模一樣 */
+  make(ch, st, mode, accept, p, concept, avoid) {
+    let q = null;
+    for (let i = 0; i < 30; i++) {
+      q = ch.gen(st, mode, { types: accept, concept });
+      if (!q) continue;
+      q.type = q.type || ((p || SEL.pack).types || ['choice'])[0];
+      q._ch = ch.id; q._st = st.id;
+      if (QT.itemOk(q.type, accept) && !(avoid && q.q === avoid && i < 8)) return q;
+    }
+    return q;
+  },
+  tags: (types) => types.map(t => `<span class="tag">${esc((CFG.qtypes || {})[t] || t)}</span>`).join('')
+};
+
+/* =========================================================
+ * 錯題跨玩法回來：答錯的觀念記下來，之後在任何玩法裡「換一題新的」再出現
+ * 記的是「教材｜章｜關｜觀念」，不是題目本身，所以回來時是重新出題（數字會不一樣）
+ * ========================================================= */
+const Review = {
+  list: () => Save.get('review', []),
+  key: (p, c, s, k) => [p, c, s, k || ''].join('|'),
+  note(S, q, ok) {
+    const R = CFG.review; if (!R || !R.enabled || !q) return;
+    let L = Review.list();
+    const c = q._ch || S.ch.id, s = q._st || S.st.id, k = Review.key(S.pack.id, c, s, q.concept), e = L.find(x => x.k === k);
+    if (q._rv) {
+      S.rv.asked++;
+      if (e) { if (ok) { e.hit++; if (e.hit >= R.clearAfter) { L = L.filter(x => x !== e); S.rv.cleared++; } } else { e.hit = 0; e.last = q.q; e.at = S.total; e.sid = S.sid; } }
+    } else if (!ok) {
+      if (e) { e.hit = 0; e.n++; e.last = q.q; e.at = S.total; e.sid = S.sid; }
+      else L.push({ k, p: S.pack.id, c, s, concept: q.concept || '', last: q.q, hit: 0, n: 1, at: S.total, sid: S.sid });
+    }
+    if (L.length > R.max) L = L.slice(-R.max);
+    Save.set('review', L);
+  },
+  pick(S) {
+    const R = CFG.review; if (!R || !R.enabled || Math.random() >= R.rate) return null;
+    const L = Review.list().filter(e => e.p === S.pack.id && (R.scope === 'pack' || e.c === S.ch.id) && (e.sid !== S.sid || S.total - e.at >= R.gap));
+    if (!L.length) return null;
+    const e = L[Math.floor(Math.random() * L.length)];
+    const ch = S.pack.chapters.find(c => c.id === e.c), st = ch && ch.stages.find(x => x.id === e.s);
+    if (!ch || !st) return null;
+    const acc = QT.usable(S.mod, ch, S.pack); if (!acc.length) return null;
+    const q = QT.make(ch, st, S.mode, acc, S.pack, e.concept || undefined, e.last);
+    if (!q || !QT.itemOk(q.type, acc)) return null;
+    q._rv = 1; Review.toast(); return q;
+  },
+  count: p => Review.list().filter(e => e.p === p).length,
+  toast() {
+    let t = $('#rv-toast'); if (!t) { t = document.createElement('div'); t.id = 'rv-toast'; document.body.appendChild(t); }
+    t.textContent = '🔁 複習題：之前錯過的觀念，換一題新的回來了！'; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200);
+  }
+};
+
+/* =========================================================
+ * 共用角色：所有玩法同一個勇者、同一個錢包（勇者幣），換裝用勇者幣買
+ * ========================================================= */
+const Avatar = window.CART_AVATAR = {
+  d() { const a = Save.get('avatar', null) || {}; a.own = a.own || []; a.wear = a.wear || {}; return a; },
+  item: id => CFG.avatar.items.find(i => i.id === id),
+  img: () => (SEL.pack && SEL.pack.heroImg) || PACKS[0].heroImg,
+  /* wear 可以傳進來試穿（換裝玩法用），沒傳就用存檔 */
+  html(size, wear) {
+    const w = wear || Avatar.d().wear, it = s => w[s] && Avatar.item(w[s]), aura = it('aura'), f = size * 0.34;
+    return `<span class="ava" style="width:${size}px;height:${size}px"><img src="${Avatar.img()}" alt="我的勇者" style="${aura ? `filter:drop-shadow(0 0 ${Math.max(3, size / 12)}px ${aura.color}) drop-shadow(0 0 ${Math.max(2, size / 20)}px ${aura.color})` : ''}">` +
+      ['hat:ah', 'hand:ai', 'pet:ap'].map(x => { const [s, c] = x.split(':'), i = it(s); return i ? `<i class="${c}" style="font-size:${f}px">${i.emoji}</i>` : ''; }).join('') + '</span>';
+  },
+  refresh() {
+    document.querySelectorAll('.ava-slot').forEach(e => { e.innerHTML = Avatar.html(+e.dataset.size || 60); });
+    const b = $('#ava-btn'); if (b) b.innerHTML = Avatar.html(30) + '<span>換裝</span>';
+  },
+  own(id) { const a = Avatar.d(); if (!a.own.includes(id)) { a.own.push(id); Save.set('avatar', a); } },
+  buy(id) {
+    const i = Avatar.item(id), c = Save.get('coins', 0); if (!i) return;
+    if (c < i.price) return alert(`勇者幣不夠喔！還差 ${i.price - c} 枚。去玩一關賺勇者幣吧！`);
+    addCoins(-i.price); Avatar.own(id); Avatar.wear(id);
+  },
+  wear(id) { const a = Avatar.d(), i = Avatar.item(id); if (!i || !a.own.includes(id)) return; a.wear[i.slot] = id; Save.set('avatar', a); Avatar.refresh(); if ($('#modal').classList.contains('on') && $('#modal .wardrobe')) Avatar.shop(); },
+  off(slot) { const a = Avatar.d(); delete a.wear[slot]; Save.set('avatar', a); Avatar.refresh(); if ($('#modal .wardrobe')) Avatar.shop(); },
+  shop() {
+    const a = Avatar.d(), coins = Save.get('coins', 0);
+    const html = Object.entries(CFG.avatar.slots).map(([slot, name]) => `<h3>${name}</h3><div class="wardrobe">` +
+      CFG.avatar.items.filter(i => i.slot === slot).map(i => {
+        const has = a.own.includes(i.id), on = a.wear[slot] === i.id;
+        return `<div class="${on ? 'on' : ''}"><span class="ie" ${i.color ? `style="text-shadow:0 0 10px ${i.color}"` : ''}>${i.emoji}</span><b>${esc(i.name)}</b><br>` +
+          (on ? `<button class="ghost" onclick="Avatar.off('${slot}')">脫下</button>` : has ? `<button onclick="Avatar.wear('${i.id}')">穿上</button>`
+            : `<button ${coins < i.price ? 'class="ghost"' : ''} onclick="Avatar.buy('${i.id}')">🪙 ${i.price}</button>`) + '</div>';
+      }).join('') + '</div>').join('');
+    UI.modal(`<div class="center">${Avatar.html(110)}<h2 style="margin-bottom:0">👕 我的勇者</h2><p class="sub">所有玩法都是同一個勇者、同一個錢包。現在有 🪙 ${coins} 勇者幣。</p></div>${html}`);
+  }
+};
+
+/* =========================================================
  * Session：一局遊戲的共用工具（血量、計時、記錄、解說、休息）
  * 模組只要呼叫這些，就不用各自重寫規則（鐵律 3～5）
  * ========================================================= */
@@ -334,7 +473,9 @@ function Session(mod) {
   S.dmg = c => Math.max(1, Math.round(H.atk * (1 + C.comboStep * (c - 1)) * C.dmgMul - S.monDef));
   S.monHpMax = 0; for (let c = 1; c <= C.comboForHp; c++) S.monHpMax += S.dmg(c);
   S.heal = Math.max(1, Math.round((H.atk * 0.95 - S.monDef) * C.healRate));
-  S.gen = () => ch.gen(st, SEL.mode);
+  S.sid = Date.now(); S.rv = { asked: 0, cleared: 0 };
+  S.accept = QT.usable(mod, ch, SEL.pack);              // 這個玩法在這份教材能用的題型
+  S.gen = () => Review.pick(S) || QT.make(ch, st, SEL.mode, S.accept, SEL.pack);
   S.qTime = () => Math.max(3, Math.round(st.t * m.timeMul));
   S.fmt = v => FMT(v);
   S.same = (given, ans) => String(given).replace(/−/g, '-').replace(/\s/g, '').replace(/\.\.\.|⋯/g, '…') === String(ans).replace(/−/g, '-');
@@ -344,6 +485,7 @@ function Session(mod) {
     S.total++; S.times.push(secs || 0);
     if (ok) { S.correct++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.wrongStreak = 0; }
     else { S.combo = 0; S.wrongStreak++; S.log.push({ q: q.q, ans: FMT(q.ans), given: given == null ? '（時間到）' : FMT(given), explain: q.explain }); }
+    Review.note(S, q, ok);
   };
   /* 答錯：怪物攻擊勇者（血量制） */
   S.hurt = () => {
@@ -355,7 +497,7 @@ function Session(mod) {
   S.hud = () => {
     const p = Math.round(S.hp / S.hpMax * 100);
     $('#hud').innerHTML =
-      (S.noHp ? '' : `<div class="hpbox"><img src="${S.pack.heroImg}" alt="勇者"><div class="bar"><i style="width:${p}%"></i><em>勇者 ${S.hp} / ${S.hpMax}</em></div></div>`) +
+      (S.noHp ? `<span class="pill ava-pill">${Avatar.html(30)}</span>` : `<div class="hpbox">${Avatar.html(40)}<div class="bar"><i style="width:${p}%"></i><em>勇者 ${S.hp} / ${S.hpMax}</em></div></div>`) +
       S.hudExtra() +
       `<span class="pill">${m.emoji} ${m.name}</span><span class="pill">✔ ${S.correct} / ${S.total}</span>` + (S.combo > 1 ? `<span class="pill">🔥 連擊 ${S.combo}</span>` : '');
   };
@@ -445,14 +587,31 @@ const UI = {
 
   /* ① 模組 */
   r_module() {
-
     $('#sw-capture').classList.toggle('on', SEL.capture);
-    $('#module-grid').innerHTML = MODS.map(M => `
+    $('#mat-tabs').innerHTML = PACKS.map((p, i) => `<button class="tab ${p === SEL.pack ? 'on' : ''}" onclick="UI.pickPack(${i},'module')">${p.emoji} ${esc(p.series)}（${esc(p.subject)}）</button>`).join('');
+    const ok = MODS.filter(M => QT.packFits(M, SEL.pack)), info = QT.info, recent = Save.get('recent', []);
+    const groups = [['recent', '🕘', '最近玩過', recent.map(id => ok.find(M => M.id === id)).filter(Boolean)],
+                    ['rec', '⭐', '推薦', (CFG.recommend || []).map(id => ok.find(M => M.id === id)).filter(Boolean)]]
+      .concat((CFG.moduleCats || []).map(([k, e, n]) => [k, e, n, ok.filter(M => info(M).cat === k)]))
+      .concat([['all', '📦', '全部', ok]]).filter(g => g[3].length);
+    if (!SEL.cat || !groups.find(g => g[0] === SEL.cat)) SEL.cat = groups[0] ? groups[0][0] : 'all';
+    $('#cat-tabs').innerHTML = groups.map(g => `<button class="tab ${SEL.cat === g[0] ? 'on' : ''}" onclick="UI.pickCat('${g[0]}')">${g[1]} ${g[2]} <small>${g[3].length}</small></button>`).join('');
+    const hid = MODS.length - ok.length;
+    $('#mod-note').textContent = hid ? `「${SEL.pack.series}」的題型有 ${hid} 個玩法用不了，已經先藏起來。` : '';
+    const list = (groups.find(g => g[0] === SEL.cat) || [0, 0, 0, []])[3];
+    $('#module-grid').innerHTML = list.map(M => `
       <button class="card mcard ${M.off ? 'off' : ''} ${SEL.module === M.id ? 'sel' : ''}" ${M.off ? 'disabled' : ''} onclick="UI.pickModule('${M.id}')">
-        ${M.off ? '<span class="ribbon">下一版</span>' : ''}
+        ${M.off ? '<span class="ribbon">下一版</span>' : info(M).grade ? `<span class="ribbon ok">${info(M).grade}・新</span>` : ''}
         <img class="pv" src="previews/${M.id}.jpg" alt="${M.name}畫面預覽" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pv em',textContent:'${M.emoji}'}))">
         <h3>${M.emoji} ${M.name}</h3>
       </button>`).join('');
+  },
+  pickCat(k) { SEL.cat = k; UI.r_module(); },
+  pickPack(i, from) {
+    SEL.pack = PACKS[i]; Save.set('pack', SEL.pack.id); SEL.chapter = null; SEL.stage = null;
+    const M = SEL.module && MODS.find(x => x.id === SEL.module);
+    if (from === 'module' && M && !QT.packFits(M, SEL.pack)) SEL.module = null;
+    Avatar.refresh(); UI['r_' + from]();
   },
   pickModule(id) { SEL.module = id; UI.go('content'); },
   toggleCapture() { SEL.capture = !SEL.capture; Save.set('capture', SEL.capture); $('#sw-capture').classList.toggle('on', SEL.capture); },
@@ -460,13 +619,17 @@ const UI = {
   /* ② 教材 */
   r_content() {
     const soon = [['📜', '勇者試煉｜華文', '國文・泰北版'], ['🗺️', '國一上戰略地圖', '數學・JB1'], ['🔮', '數靈召喚師', '數學・JB2']];
-    $('#series-tabs').innerHTML = PACKS.map(p => `<button class="tab ${p === SEL.pack ? 'on' : ''}">${p.emoji} ${p.series}（${p.subject}）</button>`).join('') +
+    const M = MODS.find(x => x.id === SEL.module);
+    if (M && !QT.packFits(M, SEL.pack)) { const p = PACKS.find(x => QT.packFits(M, x)); if (p) SEL.pack = p; }
+    $('#series-tabs').innerHTML = PACKS.map((p, i) => { const ok = !M || QT.packFits(M, p);
+      return `<button class="tab ${p === SEL.pack ? 'on' : ''} ${ok ? '' : 'off'}" ${ok ? `onclick="UI.pickPack(${i},'content')"` : 'disabled title="這個玩法用不了這份教材的題型"'}>${p.emoji} ${esc(p.series)}（${esc(p.subject)}）${ok ? '' : '🚫'}</button>`; }).join('') +
       soon.map(s => `<button class="tab off" disabled title="下一版">${s[0]} ${s[1]}（${s[2]}）🔒</button>`).join('');
     $('#chapter-grid').innerHTML = SEL.pack.chapters.map((c, i) => {
       const got = c.stages.filter(s => Save.get('stars', {})[starKey(SEL.module, SEL.pack.id, c.id, s.id)]).length;
-      return `<button class="card ${SEL.chapter === c ? 'sel' : ''}" onclick="UI.pickChapter(${i})">
+      const fit = !M || QT.fits(M, c, SEL.pack), use = M ? QT.usable(M, c, SEL.pack) : QT.chTypes(c, SEL.pack);
+      return `<button class="card ${SEL.chapter === c ? 'sel' : ''} ${fit ? '' : 'off'}" ${fit ? `onclick="UI.pickChapter(${i})"` : 'disabled'}>
         <div class="chap"><div class="ic" style="background:${c.color}">${c.emoji}</div><div><h3>${c.name}</h3>
-        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p><p>已通過 ${got} 關</p></div></div></button>`;
+        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p>${fit ? `<p>已通過 ${got} 關</p><div>${QT.tags(use)}</div>` : `<p>🚫 這個玩法用不了「${QT.chTypes(c, SEL.pack).map(t => CFG.qtypes[t] || t).join('、')}」題</p>`}</div></div></button>`;
     }).join('');
   },
   pickChapter(i) { SEL.chapter = SEL.pack.chapters[i]; SEL.stage = null; UI.go('stage'); },
@@ -497,6 +660,7 @@ const UI = {
     RelaxBreak.reset();
     UI.go('play');
     $('#arena').innerHTML = ''; $('#hud').innerHTML = '';
+    Save.set('recent', [M.id].concat(Save.get('recent', []).filter(x => x !== M.id)).slice(0, CFG.recentMax || 6));
     CUR = Session(M);
     M.start(CUR, $('#arena'));
     CUR.hud();
@@ -529,7 +693,8 @@ const UI = {
       <div class="sub">${m.emoji} ${m.name}模式最高 ${m.starCap}★　答對率 60% 以上才算通關</div>
       <div class="stat"><div>答對率<b>${Math.round(acc * 100)}%</b></div><div>答對<b>${S.correct}/${S.total}</b></div><div>平均每題<b>${avg} 秒</b></div></div>
       ${S.note ? `<div class="gentle" style="background:#eef6fa;border-color:#9cc7dc">${S.note}</div>` : ''}
-      <div>🪙 勇者幣 +${coin}${first ? '（含首次通關 +' + CFG.coin.firstClear + '）' : ''}　🔥 最高連擊 ${S.maxCombo}</div>
+      <div>🪙 勇者幣 +${coin}${first ? '（含首次通關 +' + CFG.coin.firstClear + '）' : ''}　🔥 最高連擊 ${S.maxCombo}　<a href="#" onclick="Avatar.shop();return false">👕 去換裝</a></div>
+      ${S.rv.asked || Review.count(S.pack.id) ? `<div class="sub">🔁 錯題複習：這局遇到 ${S.rv.asked} 題以前錯過的觀念，清掉 ${S.rv.cleared} 個；還有 ${Review.count(S.pack.id)} 個觀念會在之後的任何玩法裡換題目再出現。</div>` : ''}
       ${fails[key] >= CFG.failHintAfter && S.mode !== 'teach' ? `<div class="gentle">這一關已經挑戰 ${fails[key]} 次了，先用 🎓 教學模式熟悉一下，再回來一定更順！</div>` : ''}
       ${pass ? `<div class="gentle" style="background:#fff6d8;border-color:#e0c36a">🎮 通關獎勵：可以玩一局休息小遊戲！<br><button class="btn" style="margin-top:8px" onclick="UI.reward()">玩小遊戲</button></div>` : '<div class="sub">💡 達到通關標準（答對率 60% 以上、打完整關）就能玩休息小遊戲</div>'}
       ${canCap ? `<div class="gentle" style="background:#e8f4ec;border-color:#7cc396">🎯 可以收服 <b>${esc(S.st.boss)}</b>！小遊戲三戰兩勝。<br><button class="btn green" style="margin-top:8px" onclick="Capture.begin()">開始收服</button></div>` : ''}
@@ -599,13 +764,15 @@ const Capture = {
 };
 
 /* 啟動 */
-$('#cover-hero').src = PACKS[0].heroImg;
+Avatar.refresh();
 $('#cover-ver').textContent = `版本 ${CFG.version}｜目前教材：${PACKS.map(p => p.series).join('、')}｜每章先開放第一關試玩`;
 addCoins(0);
 // 測試用網址：?m=A&c=add&mode=battle 直接進第一關
 (function () {
   const u = new URLSearchParams(location.search);
   if (u.get('m') && u.get('c')) {
+    if (u.get('p')) SEL.pack = PACKS.find(p => p.id === u.get('p')) || SEL.pack;
+    else { const p = PACKS.find(p => p.chapters.some(c => c.id === u.get('c'))); if (p) SEL.pack = p; }
     SEL.module = u.get('m'); SEL.chapter = SEL.pack.chapters.find(c => c.id === u.get('c')) || SEL.pack.chapters[0];
     if (u.get('mode')) SEL.mode = u.get('mode');
     if (u.get('every')) RelaxBreak.configure({ every: +u.get('every') });

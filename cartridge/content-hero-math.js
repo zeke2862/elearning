@@ -262,6 +262,7 @@
   window.CONTENT_PACKS = window.CONTENT_PACKS || [];
   window.CONTENT_PACKS.push({
     id: 'hero-math', series: '勇者系列', subject: '數學・國小', emoji: '🗡️',
+    types: ['number'],              // 題型標籤：每章都出「數字答案＋三個誘答」（打字玩法、選擇玩法都能用）
     heroImg: A + 'addition-hero/hero-idle.png',
     heroAtk: A + 'addition-hero/hero-attack.gif',
     heroHurt: A + 'addition-hero/hero-hurt.gif',
