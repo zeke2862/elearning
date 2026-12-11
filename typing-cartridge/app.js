@@ -40,7 +40,7 @@
   function renderHome() {
     $('#newGrid').innerHTML = NEW_MODES.map(id => { const m = TK.MODES[id]; return pvCard('new', `TK.pickMode('${id}')`, id, m.icon, m.name); }).join('');
     $('#classicGrid').innerHTML = C.classics.map(c => pvCard('classic', `TK.openClassic('${c.id}')`, c.id, c.icon, c.name)).join('');
-    $('#examGrid').innerHTML = pvCard('road', 'TK.openRoad()', 'road', '🏁', '檢定之路') + pvCard('road', 'TK.openExam()', 'exam', '📝', '輸入法檢定');
+    $('#examGrid').innerHTML = pvCard('exam', 'TK.openRoad()', 'road', '🏁', '檢定之路') + pvCard('exam', 'TK.openExam()', 'exam', '📝', '輸入法檢定');
     $('#tipsHome').innerHTML = TIP_BLIND + TIP_ZH;
   }
   TK.pickMode = function (id) {
