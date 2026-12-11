@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>輸入法卡帶</title>
+<meta name="claude:search" content="A typing practice game hub for English and Chinese keyboarding. Players pick a mode such as parkour running, tower defense, card battle, running a small shop or a class survival round, then type words, sentences or articles to play. It shows an on-screen keyboard with finger guides for touch typing and a test road that scores article typing toward 30 words per minute.">
+<style>
+:root{--paper:#fbf6ec;--ink:#3b3a4a;--soft:#7a7487;--line:#e6dccb;--a:#e07a5f;--b:#3d8fb0;--c:#81b29a;--d:#b08bd6;--e:#f2a541;
+  --ok:#2e8b57;--bad:#c0504d;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(ellipse at 12% 8%,#f6d9c9aa 0,transparent 45%),radial-gradient(ellipse at 88% 18%,#cfe3eaaa 0,transparent 45%),
+  radial-gradient(ellipse at 70% 92%,#d8ead9aa 0,transparent 50%),var(--paper);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 14px 40px}
+#topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fffaf2e8;backdrop-filter:blur(6px);border-bottom:2px dashed var(--line)}
+#topbar .logo{font-weight:900;font-size:1.05rem;cursor:pointer;white-space:nowrap}
+#crumb{flex:1;font-size:.88rem;color:var(--soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#coins{font-weight:800;color:#8a5a00;white-space:nowrap}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;min-height:40px}
+.screen{display:none;animation:fade .25s}.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{margin:.4em 0 .2em;font-size:1.25rem}
+.sub{color:var(--soft);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{position:relative;text-align:left;border:2px solid var(--line);border-radius:var(--r);background:#fffdf8;padding:14px;box-shadow:0 3px 0 #e8dfcf;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px)}
+.card.sel{border-color:var(--a);box-shadow:0 0 0 4px #e07a5f33,0 3px 0 #e8dfcf}
+.card .em{font-size:2.3rem;line-height:1.1}
+.card b{display:block;font-size:1.08rem;margin:4px 0}
+.card small{color:var(--soft);line-height:1.45;display:block}
+.card .tag{position:absolute;top:10px;right:10px;font-size:.72rem;background:#eef6f0;color:#2e6b4a;border-radius:99px;padding:2px 8px}
+.card.new{background:linear-gradient(160deg,#fffdf8 60%,#fdeee6)}
+.card.classic{background:linear-gradient(160deg,#fffdf8 60%,#e7f1f6)}
+.card.road{grid-column:1/-1;background:linear-gradient(120deg,#fff6df,#fde4cf);display:flex;gap:16px;align-items:center}
+.card.road .em{font-size:3.2rem}
+.tips{border:2px dashed #e8c98f;background:#fff8e6;border-radius:var(--r);padding:12px 16px;margin:14px 0;line-height:1.7}
+.tips h3{margin:0 0 4px;font-size:1.05rem}
+.tips ul{margin:0;padding-left:1.3em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.seg{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;min-height:44px}
+.seg.on{border-color:var(--a);background:#fdeee6;font-weight:800}
+.big-btn{border:none;background:var(--a);color:#fff;font-size:1.25rem;font-weight:900;border-radius:16px;padding:14px 34px;box-shadow:0 4px 0 #b95a43;min-height:56px}
+.big-btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #e8dfcf;font-size:1.05rem}
+.big-btn:active{transform:translateY(2px)}
+/* ---------- 遊戲畫面 ---------- */
+#playHead{display:flex;align-items:center;gap:10px;margin:6px 0}
+#playTitle{font-weight:900;flex:1}
+#hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#3b3a4a;color:#fff;border-radius:14px 14px 0 0;padding:8px 12px;font-weight:700;font-size:.95rem}
+#hud .hl,#hud .hr{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#hud .spd.good{color:#9ff0b2}
+.arena{position:relative;height:min(58vh,460px);min-height:330px;overflow:hidden;border:3px solid #3b3a4a;border-top:none;background:#eaf4fb;user-select:none}
+.arena.shake{animation:shake .22s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.tg{position:absolute;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:5}
+.tg.free{position:relative}
+.tg .lb{order:-1;background:#fff;border:2px solid #3b3a4a;border-radius:10px;padding:2px 9px;font-size:1.25rem;font-weight:800;white-space:pre;
+  font-family:Consolas,"Courier New","Noto Sans TC","Microsoft JhengHei",monospace;box-shadow:0 2px 0 #0002}
+.tg .dn{color:#2e8b57}.tg .nx{background:#ffe27a;border-radius:3px;text-decoration:underline}.tg .rs{color:#3b3a4a}
+.tg.lock .lb{border-color:var(--a);box-shadow:0 0 0 4px #e07a5f66}
+.tg.err .lb{animation:err .3s;border-color:var(--bad)}
+@keyframes err{30%{background:#ffd5d0;transform:translateX(-4px)}70%{transform:translateX(4px)}}
+.tg .sp{font-size:46px;line-height:1}
+.tg.boom{animation:boom .5s forwards}.tg.crash{animation:crash .5s forwards}
+@keyframes boom{to{transform:scale(1.6);opacity:0;filter:brightness(2)}}
+@keyframes crash{to{transform:translateY(30px) rotate(30deg);opacity:0}}
+.ft{position:absolute;z-index:9;font-weight:900;font-size:1.2rem;pointer-events:none;animation:ft 1s forwards;text-shadow:0 2px 0 #fff}
+.ft.good{color:#2e8b57}.ft.bad{color:#c0504d}
+@keyframes ft{to{transform:translateY(-50px);opacity:0}}
+.toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:20;background:#3b3a4ae6;color:#fff;padding:8px 18px;border-radius:99px;font-weight:800;animation:toast 1.6s forwards;white-space:nowrap}
+.toast.big{font-size:1.5rem;padding:12px 26px}.toast.bad{background:#c0504de6}.toast.good{background:#2e8b57e6}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.bar{position:relative;height:12px;background:#0002;border-radius:99px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#5cb85c;border-radius:99px;transition:width .15s}
+.bar.big{height:26px;margin:6px 0}.bar.big span{position:absolute;inset:0;text-align:center;font-weight:800;line-height:26px;font-size:.9rem}
+/* 跑酷 */
+.m-parkour{--pk-speed:3s}
+.pk-sky{position:absolute;inset:0;background:linear-gradient(#bfe3ff,#eaf6ff 70%)}
+.pk-hill{position:absolute;left:0;right:0;bottom:26%;height:28%;background:radial-gradient(ellipse at 20% 100%,#a6d49b 0 40%,transparent 41%),radial-gradient(ellipse at 70% 100%,#93c98a 0 45%,transparent 46%)}
+.pk-ground{position:absolute;left:0;right:0;top:74%;bottom:0;background:repeating-linear-gradient(90deg,#c48a52 0 40px,#b57b45 40px 80px);border-top:6px solid #6aa84f;animation:pkg var(--pk-speed) linear infinite}
+@keyframes pkg{from{background-position:0 0}to{background-position:-160px 0}}
+.pk-runner{position:absolute;z-index:6;font-size:58px;line-height:1}
+.pk-runner span{display:inline-block;transform:scaleX(-1)}
+.pk-runner.jump{animation:jump .6s ease-out}.pk-runner.hurt{animation:hurt .5s}
+@keyframes jump{50%{transform:translateY(-110px)}}
+@keyframes hurt{30%{filter:drop-shadow(0 0 8px red);transform:rotate(-20deg)}}
+/* 塔防 */
+.m-tower{background:#9fcf7d}
+.td-field{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;padding:30px 0 10px 90px}
+.td-lane{height:56px;background:#d9b98a;border-radius:30px;opacity:.8;box-shadow:inset 0 3px 0 #0001}
+.td-castle{position:absolute;left:4px;top:38%;font-size:72px;z-index:4}.td-castle.hurt{animation:hurt .5s}
+.td-tower{position:absolute;left:58px;top:14%;font-size:52px;z-index:4}
+.td-shot{position:absolute;z-index:8;font-size:34px;transition:left .25s linear,top .25s linear}
+.td-mon .sp{font-size:48px}.td-mon.boss .sp{font-size:96px}
+.bossbar{width:110px;height:10px;background:#0003;border-radius:9px;overflow:hidden}.bossbar i{display:block;height:100%;width:100%;background:#d9534f}
+/* 卡牌 */
+.m-cards{background:linear-gradient(#3a2f5b,#5b4a8a);color:#fff}
+.cd-enemy{position:absolute;left:0;right:0;top:8px;text-align:center}
+.cd-eicon{font-size:86px;line-height:1.05}.cd-eicon.hurt{animation:hurt .4s}
+.cd-ename{font-weight:900;margin:2px 0}
+.cd-enemy .bar{width:min(340px,80%);margin:4px auto;height:16px}.cd-enemy .hp i{background:#e0574f}
+.cd-enemy .hp b{position:absolute;inset:0;font-size:.75rem;line-height:16px}
+.cd-enemy .atk{height:8px}.cd-enemy .atk i{background:#f2a541}
+.cd-intent{font-size:.9rem;opacity:.9}
+.cd-me{position:absolute;left:0;right:0;bottom:8px;text-align:center}.cd-me.hurt{animation:shake .3s}
+.cd-mestat{font-weight:800;margin-bottom:6px}
+.cd-hand{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 8px}
+.cd-card{width:150px;min-height:118px;border-radius:14px;padding:8px;background:#fff;color:#3b3a4a;border:3px solid #e0a100;box-shadow:0 4px 0 #0004;justify-content:space-between}
+.cd-card .lb{font-size:1.15rem;border:none;box-shadow:none;padding:0;white-space:normal;word-break:break-all;text-align:center}
+.cd-card.lock{transform:translateY(-10px);box-shadow:0 0 0 4px #ffcf5c,0 8px 0 #0004}
+.cd-card.t-def{border-color:#3d8fb0}.cd-card.t-heal{border-color:#5cb85c}.cd-card.t-pow{border-color:#b08bd6}
+.cd-ty{font-size:.85rem;font-weight:800}.cd-val{font-size:1.6rem;font-weight:900;color:#c0504d}
+/* 小店 */
+.m-shop{background:linear-gradient(#ffe9c7,#ffd9a6)}
+.sh-wall{position:absolute;left:0;right:0;top:0;height:52px;background:#8b4a2b;display:grid;place-items:center}
+.sh-sign{color:#ffe27a;font-weight:900;font-size:1.2rem;letter-spacing:2px}
+.sh-seats{position:absolute;left:0;right:0;top:62px;bottom:78px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 10px}
+.sh-seat{border-radius:16px;background:#fff6;display:flex;justify-content:center;align-items:flex-end;padding-bottom:6px}
+.sh-cust .sp{font-size:60px}.sh-cust .lb{border-radius:16px;white-space:normal;text-align:center}
+.sh-food{font-size:30px}.sh-cust .bar{width:120px;margin-top:4px}
+.sh-cust.happy{animation:leave .6s forwards}.sh-cust.angry{animation:angry .6s forwards}
+@keyframes leave{to{transform:translateY(-30px);opacity:0}}@keyframes angry{40%{filter:hue-rotate(-40deg) saturate(3)}to{transform:translateX(80px);opacity:0}}
+.sh-counter{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(#a0623b,#7a4527);border-top:8px solid #c98a5b;text-align:center;font-size:36px;line-height:66px}
+/* 全班生存 */
+.m-survival{background:#f4f1fb}
+.sv-top{position:absolute;left:0;right:0;top:0;padding:10px 14px;background:#fff;border-bottom:2px solid var(--line)}
+.sv-round{font-weight:900;margin-bottom:4px}.sv-time{height:10px}.sv-time i{background:#f2a541}
+.sv-sent{min-height:64px;margin-top:8px}.sv-err{font-size:.85rem;color:var(--bad)}
+.sv-target .lb,.dr-target .lb{white-space:pre-wrap;word-break:break-word;font-size:1.45rem;line-height:1.6;border:none;box-shadow:none;background:none;text-align:left}
+.sv-target,.dr-target{align-items:stretch}
+.sv-list{position:absolute;left:0;right:0;bottom:0;top:168px;overflow:auto;padding:8px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;align-content:start}
+.sv-p{display:grid;grid-template-columns:96px 1fr 92px;gap:6px;align-items:center;background:#fff;border-radius:10px;padding:4px 8px;font-size:.88rem}
+.sv-p.me{outline:3px solid var(--a);font-weight:800}.sv-p.out{opacity:.45}.sv-p .st{font-size:.75rem;color:var(--bad)}
+/* 逐句練習 */
+.m-drill{background:#fffdf8}
+.dr-box{position:absolute;inset:0;padding:30px 26px;display:flex;flex-direction:column;justify-content:center}
+.dr-target .lb{font-size:2rem}.dr-next{margin-top:16px;color:var(--soft);font-size:1.05rem}
+/* 盲打提示：螢幕鍵盤 */
+#stage{position:relative}
+.hint{display:none;background:#fff;border:3px solid #3b3a4a;border-top:none;padding:8px 10px}
+.hint.on{display:block}
+/* 打錯時的提示：浮在畫面上的半透明小視窗，淡入淡出，不推動版面 */
+.hint.float{display:block;position:absolute;left:50%;bottom:10px;z-index:20;width:max-content;max-width:calc(100% - 16px);background:rgba(255,255,255,.80);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:2px solid rgba(59,58,74,.25);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.15);pointer-events:none;opacity:0;visibility:hidden;transform:translateX(-50%);transition:opacity .25s,visibility .25s}
+.hint.float.on{opacity:1;visibility:visible}
+.hinttxt{text-align:center;font-size:1rem;height:2em;line-height:2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hinttxt b{background:#ffe27a;border-radius:6px;padding:0 6px}.hinttxt .zh{font-size:1.4rem}
+.kb{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.kr{display:flex;gap:4px}.kr.r1{margin-left:28px}.kr.r2{margin-left:44px}.kr.r3{margin-left:0}
+.k{min-width:34px;height:34px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:1px solid #0002;box-shadow:0 2px 0 #0002;font-family:Consolas,monospace}
+.k.wide{min-width:66px}.k.space{min-width:300px}
+.k.bump{text-decoration:underline;text-decoration-thickness:3px}
+.k.on{outline:4px solid #e07a5f;transform:translateY(-3px);background:#ffe27a!important}
+.f-L5,.f-R5{background:#f8d7e0}.f-L4,.f-R4{background:#fde9c8}.f-L3,.f-R3{background:#d9f0d3}.f-L2,.f-R2{background:#d4e7fa}.f-T{background:#eee}
+.hands{display:flex;justify-content:center;gap:4px;margin-top:6px;font-size:.78rem}.hands span{padding:1px 7px;border-radius:6px}.hands .gap{background:none;color:var(--soft)}
+#tinBox{display:flex;gap:10px;align-items:center;background:#3b3a4a;color:#fff;border-radius:0 0 14px 14px;padding:8px 12px}
+#tinLabel{font-size:.9rem;flex:1}
+#tin{width:220px;font-size:1.2rem;padding:6px 10px;border-radius:10px;border:2px solid #fff;background:#fff;color:#3b3a4a}
+#tinBox:not(.zh) #tin{width:90px;color:transparent;caret-color:#3b3a4a}
+#imeTip,#focusTip{position:absolute;left:50%;top:10px;z-index:21;width:max-content;max-width:calc(100% - 20px);transform:translateX(-50%);padding:8px 14px;border-radius:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.15);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}
+#imeTip{background:rgba(255,241,214,.88);border:2px solid #f2a541}#focusTip{top:56px;background:rgba(255,225,220,.92);border:2px solid #e07a5f;cursor:pointer}
+#imeTip.on,#focusTip.on{opacity:1;visibility:visible}#focusTip.on{pointer-events:auto}
+#cd{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0005;font-size:120px;font-weight:900;color:#fff;text-shadow:0 6px 0 #0006}
+#cd.on{display:grid}
+/* 結算 */
+.res{background:#fffdf8;border:2px solid var(--line);border-radius:var(--r);padding:18px;text-align:center}
+.res .big{font-size:2rem;font-weight:900}.res .stars{font-size:2.4rem;letter-spacing:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}.stat b{display:block;font-size:1.5rem}
+.errlog{text-align:left;max-height:220px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.errlog code{background:#ffe1dc;border-radius:4px;padding:0 4px}
+/* 檢定之路 */
+#roadPath{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:12px 0}
+.rnode{flex:1;min-width:170px;border:3px solid var(--line);border-radius:18px;background:#fff;padding:12px;text-align:center;box-shadow:0 4px 0 #e8dfcf}
+.rnode.done{border-color:#5cb85c;background:#effaef}.rnode.lock{opacity:.5;cursor:not-allowed}
+.rn-n{font-weight:800;color:var(--soft)}.rn-ic{font-size:2.4rem}.rn-t{font-weight:900;font-size:1.2rem}.rn-d{font-size:.8rem;color:var(--soft)}.rn-b{margin-top:6px;font-weight:800}
+.rarrow{align-self:center;font-size:1.6rem;color:var(--soft)}
+.goalrow{font-size:1.05rem}
+/* 文章看打 */
+#exHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#3b3a4a;color:#fff;border-radius:14px;padding:10px 14px;margin:6px 0}
+#exHead b{font-size:1.1rem}#exClock{font-size:1.6rem;font-weight:900;font-family:Consolas,monospace;margin-left:auto}
+#exInfo{font-size:.9rem;color:var(--soft);margin:6px 0}
+#exLines{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;max-height:62vh;overflow:auto}
+.exrow{margin-bottom:6px}.exorig{color:#c0392b;font-size:1.15rem;white-space:pre;font-family:Consolas,"Courier New","Noto Sans TC",monospace}
+.exin{width:100%;font-size:1.15rem;padding:3px 6px;border:1px solid #ccc;border-radius:6px;font-family:Consolas,"Courier New","Noto Sans TC",monospace;color:#111}
+.exin:disabled{background:#f6f6f6}
+/* 經典遊戲 */
+#clBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#3b3a4a;color:#fff;border-radius:14px 14px 0 0;padding:8px 12px}
+#clBar .tip{font-size:.85rem;opacity:.9;flex:1}
+#clFrame{width:100%;height:calc(100vh - 150px);min-height:480px;border:3px solid #3b3a4a;border-top:none;border-radius:0 0 14px 14px;background:#fff}
+#clOut{padding:30px;text-align:center;background:#fff;border:3px solid #3b3a4a;border-top:none;border-radius:0 0 14px 14px}
+@media (max-width:640px){.k{min-width:24px;height:28px;font-size:.7rem}.k.space{min-width:180px}.kr.r1,.kr.r2{margin-left:10px}#tin{width:150px}.sv-p{grid-template-columns:80px 1fr 70px}}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span class="logo" onclick="TK.go('s-home')">⌨️ 輸入法卡帶</span>
+  <span id="crumb"></span>
+  <span id="coins"></span>
+</div>
+<div class="wrap">
+
+<!-- ① 選玩法 -->
+<section id="s-home" class="screen on">
+  <h2>① 選一種打字玩法</h2>
+  <p class="sub">新玩法用卡帶的教材（英文鍵位／單字／句子／文章、中文常用字／詞語／短句／文章）；原本的打字遊戲維持各自的題庫。</p>
+  <h3>🆕 新玩法</h3>
+  <div class="grid" id="newGrid"></div>
+  <h3>🎮 原本的打字遊戲</h3>
+  <div class="grid" id="classicGrid"></div>
+  <h3>🏁 檢定版</h3>
+  <div class="grid"><button class="card road" onclick="TK.openRoad()"><div class="em">🏁</div><div><b>檢定之路：鍵位 → 單字 → 句子 → 文章看打</b>
+    <small>四關一路往上，最後一關用學校看打的正式計分規則，馬上知道離 30 WPM（中文 30 字/分）還差多少。英文、中文各一條路。</small></div></button></div>
+  <div class="tips" id="tipsHome"></div>
+</section>
+
+<!-- ② 選教材 -->
+<section id="s-mat" class="screen">
+  <h2 id="matTitle">② 選教材</h2>
+  <div class="row" id="langSeg"></div>
+  <div class="grid" id="matGrid"></div>
+  <div class="row" id="keysetRow"></div>
+  <h3>🙈 盲打等級</h3>
+  <div class="row" id="blindSeg"></div>
+  <div class="tips" id="tipsMat"></div>
+  <div class="row"><button class="big-btn" onclick="TK.startSelected()">▶ 開始</button><button class="big-btn alt" onclick="TK.go('s-home')">↩ 換玩法</button></div>
+</section>
+
+<!-- 遊戲中 -->
+<section id="s-play" class="screen">
+  <div id="playHead"><span id="playTitle"></span><button class="tbtn" onclick="TK.quitPlay()">✖ 離開</button></div>
+  <div id="hud"></div>
+  <div id="stage">
+    <div id="arena" class="arena"></div>
+    <div id="hint" class="hint"></div>
+    <div id="imeTip"></div>
+    <div id="focusTip" onclick="document.getElementById('tin').focus()">👆 輸入框沒有選到，點這裡（或點遊戲畫面）再繼續打字</div>
+  </div>
+  <div id="tinBox"><span id="tinLabel"></span><input id="tin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="打字輸入框"></div>
+</section>
+
+<!-- 結算 -->
+<section id="s-result" class="screen"><div class="res" id="resBox"></div></section>
+
+<!-- 檢定之路 -->
+<section id="s-road" class="screen">
+  <h2>🏁 檢定之路</h2>
+  <div class="row" id="roadLang"></div>
+  <div id="roadGoal"></div>
+  <div id="roadPath"></div>
+  <label class="row"><input type="checkbox" id="roadFree"> 🔓 全部解鎖（老師試玩用）</label>
+  <div class="tips" id="tipsRoad"></div>
+</section>
+
+<!-- 文章看打 -->
+<section id="s-exam" class="screen">
+  <div id="exHead"><b id="exTitle"></b><button class="tbtn" id="exStart" style="color:#3b3a4a" onclick="TK.Road.go()">▶ 開始計時</button>
+    <button class="tbtn" id="exEnd" style="color:#3b3a4a;display:none" onclick="TK.Road.finish(true)">⏹ 結束交卷</button><span id="exClock"></span></div>
+  <div id="exInfo"></div>
+  <div id="exLines"></div>
+</section>
+
+<!-- 原本的遊戲 -->
+<section id="s-classic" class="screen">
+  <div id="clBar"><button class="tbtn" style="color:#3b3a4a" onclick="TK.closeClassic()">◀ 回輸入法卡帶</button><b id="clName"></b><span class="tip" id="clTip"></span></div>
+  <iframe id="clFrame" title="打字遊戲"></iframe>
+  <div id="clOut" style="display:none"></div>
+</section>
+</div>
+<div id="cd"></div>
+
+<script src="typing-config.js"></script>
+<script src="content-typing.js"></script>
+<script src="scoring-engines.js"></script>
+<script src="typing-kit.js"></script>
+<script src="modes-new.js"></script>
+<script src="exam.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
