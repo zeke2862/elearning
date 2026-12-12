@@ -263,16 +263,18 @@
   window.CONTENT_PACKS.push({
     id: 'hero-math', series: '勇者系列', subject: '數學・國小', emoji: '🗡️',
     types: ['number'],              // 題型標籤：每章都出「數字答案＋三個誘答」（打字玩法、選擇玩法都能用）
+    // 自學島放在哪裡（PACK-SPEC.md）：年級是依關卡位數先估的，老師可以直接改每章 where 的 grades
+    where: { level: 'es', subject: 'math', grades: [1, 2, 3, 4, 5, 6], book: '00', bookName: '數學勇者系列（整數計算）', edition: '勇者系列' },
     heroImg: A + 'addition-hero/hero-idle.png',
     heroAtk: A + 'addition-hero/hero-attack.gif',
     heroHurt: A + 'addition-hero/hero-hurt.gif',
     chapters: [
-      { id: 'add', name: '加法勇者', emoji: '➕', color: '#e07a5f', stages: ADD, gen: genAdd },
-      { id: 'sub', name: '減法勇者', emoji: '➖', color: '#3d8fb0', stages: SUB, gen: genSub },
-      { id: 'mul', name: '乘法勇者', emoji: '✖️', color: '#81b29a', stages: MUL, gen: genMul },
-      { id: 'div', name: '除法勇者', emoji: '➗', color: '#b08bd6', stages: DIV, gen: genDiv },
-      { id: 'four', name: '四則勇者', emoji: '🧮', color: '#f2a541', stages: FOUR, gen: genFour },
-      { id: 'neg', name: '負數勇者', emoji: '🌗', color: '#6c6f93', stages: NEG, gen: genNeg }
+      { id: 'add', where: { grades: [1, 2, 3] }, name: '加法勇者', emoji: '➕', color: '#e07a5f', stages: ADD, gen: genAdd },
+      { id: 'sub', where: { grades: [1, 2, 3] }, name: '減法勇者', emoji: '➖', color: '#3d8fb0', stages: SUB, gen: genSub },
+      { id: 'mul', where: { grades: [2, 3, 4] }, name: '乘法勇者', emoji: '✖️', color: '#81b29a', stages: MUL, gen: genMul },
+      { id: 'div', where: { grades: [3, 4, 5] }, name: '除法勇者', emoji: '➗', color: '#b08bd6', stages: DIV, gen: genDiv },
+      { id: 'four', where: { grades: [4, 5, 6] }, name: '四則勇者', emoji: '🧮', color: '#f2a541', stages: FOUR, gen: genFour },
+      { id: 'neg', where: { level: 'jh', grades: [7] }, name: '負數勇者', emoji: '🌗', color: '#6c6f93', stages: NEG, gen: genNeg }
     ]
   });
   window.CART_FMT = show;
