@@ -81,7 +81,7 @@
   const CNG = ['', '一', '二', '三', '四', '五', '六'];
 
   /* ---------- 月考題庫的一題 → 卡帶的一題（不收有圖的題目） ---------- */
-  const clean = s => String(s).replace(/\s*=?\s*（\s*）\s*$/, '').replace(/（[\s　]*）/g, '□').replace(/[？?。]\s*$/, '').trim();
+  const clean = s => String(s).replace(/\s*[=＝]?\s*（[\s　]*[？?]?[\s　]*）\s*$/, '').replace(/（[\s　]*[？?]?[\s　]*）/g, '□').replace(/[？?。]\s*$/, '').replace(/\s*[=＝]\s*$/, '').trim();
   const isInt = v => /^\d+$/.test(String(v).trim());
   const isFrac = v => /^(\d+又)?\d+\/\d+$/.test(String(v).trim());
   const isDec = v => /^\d+\.\d+$/.test(String(v).trim());
