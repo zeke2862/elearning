@@ -164,7 +164,9 @@ const pick = arr => arr[R(0, arr.length - 1)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const HAN = /[一-鿿]/;
 const hanOf = s => [...s].filter(c => HAN.test(c));
-const noEndPunc = s => s.replace(/[，。！？、；：「」『』,.!?\s]+$/, '');
+// 課文一句話被換行切開時，引號可能只剩半邊，顯示前把落單的「」拿掉
+const bal = s => { const cs = [...s], open = [], drop = new Set(); cs.forEach((c, i) => { if (c === '「') open.push(i); else if (c === '」') { if (open.length) open.pop(); else drop.add(i); } }); open.forEach(i => drop.add(i)); return cs.filter((c, i) => !drop.has(i)).join(''); };
+const noEndPunc = s => bal(s.replace(/[，。！？、；：「」『』,.!?\s]+$/, ''));
 const asSentence = s => noEndPunc(s) + (/[？！]」?$/.test(s) ? s.replace(/」$/, '').slice(-1) : '。');   // 句尾換成句號（問句、驚嘆句保留）
 
 /* ---------- 拼音修正（資料檔標錯的，只在這個包裡修） ---------- */
@@ -177,6 +179,9 @@ function lineFix(cs, i, p) {
   const c = cs[i], prev = cs[i - 1] || '', next = cs[i + 1] || '';
   if (c === '著' && p === 'zhù' && !'名作'.includes(next || '_')) return prev === '睡' ? 'zháo' : 'zhe';
   if (c === '種' && p === 'zhǒng' && '了田菜樹花果茶植下過著的稻'.includes(next || '_') && !'一二三四五六七八九十百千幾各這那哪多兩每某'.includes(prev || '_')) return 'zhòng';
+  const ONE = { '隻|zhǐ': 'zhī', '跑|páo': 'pǎo', '髮|fā': 'fà' };
+  if (ONE[c + '|' + p]) return ONE[c + '|' + p];
+  if (c === '吧' && p === 'bā' && !next) return 'ba';
   return p;
 }
 
@@ -204,7 +209,7 @@ function splitSegs(line) {
     else out[out.length - 1] += ch;
   }
   if (out.length) out[out.length - 1] = noEndPunc(out[out.length - 1]);
-  return out.filter(Boolean);
+  return out.map(x => x.replace(/[「」『』]/g, '')).filter(Boolean);   // 排序的詞卡不帶引號
 }
 function linePy(line) {
   const cs = hanOf(line[0]), ps = String(line[1] || '').trim().split(/\s+/);
@@ -405,8 +410,8 @@ function bankFill(L, b) {
   const [, k, st, ans, wrong, s] = b;
   let q = st.includes('：「') ? st.slice(st.indexOf('：「') + 1) : st;
   if (q.startsWith('「') && q.endsWith('」')) q = q.slice(1, -1);
-  q = q.replace(/_+/g, '＿＿');
-  const full = s.replace(/[【】]/g, '');
+  q = bal(q.replace(/_+/g, '＿＿'));
+  const full = bal(s.replace(/[【】]/g, ''));
   return Q(L, { type: 'fill', concept: ans, q, ans, wrong: wrong.slice(),
     hint: FILL_HINT[k] || '把每個選項放進空格念念看，哪個最通順？', explain: `完整的句子：${full}` });
 }
