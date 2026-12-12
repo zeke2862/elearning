@@ -60,7 +60,7 @@ svg[viewBox="0 0 80 80"]{animation:bob 1.6s ease-in-out infinite}@keyframes bob{
 .art svg g[fill="#fff"],.art svg g[fill="#f2a1b8"],.art svg g[fill="#d9772b"]{animation:fall 5s linear infinite}
 @keyframes fall{0%{transform:translate(0,-18px);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translate(8px,28px);opacity:0}}
 .art{border-radius:10px;overflow:hidden;margin:6px 0}.art svg{width:100%;height:auto;display:block}
-</style></head><body><div id="fl"></div><div id="app"></div><button id="snd" onclick="mute()" style="position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);width:auto;padding:6px 10px;margin:0;z-index:20">🔊</button>
+</style></head><body><div id="fl"></div><div id="app"></div><button id="snd" onclick="mute()" style="position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);width:auto;padding:6px 10px;margin:0;z-index:20">🔊</button><button id="fbf" onclick="fbForm()" style="position:fixed;right:64px;top:calc(env(safe-area-inset-top,0px) + 10px);width:auto;padding:6px 10px;margin:0;z-index:20">📝 回饋</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const mk=(q,c,w,e,p)=>{const o=[c,...w].sort(()=>Math.random()-.5);return{q,o,a:o.indexOf(c),e,p}};
@@ -204,7 +204,7 @@ D.forEach((d,i)=>{h+=d.lock?`<button disabled>${d.ico} ${d.name}<br><span class=
 h+=mixBtn()+`<button onclick="book()">📕 錯題本（${S.wrong.length}）</button><p class="mu">更多課文只要上傳給 Claude，就能加入新的副本。</p>`;$(h)}
 function dun(i){const d=D[i];let h=head()+`<button onclick="home()">← 返回</button><h2>${d.ico} ${d.name}</h2>${ART[d.art]?`<div class="art">${ART[d.art]}</div>`:""}`;
 d.stages.forEach((s,k)=>{const st=S.done[d.id+"-"+k];h+=`<button onclick="start(${i},${k})">${s.n}　${s.t}<br><span class="mu">${s.qs.length} 題・${st?"已通關 "+"⭐".repeat(st):"尚未通關"}</span></button>`});$(h)}
-function start(i,k){G={i,k,q:0,max:i<0?10:5,hp:i<0?10:5,combo:0,hint:i<0?4:2,gain:0,miss:0,used:0,lock:0};ask()}
+function start(i,k){G={i,k,q:0,max:i<0?10:5,hp:i<0?10:5,combo:0,hint:i<0?4:2,gain:0,miss:0,used:0,lock:0,gap:3};ask()}
 function ask(){const s=dd(G.i).stages[G.k],q=s.qs[G.q];G.lock=0;G.used=0;
 let h=`<div class="card hud"><div class="row"><b>${s.n}</b><span>${"🌸".repeat(G.hp)}${"🥀".repeat(G.max-G.hp)}</span></div><div class="mu">第 ${G.q+1}/${s.qs.length} 題・連擊 ${G.combo}${G.combo>=3?" 🔥":""}・本關 +${G.gain} XP</div></div><div class="card"><div id="b3" class="art" style="display:none"></div><div class="mu">🪓 伐木工的勇氣</div><div class="bar" style="margin-bottom:6px"><i style="width:${100-G.q/s.qs.length*100}%;background:var(--bad)"></i></div>${ART[q.art||s.art||dd(G.i).art]?`<div class="art">${ART[q.art||s.art||dd(G.i).art]}</div>`:""}${q.p?`<div style="font-size:44px;text-align:center;line-height:1.3">${q.p}</div>`:""}<b>${q.q}</b>`;
 q.o.forEach((t,j)=>h+=`<button id="o${j}" class="op c${j}" onclick="pick(${j})">${"ABCD"[j]}. ${t}</button>`);
@@ -216,9 +216,10 @@ document.getElementById("o"+q.a).classList.add("ok");
 if(ok){G.combo++;let x=10+(G.combo>=3?5:0);if(G.used)x=Math.floor(x/2);G.gain+=x;S.xp+=x}
 else{document.getElementById("o"+j).classList.add("no");G.hp--;G.combo=0;G.miss++;if(!S.wrong.some(w=>w.q==q.q))S.wrong.push({q:q.q,a:q.o[q.a],e:q.e})}
 save();const last=G.q==s.qs.length-1||G.hp==0;
-document.getElementById("fb").innerHTML=`<div class="ex">${ok?"✅ 答對了！":"❌ 落了一片花瓣。"}${q.e}</div><button class="p" onclick="${last?"fin()":"nxt()"}">${last?"查看結果":"下一題 →"}</button>`}
+document.getElementById("fb").innerHTML=`<div class="ex">${ok?"✅ 答對了！自動跳到下一題…":"❌ 落了一片花瓣。"}${q.e}</div><button class="p" onclick="${last?"fin()":"nxt()"}">${last?"查看結果":ok?"⏩ 立刻下一題":"下一題 →"}</button>`;
+if(ok){const tok=G,qq=G.q;setTimeout(()=>{if(G===tok&&G.q==qq&&document.getElementById("fb"))last?fin():nxt()},2800)}}
 function nxt(){G.q++;ask()}
-function fin(){const d=dd(G.i),s=d.stages[G.k];let h=head();G.hp<=0?sfx.lose():sfx.win();
+function fin(){if(!G||G.done)return;G.done=1;const d=dd(G.i),s=d.stages[G.k];let h=head();G.hp<=0?sfx.lose():sfx.win();
 if(G.hp<=0){h+=`<div class="card"><h2>🥀 落花了……</h2><p>花瓣用完，本關失敗。看看錯題本再來一次吧！</p></div>`}
 else{const mx=G.i<0,st=mx?(G.miss<=5?3:G.miss<=12?2:1):(G.miss<=1?3:G.miss<=3?2:1),key=d.id+"-"+G.k;let b=0;if(mx)b=50;else if(G.miss==0)b=30;S.xp+=b;S.done[key]=Math.max(S.done[key]||0,st);save();
 h+=`<div class="card"><h2>🎉 通關！${"⭐".repeat(st)}</h2><p>本關 +${G.gain} XP${b?"，全對獎勵 +"+b+" XP":""}<br>答錯 ${G.miss} 題，剩餘花瓣 ${G.hp}</p></div>`}
@@ -246,13 +247,13 @@ function own(id){return(S.gifts||[]).includes(id)}
 function cyc(k){do{T[k]=(T[k]+1)%L2[k]}while((k=="hat"&&T[k]==4&&!own("crown"))||(k=="hair"&&T[k]==6&&!own("gold")));creator()}
 function rnd(){const r=n=>Math.floor(Math.random()*n);T={name:NM[r(NM.length)],hair:r(6),robe:r(6),hat:r(4),sp:r(4)};creator()}
 function conf(){S.hero={...T,name:(T.name||"").trim()||NM[0]};T=null;S.pos=S.pos||0;save();story()}
-function story(){$(`<div class="card"><h2>📜 故事</h2><p>森林裡來了一位愛砍樹的伐木工，字詞與詩文都被他藏起來了。你和動物夥伴組成的森林小隊被選中了，要走遍五個地方，取回〈一棵開花的樹〉、〈曲選〉、〈人間情分〉、〈湖心亭看雪〉和〈玫瑰樹根〉的記憶，最後挑戰終章。</p><button class="p" onclick="map()">出發 ➜</button></div>`)}
+function story(){$(`<div class="card"><h2>📜 故事</h2><p>森林裡來了一位愛砍樹的伐木工，字詞與詩文都被他藏起來了。答對就把他打飛，答錯就追上他、抓住他！你和動物夥伴組成的森林小隊被選中了，要走遍五個地方，取回〈一棵開花的樹〉、〈曲選〉、〈人間情分〉、〈湖心亭看雪〉和〈玫瑰樹根〉的記憶，最後挑戰終章。</p><button class="p" onclick="map()">出發 ➜</button></div>`)}
 function cl(i){return i<5?D[i].stages.every((x,k)=>S.done[D[i].id+"-"+k]):!!S.done["9-0"]}
 function map2d(m3){G=null;mv=0;const ids=NP.map((_,i)=>i),c=ids.filter(cl).length,nx=ids.find(i=>!cl(i)),pos=S.pos||0;let nd="";
 NP.forEach((p,i)=>nd+=`<div class="nd" style="left:${p[0]}%;top:${p[1]}%" onclick="go(${i})">${cl(i)?"✅":NPC[i][0]}<small>${i<5?D[i].name.split("　")[0]:"終章"}</small></div>`);
 $(`<div class="card row"><span>${av(S.hero,34)} <b>${S.hero.name}</b></span><span>⭐ ${S.xp}　🏯 ${c}/${ids.length}</span></div><div class="mu">下一站：${nx==null?"全部完成 🎉":nx<5?D[nx].name:"終章・全課混合挑戰"}</div>
 ${m3?'<div class="map" id="c3"><div style="position:absolute;right:6px;top:6px;z-index:4;display:flex;gap:4px"><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(.4,0)">⟲</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(-.4,0)">⟳</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(0,-2)">＋</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(0,2)">－</button></div><div id="dlg" class="dlg" style="display:none"></div></div></div>':`<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${NP.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#c9a86a" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg>${nd}<div id="hero" style="left:${NP[pos][0]}%;top:${NP[pos][1]}%">${av(S.hero,46)}</div><div id="dlg" class="dlg" style="display:none"></div></div>`}
-<div class="nav"><button onclick="auto()">🧭 自動前往</button><button onclick="story()">📜 故事</button><button onclick="list()">🗺 清單</button><button onclick="book()">📕 錯題</button><button onclick="rank()">🏆 排行</button><button onclick="rs()">🔄 重來</button>${allDone()?'<button onclick="finale()">🎁 驚喜</button>':""}</div>`)}
+<div class="nav"><button onclick="fbForm()">📝 回饋</button><button onclick="auto()">🧭 自動前往</button><button onclick="story()">📜 故事</button><button onclick="list()">🗺 清單</button><button onclick="book()">📕 錯題</button><button onclick="rank()">🏆 排行</button><button onclick="rs()">🔄 重來</button>${allDone()?'<button onclick="finale()">🎁 驚喜</button>':""}</div>`)}
 function go(i){if(R&&R.map){if(R.moving)return;R.to=i;R.moving=1;S.pos=i;save();const d=document.getElementById("dlg");if(d)d.style.display="none";return}if(mv)return;mv=1;const h=document.getElementById("hero");h.style.left=NP[i][0]+"%";h.style.top=NP[i][1]+"%";S.pos=i;save();setTimeout(()=>{mv=0;talk(i,0)},950)}
 function talk(i,k){const d=document.getElementById("dlg");if(!d)return;const t=[NPC[i][2],`準備好了嗎，${S.hero.name}？`];d.style.display="block";
 d.innerHTML=`<div onclick="${k<1?`talk(${i},1)`:`ent(${i})`}"><b>${NPC[i][0]} ${NPC[i][1]}</b><p>${t[k]}</p><span class="mu">點一下繼續 ▼</span></div><button class="p" onclick="ent(${i})" style="width:auto;padding:4px 12px">略過 ⏭</button>`}
@@ -377,50 +378,76 @@ function map(){map2d(1);if(!init3map())map2d(0)}
 let AC=null,bg=null;
 function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=="suspended")AC.resume();return AC}
 function tone(f,d,ty,v,t0){const a=au();if(!a||S.mute)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
-const sfx={ok(){[523,659,784].forEach((f,i)=>tone(f,.25,"triangle",.18,i*.09))},no(){tone(180,.35,"sawtooth",.1);tone(140,.35,"sawtooth",.08,.12)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,"triangle",.18,i*.12))},lose(){[392,330,262,196].forEach((f,i)=>tone(f,.4,"sine",.18,i*.2))},step(){tone(300+Math.random()*60,.05,"square",.03)},tap(){tone(660,.06,"sine",.08)}};
-const SCL=[262,294,330,392,440,523,587,659,784,880],PAT=[0,2,4,2,3,4,6,4,2,3,1,0,2,3,4,7];
-function bgm(){clearInterval(bg);bg=null;if(S.mute)return;let k=0;bg=setInterval(()=>{if(S.mute||!AC)return;tone(SCL[PAT[k%16]],.5,"triangle",.05);if(k%4==0)tone(131,1.1,"sine",.05);k++},420)}
+const sfx={ok(){[659,784,988,1319,1568].forEach((f,i)=>tone(f,.18,"triangle",.16,i*.06))},no(){tone(180,.35,"sawtooth",.1);tone(140,.35,"sawtooth",.08,.12)},win(){[523,659,784,1047,1319,1047,1319,1568].forEach((f,i)=>tone(f,.22,"triangle",.17,i*.09))},lose(){[392,330,262,196].forEach((f,i)=>tone(f,.4,"sine",.18,i*.2))},step(){tone(300+Math.random()*60,.05,"square",.03)},tap(){tone(660,.06,"sine",.08)}};
+const MEL=[[0,2,4,2,5,4,2,0],[1,3,5,3,6,5,3,1],[2,4,6,4,5,4,2,4],[4,5,6,7,6,5,4,2]],ROOT=[131,196,220,175],SC2=[523,587,659,784,880,1047,1175,1319];
+function bgm(){clearInterval(bg);bg=null;if(S.mute)return;let k=0;bg=setInterval(()=>{if(S.mute||!AC)return;const bar=Math.floor(k/8)%4,st=k%8;
+tone(SC2[MEL[bar][st]],.16,"triangle",.1);
+if(st%2==0)tone(ROOT[bar],.14,"square",.035);
+if(st==0||st==4)tone(ROOT[bar]*2,.3,"sine",.05);
+if(st%2==1)tone(3000+Math.random()*500,.03,"square",.01);
+if(k%16==15)tone(2093,.25,"sine",.04);
+k++},180)}
 function mute(){S.mute=!S.mute;save();document.getElementById("snd").textContent=S.mute?"🔇":"🔊";if(S.mute)clearInterval(bg),bg=null;else{au();bgm()}}
 document.addEventListener("pointerdown",e=>{if(S.mute)return;if(!bg){au();bgm()}if(e.target&&e.target.tagName=="BUTTON")sfx.tap()});
 function pop(t,c){const b=document.getElementById("b3");if(!b)return;const e=document.createElement("div");e.className="sfx "+c;e.textContent=t;b.appendChild(e);setTimeout(()=>e.remove&&e.remove(),950)}
-function fx(ok){const k=ok?(G.combo>=2?3:Math.floor(Math.random()*3)):0;if(R&&R.bt)R.fx={t:performance.now(),ok,k};pop(ok?"追啊！💨":"咚！🪓",ok?"":"bad");
-if(ok)setTimeout(()=>{pop(k==3?"連擊 ×"+(G.combo+1)+"！飛走啦⭐":["抓到啦！💫","撲通！🍃","對不起啦～💦"][k],"");
-if(k==0){tone(140,.15,"square",.15);tone(95,.25,"square",.12,.1)}else if(k==1){tone(300,.1,"sine",.12);tone(220,.18,"triangle",.12,.08)}else if(k==2)[440,370,311,262].forEach((f,i)=>tone(f,.25,"sawtooth",.08,i*.18));else[300,420,560,740,980,1300].forEach((f,i)=>tone(f,.12,"sine",.12,i*.07))},700);
-if(!ok){const a=document.getElementById("app");a.classList.remove("shk");void a.offsetWidth;a.classList.add("shk")}}
+function fx(ok){const k=ok?3:Math.floor(Math.random()*3),cb=G.combo;if(R&&R.bt)R.fx={t:performance.now(),ok,k};
+pop("追上啦！💨",ok?"":"bad");tone(ok?660:520,.12,"sine",.15);
+setTimeout(()=>{pop(k==3?(cb>=2?"連擊 ×"+(cb+1)+"！":"")+"打飛啦！⭐":["抓到啦！💫","撲通！🍃","對不起啦～💦"][k],"");
+if(k==0){tone(140,.15,"square",.15);tone(95,.25,"square",.12,.1)}else if(k==1){tone(300,.1,"sine",.12);tone(220,.18,"triangle",.12,.08)}else if(k==2)[440,370,311,262].forEach((f,i)=>tone(f,.25,"sawtooth",.08,i*.18));else[300,420,560,740,980,1300].forEach((f,i)=>tone(f,.12,"sine",.12,i*.07))},1200)}
 function boom(){const a=["🍯","🌰","🍃","⭐","🐻","🎉"];for(let i=0;i<26;i++){const e=document.createElement("span");e.textContent=a[i%6];e.className="cf";e.style.cssText="left:"+Math.random()*100+"%;animation-delay:"+Math.random()*.6+"s;animation-duration:"+(1.6+Math.random()*1.4)+"s";document.body.appendChild(e);setTimeout(()=>e.remove&&e.remove(),3500)}}
 function bt3(){const b=document.getElementById("b3");if(!b||typeof THREE==="undefined")return;const r=mkR(b,340,190,true);if(!r)return;
-const s=dd(G.i).stages[G.k],ak=s.qs[G.q].art||s.art||dd(G.i).art,th={fish:"#fbe0b0",snow:"#dfe9f2",hand:"#fde0cf",rose:"#f0e6d6",petal:"#fbe4ec",vine:"#f0dcb8",autumn:"#f6dcb4"};
-b.style.display="block";b.style.background=`radial-gradient(circle at 50% 60%,#fff 0,${th[ak]||"#cfe6f5"} 75%)`;b.innerHTML="";b.style.height="190px";b.appendChild(r.domElement);
-const sc=new THREE.Scene();lights(sc);
-const fl=new THREE.Mesh(new THREE.CylinderGeometry(7,7,.2,32),MT("#8fcf7a"));fl.position.y=-.1;sc.add(fl);
-const cam=new THREE.PerspectiveCamera(40,340/190,.1,60);cam.position.set(0,2.7,9.5);cam.lookAt(0,1.4,0);
-const sh=S.hero,hero=mkHero(sh),o2=mkHero({sp:((sh.sp|0)+2)%4,hair:(sh.hair+2)%7,robe:(sh.robe+3)%6,hat:0}),lj=mkLumber(/BOSS|混合/.test(s.n));
-hero.rotation.y=o2.rotation.y=Math.PI/2;hero.scale.setScalar(.75);o2.scale.setScalar(.68);lj.rotation.order="ZYX";sc.add(hero,o2,lj);
-const ca=mkCabin();ca.position.set(.5,0,-5);ca.scale.setScalar(1.2);sc.add(ca);
-const o1=mkOwl();o1.scale.setScalar(.5);o1.position.set(-5.2,0,-1.8);o1.rotation.y=Math.PI/2;sc.add(o1);
-const TR=[[3.9,0],[-3,-2.6],[-1,-2.8],[1.2,-2.8],[3.4,-2.8]].map(p=>{const t=mkTree();t.position.set(p[0],0,p[1]);sc.add(t);return t});
-const f0=Math.min(G.miss,TR.length);TR.forEach((t,i)=>{if(i<f0)t.rotation.z=-1.45});
+const s=dd(G.i).stages[G.k],boss=/BOSS|混合/.test(s.n),ak=s.qs[G.q].art||s.art||dd(G.i).art,th={fish:"#fbe0b0",snow:"#dfe9f2",hand:"#fde0cf",rose:"#f0e6d6",petal:"#fbe4ec",vine:"#f0dcb8",autumn:"#f6dcb4"};
+b.style.display="block";b.style.background=`linear-gradient(#9fd8ff,${th[ak]||"#e8f6ff"} 70%)`;b.innerHTML="";b.style.height="190px";b.appendChild(r.domElement);
+const sc=new THREE.Scene();lights(sc);const cam=new THREE.PerspectiveCamera(40,340/190,.1,80);cam.position.set(0,3.1,10);cam.lookAt(0,1.4,0);
+const gd=new THREE.Mesh(new THREE.BoxGeometry(60,.2,14),MT("#8fcf7a"));gd.position.set(0,-.12,-2);sc.add(gd);
+const pt=new THREE.Mesh(new THREE.BoxGeometry(60,.06,2.2),MT("#e0cb97"));pt.position.y=.02;sc.add(pt);
+const sh=S.hero,hero=mkHero(sh),o2=mkHero({sp:((sh.sp|0)+2)%4,hair:(sh.hair+2)%7,robe:(sh.robe+3)%6,hat:0}),lj=mkLumber(boss);
+hero.rotation.y=o2.rotation.y=Math.PI/2;hero.scale.setScalar(.75);o2.scale.setScalar(.68);lj.scale.setScalar(boss?1:.8);lj.rotation.order="ZYX";sc.add(hero,o2,lj);
+const MK=[],BG=[];for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.8,.07,.22),MT("#c9ae72"));m.position.set(-10+i*2,.06,i%2?.55:-.55);sc.add(m);MK.push(m)}
+for(let i=0;i<9;i++){const t=mkTree();t.position.set(-10+i*2.6,0,-3.4);t.scale.setScalar(.9+(i%3)*.15);sc.add(t);BG.push({o:t,f:.7,w:23.4})}
+for(let i=0;i<7;i++){const t=mkTree();t.position.set(-9+i*3.3,0,-6.5);t.scale.setScalar(.8);sc.add(t);BG.push({o:t,f:.45,w:23.1})}
+const OB=[()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.7,10),MT("#8a5a2b"));m.rotation.x=Math.PI/2;m.position.y=.42;return m},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.7,12,10),MT("#9aa3ad"));m.scale.set(1,.8,1);m.position.y=.5;return m},()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),MT("#c19a6b"));m.position.y=.5;return m}],ob=OB[G.q%3]();sc.add(ob);
 const stars=new THREE.Group();[0,1,2].forEach(i=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(.18),new THREE.MeshBasicMaterial({color:"#ffd23f"}));m.position.set(Math.cos(i*2.09)*.55,0,Math.sin(i*2.09)*.55);stars.add(m)});stars.visible=false;sc.add(stars);
 const lvs=new THREE.Group();for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.2,.4,5),MT(i%2?"#6bbf59":"#e8b93a"));m.position.set((Math.random()-.5)*1.6,.2+Math.random()*.4,(Math.random()-.5)*1.2);m.rotation.set(Math.random()*3,0,Math.random()*3);lvs.add(m)}lvs.visible=false;sc.add(lvs);
 const sw=new THREE.Group();[-.3,0,.3].forEach(x=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),new THREE.MeshBasicMaterial({color:"#7fd4ff"}));m.position.x=x;sw.add(m)});sw.visible=false;sc.add(sw);
-const lb=lab("🪓 第 "+(G.q+1)+" / "+s.qs.length+" 題");lb.position.set(0,4.6,0);sc.add(lb);
-R={r,raf:0,bt:1};
-(function tick(t){R.raf=requestAnimationFrame(tick);const f=R.fx,OK=f&&f.ok,Dd=OK?2200:900,p=f?Math.min((t-f.t)/Dd,1):1,hit=f&&!f.ok&&p<1,ch=OK?Math.min(p/.32,1):0,u=OK?Math.max(0,Math.min((p-.32)/.68,1)):0,X=4.6;
-hero.position.set(-2.4,Math.sin(t/300)*.05,.3);o2.position.set(-3.9,Math.sin(t/300+1)*.05,.9);hero.rotation.z=0;
-lj.position.set(2.2,0,0);lj.rotation.set(0,-Math.PI/2,0);lj.visible=true;stars.visible=false;lvs.visible=false;sw.visible=false;
-let lm=hit?"fast":"chop",hm=hit?"sad":"idle";
-if(OK){hero.position.x=-2.4+ch*5.8;o2.position.x=-3.9+ch*6.1;
- if(ch<1){lj.position.x=2.2+ch*2.4;lj.rotation.y=Math.PI/2;lj.position.y=Math.abs(Math.sin(t/90))*.2;hero.position.y=Math.abs(Math.sin(t/100))*.2;o2.position.y=Math.abs(Math.sin(t/100+1))*.2;lm="run";hm="walk"}
- else{const k=f.k;hm="cheer";hero.position.y=Math.abs(Math.sin(t/180))*.5;o2.position.y=Math.abs(Math.sin(t/180+1))*.5;lj.position.x=X;
-  if(k==0){lj.rotation.y=Math.PI/2;const tr=Math.min(u/.25,1);lj.rotation.z=-1.5*tr;lj.position.y=.32*tr;stars.visible=u>.2;stars.position.set(X+2.2*tr,1.1,0);stars.rotation.y=t/150;lm="limp"}
-  else if(k==1){lj.rotation.y=Math.PI/2;const air=Math.min(u/.55,1);if(u<.55){lj.position.y=Math.sin(air*Math.PI)*3.4;lj.position.x=X+air*.8;lj.rotation.z=-air*6.3;lm="run"}else{lj.position.x=X+.8;lj.position.y=.3;lj.rotation.z=-1.2;lvs.visible=true;lvs.position.set(X+.8,0,0);lvs.scale.setScalar(.7+Math.min((u-.55)*4,1)*.3);lm="limp"}}
-  else if(k==2){lj.rotation.y=-Math.PI/2;lj.rotation.z=.45*Math.abs(Math.sin(t/260));sw.visible=true;sw.position.set(X,0,0);sw.children.forEach((d,i)=>d.position.y=2.9-((t/400+i*.33)%1)*.9);lm="sorry"}
-  else{const e=Math.min(u/.7,1);lj.rotation.y=Math.PI/2;lj.position.set(X+e*8,e*10-e*e*2,0);lj.rotation.z=-e*14;lj.visible=e<1;stars.visible=u<.5;stars.position.set(X,2.2,0);stars.scale.setScalar(1+u*3);stars.rotation.y=t/100;lm="run"}}}
-if(hit){TR[Math.min(G.miss,TR.length-1)].rotation.z=-1.45*Math.min(p*1.5,1);hero.rotation.z=p>.3?Math.sin(p*40)*.12:0}
-o1.position.y=Math.abs(Math.sin(t/(OK?120:320)))*(OK?.6:.15);
+const lb=lab("🏃 第 "+(G.q+1)+" / "+s.qs.length+" 題");lb.position.set(0,4.6,0);sc.add(lb);
+const t0=performance.now();let ox=9,last=t0;R={r,raf:0,bt:1};
+(function tick(t){R.raf=requestAnimationFrame(tick);const dt=Math.min((t-last)/1000,.05);last=t;
+const f=R.fx,OK=f&&f.ok,W=f,tt=f?t-f.t:0,P=f?Math.min(tt/1100,1):0,u=W?Math.max(0,Math.min((tt-1100)/1500,1)):0,hx=-2.6,LX=2.85;
+if(f&&R.fxt!=f.t){R.fxt=f.t;R.ox0=ox}
+let sp=4;if(!f)ox=Math.max(1.8,9-(t-t0)/1000*1.6);else if(OK)ox=R.ox0+(-6-R.ox0)*P;else ox=R.ox0;
+if(W&&tt>1100)sp=.5;
+const dx=sp*dt;MK.forEach(m=>{m.position.x-=dx;if(m.position.x<-11)m.position.x+=24});BG.forEach(q=>{q.o.position.x-=dx*q.f;if(q.o.position.x<-11)q.o.position.x+=q.w});
+ob.position.x=ox;ob.visible=!(OK&&ox<-5.5)&&!W;stars.visible=false;lvs.visible=false;sw.visible=false;
+hero.position.set(hx,Math.abs(Math.sin(t/110))*.12,0);hero.rotation.z=0;o2.position.set(-4.2,Math.abs(Math.sin(t/110+1))*.12,.9);let hm="walk",lm="run";
+if(0){const pc=(R.ox0-hx)/(R.ox0+6),ja=Math.max(0,1-Math.pow((P-pc)/.2,2)),jb=Math.max(0,1-Math.pow((P-pc-.06)/.2,2));hero.position.y=ja*2;o2.position.y=jb*1.8;if(ja>0)hm="cheer"}
+if(W){const e=Math.min(P*1.1,1);hero.position.x=hx+(LX-1.3-hx)*e;o2.position.x=-4.2+(LX-3.2+4.2)*e}
+lj.position.set(LX,Math.abs(Math.sin(t/90))*.15,0);lj.rotation.set(0,Math.PI/2,0);lj.visible=true;
+if(W&&tt>1100){const k=f.k,X=LX;hm="cheer";hero.position.y=Math.abs(Math.sin(t/180))*.5;o2.position.y=Math.abs(Math.sin(t/180+1))*.5;lj.position.set(X,0,0);
+ if(k==0){const tr=Math.min(u/.25,1);lj.rotation.z=-1.5*tr;lj.position.y=.32*tr;stars.visible=u>.2;stars.position.set(X+2.2*tr,1.1,0);stars.rotation.y=t/150;lm="limp"}
+ else if(k==1){const air=Math.min(u/.55,1);if(u<.55){lj.position.y=Math.sin(air*Math.PI)*3.4;lj.position.x=X+air*.8;lj.rotation.z=-air*6.3}else{lj.position.x=X+.8;lj.position.y=.3;lj.rotation.z=-1.2;lvs.visible=true;lvs.position.set(X+.8,0,0);lvs.scale.setScalar(.7+Math.min((u-.55)*4,1)*.3);lm="limp"}}
+ else if(k==2){lj.rotation.y=-Math.PI/2;lj.rotation.z=.45*Math.abs(Math.sin(t/260));sw.visible=true;sw.position.set(X,0,0);sw.children.forEach((d,i)=>d.position.y=2.9-((t/400+i*.33)%1)*.9);lm="sorry"}
+ else{const e=Math.min(u/.7,1);lj.position.set(X+e*8,e*10-e*e*2,0);lj.rotation.z=-e*14;lj.visible=e<1;stars.visible=u<.5;stars.position.set(X,2.2,0);stars.scale.setScalar(1+u*3);stars.rotation.y=t/100}}
 anim(hero,t,hm);anim(o2,t,hm);animLj(lj,t,lm);
 r.render(sc,cam)})(performance.now())}
 document.getElementById("snd").textContent=S.mute?"🔇":"🔊";
+const FB={r:0,fav:[],df:"",bug:"",sg:""};
+function fbSet(k,v){FB[k]=v;fbForm()}
+function fbFav(x){const i=FB.fav.indexOf(x);i<0?FB.fav.push(x):FB.fav.splice(i,1);fbForm()}
+function fbRec(){return{name:S.hero?S.hero.name:"",rating:FB.r,fav:FB.fav.join("、"),diff:FB.df,bug:FB.bug,sug:FB.sg,xp:S.xp,stars:stars(),t:new Date().toLocaleString()}}
+function fbText(){const r=fbRec();return["【森林國文大冒險 回饋表】","名字："+r.name,"喜歡程度："+r.rating+" / 5","最喜歡："+(r.fav||"（未填）"),"題目難度："+(r.diff||"（未填）"),"BUG："+(r.bug||"（無）"),"建議："+(r.sug||"（無）"),"經驗值："+r.xp+"　星星："+r.stars,r.t].join("\n")}
+async function fbSend(){const st=document.getElementById("fbs"),rec=fbRec();S.fb=(S.fb||[]).concat([rec]);save();let ok=false;
+try{if(typeof claude!=="undefined"){const db=await claude.use("db"),us=await claude.use("user");if(db&&us){const id=await us.id();if(id){await db.doc("feedback/"+id).set(rec);ok=true}}}}catch(e){}
+st.textContent=ok?"✅ 已送出，謝謝你！（也已存在這台裝置上）":"✅ 已存在這台裝置上。想傳給作者，請按「複製回饋」再貼給他。"}
+async function fbCopy(){const t=fbText(),st=document.getElementById("fbs");try{await navigator.clipboard.writeText(t);st.textContent="📋 已複製，貼給作者就行。"}catch(e){st.textContent="無法自動複製，請手動選取下面的文字：";document.getElementById("fbx").textContent=t}}
+async function fbSave(){try{const d=typeof claude!=="undefined"?await claude.use("downloads"):null;if(d){await d.save({filename:"回饋表.txt",data:fbText()});return}}catch(e){}document.getElementById("fbs").textContent="無法下載，請手動選取下面的文字：";document.getElementById("fbx").textContent=fbText()}
+function fbForm(){const ta="width:100%;box-sizing:border-box;min-height:70px;margin:6px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit";
+$(head()+`<button onclick="home()">← 回地圖</button><h2>📝 回饋表</h2><p class="mu">謝謝你幫忙測試！填完按「送出」。</p><div class="card"><b>1. 整體喜歡程度</b><div class="nav">${[1,2,3,4,5].map(n=>`<button onclick="fbSet('r',${n})">${n<=FB.r?"⭐":"☆"} ${n}</button>`).join("")}</div>
+<b>2. 最喜歡的功能（可多選）</b><div class="nav">${["3D 地圖","跑酷追逐","角色設計","聲音音效","驚喜舞台","題目內容"].map(x=>`<button class="${FB.fav.includes(x)?"ok":""}" onclick="fbFav('${x}')">${x}</button>`).join("")}</div>
+<b>3. 題目難度</b><div class="nav">${["太簡單","剛剛好","太難"].map(x=>`<button class="${FB.df==x?"ok":""}" onclick="fbSet('df','${x}')">${x}</button>`).join("")}</div>
+<b>4. 遇到的 BUG（沒有可不填）</b><textarea id="fbb" style="${ta}" oninput="FB.bug=this.value"></textarea><b>5. 想新增的功能或想說的話</b><textarea id="fbg" style="${ta}" oninput="FB.sg=this.value"></textarea></div>
+<button class="p" onclick="fbSend()">📨 送出</button><div class="nav"><button onclick="fbCopy()">📋 複製回饋</button><button onclick="fbSave()">💾 下載回饋</button></div><div id="fbs" class="mu"></div><pre id="fbx" style="white-space:pre-wrap;user-select:all;font:inherit;font-size:13px"></pre>`);
+document.getElementById("fbb").value=FB.bug;document.getElementById("fbg").value=FB.sg}
 function allDone(){return[0,1,2,3,4,5].every(cl)}
 function stars(){return Object.values(S.done).reduce((a,b)=>a+b,0)}
 const GIFTS=[{id:"crown",t:"👑 金皇冠",d:"創建角色時可以戴上金皇冠了！（🔄重來 → 重新設計角色）"},{id:"gold",t:"✨ 黃金毛色",d:"創建角色時多了一種閃亮的黃金毛色！"},{id:"letter",t:"💌 森林來信",d:"貓頭鷹博士寄來一封信：謝謝你找回森林裡的字詞，你的國文一天比一天厲害！"},{id:"f1",t:"📚 小彩蛋",d:"《詩經》共三百零五篇，原本沒有標題，後人取每篇首句的字詞作篇名。"},{id:"f2",t:"📚 小彩蛋",d:"元曲四大家是關漢卿、馬致遠、鄭光祖、白樸。"},{id:"f3",t:"📚 小彩蛋",d:"張岱字宗子，號陶庵，著有《陶庵夢憶》《西湖夢尋》。"},{id:"show",t:"🎆 煙火秀",d:"森林夜空放起了一場煙火！"},{id:"song",t:"🎵 慶祝旋律",d:"響起一段慶祝的旋律！"}];
@@ -430,7 +457,7 @@ sfx.win();boom();if(g.id=="show"&&R&&R.burst)for(let k=0;k<6;k++)setTimeout(R.bu
 if(g.id=="song")[523,587,659,784,659,784,880,1047].forEach((f,i)=>tone(f,.3,"triangle",.18,i*.2));
 document.getElementById("gf").innerHTML=`<div class="card"><h2>${g.t}</h2><p>${g.d}</p></div>`}
 function finale(){const t=new Date(),ds=t.getFullYear()+"/"+(t.getMonth()+1)+"/"+t.getDate();
-$(`<div class="card hud" style="text-align:center"><h2>🎉 恭喜通關！</h2><div class="mu">點一下舞台上的小英雄，有隱藏彩蛋</div></div><div id="fst" class="art" style="height:260px;position:relative"></div>
+$(`<div class="card hud" style="text-align:center"><h2>🎉 恭喜通關！</h2><div class="mu">點一下舞台上的小英雄，有隱藏彩蛋</div></div><button onclick="fbForm()">📝 填回饋表</button><div id="fst" class="art" style="height:260px;position:relative"></div>
 <div class="card" style="text-align:center;border:3px double #e8b93a"><h2>🏅 結業證書</h2><p><b>${S.hero.name}</b> 通過了森林國文大冒險的全部 6 個地點！<br>段位：${LV[lv()][1]}　⭐ ${stars()}　XP ${S.xp}<br>${ds}</p></div>
 <button class="p" onclick="chest()">🎁 打開神祕禮物</button><div id="gf"></div><button onclick="home()">← 回地圖</button>`);
 sfx.win();boom();fst3()}
@@ -520,15 +547,20 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
 (function(){
  /* 一關開始＝開始計時；一關結束（通關或花瓣用完看到結果）＝回報一局 */
  var oS=window.start;window.start=function(){try{tStart()}catch(e){}return oS.apply(this,arguments)};
- var oF=window.fin;window.fin=function(){var r=oF.apply(this,arguments);
+ var oF=window.fin;window.fin=function(){var dup=!G||G.done,r=oF.apply(this,arguments);if(dup)return r;
   try{
    if(!keyagentGetActiveStudentNumber()){tTake();return r}
    var d=dd(G.i),s=d.stages[G.k],mx=G.i<0,ok=G.hp>0,st=0,bonus=0;
    if(ok){st=mx?(G.miss<=5?3:G.miss<=12?2:1):(G.miss<=1?3:G.miss<=3?2:1);bonus=mx?50:(G.miss==0?30:0)}
-   var ans=Math.min(G.q+1,s.qs.length),rt=Math.max(0,ans-G.miss),clean=function(x){return String(x||"").replace(/^[^\u4E00-\u9FFFA-Za-z0-9]+/,"")};
-   var sid=mx?"mix":d.id+"-"+G.k,sname=mx?"全課混合":clean(d.name.split("\u3000")[0])+" "+clean(s.n);
-   finishRound({stageId:sid,stageName:sname,score:G.gain+bonus,right:rt,total:ans,stars:st,types:[{key:"t"+sid,label:mx?"全課混合":clean(d.name.split("\u3000")[0])+"・"+s.t,right:rt,total:ans}]});
+   var ans=Math.min(G.q+1,s.qs.length),rt=Math.max(0,ans-G.miss),clean=function(x){return String(x||"").replace(/^[^一-鿿A-Za-z0-9]+/,"")};
+   var sid=mx?"mix":d.id+"-"+G.k,sname=mx?"全課混合":clean(d.name.split("　")[0])+" "+clean(s.n);
+   finishRound({stageId:sid,stageName:sname,score:G.gain+bonus,right:rt,total:ans,stars:st,types:[{key:"t"+sid,label:mx?"全課混合":clean(d.name.split("　")[0])+"・"+s.t,right:rt,total:ans}]});
   }catch(e){}return r};
+ /* 學生原本的回饋表按「送出」時，背景同步一份給老師（畫面不變） */
+ var lastFb="",oB=window.fbSend;window.fbSend=function(){
+  try{var t=["喜歡："+(FB.fav.join("、")||"—"),"難度："+(FB.df||"—"),"BUG："+(FB.bug||"無"),"建議："+(FB.sg||"無")].join("；"),k=FB.r+"|"+t;
+   if((FB.r||FB.fav.length||FB.df||FB.bug||FB.sg)&&k!==lastFb){lastFb=k;keyagentSendFeedback(GAME_KEY,{stars:FB.r||0,fun:(FB.fav[0]||"").slice(0,10),reason:t.slice(0,600)})}}catch(e){}
+  return oB.apply(this,arguments)};
 })();
 </script>
 </body></html>
