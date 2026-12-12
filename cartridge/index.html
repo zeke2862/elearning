@@ -211,6 +211,24 @@ h1,h2,h3{margin:.3em 0}
 #rv-toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:70;background:#3b3a4aee;color:#fff;border-radius:99px;padding:6px 16px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s}
 #rv-toast.on{opacity:1}
 .dex .no img{filter:brightness(0) opacity(.25)}
+/* ---------- 自學島（Eric 12-12）---------- */
+.isles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:8px}
+.isle{position:relative;border:none;border-radius:26px;padding:0;overflow:hidden;min-height:220px;text-align:center;color:#fff;
+  box-shadow:0 6px 0 #0002;transition:transform .12s}
+.isle:hover:not(.off){transform:translateY(-3px) rotate(-.4deg)}
+.isle .sea{position:absolute;inset:0;background:linear-gradient(180deg,#bfe6f5 0,#8fd0ea 55%,#5fb3d6 100%)}
+.isle .pic{position:relative;display:block;width:100%;height:150px;object-fit:cover}
+.isle .em{position:relative;display:grid;place-items:center;height:150px;font-size:5.2rem;filter:drop-shadow(0 6px 4px #0003)}
+.isle .nm{position:relative;padding:8px 10px 12px;font-weight:900;font-size:1.35rem;text-shadow:0 2px 3px #0005}
+.isle .nm small{display:block;font-weight:600;font-size:.85rem;opacity:.95}
+.isle.off{opacity:.55;cursor:not-allowed;filter:grayscale(.5)}
+.go-on{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff6d8;border:2px solid #e0c36a;border-radius:18px;padding:10px 14px;margin:6px 0 12px}
+.go-on .t{flex:1;min-width:200px}
+.big-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.big-pick .card{text-align:center;min-height:110px}
+.big-pick .card .em{font-size:2.4rem;display:block}
+.book-h{margin:16px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#crumb span.lk{cursor:pointer}
 #modal{position:fixed;inset:0;z-index:60;background:#3b3a4a77;display:none;align-items:center;justify-content:center;padding:14px}
 #modal.on{display:flex}
 #modal .box{background:#fffdf8;border-radius:22px;padding:18px;max-width:720px;width:100%;max-height:88vh;overflow:auto}
@@ -244,15 +262,44 @@ h1,h2,h3{margin:.3em 0}
       <div class="pins"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div class="flow"><div>① 選遊戲模組</div><span>➜</span><div>② 選教材</div><span>➜</span><div>③ 選關卡＋模式</div><span>➜</span><div>⚔️ 開始</div></div>
-    <div class="center"><button class="btn" style="font-size:1.25rem;padding:14px 40px" onclick="UI.go('module')">插入卡帶・開始 ▶</button></div>
+    <div class="center row" style="justify-content:center">
+      <button class="btn green" style="font-size:1.25rem;padding:14px 30px" onclick="UI.island()">🏝️ 自學島：依年級找教材</button>
+      <button class="btn" style="font-size:1.25rem;padding:14px 30px" onclick="SEL.flow=null;UI.go('module')">插入卡帶・先選玩法 ▶</button>
+    </div>
     <p class="center sub" style="margin-top:14px" id="cover-ver"></p>
+  </section>
+
+  <!-- 自學島：首頁 → 學部 → 年級 → 科目 → 練習範圍 → 玩法（Eric 12-12）-->
+  <section id="s-island" class="screen">
+    <h1 class="center" style="margin-bottom:0">🏝️ 自學島</h1>
+    <p class="sub center">選你的學部大島，再選年級、科目、要練的課，最後挑一個喜歡的玩法！</p>
+    <div id="island-go"></div>
+    <div class="isles" id="isle-grid"></div>
+  </section>
+  <section id="s-grade" class="screen">
+    <div class="step"><b class="n" style="background:var(--c)">1</b><h2 id="grade-title">選年級</h2></div>
+    <div class="big-pick" id="grade-grid"></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('island')">◀ 換學部</button></div>
+  </section>
+  <section id="s-subject" class="screen">
+    <div id="subject-go"></div>
+    <div class="step"><b class="n" style="background:var(--b)">2</b><h2 id="subject-title">選科目</h2></div>
+    <div class="big-pick" id="subject-grid"></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('grade')">◀ 換年級</button><button class="btn ghost" onclick="UI.go('island')">◀ 換學部</button></div>
+  </section>
+  <section id="s-range" class="screen">
+    <div class="step"><b class="n" style="background:var(--d)">3</b><h2 id="range-title">選練習範圍</h2></div>
+    <p class="sub">一張卡＝一課（或一個單元）。標籤是這一課會出的題型。</p>
+    <div id="range-list"></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('subject')">◀ 換科目</button></div>
   </section>
 
   <!-- 1 選模組 -->
   <section id="s-module" class="screen">
     <div class="step"><b class="n">1</b><h2>選一個遊戲模組</h2></div>
     <p class="sub">同一份題目，可以用不同玩法來練。看圖挑一個喜歡的玩法！</p>
-    <div class="row" style="gap:6px"><b>📚 要練的教材：</b><div class="tabs" id="mat-tabs" style="margin:0"></div></div>
+    <div class="row" style="gap:6px" id="mat-row"><b>📚 要練的教材：</b><div class="tabs" id="mat-tabs" style="margin:0"></div></div>
+    <div class="row" style="gap:6px;display:none" id="range-row"><b>📚 練習範圍：</b><span id="range-now"></span><button class="tab" onclick="UI.go('range')">換範圍</button></div>
     <div class="cattabs" id="cat-tabs"></div>
     <p class="sub" id="mod-note" style="margin:-4px 0 8px"></p>
     <div class="grid" id="module-grid"></div>
@@ -275,7 +322,7 @@ h1,h2,h3{margin:.3em 0}
     <h3>難度模式</h3>
     <div class="modes" id="mode-row"></div>
     <div class="grid" id="stage-grid"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('content')">◀ 換教材</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" id="stage-back" onclick="UI.back()">◀ 換教材</button></div>
   </section>
 
   <!-- 4 遊戲 -->
@@ -293,8 +340,12 @@ h1,h2,h3{margin:.3em 0}
 <div id="modal"><div class="box"></div></div>
 
 <script src="cartridge-config.js"></script>
+<script src="catalog.js"></script>
+<!-- ===== 教材包（規格見 PACK-SPEC.md）：新增一包＝在這裡加一行 ===== -->
 <script src="content-hero-math.js"></script>
 <script src="content-sample-chinese.js"></script>
+<script src="../CHINESE/ESHENGZI/character-books-data.js"></script>
+<script src="packs/zh-n2-b01.js"></script>
 <!-- 教材包：南一數學 五上（第9冊），先載入學校月考題庫再載入包 -->
 <script src="../math/nanyi/grade5-1/js/exam-bank.js"></script>
 <script src="packs/math-ny-g5a.js"></script>
@@ -311,6 +362,7 @@ h1,h2,h3{margin:.3em 0}
 <script src="packs/zh-n2-b10.js"></script>
 <script src="packs/zh-n2-b11.js"></script>
 <script src="packs/zh-n2-b12.js"></script>
+<!-- ===== 教材包結束 ===== -->
 <script src="relax-break.bundle.js"></script>
 <script src="modules.js"></script>
 <script src="modules2.js"></script>
@@ -593,10 +645,11 @@ const UI = {
     if (UI['r_' + name]) UI['r_' + name]();
     UI.crumb(name);
   },
-  home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); UI.go('cover'); },
+  home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); UI.go(SEL.flow === 'island' ? 'island' : 'cover'); },
   stop() { if (CUR) { CUR.ended = true; CUR.stopQ(); CUR.cleanup && CUR.cleanup(); } CUR = null; KEY.pad = null; KEY.ex = null; $('#explain').classList.remove('on'); },
   crumb(name) {
     const M = SEL.module ? MODS.find(x => x.id === SEL.module) : null;
+    if (SEL.flow === 'island' && name !== 'cover') return Island.crumb(name, M);
     const parts = [['module', M ? M.emoji + ' ' + M.name : '① 模組'], ['content', SEL.chapter ? SEL.chapter.emoji + ' ' + SEL.chapter.name : '② 教材'], ['stage', SEL.stage ? '關卡 ' + SEL.stage.id : '③ 關卡']];
     $('#crumb').innerHTML = name === 'cover' ? '' : parts.map(p => `<span class="${p[0] === name ? 'on' : ''}">${esc(p[1])}</span>`).join('');
   },
@@ -604,8 +657,11 @@ const UI = {
   /* ① 模組 */
   r_module() {
     $('#sw-capture').classList.toggle('on', SEL.capture);
+    const isl = SEL.flow === 'island' && SEL.chapter;
+    $('#mat-row').style.display = isl ? 'none' : ''; $('#range-row').style.display = isl ? '' : 'none';
+    if (isl) $('#range-now').textContent = `${SEL.chapter.emoji} ${SEL.chapter.name}（${(SEL.pack.where && SEL.pack.where.bookName) || SEL.pack.series}）`;
     $('#mat-tabs').innerHTML = PACKS.map((p, i) => `<button class="tab ${p === SEL.pack ? 'on' : ''}" onclick="UI.pickPack(${i},'module')">${p.emoji} ${esc(p.series)}（${esc(p.subject)}）</button>`).join('');
-    const ok = MODS.filter(M => QT.packFits(M, SEL.pack)), info = QT.info, recent = Save.get('recent', []);
+    const ok = MODS.filter(M => isl ? QT.fits(M, SEL.chapter, SEL.pack) : QT.packFits(M, SEL.pack)), info = QT.info, recent = Save.get('recent', []);
     const groups = [['recent', '🕘', '最近玩過', recent.map(id => ok.find(M => M.id === id)).filter(Boolean)],
                     ['rec', '⭐', '推薦', (CFG.recommend || []).map(id => ok.find(M => M.id === id)).filter(Boolean)]]
       .concat((CFG.moduleCats || []).map(([k, e, n]) => [k, e, n, ok.filter(M => info(M).cat === k)]))
@@ -613,7 +669,7 @@ const UI = {
     if (!SEL.cat || !groups.find(g => g[0] === SEL.cat)) SEL.cat = groups[0] ? groups[0][0] : 'all';
     $('#cat-tabs').innerHTML = groups.map(g => `<button class="tab ${SEL.cat === g[0] ? 'on' : ''}" onclick="UI.pickCat('${g[0]}')">${g[1]} ${g[2]} <small>${g[3].length}</small></button>`).join('');
     const hid = MODS.length - ok.length;
-    $('#mod-note').textContent = hid ? `「${SEL.pack.series}」的題型有 ${hid} 個玩法用不了，已經先藏起來。` : '';
+    $('#mod-note').textContent = hid ? `「${isl ? SEL.chapter.name : SEL.pack.series}」的題型有 ${hid} 個玩法用不了，已經先藏起來。` : '';
     const list = (groups.find(g => g[0] === SEL.cat) || [0, 0, 0, []])[3];
     $('#module-grid').innerHTML = list.map(M => `
       <button class="card mcard ${M.off ? 'off' : ''} ${SEL.module === M.id ? 'sel' : ''}" ${M.off ? 'disabled' : ''} onclick="UI.pickModule('${M.id}')">
@@ -629,7 +685,9 @@ const UI = {
     if (from === 'module' && M && !QT.packFits(M, SEL.pack)) SEL.module = null;
     Avatar.refresh(); UI['r_' + from]();
   },
-  pickModule(id) { SEL.module = id; UI.go('content'); },
+  pickModule(id) { SEL.module = id; UI.go(SEL.flow === 'island' && SEL.chapter ? 'stage' : 'content'); },
+  back() { UI.go(SEL.flow === 'island' ? 'module' : 'content'); },
+  toMaterial() { UI.go(SEL.flow === 'island' ? 'range' : 'content'); },
   toggleCapture() { SEL.capture = !SEL.capture; Save.set('capture', SEL.capture); $('#sw-capture').classList.toggle('on', SEL.capture); },
 
   /* ② 教材 */
@@ -654,6 +712,7 @@ const UI = {
   r_stage() {
     const M = MODS.find(x => x.id === SEL.module), C = SEL.chapter;
     $('#stage-title').textContent = `${C.emoji} ${C.name} × ${M.emoji} ${M.name}`;
+    $('#stage-back').textContent = SEL.flow === 'island' ? '◀ 換玩法' : '◀ 換教材';
     $('#mode-row').innerHTML = Object.entries(CFG.modes).map(([k, m]) =>
       `<button class="mode ${SEL.mode === k ? 'sel' : ''}" onclick="UI.pickMode('${k}')"><b>${m.emoji} ${m.name}</b><small>${m.desc}</small><div class="stars">最高 ${'★'.repeat(m.starCap)}</div></button>`).join('');
     const stars = Save.get('stars', {});
@@ -677,6 +736,7 @@ const UI = {
     UI.go('play');
     $('#arena').innerHTML = ''; $('#hud').innerHTML = '';
     Save.set('recent', [M.id].concat(Save.get('recent', []).filter(x => x !== M.id)).slice(0, CFG.recentMax || 6));
+    if (SEL.flow === 'island') Island.remember(M);
     CUR = Session(M);
     M.start(CUR, $('#arena'));
     CUR.hud();
@@ -719,7 +779,7 @@ const UI = {
         <button class="btn" onclick="UI.again()">🔁 再玩一次</button>
         <button class="btn ghost" onclick="UI.go('stage')">換模式／關卡</button>
         <button class="btn ghost" onclick="UI.go('module')">換玩法</button>
-        <button class="btn ghost" onclick="UI.go('content')">換教材</button>
+        <button class="btn ghost" onclick="UI.toMaterial()">${SEL.flow === 'island' ? '換練習範圍' : '換教材'}</button>
       </div>`;
     Capture.ctx = { ch: S.ch, st: S.st }; LASTPASS = pass;
     UI.go('result');
@@ -779,6 +839,117 @@ const Capture = {
   }
 };
 
+/* =========================================================
+ * 自學島（Eric 12-12）：首頁 → 學部大島 → 年級 → 科目 → 練習範圍 → 玩法 → 關卡
+ *   名單在 catalog.js；教材包用 where 說自己在哪個學部／年級／科目（PACK-SPEC.md）
+ *   學部、年級記在存檔，下次直接從科目開始；「繼續上次」回到上次那一課＋玩法
+ * ========================================================= */
+const CAT = window.CART_CATALOG || { levels: [], subjects: [], links: [] };
+const Island = window.CART_ISLAND = {
+  key: CAT.storageKey || 'island',
+  get: () => Save.get(Island.key, {}),
+  put(o) { Save.set(Island.key, Object.assign(Island.get(), o)); },
+  where: (p, ch) => Object.assign({}, p.where || {}, (ch && ch.where) || {}),
+  level: id => CAT.levels.find(l => l.id === id),
+  subj: id => CAT.subjects.find(s => s.id === id) || { id, name: id, emoji: '📚' },
+  gradeName(g) { for (const l of CAT.levels) { const i = l.grades.indexOf(g); if (i >= 0) return (l.gradeNames || [])[i] || g + '年級'; } return g + '年級'; },
+  /* 這個學部／年級（／科目）有哪些練習範圍（＝教材包的章）*/
+  ranges(lv, g, sub) {
+    const out = [];
+    PACKS.forEach(p => { if (!p.where) return; p.chapters.forEach(ch => {
+      const w = Island.where(p, ch);
+      if (w.level === lv && (g == null || [].concat(w.grades || []).includes(g)) && (!sub || w.subject === sub)) out.push({ p, ch, w });
+    }); });
+    return out;
+  },
+  links: (lv, g, sub) => (CAT.links || []).filter(l => [].concat(l.level).includes(lv) && (g == null || !l.grades || l.grades.includes(g)) && (!sub || l.subject === sub)),
+  count: (lv, g, sub) => Island.ranges(lv, g, sub).length + Island.links(lv, g, sub).length,
+  last() {
+    const L = Save.get('islandLast', null); if (!L) return null;
+    const p = PACKS.find(x => x.id === L.p), ch = p && p.chapters.find(c => c.id === L.c), M = MODS.find(x => x.id === L.m);
+    return p && ch && M && !M.off ? Object.assign({ pack: p, ch, M }, L) : null;
+  },
+  remember(M) { const s = Island.get(); Save.set('islandLast', { lv: s.level, g: s.grade, sub: SEL.subject, p: SEL.pack.id, c: SEL.chapter.id, m: M.id }); },
+  goOnHTML() {
+    const L = Island.last(); if (!L) return '';
+    return `<div class="go-on"><span style="font-size:2rem">▶</span><div class="t"><b>繼續上次</b><br><small>${esc(Island.gradeName(L.g))}・${esc(Island.subj(L.sub).name)}・${esc(L.ch.name)}　×　${L.M.emoji} ${esc(L.M.name)}</small></div><button class="btn green" onclick="UI.goOn()">繼續 ▶</button></div>`;
+  },
+  crumb(name, M) {
+    const s = Island.get(), lv = Island.level(s.level);
+    const parts = [['island', '🏝️ 自學島'], ['grade', lv ? lv.emoji + ' ' + lv.name : '學部'], ['subject', s.grade ? Island.gradeName(s.grade) : '年級'],
+      ['range', SEL.subject ? Island.subj(SEL.subject).emoji + ' ' + Island.subj(SEL.subject).name : '科目'],
+      ['module', SEL.chapter ? SEL.chapter.emoji + ' ' + SEL.chapter.name : '範圍'], ['stage', M ? M.emoji + ' ' + M.name : '玩法']];
+    const at = parts.findIndex(p => p[0] === name), on = name === 'play' || name === 'result' ? parts.length : at;
+    $('#crumb').innerHTML = parts.slice(0, Math.max(1, on + 1)).map((p, i) => `<span class="${i === on ? 'on' : 'lk'}" ${i < on ? `onclick="UI.go('${p[0]}')"` : ''}>${esc(p[1])}</span>`).join('');
+  }
+};
+Object.assign(UI, {
+  /* 進入自學島：記得學部＋年級就直接從科目開始 */
+  island() {
+    SEL.flow = 'island';
+    const s = Island.get();
+    UI.go(s.level && s.grade && Island.level(s.level) && Island.level(s.level).grades.includes(s.grade) ? 'subject' : 'island');
+  },
+  goOn() {
+    const L = Island.last(); if (!L) return UI.go('island');
+    SEL.flow = 'island'; Island.put({ level: L.lv, grade: L.g }); SEL.subject = L.sub;
+    SEL.pack = L.pack; SEL.chapter = L.ch; SEL.stage = null; SEL.module = L.M.id; Save.set('pack', L.pack.id);
+    Avatar.refresh(); UI.go('stage');
+  },
+  r_island() {
+    SEL.flow = 'island';
+    $('#island-go').innerHTML = Island.goOnHTML();
+    $('#isle-grid').innerHTML = CAT.levels.map(l => {
+      const n = Island.count(l.id, null);
+      return `<button class="isle ${n ? '' : 'off'}" ${n ? `onclick="UI.pickLevel('${l.id}')"` : 'disabled'} style="background:${l.color}">
+        <span class="sea"></span>
+        <img class="pic" src="${CAT.islandImg ? CAT.islandImg(l.id) : ''}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'em',textContent:'${l.emoji}'}))">
+        <div class="nm" style="background:${l.color}">${esc(l.name)}・${esc(l.island || '')}<small>${n ? `${n} 個練習範圍` : '教材準備中'}</small></div></button>`;
+    }).join('');
+  },
+  pickLevel(id) { Island.put({ level: id, grade: null }); SEL.subject = null; UI.go('grade'); },
+  r_grade() {
+    const l = Island.level(Island.get().level); if (!l) return UI.go('island');
+    $('#grade-title').textContent = `${l.emoji} ${l.name}：選你的年級`;
+    $('#grade-grid').innerHTML = l.grades.map(g => { const n = Island.count(l.id, g);
+      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickGrade(${g})"` : 'disabled'}><span class="em">🎒</span><h3>${esc(Island.gradeName(g))}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p></button>`; }).join('');
+  },
+  pickGrade(g) { Island.put({ grade: g }); SEL.subject = null; UI.go('subject'); },
+  r_subject() {
+    const s = Island.get(), l = Island.level(s.level); if (!l || !s.grade) return UI.go('island');
+    $('#subject-go').innerHTML = Island.goOnHTML();
+    $('#subject-title').textContent = `${l.emoji} ${l.name}・${Island.gradeName(s.grade)}：選科目`;
+    $('#subject-grid').innerHTML = CAT.subjects.map(sb => { const n = Island.count(l.id, s.grade, sb.id);
+      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickSubject('${sb.id}')"` : 'disabled'}><span class="em">${sb.emoji}</span><h3>${esc(sb.name)}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p></button>`; }).join('');
+  },
+  pickSubject(id) { SEL.subject = id; UI.go('range'); },
+  r_range() {
+    const s = Island.get(), l = Island.level(s.level); if (!l || !s.grade || !SEL.subject) return UI.go('subject');
+    const sb = Island.subj(SEL.subject), R = Island.ranges(l.id, s.grade, sb.id), Lk = Island.links(l.id, s.grade, sb.id), stars = Save.get('stars', {});
+    $('#range-title').textContent = `${Island.gradeName(s.grade)}・${sb.emoji} ${sb.name}：選要練的課`;
+    const books = []; R.forEach(r => { let b = books.find(x => x.p === r.p); if (!b) books.push(b = { p: r.p, list: [] }); b.list.push(r); });
+    books.sort((a, b) => String(a.p.where.book || '').localeCompare(String(b.p.where.book || '')));
+    let html = books.map(b => {
+      const w = b.p.where;
+      return `<div class="book-h"><h3 style="margin:0">${b.p.emoji} ${esc(w.bookName || b.p.series)}</h3>${w.edition ? `<span class="tag">${esc(w.edition)}</span>` : ''}</div><div class="grid">` +
+        b.list.sort((x, y) => String(x.ch.unit || '').localeCompare(String(y.ch.unit || ''))).map(r => {
+          const ci = b.p.chapters.indexOf(r.ch), got = Object.keys(stars).filter(k => k.split('|')[1] === b.p.id && k.split('|')[2] === r.ch.id).length;
+          return `<button class="card" onclick="UI.pickRange('${b.p.id}',${ci})"><div class="chap"><div class="ic" style="background:${r.ch.color || '#999'}">${r.ch.emoji || '📘'}</div><div><h3>${esc(r.ch.name)}</h3>
+            <p>${esc(r.ch.stages[0] ? r.ch.stages[0].desc : '')}</p>${got ? `<p>⭐ 已通過 ${got} 次（不同玩法分開算）</p>` : ''}<div>${QT.tags(QT.chTypes(r.ch, b.p))}</div></div></div></button>`;
+        }).join('') + '</div>';
+    }).join('');
+    if (Lk.length) html += `<div class="book-h"><h3 style="margin:0">🔗 其他練習</h3></div><div class="grid">` + Lk.map(k =>
+      `<a class="card" style="text-decoration:none;color:inherit" href="${k.href}"><div class="chap"><div class="ic" style="background:#6c6f93">${k.emoji}</div><div><h3>${esc(k.name)}</h3><p>${esc(k.desc || '')}</p><span class="tag hot">開啟 ▶</span></div></div></a>`).join('') + '</div>';
+    $('#range-list').innerHTML = html || '<p class="sub">這裡的教材還在準備中。</p>';
+  },
+  pickRange(pid, ci) {
+    const p = PACKS.find(x => x.id === pid); if (!p) return;
+    SEL.flow = 'island'; SEL.pack = p; Save.set('pack', p.id); SEL.chapter = p.chapters[ci]; SEL.stage = null; SEL.cat = null;
+    const M = SEL.module && MODS.find(x => x.id === SEL.module); if (M && !QT.fits(M, SEL.chapter, p)) SEL.module = null;
+    Avatar.refresh(); UI.go('module');
+  }
+});
+
 /* 啟動 */
 Avatar.refresh();
 $('#cover-ver').textContent = `版本 ${CFG.version}｜目前教材：${PACKS.map(p => p.series).join('、')}｜每章先開放第一關試玩`;
@@ -786,6 +957,7 @@ addCoins(0);
 // 測試用網址：?m=A&c=add&mode=battle 直接進第一關
 (function () {
   const u = new URLSearchParams(location.search);
+  if (u.get('go') === 'island' && !(u.get('m') && u.get('c'))) return UI.island();
   if (u.get('m') && u.get('c')) {
     if (u.get('p')) SEL.pack = PACKS.find(p => p.id === u.get('p')) || SEL.pack;
     else { const p = PACKS.find(p => p.chapters.some(c => c.id === u.get('c'))); if (p) SEL.pack = p; }
