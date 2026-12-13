@@ -39,22 +39,44 @@
   }
   K.textTex = (...a) => textTex(...a);
   /* 我們自己的角色「小勇者」：圓頭、紅披風、背上一把木劍 */
-  function mkHero() {
+  function mkHero(prof) {
+    prof = prof || (window.CART_AVATAR && window.CART_AVATAR.d().profile) || { gender: 'm' };
+    const fem = prof.gender === 'f';
     const g = new THREE.Group(), M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .65 }, o || {}));
     const add = (geo, m, x, y, z, p) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); (p || g).add(o); return o; };
-    const skin = M(0xffd9b3), tunic = M(0x3d8fb0), hair = M(0x4a2f1c), cape = M(0xd94f3d, { side: THREE.DoubleSide }), boot = M(0x5a3a22);
+    const skin = M(prof.skin || 0xffd9b3), tunic = M(fem ? 0xd9546f : 0x3d8fb0), hair = M(fem ? 0x3a2216 : 0x4a2f1c), cape = M(fem ? 0xf4b942 : 0xd94f3d, { side: THREE.DoubleSide }), boot = M(0x5a3a22);
     add(new THREE.SphereGeometry(.55, 20, 16), skin, 0, 2.05, 0);
     add(new THREE.SphereGeometry(.58, 20, 16, 0, Math.PI * 2, 0, Math.PI * .5), hair, 0, 2.12, .03);
     [-.2, .2].forEach(x => add(new THREE.SphereGeometry(.07, 8, 8), M(0x222222), x, 2.08, -.5));
+    [-.34, .34].forEach(x => add(new THREE.SphereGeometry(.07, 8, 8), M(0xff9aa8), x, 1.95, -.46));   // 腮紅
+    if (fem) {
+      add(new THREE.BoxGeometry(1.0, 1.0, .32), hair, 0, 1.85, .38);                          // 後面的長髮
+      [-.52, .52].forEach(x => add(new THREE.CylinderGeometry(.14, .12, .8, 8), hair, x, 1.6, .05));   // 兩側髮辮
+      add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), -.28, 2.62, -.05);             // 蝴蝶結
+      add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), .28, 2.62, -.05);
+      add(new THREE.SphereGeometry(.09, 8, 8), M(0xc1121f), 0, 2.62, -.05);
+    }
     add(new THREE.BoxGeometry(.85, .95, .5), tunic, 0, 1.2, 0);
     add(new THREE.BoxGeometry(.9, .14, .55), M(0xe0a100), 0, .8, 0);
+    if (fem) add(new THREE.CylinderGeometry(.45, .78, .6, 16), tunic, 0, .62, 0);          // 小裙子
     const cp = add(new THREE.PlaneGeometry(.9, 1.1), cape, 0, 1.25, .3); cp.rotation.x = .15;
     const sw = add(new THREE.BoxGeometry(.12, 1.1, .08), M(0xc9a26b), .25, 1.45, .36); sw.rotation.z = .5;
     const limb = (x, y, len, m, tip) => { const p = new THREE.Group(); p.position.set(x, y, 0); g.add(p); add(new THREE.CylinderGeometry(.13, .13, len, 10), m, 0, -len / 2, 0, p); add(new THREE.SphereGeometry(.16, 10, 8), tip, 0, -len, 0, p); return p; };
-    g.u = { aL: limb(-.55, 1.6, .7, tunic, skin), aR: limb(.55, 1.6, .7, tunic, skin), lL: limb(-.22, .75, .6, M(0x2c3e50), boot), lR: limb(.22, .75, .6, M(0x2c3e50), boot), cape: cp };
+    g.u = { aL: limb(-.55, 1.6, .7, tunic, skin), aR: limb(.55, 1.6, .7, tunic, skin), lL: limb(-.22, .75, .6, M(fem ? 0xf1e4d0 : 0x2c3e50), boot), lR: limb(.22, .75, .6, M(fem ? 0xf1e4d0 : 0x2c3e50), boot), cape: cp };
     g.anim = (t, run) => { const s = Math.sin(t * 11) * .9 * run; g.u.aL.rotation.x = s; g.u.aR.rotation.x = -s; g.u.lL.rotation.x = -s; g.u.lR.rotation.x = s; g.u.cape.rotation.x = .15 + Math.abs(s) * .3; };
     return g;
   }
+  K.mkHero = mkHero;
+  /* 把 3D 角色拍成一張透明背景的 2D 圖（所有 2D 玩法、選單都用這張）。cb(dataURL 或 null) */
+  K.heroSnap = (prof, cb, size) => K.need3D(err => {
+    if (err || !window.THREE) return cb(null);
+    let ren; try { const cv = document.createElement('canvas'); cv.width = cv.height = size || 256; ren = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); } catch (e) { return cb(null); }
+    ren.setClearColor(0x000000, 0); ren.setSize(size || 256, size || 256, false);
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x998877, 1.05)); const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(3, 6, 8); sc.add(sun);
+    const h = mkHero(prof); h.rotation.y = Math.PI; sc.add(h);   // 轉成正面朝向鏡頭
+    const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, 1.4, 7.2); cam.lookAt(0, 1.3, 0);
+    ren.render(sc, cam); const url = ren.domElement.toDataURL('image/png'); ren.dispose(); cb(url);
+  });
 
   const css = document.createElement('style');
   css.textContent = `
