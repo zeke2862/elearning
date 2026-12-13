@@ -20,7 +20,7 @@
     heroImg: A + 'addition-hero/hero-idle.png', heroAtk: A + 'addition-hero/hero-attack.gif', heroHurt: A + 'addition-hero/hero-hurt.gif',
     chapters: CH.map((c, i) => ({
       id: PACK + '-ch' + (i + 1), unit: String(i + 1).padStart(2, '0'), name: c.name, emoji: c.emoji, color: COL[i % COL.length],
-      seq: true, game: c.game, gameName: '數靈召喚師',
+      seq: true, neg: true, game: c.game, gameName: '數靈召喚師',
       types: [...new Set(c.st.flatMap(s => s.bank.map(b => b[1] === 'n' ? 'number' : 'choice')).concat(['tf']))],  /* 每一節都能出是非題（由選擇題改寫） */
       stages: c.st.map((s, k) => { const m = MON[(i * 3 + k) % MON.length]; return { id: s.id, boss: s.name, desc: s.desc, t: 30, img: A + m[0] + '/monster-' + m[1] + '.png', bg: A + m[0] + '/bg-' + m[2] + '.jpg', types: [...new Set(s.bank.map(b => b[1] === 'n' ? 'number' : 'choice').concat(['choice', 'tf']))] }; }),
       gen(st, mode, opts) {
@@ -46,7 +46,7 @@
         const base = { hint: b[5] || '先想想這一節學過的方法，再一步一步算。', explain: b[6] || ('正確答案是 ' + b[3] + '。'), concept: s.name + '・' + b[7], src: '南一數學 中一下（第2冊） ' + c.name + ' ' + s.id + ' ' + s.name };
         if (wantTf) { const ok = Math.random() < 0.5, show = ok ? b[3] : b[4][R(3)];
           return Object.assign(base, { type: 'tf', q: b[2] + '　答案是「' + show + '」，對嗎？', ans: ok, explain: (ok ? '對，' : '不對，') + base.explain }); }
-        return Object.assign(base, { type: num ? 'number' : 'choice', q: b[2], ans: b[3], wrong: b[4].slice() });
+        return Object.assign(base, { type: num ? 'number' : 'choice', q: b[2], ans: b[3], wrong: b[4].slice() }, num ? { neg: true } : {});   // neg：數字鍵盤要有「−」鍵
       }
     }))
   });

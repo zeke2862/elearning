@@ -17,7 +17,7 @@
     // 數學題後面加「= ?」；中文題加問號；填空題（有＿＿）原樣顯示
     ask(q) {
       const s = String(q.q);
-      if (q.type === 'number' || !/[㐀-鿿]/.test(s)) return s + ' = ?';
+      if (!/[㐀-鿿]/.test(s) || (q.type === 'number' && !/[？?：:。！]$/.test(s))) return s + ' = ?';   // 已經是問句（？結尾）就不再加
       if (q.type === 'order' || /[＿_]/.test(s) || /[？?：:。！]$/.test(s)) return s;
       return s + '？';
     },

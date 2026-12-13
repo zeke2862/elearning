@@ -188,7 +188,7 @@
       /* 撿到書頁：數字鍵盤作答 */
       let val = '';
       const disp = () => { root.querySelector('#ad').textContent = val.replace(/-/g, '−') || ' '; };
-      const keys = '1234567890'.split('').concat(S.ch.id === 'neg' ? ['-'] : [], S.st.remRate ? ['…'] : []);
+      const keys = '1234567890'.split('').concat(S.ch.id === 'neg' || S.ch.neg ? ['-'] : [], S.st.remRate ? ['…'] : []);
       root.querySelector('#padh').innerHTML = '<div class="pad">' + keys.map(k => `<button data-k="${k}">${k === '-' ? '−' : k === '…' ? '餘' : k}</button>`).join('') + '<button data-k="del">⌫</button><button class="go" data-k="ok">確定 ✔</button></div>';
       const press = k => {
         if (!asking || S.locked || S.paused) return;

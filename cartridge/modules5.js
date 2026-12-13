@@ -16,7 +16,7 @@
   K.lb = v => K.esc(FMT(v));
   K.opts = q => K.shuffle([q.ans].concat(q.wrong));
   /* 題目要顯示的文字：算式（或數字題）後面加「 = ?」；中文句子保持原樣（沒標點就補「？」，填空題有＿＿ 不動） */
-  K.ask = q => { const s = String(q.q); if (q.type === 'number' || !/[㐀-鿿]/.test(s)) return s + ' = ?'; if (q.type === 'order' || /[＿_]/.test(s) || /[？?：:。！]$/.test(s)) return s; return s + '？'; };
+  K.ask = q => { const s = String(q.q); if (!/[㐀-鿿]/.test(s) || (q.type === 'number' && !/[？?：:。！]$/.test(s))) return s + ' = ?'; if (q.type === 'order' || /[＿_]/.test(s) || /[？?：:。！]$/.test(s)) return s; return s + '？'; };
   K.put = m => { const i = MODULES.findIndex(x => x.id === m.id); if (i >= 0) MODULES[i] = m; else MODULES.push(m); };
   K.hint = (S, q) => S.m.hint && q && q.hint ? `<div class="hintline">🐱 小老師提示：${K.esc(q.hint)}</div>` : '';
   K.timeBar = S => S.m.timer ? '<div class="bar time" id="tbar" style="max-width:520px;margin:0 auto 8px"><i style="width:100%"></i><em></em></div>' : '';
