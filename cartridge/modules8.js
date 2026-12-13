@@ -145,7 +145,7 @@
             [-1.25, 1.25].forEach(dx => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 3.1, 6), M(0x777777)); p.position.set(LX[k] + dx, 1.55, 0); g.add(p); });
           });
           g.position.z = -C.spawn; scene.add(g); gate = { q, vals, g, age: 0 };
-          root.querySelector('#qt').textContent = q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+          root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         }
         window.__H = () => gate ? gate.vals.findIndex(x => S.same(x, gate.q.ans)) : null; window.__Hl = () => lane;   // 自動測試用
         function judge() {
@@ -276,7 +276,7 @@
           if (asking || S.ended) return; asking = g; keys.U = keys.D = keys.L = keys.R = 0;
           const q = S.gen(), opts = K.opts(q);
           const card = document.createElement('div'); card.className = 'card3';
-          card.innerHTML = `<b>🚪 題目門：答對門就打開</b><div class="qtext" style="font-size:1.6rem;margin:4px 0">${esc(q.q)} = ?</div>${hint(S, q)}<div class="choices" style="margin:6px 0">${opts.map((o, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(o)}</button>`).join('')}</div><button class="btn ghost" id="leave">↩ 先不開，退回去</button>${K.timeBar(S)}`;
+          card.innerHTML = `<b>🚪 題目門：答對門就打開</b><div class="qtext" style="font-size:1.6rem;margin:4px 0">${esc(window.CART_KIT.ask(q))}</div>${hint(S, q)}<div class="choices" style="margin:6px 0">${opts.map((o, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(o)}</button>`).join('')}</div><button class="btn ghost" id="leave">↩ 先不開，退回去</button>${K.timeBar(S)}`;
           host.appendChild(card);
           const close = () => { card.remove(); asking = null; KEY.pad = moveKey; };
           const pick = v => {
@@ -355,7 +355,7 @@
         const ln = lanes[li], vals = shuffle([q.ans].concat(q.wrong.slice(0, C.pads - 1)));
         lanes.forEach(l => l.pads.forEach(p => { p.v = null; p.el.innerHTML = ''; }));
         if (!blind) ln.pads.forEach((p, j) => { p.v = vals[j]; p.el.innerHTML = `<b>${lb(vals[j])}</b>`; });
-        root.querySelector('#qt').textContent = '🐸 ' + q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = '🐸 ' + window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
       }
       function hop() { fg.classList.remove('hop'); void fg.offsetWidth; fg.classList.add('hop'); }
       function landOn(p) {
@@ -381,7 +381,7 @@
       function answerCard(p) {
         const cq = q, opts = K.opts(cq); picking = p; KEY.pad = null;
         const card = document.createElement('div'); card.className = 'card3';
-        card.innerHTML = `<b>🪷 算對才跳得上去！</b><div class="qtext" style="font-size:1.5rem;margin:4px 0">${esc(cq.q)} = ?</div><div class="choices" style="margin:6px 0">${opts.map((o, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${lb(o)}</button>`).join('')}</div><button class="btn ghost" id="leave">↩ 先不跳</button>${K.timeBar(S)}`;
+        card.innerHTML = `<b>🪷 算對才跳得上去！</b><div class="qtext" style="font-size:1.5rem;margin:4px 0">${esc(window.CART_KIT.ask(cq))}</div><div class="choices" style="margin:6px 0">${opts.map((o, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${lb(o)}</button>`).join('')}</div><button class="btn ghost" id="leave">↩ 先不跳</button>${K.timeBar(S)}`;
         rv.appendChild(card);
         const done = v => {
           if (S.locked || S.paused) return; const secs = S.secs(); S.stopQ(); card.remove(); picking = null; KEY.pad = keyH; q = null;

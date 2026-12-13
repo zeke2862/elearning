@@ -100,7 +100,7 @@
       let q;
       function ask() {
         if (S.ended) return; dots();
-        q = S.gen(); root.querySelector('#qt').textContent = q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        q = S.gen(); root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         choices(root.querySelector('#ch'), q, pick); S.startQ(() => pick(null), '#tbar');
       }
       function pick(v) {
@@ -201,7 +201,7 @@
       function ask(pi) {
         asking = { pi }; q = S.gen(); val = ''; disp();
         root.querySelector('#ask').style.display = ''; root.querySelector('.ctrl').style.display = 'none';
-        root.querySelector('#qt').textContent = '📜 ' + q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = '📜 ' + window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         KEY.pad = askKeys; S.startQ(() => answer(null), '#tbar');
         root.querySelector('#ask').scrollIntoView({ block: 'nearest' });
       }

@@ -139,7 +139,7 @@
         const el = document.createElement('div'); el.className = 'gate';
         el.innerHTML = opts.map(o => `<b>${esc(FMT(o))}</b>`).join(''); run.appendChild(el);
         gate = { q, opts, y: -8, age: 0, el };
-        root.querySelector('#qt').textContent = q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
       }
       function hitGate() {
         const g = gate; gate = null; g.el.remove(); gates++;
@@ -199,7 +199,7 @@
         if (S.ended) return;
         q = S.gen(); lotus = [];
         shuffle([q.ans, q.wrong[0], q.wrong[1]]).forEach(v => { const [r, c] = free(); lotus.push({ r, c, v }); });
-        root.querySelector('#qt').textContent = q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         draw(); S.startQ(() => eat(null), '#tbar');
       }
       function draw() {

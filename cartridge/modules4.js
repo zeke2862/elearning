@@ -68,7 +68,7 @@
         q = S.gen(); const i = path.indexOf(me), nxt = path[i + 1];
         const others = open[me].filter(n => n !== nxt && n !== path[i - 1]);
         labels = { [nxt]: q.ans }; others.forEach((n, k) => labels[n] = q.wrong[k]);
-        root.querySelector('#qt').textContent = '🚦 ' + q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = '🚦 ' + window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         draw(); S.startQ(() => choose(null), '#tbar');
       }
       function choose(n) {

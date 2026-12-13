@@ -246,6 +246,7 @@ h1,h2,h3{margin:.3em 0}
   <div id="crumb"></div>
   <div id="coins">🪙 0</div>
   <button class="tbtn" id="ava-btn" onclick="Avatar.shop()" title="角色換裝">👕</button>
+  <button class="tbtn" id="gar-btn" onclick="Garage.shop()" title="船塢與車庫">🚢</button>
   <button class="tbtn" onclick="UI.dex()" title="收服圖鑑">📖</button>
   <button class="tbtn" onclick="UI.zone()" title="小遊戲區">🎲</button>
 </div>
@@ -400,6 +401,9 @@ h1,h2,h3{margin:.3em 0}
 <script src="../math/nanyi/grade6-2/js/book.js"></script>
 <script src="../math/nanyi/grade6-2/js/exam-bank.js"></script>
 <script src="packs/math-ny-g6b.js"></script>
+<!-- 教材包：國中一年級數學 第1冊（JB1）、第2冊（JB2）：用原本遊戲的出題程式預先抽出來（tools/build-jh7-packs.js） -->
+<script src="packs/math-jh7a.js"></script>
+<script src="packs/math-jh7b.js"></script>
 <!-- ===== 教材包結束 ===== -->
 <script src="relax-break.bundle.js"></script>
 <script src="modules.js"></script>
@@ -582,6 +586,45 @@ const Avatar = window.CART_AVATAR = {
             : `<button ${coins < i.price ? 'class="ghost"' : ''} onclick="Avatar.buy('${i.id}')">🪙 ${i.price}</button>`) + '</div>';
       }).join('') + '</div>').join('');
     UI.modal(`<div class="center">${Avatar.html(110)}<h2 style="margin-bottom:0">👕 ${esc((a.profile && a.profile.name) || '我的勇者')}</h2><button class="btn ghost" onclick="Avatar.create()">🧑 換角色（男／女）</button><p class="sub">所有玩法都是同一個勇者、同一個錢包。現在有 🪙 ${coins} 勇者幣。</p></div>${html}`);
+  }
+};
+
+/* =========================================================
+ * 船塢與車庫（Eric 12-13）：基本款免費，外觀用勇者幣買（所有玩法的勇者幣互通）
+ * 船：群島冒險（P）用；車：答題賽車（I）用。style() 回傳目前穿在身上的外觀。
+ * ========================================================= */
+const Garage = window.CART_GARAGE = {
+  d() { const g = Save.get('garage', null) || {}; g.own = g.own || []; g.wear = g.wear || {}; return g; },
+  kinds: () => Object.entries(CFG.garage),
+  item: id => { for (const k of Object.values(CFG.garage)) { const i = k.items.find(x => x.id === id); if (i) return i; } return null; },
+  owned: i => i.price === 0 || Garage.d().own.includes(i.id),
+  /* 目前外觀：沒買過、沒選過就用第一個（免費的基本款） */
+  style(kind) {
+    const K = CFG.garage[kind], g = Garage.d(), out = {};
+    Object.keys(K.slots).forEach(slot => { const list = K.items.filter(i => i.slot === slot), cur = list.find(i => i.id === g.wear[slot] && Garage.owned(i)) || list[0]; out[slot] = cur; });
+    return out;
+  },
+  wear(id) { const i = Garage.item(id); if (!i || !Garage.owned(i)) return; const g = Garage.d(); g.wear[i.slot] = id; Save.set('garage', g); Garage.shop(Garage._tab); },
+  buy(id) {
+    const i = Garage.item(id), c = Save.get('coins', 0); if (!i || Garage.owned(i)) return;
+    if (c < i.price) return alert(`勇者幣不夠喔！還差 ${i.price - c} 枚。去玩幾關賺勇者幣吧！`);
+    addCoins(-i.price); const g = Garage.d(); g.own.push(id); Save.set('garage', g); Garage.wear(id);
+  },
+  swatch(i) {
+    const hex = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
+    if (i.emoji !== undefined) return `<span class="ie">${i.emoji || '∅'}</span>`;
+    if (i.color == null) return '<span class="ie">∅</span>';
+    return `<span class="ie" style="display:inline-block;width:38px;height:38px;border-radius:50%;background:${hex(i.color)};border:3px solid #fff;box-shadow:0 0 0 2px #c9bda6"></span>`;
+  },
+  shop(tab) {
+    tab = Garage._tab = tab || Garage._tab || 'boat';
+    const K = CFG.garage[tab], g = Garage.d(), coins = Save.get('coins', 0), cur = Garage.style(tab);
+    const tabs = Object.entries(CFG.garage).map(([k, v]) => `<button class="btn ${k === tab ? 'blue' : 'ghost'}" onclick="Garage.shop('${k}')">${v.name}</button>`).join('');
+    const html = Object.entries(K.slots).map(([slot, name]) => `<h3>${name}</h3><div class="wardrobe">` + K.items.filter(i => i.slot === slot).map(i => {
+      const has = Garage.owned(i), on = cur[slot] && cur[slot].id === i.id;
+      return `<div class="${on ? 'on' : ''}">${Garage.swatch(i)}<b>${esc(i.name)}</b><br>` + (on ? '<button class="ghost" disabled>使用中</button>' : has ? `<button onclick="Garage.wear('${i.id}')">換上</button>` : `<button ${coins < i.price ? 'class="ghost"' : ''} onclick="Garage.buy('${i.id}')">🪙 ${i.price}</button>`) + '</div>';
+    }).join('') + '</div>').join('');
+    UI.modal(`<div class="center"><h2 style="margin:0">${K.name}</h2><p class="sub">基本款永遠免費。外觀用勇者幣買，所有遊戲賺到的錢都通用！現在有 🪙 ${coins}。${tab === 'boat' ? '船會出現在「群島冒險」。' : '車會出現在「答題賽車」。'}</p><div class="row" style="justify-content:center;margin-bottom:6px">${tabs}</div></div>${html}`);
   }
 };
 

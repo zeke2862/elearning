@@ -51,17 +51,18 @@
         const foam = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshBasicMaterial({ map: ftex, transparent: true, opacity: .5 })); foam.rotation.x = -Math.PI / 2; foam.position.y = .05; scene.add(foam);
 
         // ---------- 船（小船長開的海盜船）----------
-        function mkShip(dark) {
+        function mkShip(dark, st) {          // st：船塢買的外觀 { hull, sail, flag }；海盜船不用
+          const HC = dark ? 0x2b2b3a : (st ? st.hull.color : 0x8b5a2b), SC = '#' + (st ? st.sail.color : 0xfffdf8).toString(16).padStart(6, '0');
           const g = new THREE.Group(), add = (geo, m, x, y, z, rot) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (rot) o.rotation.set(rot[0], rot[1], rot[2]); g.add(o); return o; };
-          add(new THREE.BoxGeometry(2.4, 1, 5), M(dark ? 0x2b2b3a : 0x8b5a2b), 0, .5, 0);
-          add(new THREE.BoxGeometry(2.4, 1, 2), M(dark ? 0x2b2b3a : 0x8b5a2b), 0, .5, -3.1).rotation.y = 0;
-          add(new THREE.ConeGeometry(1.2, 2.2, 4), M(dark ? 0x2b2b3a : 0x8b5a2b), 0, .5, -4.2, [-Math.PI / 2, Math.PI / 4, 0]);
+          add(new THREE.BoxGeometry(2.4, 1, 5), M(HC), 0, .5, 0);
+          add(new THREE.BoxGeometry(2.4, 1, 2), M(HC), 0, .5, -3.1).rotation.y = 0;
+          add(new THREE.ConeGeometry(1.2, 2.2, 4), M(HC), 0, .5, -4.2, [-Math.PI / 2, Math.PI / 4, 0]);
           add(new THREE.BoxGeometry(2.6, .25, 5.2), M(dark ? 0x14141c : 0xc9a26b), 0, 1.05, 0);
           add(new THREE.CylinderGeometry(.12, .12, 5, 8), M(0x5a3a22), 0, 3.4, -.3);
-          const sail = add(new THREE.PlaneGeometry(3.2, 3.4), new THREE.MeshBasicMaterial({ map: K.textTex(dark ? '☠️' : '⚓', dark ? '#222' : '#fffdf8', dark ? '#fff' : '#3b6a9a', 128, 128), side: THREE.DoubleSide }), 0, 3.6, -.3);
+          const sail = add(new THREE.PlaneGeometry(3.2, 3.4), new THREE.MeshBasicMaterial({ map: K.textTex(dark ? '☠️' : (st ? st.flag.emoji : '⚓'), dark ? '#222' : SC, dark ? '#fff' : '#3b6a9a', 128, 128), side: THREE.DoubleSide }), 0, 3.6, -.3);
           g.sail = sail; return g;
         }
-        const ship = mkShip(false); scene.add(ship);
+        const GS = window.CART_GARAGE && window.CART_GARAGE.style('boat'), ship = mkShip(false, GS); scene.add(ship);   // 穿上在「船塢」買的外觀
         const cap = K.mkHero(); cap.scale.setScalar(.5); cap.position.set(0, 1.15, 1.3); cap.rotation.y = 0; ship.add(cap);
 
         // ---------- 島 ----------
@@ -99,7 +100,7 @@
           const card = document.createElement('div'); card.className = 'card3'; host.appendChild(card);
           function next() {
             q = S.gen(); opts = K.opts(q);
-            card.innerHTML = `<b>${o.title}</b>${o.total > 1 ? `　第 ${qi + 1} / ${o.total} 題（要答對 ${o.need} 題）` : ''}<div class="qtext" style="font-size:1.6rem;margin:4px 0">${esc(q.q)} = ?</div>${hint(S, q)}<div class="choices" style="margin:6px 0">${opts.map((v, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${lb(v)}</button>`).join('')}</div>${K.timeBar(S)}`;
+            card.innerHTML = `<b>${o.title}</b>${o.total > 1 ? `　第 ${qi + 1} / ${o.total} 題（要答對 ${o.need} 題）` : ''}<div class="qtext" style="font-size:1.6rem;margin:4px 0">${esc(window.CART_KIT.ask(q))}</div>${hint(S, q)}<div class="choices" style="margin:6px 0">${opts.map((v, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${lb(v)}</button>`).join('')}</div>${K.timeBar(S)}`;
             card.querySelectorAll('.choices button').forEach(b => b.onclick = () => pick(opts[+b.dataset.k]));
             KEY.pad = e => { const n = +e.key; if (n >= 1 && n <= opts.length) pick(opts[n - 1]); };
             S.startQ(() => pick(null), '.card3 #tbar');

@@ -104,6 +104,38 @@ window.CART_CFG = {
   review: { enabled: true, rate: 0.25, clearAfter: 2, max: 30, gap: 4, scope: 'chapter' },
 
   // ---------- 共用角色換裝（用勇者幣買，所有玩法都看得到）----------
+  // ---------- 船塢與車庫（勇者幣互通；基本款免費，花錢買外觀）----------
+  garage: {
+    boat: {
+      name: '🚢 船塢', slots: { hull: '🛶 船身', sail: '⛵ 船帆', flag: '🏴 帆上的圖案' },
+      items: [
+        { id: 'hull-wood', slot: 'hull', name: '原木船身', color: 0x8b5a2b, price: 0 }, { id: 'hull-white', slot: 'hull', name: '白色船身', color: 0xf1e4d0, price: 60 },
+        { id: 'hull-blue', slot: 'hull', name: '海藍船身', color: 0x2f6fdb, price: 80 }, { id: 'hull-red', slot: 'hull', name: '紅色船身', color: 0xc0392b, price: 80 },
+        { id: 'hull-black', slot: 'hull', name: '黑珍珠船身', color: 0x2b2b3a, price: 120 }, { id: 'hull-gold', slot: 'hull', name: '黃金船身', color: 0xe0a100, price: 250 },
+        { id: 'sail-white', slot: 'sail', name: '白帆', color: 0xfffdf8, price: 0 }, { id: 'sail-red', slot: 'sail', name: '紅帆', color: 0xff8a8a, price: 60 },
+        { id: 'sail-blue', slot: 'sail', name: '藍帆', color: 0x8fd3ff, price: 60 }, { id: 'sail-yellow', slot: 'sail', name: '黃帆', color: 0xffe27a, price: 80 },
+        { id: 'sail-pink', slot: 'sail', name: '粉紅帆', color: 0xffb3cf, price: 80 }, { id: 'sail-green', slot: 'sail', name: '綠帆', color: 0xa8e6a1, price: 80 },
+        { id: 'flag-anchor', slot: 'flag', name: '船錨', emoji: '⚓', price: 0 }, { id: 'flag-skull', slot: 'flag', name: '海盜旗', emoji: '🏴‍☠️', price: 40 },
+        { id: 'flag-star', slot: 'flag', name: '星星', emoji: '⭐', price: 60 }, { id: 'flag-heart', slot: 'flag', name: '愛心', emoji: '💖', price: 60 },
+        { id: 'flag-dragon', slot: 'flag', name: '神龍', emoji: '🐉', price: 150 }, { id: 'flag-crown', slot: 'flag', name: '王冠', emoji: '👑', price: 200 }
+      ]
+    },
+    car: {
+      name: '🏎️ 車庫', slots: { paint: '🎨 車漆', stripe: '🏁 車頂賽車條紋', deco: '✨ 車頂貼紙' },
+      items: [
+        { id: 'paint-red', slot: 'paint', name: '勇者紅', color: 0xe03131, price: 0 }, { id: 'paint-blue', slot: 'paint', name: '天空藍', color: 0x2f6fdb, price: 60 },
+        { id: 'paint-yellow', slot: 'paint', name: '閃電黃', color: 0xf2c200, price: 60 }, { id: 'paint-green', slot: 'paint', name: '森林綠', color: 0x2ea44f, price: 60 },
+        { id: 'paint-pink', slot: 'paint', name: '粉紅', color: 0xff6fa8, price: 80 }, { id: 'paint-white', slot: 'paint', name: '珍珠白', color: 0xf5f5f5, price: 80 },
+        { id: 'paint-black', slot: 'paint', name: '暗夜黑', color: 0x222233, price: 120 }, { id: 'paint-gold', slot: 'paint', name: '黃金', color: 0xe0a100, price: 300 },
+        { id: 'stripe-none', slot: 'stripe', name: '沒有條紋', color: null, price: 0 }, { id: 'stripe-white', slot: 'stripe', name: '白色條紋', color: 0xffffff, price: 40 },
+        { id: 'stripe-black', slot: 'stripe', name: '黑色條紋', color: 0x222222, price: 40 }, { id: 'stripe-gold', slot: 'stripe', name: '金色條紋', color: 0xffd43b, price: 100 },
+        { id: 'deco-none', slot: 'deco', name: '沒有貼紙', emoji: '', price: 0 }, { id: 'deco-star', slot: 'deco', name: '星星', emoji: '⭐', price: 50 },
+        { id: 'deco-flame', slot: 'deco', name: '火焰', emoji: '🔥', price: 80 }, { id: 'deco-bolt', slot: 'deco', name: '閃電', emoji: '⚡', price: 80 },
+        { id: 'deco-crown', slot: 'deco', name: '王冠', emoji: '👑', price: 150 }
+      ]
+    }
+  },
+
   avatar: {
     slots: { hat: '🎩 帽子', hand: '🗡️ 手上', pet: '🐾 夥伴', aura: '✨ 光環' },
     items: [
