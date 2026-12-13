@@ -86,7 +86,7 @@
   /* 共用：小卡片上的四選一 */
   function choiceCard(host, q, title, onPick) {
     const opts = K.opts(q);
-    host.innerHTML = `${title ? `<b>${title}</b>` : ''}<div class="qtext" style="font-size:1.5rem;margin:4px 0">${esc(q.q)} = ?</div><div class="choices" style="margin:6px 0 0">${opts.map((o, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(o)}</button>`).join('')}</div>`;
+    host.innerHTML = `${title ? `<b>${title}</b>` : ''}<div class="qtext" style="font-size:1.5rem;margin:4px 0">${esc(window.CART_KIT.ask(q))}</div><div class="choices" style="margin:6px 0 0">${opts.map((o, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(o)}</button>`).join('')}</div>`;
     host.querySelectorAll('.choices button').forEach(b => b.onclick = () => onPick(opts[+b.dataset.k]));
     KEY.pad = e => { const n = +e.key; if (n >= 1 && n <= 4) onPick(opts[n - 1]); };
   }
@@ -251,7 +251,7 @@
           const el = document.createElement('div'); el.className = 'orb' + (trial ? ' bolt' : ''); el.innerHTML = `<small>${k + 1}</small>${trial ? '⚡' : ''}${lb(v)}`;
           const o = { v, k, el, x: 14 + k * 24 }; el.addEventListener('pointerdown', e => { e.preventDefault(); take(o); }); xi.appendChild(el); orbs.push(o);
         });
-        root.querySelector('#qt').textContent = (trial ? '⚡ ' : '') + q.q + ' = ?'; root.querySelector('#hint').innerHTML = trial ? '' : hint(S, q); ui();
+        root.querySelector('#qt').textContent = (trial ? '⚡ ' : '') + window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = trial ? '' : hint(S, q); ui();
       }
       function take(o) {
         if (!q || S.locked || S.paused || S.ended) return;
@@ -346,7 +346,7 @@
         // 正確答案一定放在真的髒污上
         const ri = tags.findIndex(t => S.same(t.v, q.ans));
         if (tags[ri].decoy) { const j = tags.findIndex(t => t.real); const a = tags[ri].v; tags[ri].v = tags[j].v; tags[j].v = a; [ri, j].forEach(x => { tags[x].el.querySelector('b').innerHTML = lb(tags[x].v); }); }
-        root.querySelector('#qt').textContent = q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         S.startQ(() => done(null), null);
       }
       function done(t) {

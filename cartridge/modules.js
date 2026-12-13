@@ -72,7 +72,7 @@
       function next() {
         if (S.ended) return;
         q = S.gen();
-        root.querySelector('#qt').textContent = q.q + ' = ?';
+        root.querySelector('#qt').textContent = window.CART_KIT.ask(q);
         root.querySelector('#hint').innerHTML = hintBox(S, q);
         pad.reset(q); S.startQ(() => submit(null), '#tbar');
       }

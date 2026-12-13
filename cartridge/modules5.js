@@ -15,6 +15,8 @@
   K.R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   K.lb = v => K.esc(FMT(v));
   K.opts = q => K.shuffle([q.ans].concat(q.wrong));
+  /* 題目要顯示的文字：算式（或數字題）後面加「 = ?」；中文句子保持原樣（沒標點就補「？」，填空題有＿＿ 不動） */
+  K.ask = q => { const s = String(q.q); if (q.type === 'number' || !/[㐀-鿿]/.test(s)) return s + ' = ?'; if (q.type === 'order' || /[＿_]/.test(s) || /[？?：:。！]$/.test(s)) return s; return s + '？'; };
   K.put = m => { const i = MODULES.findIndex(x => x.id === m.id); if (i >= 0) MODULES[i] = m; else MODULES.push(m); };
   K.hint = (S, q) => S.m.hint && q && q.hint ? `<div class="hintline">🐱 小老師提示：${K.esc(q.hint)}</div>` : '';
   K.timeBar = S => S.m.timer ? '<div class="bar time" id="tbar" style="max-width:520px;margin:0 auto 8px"><i style="width:100%"></i><em></em></div>' : '';
@@ -130,7 +132,7 @@
         if (S.ended) return; if (i >= N) return S.finish(S.hp > 0);
         bubs.forEach(b => b.el.remove()); bubs = [];
         q = S.gen(); age = 0; seals();
-        root.querySelector('#qt').textContent = q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         K.opts(q).forEach((v, k) => {
           const el = document.createElement('div'); el.className = 'bubble'; el.innerHTML = `<small>${k + 1}</small>${lb(v)}`;
           const b = { v, k, x: 14 + k * 24, y: 108 + R(0, 14), sp: rise() * (0.85 + Math.random() * 0.3), ph: Math.random() * 6, el };
@@ -254,7 +256,7 @@
         if (S.ended) return;
         if (asked >= C.maxQ) { S.note = `🧩 題目用完了，拼對 ${done()} / ${N} 塊`; return S.finish(false); }
         q = S.gen(); opts = K.opts(q); asked++;
-        root.querySelector('#qt').textContent = q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         const ch = root.querySelector('#ch'); ch.innerHTML = opts.map((o, j) => `<button data-j="${j}"><small style="color:#aaa;font-size:.75rem">${j + 1}</small> ${lb(o)}</button>`).join('');
         ch.querySelectorAll('button').forEach(b => b.onclick = () => answer(opts[+b.dataset.j]));
         S.startQ(() => answer(null), '#tbar');
@@ -307,7 +309,7 @@
       function ask() {
         fill(); q = S.gen(); qAge = 0; const vals = K.opts(q);
         es.forEach((e, k) => { e.v = vals[k]; e.el.querySelector('b').innerHTML = lb(vals[k]); e.el.classList.remove('flip'); void e.el.offsetWidth; e.el.classList.add('flip'); });
-        root.querySelector('#qt').textContent = '🎯 ' + q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
+        root.querySelector('#qt').textContent = '🎯 ' + window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
       }
       function fire() { if (cd > 0 || !q) return; cd = 0.35; const el = document.createElement('div'); el.className = 'blt'; fd.appendChild(el); bl.push({ x, y: 86, el }); }
       const rm = e => { es = es.filter(o => o !== e); e.el.remove(); if (chase === e) chase = null; };
@@ -384,7 +386,7 @@
       /* 瞄準（Eric 12-11）：先選要打哪一隻，答案只對瞄準的那隻算 */
       function aim(z) {
         tgt = z; zs.forEach(x => x.el.classList.toggle('tgt', x === z));
-        root.querySelector('#aim').innerHTML = z ? `🎯 瞄準：<b>${esc(z.q.q)} = ?</b>` : '點一隻殭屍瞄準';
+        root.querySelector('#aim').innerHTML = z ? `🎯 瞄準：<b>${esc(window.CART_KIT.ask(z.q))}</b>` : '點一隻殭屍瞄準';
         root.querySelector('#hint').innerHTML = z ? hint(S, z.q) : '';
       }
       const autoAim = () => { if (!tgt || !zs.includes(tgt)) aim(zs.slice().sort((a, b) => a.x - b.x)[0] || null); };

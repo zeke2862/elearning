@@ -121,15 +121,18 @@
         const tkG = new THREE.CylinderGeometry(.3, .4, 2, 6), lfG = new THREE.ConeGeometry(1.6, 4, 8), tkM = M(0x6b4a2b), lfM = M(0x2f9e44);
         for (let z = 20; z > -(L + 80); z -= 13) [-1, 1].forEach(sd => { const tr = new THREE.Group(), a = new THREE.Mesh(tkG, tkM), b = new THREE.Mesh(lfG, lfM); a.position.y = 1; b.position.y = 4; tr.add(a, b); tr.position.set(sd * (8.5 + Math.random() * 7), 0, z + Math.random() * 6); tr.scale.setScalar(.9 + Math.random() * .5); scene.add(tr); });
         // 賽車：車身顏色＋比較亮的車頂（從上面看會看到車頂）
-        function mkCar(color) {
+        function mkCar(color, st) {          // st：車庫買的外觀 { paint, stripe, deco }；電腦車不用
           const g = new THREE.Group(), add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
           add(new THREE.BoxGeometry(1.9, .7, 3.8), M(color), 0, .6, 0);
           add(new THREE.BoxGeometry(1.5, .55, 1.9), new THREE.MeshLambertMaterial({ color, emissive: 0xffffff, emissiveIntensity: .22 }), 0, 1.15, .25);
           add(new THREE.BoxGeometry(1.3, .12, 1.5), M(0xffffff), 0, 1.46, .25);
+          if (st && st.stripe.color != null) add(new THREE.BoxGeometry(.38, .04, 3.8), M(st.stripe.color), 0, 1.53, 0).renderOrder = 2;                       // 賽車條紋
+          if (st && st.stripe.color != null) add(new THREE.BoxGeometry(.38, .04, 3.6), M(st.stripe.color), 0, .96, 0);
+          if (st && st.deco.emoji) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = '96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(st.deco.emoji, 64, 70); const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true })); pl.rotation.x = -Math.PI / 2; pl.position.set(0, 1.58, .25); g.add(pl); }
           [[-1, -1.2], [1, -1.2], [-1, 1.2], [1, 1.2]].forEach(([sx, z]) => { const w = add(new THREE.CylinderGeometry(.42, .42, .35, 12), M(0x222222), sx * .95, .42, z); w.rotation.z = Math.PI / 2; });
           return g;
         }
-        const car = mkCar(0xe03131); scene.add(car);
+        const GS = window.CART_GARAGE && window.CART_GARAGE.style('car'), car = mkCar(GS ? GS.paint.color : 0xe03131, GS); scene.add(car);   // 穿上在「車庫」買的外觀
         const aiMesh = ai.map(a => { const m = mkCar(a.color); scene.add(m); return m; });
         const lane = d => { me.lane = Math.max(0, Math.min(2, me.lane + d)); };
         root.querySelector('#bl').onclick = () => lane(-1); root.querySelector('#br').onclick = () => lane(1);
@@ -168,7 +171,7 @@
             if (a.d < L) a.d += a.v * a.mood * band * dt; else if (!a.done) a.done = 1; if (Math.random() < dt * 0.25) a.lane = R(0, 2); a.x += (LXW[a.lane] - a.x) * Math.min(1, dt * 3); });
           if (boards.length === 0 && bi < C.goal && (bi + 1) * gap - me.d < gap * 0.95) addBoard(bi);
           const nb = boards[0];
-          if (nb) { nb.age += dt; root.querySelector('#qt').textContent = '🚩 ' + nb.q.q + ' = ?'; if (nb.age < dt * 1.5) root.querySelector('#hint').innerHTML = hint(S, nb.q); if (me.d >= nb.d) pass(nb); }
+          if (nb) { nb.age += dt; root.querySelector('#qt').textContent = '🚩 ' + window.CART_KIT.ask(nb.q); if (nb.age < dt * 1.5) root.querySelector('#hint').innerHTML = hint(S, nb.q); if (me.d >= nb.d) pass(nb); }
           car.position.set(me.x, 0, -me.d); car.rotation.y = (me.spin > 0 ? Math.sin(tt * 30) * .5 : (LXW[me.lane] - me.x) * -.08); car.visible = top;
           ai.forEach((a, k) => { aiMesh[k].position.set(a.x, 0, -a.d); aiMesh[k].rotation.y = (LXW[a.lane] - a.x) * -.08; root.querySelector('#m' + k).style.left = Math.min(100, a.d / L * 100) + '%'; });
           root.querySelector('#mme').style.left = Math.min(100, me.d / L * 100) + '%';
@@ -217,7 +220,7 @@
       }
       function ask() {
         q = S.gen(); qAge = 0; vals = shuffle([q.ans, q.wrong[0], q.wrong[1]]); setWalk(false);
-        root.querySelector('#sign').innerHTML = `🪧 ${esc(q.q)} = ?`; root.querySelector('#sign').classList.add('on');
+        root.querySelector('#sign').innerHTML = `🪧 ${esc(window.CART_KIT.ask(q))}`; root.querySelector('#sign').classList.add('on');
         const ch = root.querySelector('#ch'); ch.innerHTML = vals.map((v, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(v)}</button>`).join('');
         ch.querySelectorAll('button').forEach(b => b.onclick = () => pick(+b.dataset.k));
         root.querySelector('#hint').innerHTML = hint(S, q);
@@ -384,7 +387,7 @@
       }
       function ask(title, then) {
         q = S.gen(); const opts = K.opts(q), cq = q;
-        draw(`<b style="font-size:.85rem">${title}</b><div class="qtext" style="font-size:1.4rem;margin:2px 0">${esc(q.q)} = ?</div>${hint(S, q)}<div class="choices" id="ch">${opts.map((o, k) => `<button data-k="${k}">${lb(o)}</button>`).join('')}</div>`);
+        draw(`<b style="font-size:.85rem">${title}</b><div class="qtext" style="font-size:1.4rem;margin:2px 0">${esc(window.CART_KIT.ask(q))}</div>${hint(S, q)}<div class="choices" id="ch">${opts.map((o, k) => `<button data-k="${k}">${lb(o)}</button>`).join('')}</div>`);
         const pick = k => {
           if (!q || S.locked || S.paused) return; KEY.pad = null; q = null;
           const ok = S.same(opts[k], cq.ans); S.record(cq, ok, opts[k], S.secs()); then(ok); top();
