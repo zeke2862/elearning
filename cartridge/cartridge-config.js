@@ -29,7 +29,7 @@ window.CART_CFG = {
   puzzle:  { size: 3, maxQ: 24 },                        // C 機關拼圖：3×3＝答對 9 題拿 9 塊；一局最多幾題（修正券也要靠答題拿）
   match:   { pairs: 5, boards: 2 },                      // F 連連看：每盤幾對、幾盤
   runner:   { gates: 10, rockGap: 2.4, rockDmg: 40, timeMul: 0.6 },   // H 跑酷：看板數、石頭間隔秒、撞石頭扣血、看板跑過來的時間（× 每題秒數）
-  race:     { goal: 10, ai: [0.95, 1.05, 1.15], nitro: 1.6, nitroT: 0.35, spinMul: 0.35, spinT: 0.2, timeMul: 0.6, teachSlow: 1.6, band: [0.12, 0.7, 1.5], mood: [0.65, 1.25] },  // I 賽車：加速板數、電腦車速度倍率、噴射倍率、噴射時間（× 每塊間隔）、打滑速度倍率、打滑時間、間隔＝每題限時×timeMul；band＝橡皮筋［強度（每差一塊加速板改變多少）, 最慢倍率, 最快倍率］、mood＝電腦車隨機快慢範圍
+  race:     { speed: 34, goal: 10, ai: [0.95, 1.05, 1.15], nitro: 1.6, nitroT: 0.35, spinMul: 0.35, spinT: 0.2, timeMul: 0.4, teachSlow: 1.6, band: [0.12, 0.7, 1.5], mood: [0.65, 1.25] },  // I 賽車（3D）：車速（單位／秒）、加速板數、電腦車速度倍率、噴射倍率、噴射時間（× 每塊間隔）、打滑速度倍率、打滑時間、間隔＝每題限時×timeMul；band＝橡皮筋［強度（每差一塊加速板改變多少）, 最慢倍率, 最快倍率］、mood＝電腦車隨機快慢範圍
   zombie:   { total: 10, maxOnField: 3, gap: 3, slowMul: 2, rage: 2.5, rageMul: 2.6, lunge: 6 },   // J 殭屍：總數、同時最多幾隻、出現間隔秒、走完全程＝每題限時×slowMul；答錯：暴衝秒數、暴衝速度倍率、往前跳幾 %
   redlight: { questions: 8, walk: 7, greenMin: 3, greenMax: 6, warn: 1, teachWarn: 2, red: 2.2 },  // K 木頭人：幾個題目路牌（隨機距離出現）、走路速度（全程 100）、綠燈秒數範圍、「一二三」預告秒數（教學模式較長）、紅燈秒數
   climb:    { goal: 10, slip: 1, gap: 3, spiderMul: 1.3, timeMul: 0.6 },   // L 爬升：爬幾格過關、判斷錯滑幾格、蜘蛛一開始在下面幾格、蜘蛛爬一格秒數＝每題限時×timeMul×spiderMul
@@ -56,7 +56,7 @@ window.CART_CFG = {
     critRate: 0.3, blockRate: 0.35, rageHeal: 0.06, mageBurst: 2.5,
     expWin: 30, expPerOk: 3, expNeed: 60, gearVal: [5, 10, 18, 30]
   },
-  runner3d: { gates: 10, spawn: 60, timeMul: 0.7, jumpV: 9, grav: 24, obsGap: 2.2, obsDmg: 40 },  // H 3D 跑酷：看板數、看板出現距離、看板跑到面前時間（× 每題秒數）、跳躍力、重力、柵欄最短間隔秒、撞柵欄扣血
+  runner3d: { gates: 10, spawn: 60, timeMul: 0.42, jumpV: 9, grav: 24, obsGap: 2.2, obsDmg: 40 },  // H 3D 跑酷：看板數、看板出現距離、看板跑到面前時間（× 每題秒數）、跳躍力、重力、柵欄最短間隔秒、撞柵欄扣血
   maze3d:   { size: 6, minForks: 4, maxForks: 7, speed: 5, turn: 2.4 },        // S 3D 迷宮：邊長（格）、岔路口數量範圍（每個岔路口的每條路都有題目門）、走路速度、轉身速度
   frog:     { lanes: [[4, 1], [6, -1], [5, 1], [7, -1], [5.5, 1], [8, -1]], pads: 3, reach: 15, lives: 3, teachSlow: 0.6, stageGrow: 0.06 },  // V 青蛙過河：6 排荷葉［流速（畫面寬 %／秒）, 方向 1 往右 −1 往左］、每排幾片、跳得到的左右距離（%）、機會數、教學模式流速倍率、每關加快比例
   shooter: { waves: [6, 6], speed: 4, speedStep: 1.25, teachSlow: 0.5, push: 10, bulletSpeed: 160 },  // G 射擊：每波幾題、怪物整隊下降速度（畫面高度 %／秒）、每波加快倍率、教學放慢、打對震退幾 %、子彈速度
@@ -131,13 +131,13 @@ window.CART_CFG = {
 
   // ---------- 7 種新玩法（modules9.js）----------
   shop:    { customers: 10, queue: 3, pay: [20, 40], tip: 10, lvUp: [80, 200, 360], patienceMul: 1.2 },   // W 經營小店：一天幾位客人、排隊顯示幾位、商品價格範圍、連對小費、店升級門檻（營業額）、耐心＝每題限時×patienceMul
-  sandbox: { questions: 10, cols: 10, rows: 6, reward: 3, saveKey: 'build' },   // X 沙盒建造：一局答幾題、工地寬高、答對一次拿幾塊積木、作品存檔名稱（會一直保留）
+  sandbox: { questions: 10, cols: 12, rows: 12, height: 8, reward: 3, saveKey: 'build3d' },   // X 沙盒建造（3D）：一局答幾題、地面寬×深（格）、最多疊幾層、答對一次拿幾塊積木、作品存檔名稱（會一直保留）
   dress:   { questions: 9, hangers: 3, unlockEvery: 3 },                         // Y 換裝秀：一局幾題、每輪幾個衣架、連對幾題把身上那件「永久收進衣櫃」
   cards:   { deckSize: 6, hand: 3, enemyHp: 7, playerHp: 100, enemyAtk: 8, teachAtkMul: 0.6, intents: [[1, '⚔️ 攻擊'], [1.6, '💥 重擊'], [0, '🛡️ 防禦']],
              pool: [['slash', '⚔️', '斬擊', '造成 1 倍傷害', 1], ['heavy', '🔨', '重擊', '造成 1.8 倍傷害，但這回合被打會多痛 50%', 1.8], ['guard', '🛡️', '鐵壁', '擋下這回合的攻擊', 0],
                     ['heal', '💚', '治療', '回復 30% 體力', 0], ['focus', '🔆', '蓄力', '下一張攻擊牌 2 倍', 0], ['pierce', '🗡️', '穿刺', '1.3 倍傷害、無視防禦', 1.3],
                     ['drain', '🩸', '吸血', '0.8 倍傷害並回復同樣體力', 0.8], ['swift', '💨', '連擊', '0.6 倍傷害，還能再出 1 張牌', 0.6]] },   // Z 卡牌對戰：牌組張數、手牌、魔王要被打幾「單位」、你的血量、魔王攻擊力、教學模式攻擊力倍率、魔王招式［倍率, 名稱］、卡池［代號, 圖示, 名稱, 說明, 傷害倍率］
   tower:   { waves: 3, perWave: [5, 7, 9], hpMul: [1, 1.4, 1.9], speed: [9, 11, 13], gap: 2.2, castle: 10, slots: 6, maxLv: 3, dps: [0, 1.0, 1.7, 2.6], range: 34, optTime: 1.4 },  // TD 塔防：幾波、每波怪數、每波血量倍率、怪速度（畫面寬 %／秒）、出怪間隔秒、城堡血量、塔位數、最高等級、每級每秒傷害、射程（%）、選項限時＝每題限時×optTime
-  survive: { players: 12, lives: 2, teachLives: 4, count: 6, teachCount: 10, aiSkill: [0.8, 0.6], rounds: 10 },   // SV 生存淘汰：總人數（含你）、你有幾條命、倒數秒數、電腦答對率［第一回合, 最後一回合］、最多幾回合
+  survive: { players: 12, lives: 3, teachLives: 3, count: 6, teachCount: 10, aiSkill: [0.75, 0.55], rounds: 40, duelStreak: 5, settle: 0.55 },   // SV 生存淘汰：總人數（含你）、你答錯幾次出局、倒數秒數、電腦答對率［第一回合, 之後穩定］、最多幾回合（超過就算沒能成為唯一生存者）、一對一時你連對幾次電腦就失誤、電腦倒數最後幾秒才站定
   story:   { bossQ: 3, helperElim: 1 }                                                // SB 劇情分支：魔王戰幾題、救過小狐狸可刪去幾個錯誤選項
 };

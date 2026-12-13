@@ -26,6 +26,8 @@
     fit(); window.addEventListener('resize', fit);
     return { ren, cam, fit, dispose() { window.removeEventListener('resize', fit); ren.dispose(); } };
   }
+  K.mk3D = mk3D;   // 給賽車等 3D 玩法共用
+  K.no3D = root => { root.innerHTML = '<div class="qbox"><h3>😢 這台裝置打不開 3D 畫面</h3><p class="sub">請換一種玩法，或用比較新的瀏覽器（Chrome、Edge、Safari）再試一次。</p></div>'; };
   const no3D = root => { root.innerHTML = '<div class="qbox"><h3>😢 這台裝置打不開 3D 畫面</h3><p class="sub">請換一種玩法，或用比較新的瀏覽器（Chrome、Edge、Safari）再試一次。</p></div>'; };
   /* 文字貼圖（看板、門上的字） */
   function textTex(txt, bg, fg, w, h) {
@@ -35,6 +37,7 @@
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, c.width / 2, c.height / 2 + 4);
     return new THREE.CanvasTexture(c);
   }
+  K.textTex = (...a) => textTex(...a);
   /* 我們自己的角色「小勇者」：圓頭、紅披風、背上一把木劍 */
   function mkHero() {
     const g = new THREE.Group(), M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .65 }, o || {}));
@@ -60,6 +63,7 @@
   .w3 .q3{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:1.45rem;font-weight:900;z-index:5;white-space:nowrap;pointer-events:none}
   .w3 .mini3{position:absolute;right:8px;top:8px;width:110px;height:110px;background:#0007;border-radius:10px;z-index:5}
   .w3 .card3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,440px);background:#fffdf8;border-radius:16px;padding:12px;z-index:8;box-shadow:0 10px 30px #0008;text-align:center}
+  .w3 .vbtn{position:absolute;right:8px;top:8px;z-index:6;border:2px solid #fff;background:#3b3a4acc;color:#fff;border-radius:12px;padding:6px 12px;font-weight:900;font-size:.95rem}
   .w3 .load{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:#3b3a4a}
   .river{position:relative;height:min(60vh,480px);border-radius:16px;overflow:hidden;touch-action:none;user-select:none;background:linear-gradient(#7cc36a 0 7%,#3f8fc0 7% 91%,#7cc36a 91%)}
   .river .ln{position:absolute;left:0;right:0;height:2px;background:#ffffff22}
@@ -68,6 +72,7 @@
   .river .pad.far{opacity:.55}.river .pad.near{box-shadow:0 0 0 4px #ffde59,0 3px 0 #2a6a28}
   .river .frog{position:absolute;font-size:2.3rem;transform:translate(-50%,-60%);z-index:4;transition:top .25s}
   .river .frog.edge::after{content:'⚠️ 快漂走了！';position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:.8rem;white-space:nowrap;background:#c0504d;color:#fff;border-radius:8px;padding:0 6px}
+  .river .card3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,440px);background:#fffdf8;border-radius:16px;padding:12px;z-index:8;box-shadow:0 10px 30px #0008;text-align:center}
   .river .frog.hop{animation:hop .4s}
   @keyframes hop{50%{transform:translate(-50%,-120%) scale(1.2)}}
   .river .bank{position:absolute;left:8px;font-weight:900;color:#245a1f;z-index:3;font-size:.85rem}
@@ -100,7 +105,7 @@
         const rc = document.createElement('canvas'); rc.width = 64; rc.height = 64; const rx = rc.getContext('2d'); rx.fillStyle = '#5a5f86'; rx.fillRect(0, 0, 64, 64); rx.fillStyle = '#ffffffaa'; rx.fillRect(20, 0, 2, 32); rx.fillRect(42, 0, 2, 32);
         const rtex = new THREE.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = THREE.RepeatWrapping; rtex.repeat.set(1, 60);
         const road = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 400), new THREE.MeshStandardMaterial({ map: rtex })); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -150); scene.add(road);
-        const hero = mkHero(); hero.rotation.y = Math.PI; scene.add(hero);
+        const hero = mkHero(); hero.rotation.y = 0; scene.add(hero);   // 臉朝 -z（跑的方向），背對鏡頭
         cam.position.set(0, 5.2, 8.5); cam.lookAt(0, 1.4, -10);
         let lane = 1, hx = 0, hy = 0, vy = 0, t = 0, gates = 0, gate = null, obs = [], deco = [], wait = .8, since = 0;
         const v = () => C.spawn / travel(S, C.timeMul);
@@ -303,22 +308,23 @@
    * 下一排荷葉寫著答案，跳上正確答案的荷葉。答錯＝原地跳、少一次機會。
    * ========================================================= */
   put({
-    id: 'V', code: 'V', name: '青蛙過河', emoji: '🐸', src: '新玩法（Eric 12-11 設計）',
-    desc: '小青蛙要踩著漂過來的荷葉過河！下一排荷葉寫著答案，等正確的荷葉漂到附近（發黃光）就點它跳過去，踩過 6 片荷葉就到對岸。跳錯會原地跳、少一次機會；站在荷葉上被沖出河道也會少一次機會。',
+    id: 'V', code: 'V', name: '青蛙過河', emoji: '🐸', src: '新玩法（Eric 12-11 設計，12-13 改版）',
+    desc: '小青蛙要踩著漂流的荷葉過河！🎓教學：下一排荷葉寫著答案，等正確的荷葉漂近就跳過去。⚔️挑戰／🔥極限：荷葉上沒有答案，先點一片荷葉，算對才跳得上去，算錯就掉進水裡。快漂走時可以按「退一排」躲開，但再往前還是要答題。',
     fits: ['看時機', '每排流速不同', '低年級喜歡'],
     start(S, root) {
       const C = CFG.frog; S.noHp = true;
+      const blind = S.mode !== 'teach';                       // 挑戰、極限：荷葉上沒有答案
       const L = C.lanes.length, mul = (S.mode === 'teach' ? C.teachSlow : 1) / S.m.timeMul * (1 + C.stageGrow * S.idx);
       const Y = k => 91 - (k) * (84 / (L + 1));          // k＝0 起點岸，1..L 河道，L+1 對岸
       const lanes = C.lanes.map(([sp, dir], k) => ({ sp: sp * mul, dir, pads: Array.from({ length: C.pads }, (_, j) => ({ x: j * 116 / C.pads - 8 + R(0, 8), v: null, el: null })) }));
-      let li = 0, fx = 50, on = null, lives = C.lives, q = null, qAge = 0;
+      let li = 0, fx = 50, on = null, lives = C.lives, q = null, qAge = 0, picking = null;
       S.hudExtra = () => `<span class="pill">🪷 ${li} / ${L}</span><span class="pill">🐸 機會 ${'❤️'.repeat(lives)}${'🤍'.repeat(Math.max(0, C.lives - lives))}</span>`;
       root.innerHTML = `<div class="qtext" id="qt" style="font-size:1.5rem;margin:0 0 6px;text-align:center"></div>
         <div class="river" id="rv"><span class="bank" style="top:1%">🏁 對岸</span><span class="bank" style="bottom:1%">起點岸</span>
         ${lanes.map((ln, k) => `<div class="ln" style="top:${Y(k + 1)}%"></div>`).join('')}<span class="frog" id="fg">🐸</span></div>
         <div id="soft"></div><div id="hint"></div>
-        <div class="ctrl"><button id="bl">◀</button><button id="br">▶</button></div>
-        <small class="sub" style="display:block;text-align:center">點發黃光的荷葉跳過去（鍵盤按 1～3，從左數）；在岸上可以用 ← → 走動</small>`;
+        <div class="ctrl"><button id="bl">◀</button><button id="bb" style="white-space:nowrap">⬇ 退一排</button><button id="br">▶</button></div>
+        <small class="sub" style="display:block;text-align:center">${blind ? '點一片靠近的荷葉，再回答題目：算對才跳得上去，算錯就掉進水裡' : '點發黃光的荷葉跳過去（鍵盤按 1～3，從左數）'}｜荷葉快漂出畫面時按「退一排」（↓ 鍵）躲開；在岸上可以用 ← → 走動</small>`;
       const rv = root.querySelector('#rv'), fg = root.querySelector('#fg'), soft = K.soft(root.querySelector('#soft'));
       lanes.forEach((ln, k) => ln.pads.forEach(p => { p.el = document.createElement('div'); p.el.className = 'pad'; p.el.style.top = Y(k + 1) + '%'; p.el.addEventListener('pointerdown', e => { e.preventDefault(); tap(k, p); }); rv.appendChild(p.el); }));
       const reach = p => Math.abs(p.x - fx) <= C.reach;
@@ -326,41 +332,74 @@
         if (S.ended) return; q = S.gen(); qAge = 0;
         const ln = lanes[li], vals = shuffle([q.ans].concat(q.wrong.slice(0, C.pads - 1)));
         lanes.forEach(l => l.pads.forEach(p => { p.v = null; p.el.innerHTML = ''; }));
-        ln.pads.forEach((p, j) => { p.v = vals[j]; p.el.innerHTML = `<b>${lb(vals[j])}</b>`; });
+        if (!blind) ln.pads.forEach((p, j) => { p.v = vals[j]; p.el.innerHTML = `<b>${lb(vals[j])}</b>`; });
         root.querySelector('#qt').textContent = '🐸 ' + q.q + ' = ?'; root.querySelector('#hint').innerHTML = hint(S, q);
       }
       function hop() { fg.classList.remove('hop'); void fg.offsetWidth; fg.classList.add('hop'); }
+      function landOn(p) {
+        on = p; li++; hop(); S.hud(); S.afterAnswer(true, () => {});
+        if (li >= L) { setTimeout(() => { on = null; li = L + 1; fx = 50; hop(); S.note = `🐸 安全到達對岸！剩下 ${lives} 次機會`; setTimeout(() => S.finish(true), 600); }, 500); return; }
+        ask();
+      }
+      function splash(why) {                       // 掉進水裡：從起點岸重來
+        lives--; S.hud(); on = null; li = 0; fx = 50;
+        if (lives <= 0) { S.note = '🐸 機會用完了……換教學模式練一練再來！'; return S.finish(false); }
+        S.pop(rv, '💦 掉進水裡了！回到起點', '#fff', '50%', '50%'); ask();
+      }
       function tap(k, p) {
-        if (!q || S.locked || S.paused || S.ended || k !== li) return;
+        if (!q || S.locked || S.paused || S.ended || picking || k !== li) return;
         if (!reach(p)) return S.pop(rv, '太遠了！等它漂近一點', '#fff', Math.max(5, Math.min(70, p.x)) + '%', Y(k + 1) - 6 + '%');
+        if (blind) return answerCard(p);
         const cq = q, ok = S.same(p.v, cq.ans); q = null; S.record(cq, ok, p.v, Math.round(qAge * 10) / 10);
-        if (ok) {
-          on = p; li++; hop(); S.hud(); S.afterAnswer(true, () => {});
-          if (li >= L) { setTimeout(() => { on = null; li = L + 1; fx = 50; hop(); S.note = `🐸 安全到達對岸！剩下 ${lives} 次機會`; setTimeout(() => S.finish(true), 600); }, 500); return; }
-          return ask();
-        }
+        if (ok) return landOn(p);
         lives--; hop(); S.hud();
         S.explain(cq, p.v, () => { if (lives <= 0) { S.note = '🐸 機會用完了……換教學模式練一練再來！'; return S.finish(false); } S.afterAnswer(false, ask); }, `💦 跳錯了，原地跳一下（剩 ${lives} 次機會）`);
       }
-      function fall() {
-        if (S.mode === 'teach') { soft({ q: '小青蛙差點被沖走', ans: '要在荷葉漂出河道前跳到下一片', explain: '教學模式不扣機會，注意荷葉往哪邊漂喔！' }, null, '🌊 差點被沖走！'); }
-        else { lives--; S.hud(); soft({ q: '小青蛙被河水沖走', ans: '要在荷葉漂出河道前跳到下一片', explain: '注意荷葉往哪邊漂，太靠邊時要快點作答喔！' }, null, '🌊 被沖走了！少一次機會');
-        if (lives <= 0) { S.note = '🐸 機會用完了……'; return S.finish(false); } }
-        const ln = lanes[li - 1]; on = ln.pads.reduce((a, b) => Math.abs(b.x - 50) < Math.abs(a.x - 50) ? b : a);
+      /* 挑戰／極限：選了荷葉才出題，答對才跳上去，答錯或超時就落水 */
+      function answerCard(p) {
+        const cq = q, opts = K.opts(cq); picking = p; KEY.pad = null;
+        const card = document.createElement('div'); card.className = 'card3';
+        card.innerHTML = `<b>🪷 算對才跳得上去！</b><div class="qtext" style="font-size:1.5rem;margin:4px 0">${esc(cq.q)} = ?</div><div class="choices" style="margin:6px 0">${opts.map((o, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${lb(o)}</button>`).join('')}</div><button class="btn ghost" id="leave">↩ 先不跳</button>${K.timeBar(S)}`;
+        rv.appendChild(card);
+        const done = v => {
+          if (S.locked || S.paused) return; const secs = S.secs(); S.stopQ(); card.remove(); picking = null; KEY.pad = keyH; q = null;
+          const ok = v != null && S.same(v, cq.ans); S.record(cq, ok, v, secs);
+          if (ok) return landOn(p);
+          hop(); S.explain(cq, v, () => splash(), (v == null ? '⏰ 時間到' : '💦 算錯了') + '，小青蛙掉進水裡！');
+        };
+        card.querySelectorAll('.choices button').forEach(b => b.onclick = () => done(opts[+b.dataset.k]));
+        card.querySelector('#leave').onclick = () => { S.stopQ(); card.remove(); picking = null; KEY.pad = keyH; };
+        KEY.pad = e => { const n = +e.key; if (n >= 1 && n <= opts.length) done(opts[n - 1]); if (e.key === 'Escape') card.querySelector('#leave').click(); };
+        S.startQ(() => done(null), '.card3 #tbar');
       }
-      const walk = d => { if (li === 0 && !S.locked) fx = Math.max(5, Math.min(95, fx + d * 6)); };
-      root.querySelector('#bl').onclick = () => walk(-1); root.querySelector('#br').onclick = () => walk(1);
-      KEY.pad = e => {
+      function fall() {
+        if (S.mode === 'teach') {                  // 教學：不扣機會，青蛙順著水流自動回到畫面
+          soft({ q: '小青蛙差點被沖走', ans: '要在荷葉漂出河道前跳到下一片', explain: '教學模式不扣機會，青蛙會順著水流回到畫面。也可以按「退一排」先躲開喔！' }, null, '🌊 水流把小青蛙帶回畫面了！');
+          const ln = lanes[li - 1]; on = ln.pads.reduce((a, b) => Math.abs(b.x - 50) < Math.abs(a.x - 50) ? b : a); return;
+        }
+        soft({ q: '小青蛙被河水沖走', ans: '荷葉快漂出畫面時，按「退一排」躲開', explain: '被沖走要回到起點重來。太靠邊時先按「退一排」，再重新答題前進。' }, null, '🌊 被沖走了！回到起點，少一次機會');
+        splash();
+      }
+      function back() {                            // 退回上一排（不用答題），再往前要重新答題
+        if (li === 0 || S.locked || S.paused || S.ended || picking) return;
+        li--; if (li === 0) on = null; else { const ln = lanes[li - 1]; on = ln.pads.reduce((a, b) => Math.abs(b.x - fx) < Math.abs(a.x - fx) ? b : a); }
+        hop(); S.hud(); S.pop(rv, '↩ 退回上一排', '#fff', '50%', '50%'); ask();
+      }
+      const walk = d => { if (li === 0 && !S.locked && !picking) fx = Math.max(5, Math.min(95, fx + d * 6)); };
+      root.querySelector('#bl').onclick = () => walk(-1); root.querySelector('#br').onclick = () => walk(1); root.querySelector('#bb').onclick = back;
+      const keyH = KEY.pad = e => {
         if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); walk(-1); } else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); walk(1); }
-        const n = +e.key; if (n >= 1 && n <= C.pads && li < L) { const ps = lanes[li].pads.slice().sort((a, b) => a.x - b.x); tap(li, ps[n - 1]); }
+        else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); back(); }
+        const n = +e.key; if (!blind && n >= 1 && n <= C.pads && li < L) { const ps = lanes[li].pads.slice().sort((a, b) => a.x - b.x); tap(li, ps[n - 1]); }
       };
       S.cleanup = K.Loop(S, dt => {
         if (q) qAge += dt;
+        if (picking) { fg.style.left = fx + '%'; fg.style.top = Y(li) + '%'; return; }   // 答題時河水先停住
         lanes.forEach((ln, k) => ln.pads.forEach(p => {
           p.x += ln.sp * ln.dir * dt; if (p.x > 108) p.x -= 116; if (p.x < -8) p.x += 116;
           p.el.style.left = p.x + '%'; const nx = k === li && li < L; p.el.classList.toggle('near', nx && reach(p)); p.el.classList.toggle('far', nx && !reach(p));
         }));
-        if (on) { fx = on.x; fg.classList.toggle('edge', fx < 16 || fx > 84); if (fx < 3 || fx > 97) fall(); }
+        if (on) { fx = on.x; fg.classList.toggle('edge', fx < 16 || fx > 84); if (fx < 3 || fx > 97) fall(); } else fg.classList.remove('edge');
         fg.style.left = fx + '%'; fg.style.top = Y(li) + '%';
       });
       ask();

@@ -29,8 +29,10 @@
   .xian2 .env{position:absolute;inset:0;transition:background 1s}
   .xian2::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#8a86b0aa,#3a3560dd 60%,#1e1b38ee);opacity:0;transition:opacity .4s;pointer-events:none;z-index:1}
   .xian2.storm::after{opacity:1}
-  .xian2 .sage2{position:absolute;left:50%;top:58%;width:min(230px,58%);aspect-ratio:200/220;transform:translate(-50%,-50%);z-index:2;transition:transform .5s}
+  .xian2 .sage2{position:absolute;left:50%;top:56%;width:min(290px,64%);aspect-ratio:1/1;transform:translate(-50%,-50%);z-index:2;transition:transform .5s}
   .xian2 .xf{width:100%;height:100%;overflow:visible}
+  .xian2 img.xf{object-fit:contain;filter:drop-shadow(0 8px 10px #0005);animation:xfloat 3.2s ease-in-out infinite}
+  @keyframes xfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
   .xian2 .flame{transform-origin:100px 125px;animation:xfl 1.6s ease-in-out infinite}
   .xian2 .spin{transform-origin:100px 125px;animation:xsp 12s linear infinite}.xian2 .spin2{transform-origin:100px 125px;animation:xsp 5s linear infinite}
   .xian2 .spark{animation:xsk .9s steps(2) infinite}.xian2 .core{animation:xfl 1s ease-in-out infinite;transform-origin:100px 140px}
@@ -187,6 +189,7 @@
     { robe: '#d8b860', hair: '#fff3c4', aura: '#ffe58a', glow: 6, spiky: 3, eyes: '#fff' },
     { robe: 'url(#stars)', hair: '#ffffff', aura: '#c8a8ff', glow: 7, spiky: 3, eyes: '#fff' },
   ];
+  window.__xianSvg = r => xianForm(r);
   window.__xian = r => ({ svg: xianForm(r), env: XIAN_ENV[r] });   // 預覽／測試用
   function xianForm(r) {
     const L = XIAN_LOOK[Math.min(r, XIAN_LOOK.length - 1)], g = L.glow, A = L.aura;
@@ -218,7 +221,7 @@
    * ========================================================= */
   put({
     id: 'T', code: 'T', name: '修仙突破', emoji: '🧘', src: '打字修仙傳（五鍵飛升）',
-    desc: '打坐時靈氣珠在身邊繞圈，每顆寫著一個答案，點「正確答案」那顆吸收修為！修為滿了要渡雷劫：天上劈下閃電，點對的那道才擋得住。每突破一個境界，外型和修練的地方都會變得更厲害（共 8 種型態）！境界會存起來，下次接著修。',
+    desc: '（Canva 水彩畫風）打坐時靈氣珠在身邊繞圈，每顆寫著一個答案，點「正確答案」那顆吸收修為！修為滿了要渡雷劫：天上劈下閃電，點對的那道才擋得住。每突破一個境界，外型和修練的地方都會變得更厲害（共 8 種型態）！境界會存起來，下次接著修。',
     fits: ['長期養成', '點移動目標', '高年級喜歡'],
     start(S, root) {
       const C = CFG.cultivate, RL = C.realms;
@@ -230,7 +233,12 @@
       const xi = root.querySelector('#xi');
       function ui() {
         root.querySelector('#rl').textContent = trial ? `⚡ 雷劫 ${trial}/${C.trialLen}：${RL[realm]} → ${RL[realm + 1]}` : `境界：${RL[realm]}`;
-        if (shown !== realm) { shown = realm; root.querySelector('#sg').innerHTML = xianForm(realm); root.querySelector('#env').style.background = XIAN_ENV[Math.min(realm, XIAN_ENV.length - 1)]; }
+        if (shown !== realm) {
+          shown = realm; const r = Math.min(realm, XIAN_ENV.length - 1);
+          // Canva 水彩圖（xian/c0～c7 人物、b0～b7 場景）；圖不見時自動改用原本的向量畫
+          root.querySelector('#sg').innerHTML = `<img class="xf xi" src="xian/c${r}.webp" alt="${RL[r]}" onerror="this.outerHTML=window.__xianSvg(${r})">`;
+          root.querySelector('#env').style.background = `url('xian/b${r}.webp') center/cover no-repeat, ${XIAN_ENV[r]}`;
+        }
         root.querySelector('#sg').style.transform = `translate(-50%,-50%) scale(${1 + Math.min(1, xp / C.need) * 0.12})`;
         root.querySelector('#ld').innerHTML = RL.map((r, i) => `<span class="${i < realm ? 'done' : i === realm ? 'on' : ''}">${r}</span>`).join('');
         root.querySelector('#xp').style.width = Math.min(100, xp / C.need * 100) + '%'; root.querySelector('#xpt').textContent = `修為 ${Math.min(xp, C.need)} / ${C.need}`;
