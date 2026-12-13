@@ -36,7 +36,7 @@ window.CART_CFG = {
   monopoly: { rounds: 15, cash: 1500, pass: 200, price: 150, priceStep: 12, rentRate: 0.4, upCost: 0.5, maxLv: 3, chance: 150, chest: [50, 150], aiBuy: 0.75, aiSkill: 0.6 },  // M 大富翁：回合、起始金、過起點獎金、地價、過路費比例、加蓋費比例、最高層數、機會格獎金、寶箱範圍、電腦買地機率、電腦答對率
   escape:   { rooms: 3 },                                             // N 密室：幾個房間（每間 3 張紙條）
   koi:      { size: 8, goal: 10, maxLen: 8, tick: 0.38, tickTeach: 0.6 },  // O 錦鯉：池子格數、吃幾朵過關、最長幾節、每格秒數
-  islands:  { count: 4, perIsle: 3, need: 2, bossQ: 4, bossNeed: 3 }, // P 群島：幾座島、每島幾題、答對幾題拿島章、魔王島題數與門檻
+  islands:  { count: 4, perIsle: 3, need: 2, bossQ: 4, bossNeed: 3, speed: 14, whirl: 3, pirates: 2, chests: 4 }, // P 群島（3D 海盜航行）：幾座知識島、每島幾題、答對幾題拿地圖碎片、寶藏島題數與門檻、船速、漩渦數、海盜船數、漂流寶箱數
   explore:  { w: 11, h: 9, pages: 7, monsters: 2, monStep: 1.1, monStepTeach: 1.8, wander: 0.25, inv: 2 },  // Q 撿書頁：地圖寬高、書頁數、執念魔數量、走一步秒數（牠會慢慢追你）、亂走機率、被抓後無敵秒數（被抓：扣血＋搶走一頁）
   multi:    { boards: 6, cards: 6, minRight: 2, maxRight: 4, timeMul: 0.5 },   // R 多選：幾盤、每盤幾張卡、算對的卡幾張、限時倍率（× 每題秒數 × 卡數）
   maze:     { size: 7, minQ: 6, maxQ: 10 },                             // S 答案迷宮：迷宮邊長（格）、岔路題數下限／上限

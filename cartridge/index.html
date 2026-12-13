@@ -341,6 +341,7 @@ h1,h2,h3{margin:.3em 0}
 
 <script src="cartridge-config.js"></script>
 <script src="catalog.js"></script>
+<script src="catalog-math7.js"></script>
 <!-- ===== 教材包（規格見 PACK-SPEC.md）：新增一包＝在這裡加一行 ===== -->
 <script src="content-hero-math.js"></script>
 <script src="content-sample-chinese.js"></script>
@@ -410,6 +411,7 @@ h1,h2,h3{margin:.3em 0}
 <script src="modules7.js"></script>
 <script src="modules8.js"></script>
 <script src="modules9.js"></script>
+<script src="modules10.js"></script>
 <script>
 /* =========================================================
  * 卡帶外殼：選模組 → 選教材 → 選關卡＋模式 → 交給模組
@@ -432,6 +434,8 @@ const Save = {
 };
 const SEL = { module: null, pack: PACKS.find(p => p.id === Save.get('pack')) || PACKS[0], cat: null, chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
 const starKey = (m, p, c, s) => [m, p, c, s].join('|');
+/* 進度互通：星星記在「哪個玩法打的」，但看進度時不分玩法——在任何玩法通關過的關卡，換別的玩法也算過 */
+const starBest = (p, c, s) => { const all = Save.get('stars', {}), suf = '|' + [p, c, s].join('|'); let b = 0; for (const k in all) if (k.endsWith(suf)) b = Math.max(b, all[k]); return b; };
 
 /* ---------- 休息小遊戲（部門/90）---------- */
 let CUR = null;          // 目前這一局的 Session
@@ -756,7 +760,7 @@ const UI = {
       return `<button class="tab ${p === SEL.pack ? 'on' : ''} ${ok ? '' : 'off'}" ${ok ? `onclick="UI.pickPack(${i},'content')"` : 'disabled title="這個玩法用不了這份教材的題型"'}>${p.emoji} ${esc(p.series)}（${esc(p.subject)}）${ok ? '' : '🚫'}</button>`; }).join('') +
       soon.map(s => `<button class="tab off" disabled title="下一版">${s[0]} ${s[1]}（${s[2]}）🔒</button>`).join('');
     $('#chapter-grid').innerHTML = SEL.pack.chapters.map((c, i) => {
-      const got = c.stages.filter(s => Save.get('stars', {})[starKey(SEL.module, SEL.pack.id, c.id, s.id)]).length;
+      const got = c.stages.filter(s => starBest(SEL.pack.id, c.id, s.id)).length;
       const fit = !M || QT.fits(M, c, SEL.pack), use = M ? QT.usable(M, c, SEL.pack) : QT.chTypes(c, SEL.pack);
       return `<button class="card ${SEL.chapter === c ? 'sel' : ''} ${fit ? '' : 'off'}" ${fit ? `onclick="UI.pickChapter(${i})"` : 'disabled'}>
         <div class="chap"><div class="ic" style="background:${c.color}">${c.emoji}</div><div><h3>${c.name}</h3>
@@ -774,7 +778,7 @@ const UI = {
       `<button class="mode ${SEL.mode === k ? 'sel' : ''}" onclick="UI.pickMode('${k}')"><b>${m.emoji} ${m.name}</b><small>${m.desc}</small><div class="stars">最高 ${'★'.repeat(m.starCap)}</div></button>`).join('');
     const stars = Save.get('stars', {});
     $('#stage-grid').innerHTML = C.stages.map((s, i) => {
-      const lock = CFG.trialFirstStageOnly && i > 0, n = stars[starKey(SEL.module, SEL.pack.id, C.id, s.id)] || 0;
+      const lock = CFG.trialFirstStageOnly && i > 0, n = starBest(SEL.pack.id, C.id, s.id);
       return `<button class="card stage ${lock ? 'off' : ''}" ${lock ? 'disabled' : ''} onclick="UI.start(${i})">
         <img src="${s.img}" alt="" onerror="this.style.visibility='hidden'">
         <div><b>${s.id}　${esc(s.boss)}</b><p>${esc(s.desc)}</p>
@@ -809,7 +813,7 @@ const UI = {
     stars = Math.min(stars, m.starCap);
     const pass = win && S.hp > 0 && acc >= CFG.starRates[CFG.starRates.length - 1];
     if (!pass) stars = 0;
-    const key = starKey(S.mod.id, S.pack.id, S.ch.id, S.st.id), all = Save.get('stars', {}), first = pass && !all[key];
+    const key = starKey(S.mod.id, S.pack.id, S.ch.id, S.st.id), all = Save.get('stars', {}), first = pass && !starBest(S.pack.id, S.ch.id, S.st.id);
     if (pass) { all[key] = Math.max(all[key] || 0, stars); Save.set('stars', all); }
     // 連續失敗 → 溫柔提示
     const fails = Save.get('fails', {}); fails[key] = pass ? 0 : (fails[key] || 0) + 1; Save.set('fails', fails);
@@ -995,8 +999,12 @@ Object.assign(UI, {
             <p>${esc(r.ch.stages[0] ? r.ch.stages[0].desc : '')}</p>${got ? `<p>⭐ 已通過 ${got} 次（不同玩法分開算）</p>` : ''}<div>${QT.tags(QT.chTypes(r.ch, b.p))}</div></div></div></button>`;
         }).join('') + '</div>';
     }).join('');
-    if (Lk.length) html += `<div class="book-h"><h3 style="margin:0">🔗 其他練習</h3></div><div class="grid">` + Lk.map(k =>
-      `<a class="card" style="text-decoration:none;color:inherit" href="${k.href}"><div class="chap"><div class="ic" style="background:#6c6f93">${k.emoji}</div><div><h3>${esc(k.name)}</h3><p>${esc(k.desc || '')}</p><span class="tag hot">開啟 ▶</span></div></div></a>`).join('') + '</div>';
+    const lkCard = k => `<a class="card" style="text-decoration:none;color:inherit" href="${k.href}"><div class="chap"><div class="ic" style="background:#6c6f93">${k.emoji}</div><div><h3>${esc(k.name)}</h3><p>${esc(k.desc || '')}</p><span class="tag hot">開啟 ▶</span></div></div></a>`;
+    // 有 book 的連結（例如中一數學第一冊、第二冊）：照「冊 → 章」分組；沒有 book 的放在「其他練習」
+    const lkBooks = []; Lk.filter(k => k.book).forEach(k => { let b = lkBooks.find(x => x.name === k.book); if (!b) lkBooks.push(b = { name: k.book, groups: [] }); let g = b.groups.find(x => x.name === k.group); if (!g) b.groups.push(g = { name: k.group, list: [] }); g.list.push(k); });
+    lkBooks.forEach(b => { html += `<div class="book-h"><h3 style="margin:0">📘 ${esc(b.name)}</h3></div>` + b.groups.map(g => `<h4 style="margin:10px 4px 4px;color:var(--soft)">${esc(g.name)}</h4><div class="grid">${g.list.map(lkCard).join('')}</div>`).join(''); });
+    const lkOther = Lk.filter(k => !k.book);
+    if (lkOther.length) html += `<div class="book-h"><h3 style="margin:0">🔗 其他練習</h3></div><div class="grid">` + lkOther.map(lkCard).join('') + '</div>';
     $('#range-list').innerHTML = html || '<p class="sub">這裡的教材還在準備中。</p>';
   },
   pickRange(pid, ci) {
