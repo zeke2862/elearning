@@ -342,7 +342,7 @@ h1,h2,h3{margin:.3em 0}
 
 <script src="cartridge-config.js"></script>
 <script src="catalog.js"></script>
-<script src="catalog-math7.js"></script>
+<!-- catalog-math7.js（中一數學每一關各一個連結）已停用：Eric 12-13 說原本的 JB1、JB2 玩法要放進章節裡，改由各章「🎮 原本的遊戲」進入 -->
 <!-- ===== 教材包（規格見 PACK-SPEC.md）：新增一包＝在這裡加一行 ===== -->
 <script src="content-hero-math.js"></script>
 <script src="content-sample-chinese.js"></script>
@@ -775,7 +775,9 @@ const UI = {
     const hid = MODS.length - ok.length;
     $('#mod-note').textContent = hid ? `「${isl ? SEL.chapter.name : SEL.pack.series}」的題型有 ${hid} 個玩法用不了，已經先藏起來。` : '';
     const list = (groups.find(g => g[0] === SEL.cat) || [0, 0, 0, []])[3];
-    $('#module-grid').innerHTML = list.map(M => `
+    // 章節有原本的遊戲（例如中一數學 JB1、JB2）：放在玩法最前面，當成一種玩法
+    const G = isl && SEL.chapter.game ? `<a class="card mcard" style="text-decoration:none;color:inherit" href="${SEL.chapter.game}"><span class="ribbon ok">原版</span><div class="pv em">🎮</div><h3>🎮 原本的遊戲：${esc(SEL.chapter.gameName || '')}</h3></a>` : '';
+    $('#module-grid').innerHTML = G + list.map(M => `
       <button class="card mcard ${M.off ? 'off' : ''} ${SEL.module === M.id ? 'sel' : ''}" ${M.off ? 'disabled' : ''} onclick="UI.pickModule('${M.id}')">
         ${M.off ? '<span class="ribbon">下一版</span>' : info(M).grade ? `<span class="ribbon ok">${info(M).grade}・新</span>` : ''}
         <img class="pv" src="previews/${M.id}.jpg" alt="${M.name}畫面預覽" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pv em',textContent:'${M.emoji}'}))">
@@ -796,7 +798,7 @@ const UI = {
 
   /* ② 教材 */
   r_content() {
-    const soon = [['📜', '勇者試煉｜華文', '國文・泰北版'], ['🗺️', '國一上戰略地圖', '數學・JB1'], ['🔮', '數靈召喚師', '數學・JB2']];
+    const soon = [['📜', '勇者試煉｜華文', '國文・泰北版']];
     const M = MODS.find(x => x.id === SEL.module);
     if (M && !QT.packFits(M, SEL.pack)) { const p = PACKS.find(x => QT.packFits(M, x)); if (p) SEL.pack = p; }
     $('#series-tabs').innerHTML = PACKS.map((p, i) => { const ok = !M || QT.packFits(M, p);
@@ -820,12 +822,17 @@ const UI = {
     $('#mode-row').innerHTML = Object.entries(CFG.modes).map(([k, m]) =>
       `<button class="mode ${SEL.mode === k ? 'sel' : ''}" onclick="UI.pickMode('${k}')"><b>${m.emoji} ${m.name}</b><small>${m.desc}</small><div class="stars">最高 ${'★'.repeat(m.starCap)}</div></button>`).join('');
     const stars = Save.get('stars', {});
+    // seq 章（中一數學）：從第一節開始，前一節通關（任何玩法都算）才開下一節；這個玩法出不了題的節直接略過
+    const canPlay = s => !s.types || s.types.some(t => QT.itemOk(t, QT.accepts(M)));
     $('#stage-grid').innerHTML = C.stages.map((s, i) => {
-      const lock = CFG.trialFirstStageOnly && i > 0, n = starBest(SEL.pack.id, C.id, s.id);
+      const n = starBest(SEL.pack.id, C.id, s.id), can = canPlay(s);
+      let prev = -1; if (C.seq) for (let j = i - 1; j >= 0; j--) if (canPlay(C.stages[j])) { prev = j; break; }
+      const lock = !can || (C.seq ? prev >= 0 && !starBest(SEL.pack.id, C.id, C.stages[prev].id) : CFG.trialFirstStageOnly && i > 0);
+      const why = !lock ? '' : !can ? '🚫 這個玩法出不了這一節的題目，換個玩法試試' : C.seq ? `🔒 先通過 ${C.stages[prev].id} 才能玩` : '🔒 試玩版先開放第一關';
       return `<button class="card stage ${lock ? 'off' : ''}" ${lock ? 'disabled' : ''} onclick="UI.start(${i})">
         <img src="${s.img}" alt="" onerror="this.style.visibility='hidden'">
         <div><b>${s.id}　${esc(s.boss)}</b><p>${esc(s.desc)}</p>
-        ${lock ? '<span class="tag">🔒 試玩版先開放第一關</span>' : `<div class="stars">${starHTML(n, 5)}</div><span class="tag hot">▶ 開始</span>`}</div></button>`;
+        ${lock ? `<span class="tag">${why}</span>` : `<div class="stars">${starHTML(n, 5)}</div><span class="tag hot">▶ 開始</span>`}</div></button>`;
     }).join('');
   },
   pickMode(k) { SEL.mode = k; Save.set('mode', k); UI.r_stage(); },
@@ -1039,7 +1046,7 @@ Object.assign(UI, {
         b.list.sort((x, y) => String(x.ch.unit || '').localeCompare(String(y.ch.unit || ''))).map(r => {
           const ci = b.p.chapters.indexOf(r.ch), got = Object.keys(stars).filter(k => k.split('|')[1] === b.p.id && k.split('|')[2] === r.ch.id).length;
           return `<button class="card" onclick="UI.pickRange('${b.p.id}',${ci})"><div class="chap"><div class="ic" style="background:${r.ch.color || '#999'}">${r.ch.emoji || '📘'}</div><div><h3>${esc(r.ch.name)}</h3>
-            <p>${esc(r.ch.stages[0] ? r.ch.stages[0].desc : '')}</p>${got ? `<p>⭐ 已通過 ${got} 次（不同玩法分開算）</p>` : ''}<div>${QT.tags(QT.chTypes(r.ch, b.p))}</div></div></div></button>`;
+            <p>${esc(r.ch.seq && r.ch.stages[0] ? `${r.ch.stages.length} 節，從「${r.ch.stages[0].id} ${r.ch.stages[0].boss}」開始，通關再往下` : r.ch.stages[0] ? r.ch.stages[0].desc : '')}</p>${got ? `<p>⭐ 已通過 ${got} 次（不同玩法分開算）</p>` : ''}<div>${QT.tags(QT.chTypes(r.ch, b.p))}</div></div></div></button>`;
         }).join('') + '</div>';
     }).join('');
     const lkCard = k => `<a class="card" style="text-decoration:none;color:inherit" href="${k.href}"><div class="chap"><div class="ic" style="background:#6c6f93">${k.emoji}</div><div><h3>${esc(k.name)}</h3><p>${esc(k.desc || '')}</p><span class="tag hot">開啟 ▶</span></div></div></a>`;
