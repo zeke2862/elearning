@@ -18,7 +18,7 @@ function txt(s) {
   s = String(s == null ? '' : s);
   s = s.replace(/<span class="frac"><span class="num">([^<]*)<\/span><span class="den">([^<]*)<\/span><\/span>/g, (m, a, b) => (/[\s+−-]/.test(a.trim().slice(1)) ? `(${a})` : a) + '/' + (/[\s+−-]/.test(b.trim()) ? `(${b})` : b));
   s = s.replace(/<sup>([^<]*)<\/sup>/g, (m, e) => [...e].every(c => SUP[c]) ? [...e].map(c => SUP[c]).join('') : '^' + e);
-  s = s.replace(/<br\s*\/?>/gi, ' ').replace(/<\/(div|p|li)>/gi, ' ').replace(/<[^>]+>/g, '');
+  s = s.replace(/<br\s*\/?>/gi, ' ').replace(/<\/(div|p|li)>/gi, ' ').replace(/<\/?[a-zA-Z][^<>]*>/g, '');
   s = s.replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&minus;/g, '−').replace(/&le;/g, '≤').replace(/&ge;/g, '≥').replace(/&ne;/g, '≠')
     .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
   s = s.replace(/\s+/g, ' ').trim();
