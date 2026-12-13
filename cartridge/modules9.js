@@ -79,21 +79,28 @@
   .inv9 button{border:2px solid var(--line);background:#fff;border-radius:12px;min-width:54px;min-height:50px;font-size:1.3rem;position:relative}
   .inv9 button small{position:absolute;right:3px;bottom:1px;font-size:.7rem;font-weight:800}
   .inv9 button.on{border-color:var(--a);box-shadow:0 0 0 3px #e07a5f55}.inv9 button.zero{opacity:.4}
-  .land9{display:grid;gap:2px;max-width:640px;margin:0 auto;border-radius:12px;overflow:hidden;border:3px solid #9ec6a6}
-  .land9 button{aspect-ratio:1;border:none;font-size:clamp(1rem,4.6vw,1.9rem);padding:0;line-height:1;background:#cfe9f7}
-  .land9 button.g{background:#9fd49a}.land9 button.g2{background:#b98a5f}
+  .sb3{position:relative;height:min(52vh,420px);max-width:760px;margin:0 auto;border-radius:16px;overflow:hidden;background:#a8dcf4;touch-action:none;user-select:none;border:3px solid #9ec6a6}
+  .sb3 canvas{width:100%;height:100%;display:block;cursor:crosshair}
+  .cam3{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+  .cam3 button{width:42px;height:42px;border-radius:12px;border:2px solid #fff;background:#3b3a4acc;color:#fff;font-size:1.3rem;font-weight:900}
   /* Y 換裝秀 */
-  .run9{position:relative;height:250px;border-radius:18px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-  .run9::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#fff8 0,transparent 55%),linear-gradient(#0000 40%,#0005)}
-  .model9{position:relative;z-index:2;margin-bottom:24px;transition:transform .4s}
-  .model9.walk{animation:walk9 1.2s ease-in-out 2}
+  .stage9{position:relative;border-radius:18px;background-size:cover;background-position:center;padding:10px;display:flex;gap:10px;align-items:flex-end;min-height:250px;overflow:hidden}
+  .stage9::before{content:"";position:absolute;inset:0;background:linear-gradient(#fffc,#fff6)}
+  .stylist9,.fit9{position:relative;z-index:2}.stylist9{flex:1;display:flex;align-items:flex-end;gap:8px}
+  .stylist9 .npc{font-size:4.4rem;line-height:1}.stylist9 .bub9 b{font-size:clamp(1.2rem,4vw,1.8rem)}.stylist9 .bub9 small{color:var(--soft)}
+  .room9{position:relative;width:200px;height:210px;border-radius:14px;background:#f6ecd6;border:4px solid #8b5e34;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .model9{position:relative;z-index:1;margin-bottom:14px}.model9.walk{animation:walk9 1.2s ease-in-out 2}
   @keyframes walk9{50%{transform:translateY(-10px) scale(1.06)}}
-  .judge9{position:absolute;top:8px;left:10px;z-index:3;font-size:1.6rem;background:#fffb;border-radius:12px;padding:2px 8px}
-  .meter9{position:absolute;top:8px;right:10px;z-index:3;background:#fffb;border-radius:12px;padding:4px 10px;font-weight:700}
-  .hang9{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-  .hg9{border:2px solid var(--line);background:#fff;border-radius:16px;min-width:120px;min-height:120px;box-shadow:0 4px 0 #e2d7c4;transition:transform .4s,opacity .4s}
-  .hg9 .hook{display:block;font-size:1.4rem}.hg9 .gift{display:block;font-size:2.4rem}.hg9 b{font-size:1.25rem}
-  .hg9.fall{transform:translateY(60px) rotate(25deg);opacity:.3}.hg9.win{border-color:var(--ok);background:#e1f3e7}
+  .cur9{position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(90deg,#c94c6a 0 22px,#a83a56 22px 44px);transform:translateX(-102%);transition:transform .55s}
+  .cur9.closed{transform:translateX(0)}
+  .meter9{position:absolute;top:-4px;left:0;right:0;text-align:center;z-index:4;font-weight:700;font-size:.85rem;background:#fffb;border-radius:0 0 10px 10px}
+  .messy{position:relative;transform:rotate(-9deg) skewX(-5deg);filter:saturate(.35) sepia(.45) brightness(.92)}
+  .messy .ava i{transform:rotate(170deg)}.messy .rag1{position:absolute;left:8px;top:40%;font-size:1.6rem}.messy .rag2{position:absolute;right:2px;bottom:6px;font-size:1.6rem;transform:rotate(30deg)}
+  .rack9,.hang9{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .hg9{border:2px solid var(--line);background:#fff;border-radius:16px;min-width:116px;padding:6px 8px;box-shadow:0 4px 0 #e2d7c4;transition:transform .4s,opacity .4s}
+  .hg9 .hook{display:block;font-size:1.2rem}.hg9 .gift{display:block;font-size:2.8rem;line-height:1.1}.hg9 .nm{display:block;color:var(--soft);font-size:.8rem}
+  .hg9 .tag9{display:block;margin-top:4px;background:#fff3c4;border:2px dashed #e0a100;border-radius:8px;font-size:1.3rem;padding:1px 6px}
+  .hg9.fall{opacity:.45;transform:translateY(6px)}.hg9.win{border-color:var(--ok);background:#e1f3e7}
   /* Z 卡牌對戰 */
   .pool9,.hand9{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
   .card9{width:128px;min-height:150px;border-radius:14px;border:3px solid #c9bda6;background:linear-gradient(#fffdf8,#f3e9d8);padding:8px;text-align:center;box-shadow:0 4px 0 #d8ccb6;transition:transform .15s}
@@ -131,7 +138,7 @@
   .zone9 span{background:#fffd;border-radius:12px;padding:2px 12px}
   .zone9.mine{box-shadow:inset 0 0 0 6px #ffde59}
   .zone9.fall{opacity:.08;transform:scale(.85)}
-  .tok9{position:absolute;margin:-18px 0 0 -18px;width:36px;text-align:center;transition:left .8s,top .8s,opacity .6s;z-index:5;pointer-events:none;font-size:1.6rem;line-height:1}
+  .tok9{position:absolute;margin:-18px 0 0 -18px;width:36px;text-align:center;transition:left .45s,top .45s,opacity .6s;z-index:5;pointer-events:none;font-size:1.6rem;line-height:1}
   .tok9 small{display:block;font-size:.6rem;background:#0007;color:#fff;border-radius:6px;white-space:nowrap}
   .tok9.me{z-index:6}.tok9.out{opacity:0}
   /* SB 劇情分支 */
@@ -154,21 +161,21 @@
    * ========================================================= */
   put({
     id: 'W', code: 'W', name: '經營小店', emoji: '🏪', src: '新玩法（國小熱門：開店、煮東西給客人）', accepts: ['choice', 'tf'],
-    desc: '客人來買東西，他要的就是題目的答案。從貨架上拿對的商品給他，賺營業額、讓小店升級！',
+    desc: '客人來買東西，他要的就是題目的答案。從貨架上拿對的商品給他；答得越快、客人給的錢越多，賺營業額讓小店升級！',
     start(S, root) {
       const C = CFG.shop; S.noHp = true;
       const FOOD = ['🍙', '🍞', '🧃', '🍎', '🍩', '🍜', '🍦', '🥟', '🍪', '🧁', '🍉', '🥛', '🍓', '🌽'];
       const FACE = ['🧒', '👧', '👦', '👵', '👴', '🧑', '👩', '🐻', '🐰', '🐼', '🦊', '🐧', '🐨', '🐯'];
       const NAMES = ['勇者小舖', '勇者商店', '勇者超市', '勇者百貨'], DECO = ['', '🌷', '🌷🎈', '🌷🎈✨'];
       const faces = Array.from({ length: C.customers }, () => pick(FACE));
-      let served = 0, money = 0, lv = 0, q = null, opts = [], busy = true, prices = [];
+      let served = 0, money = 0, lv = 0, q = null, opts = [], busy = true;
       const base = S.qTime; S.qTime = () => Math.max(4, Math.round(base() * C.patienceMul));
       S.hudExtra = () => `<span class="pill">👥 ${served} / ${C.customers}</span><span class="pill">💰 ${money}</span><span class="pill">🏪 Lv.${lv + 1}</span>`;
       root.innerHTML = `<div class="shop9" style="background-image:linear-gradient(#fffdf8cc,#fffdf8cc),url('${S.st.bg}')">
         <div class="sign9" id="sign"></div>
         <div class="street9"><div class="cust9"><span class="face9" id="face"></span><div class="bub9" id="order"></div></div><div class="queue9" id="queue"></div></div>
         ${K.timeBar(S)}
-        <div class="counter9">🧾 櫃台：點貨架上的商品拿給客人${S.m.timer ? '（黃色條是客人的耐心）' : ''}</div>
+        <div class="counter9">🧾 櫃台：點貨架上的商品拿給客人（答得越快，客人給的錢越多）${S.m.timer ? '・黃色條是客人的耐心' : ''}</div>
         <div class="shelf9" id="shelf"></div></div>
         <div id="soft"></div><div id="hint"></div>`;
       const $r = s => root.querySelector(s), soft = K.soft($r('#soft')), shop = root.querySelector('.shop9');
@@ -179,12 +186,12 @@
           S.note = `🏪 今天營業額 💰 ${money}，小店升到 Lv.${lv + 1}「${NAMES[lv]}」！`;
           return S.finish(true);
         }
-        q = S.gen(); opts = T.opts(q, 4); prices = opts.map(() => R(C.pay[0], C.pay[1]));
+        q = S.gen(); opts = T.opts(q, 4);
         const face = $r('#face'); face.classList.remove('leave'); face.textContent = faces[served];
         $r('#order').innerHTML = q.type === 'tf' ? `請問老闆：<b>${esc(T.ask(q))}</b>` : `我要買的是：<b>${esc(T.ask(q))}</b>`;
         $r('#queue').textContent = faces.slice(served + 1, served + 1 + C.queue).join('');
         const foods = shuffle(FOOD);
-        $r('#shelf').innerHTML = opts.map((v, k) => `<button class="prod9" data-k="${k}"><span>${q.type === 'tf' ? (v ? '⭕' : '❌') : foods[k]}</span><b>${T.lab(v)}</b><small>$${prices[k]}</small></button>`).join('');
+        $r('#shelf').innerHTML = opts.map((v, k) => `<button class="prod9" data-k="${k}"><span>${q.type === 'tf' ? (v ? '⭕' : '❌') : foods[k]}</span><b>${T.lab(v)}</b></button>`).join('');
         const btns = [...root.querySelectorAll('.prod9')];
         btns.forEach((b, k) => b.onclick = () => serve(k));
         T.keys(btns, serve);
@@ -197,7 +204,8 @@
         const v = k == null ? null : opts[k], ok = T.ok(S, q, v), btn = k == null ? null : root.querySelectorAll('.prod9')[k], face = $r('#face');
         S.record(q, ok, v, secs);
         if (ok) {
-          const pay = prices[k] + (S.combo >= 2 ? C.tip : 0); money += pay;
+          const lim = S.qTime(), fast = Math.max(0, Math.min(1, 1 - secs / lim));   // 思考時間越短、客人給得越多
+          const pay = Math.round(C.pay[0] + (C.pay[1] - C.pay[0]) * fast) + (S.combo >= 2 ? C.tip : 0); money += pay;
           btn.classList.add('fly'); face.textContent = '😄';
           S.pop(shop, `+💰${pay}${S.combo >= 2 ? '（小費）' : ''}`, '#2e8b57', '40%', '30%');
           while (lv < C.lvUp.length && money >= C.lvUp[lv]) { lv++; S.pop(shop, `🎉 小店升級！${NAMES[lv]}`, '#e07a5f', '30%', '8%'); }
@@ -217,41 +225,86 @@
   /* =========================================================
    * X 沙盒建造（國小）：打開寫著正確答案的材料箱拿積木，想蓋什麼就蓋什麼；作品會一直存著
    * ========================================================= */
-  const BLOCKS = [['brick', '🧱', '磚塊'], ['wood', '🪵', '木頭'], ['rock', '🪨', '石頭'], ['roof', '🔺', '屋頂'], ['door', '🚪', '門'], ['window', '🪟', '窗戶'],
-                  ['tree', '🌳', '樹'], ['flower', '🌷', '花'], ['water', '💧', '水'], ['star', '⭐', '星星'], ['light', '💡', '燈'], ['flag', '🚩', '旗子']];
+  const BLOCKS = [['brick', '🧱', '磚塊', 0xc0583e], ['wood', '🪵', '木頭', 0xa8743f], ['rock', '🪨', '石頭', 0x8d9298], ['roof', '🔺', '屋瓦', 0xb03a48], ['door', '🚪', '門', 0x6b4423], ['window', '🪟', '玻璃', 0x9fd8f0],
+                  ['tree', '🌳', '樹葉', 0x2f9e44], ['flower', '🌷', '花', 0xf06595], ['water', '💧', '水', 0x3b9edb], ['star', '⭐', '星星', 0xffd43b], ['light', '💡', '燈', 0xfff3a0], ['flag', '🚩', '旗子', 0xe03131]];
   const BE = id => (BLOCKS.find(b => b[0] === id) || ['', ''])[1];
   put({
-    id: 'X', code: 'X', name: '沙盒建造', emoji: '🏗️', src: '新玩法（國小熱門：沙盒建造）', accepts: ['choice', 'tf', 'order'],
-    desc: '答對就打開材料箱拿積木，在工地上自由蓋房子、種花、做城堡。作品會一直存著，下次接著蓋！',
+    id: 'X', code: 'X', name: '沙盒建造', emoji: '🏗️', src: '新玩法（國小熱門：沙盒建造；12-13 改成 3D 方塊世界）', accepts: ['choice', 'tf', 'order'],
+    desc: '3D 方塊世界！答對就打開材料箱拿積木，在草地上一塊一塊往上疊，蓋房子、城堡、高塔。可以轉動視角、拆掉重蓋，作品會一直存著，下次接著蓋！',
     start(S, root) {
       const C = CFG.sandbox; S.noHp = true;
-      const sv = Save.get(C.saveKey, null) || {}, N = C.cols * C.rows;
-      const cells = Array.isArray(sv.cells) && sv.cells.length === N ? sv.cells.slice() : Array(N).fill('');
+      const sv = Save.get(C.saveKey, null) || {};
+      const world = new Map();                                             // "x,y,z" → 積木代號
+      (Array.isArray(sv.blocks) ? sv.blocks : []).forEach(b => { if (BLOCKS.some(t => t[0] === b[3])) world.set(b[0] + ',' + b[1] + ',' + b[2], b[3]); });
       const inv = Object.assign({}, sv.inv || {});
       let sel = sv.sel || 'brick', asked = 0, got = 0, q = null, opts = [], busy = true;
-      const store = () => Save.set(C.saveKey, { cells, inv, sel });
-      S.hudExtra = () => `<span class="pill">📦 題目 ${asked} / ${C.questions}</span><span class="pill">🧱 這局拿到 ${got} 塊</span>`;
+      const store = () => Save.set(C.saveKey, { blocks: [...world].map(([k, t]) => k.split(',').map(Number).concat(t)), inv, sel });
+      S.hudExtra = () => `<span class="pill">📦 題目 ${asked} / ${C.questions}</span><span class="pill">🧱 這局拿到 ${got} 塊</span><span class="pill">🏠 已蓋 ${world.size} 塊</span>`;
       root.innerHTML = `<div class="sb9"><div class="qz9" id="qz"></div><div id="soft"></div>
         <div class="inv9" id="inv"></div>
-        <div class="land9" id="land" style="grid-template-columns:repeat(${C.cols},1fr)"></div>
-        <div class="row" style="justify-content:space-between;margin-top:8px"><small class="sub" style="flex:1">點上面的積木，再點工地放上去；選 🧽 可以拆掉（積木會退回）。作品會自動存起來。</small><button class="btn green" id="done">🏁 完成作品</button></div></div>`;
+        <div class="sb3" id="sb3"><canvas id="cv"></canvas><div class="cam3"><button id="rl" title="往左轉">⟲</button><button id="rr" title="往右轉">⟳</button><button id="zi" title="拉近">＋</button><button id="zo" title="拉遠">－</button><button id="tp" title="換成俯視／斜看">👁</button></div><div class="load" id="ld" style="position:absolute;inset:0;display:grid;place-items:center;font-weight:900">載入 3D 中…</div></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><small class="sub" style="flex:1">點上面的積木，再點方塊世界放上去（可以疊在別的積木上面）；選 🧽 點積木就拆掉。拖曳畫面可以轉視角，作品會自動存起來。</small><button class="btn green" id="done">🏁 完成作品</button></div></div>`;
       const $r = s => root.querySelector(s), soft = K.soft($r('#soft'));
       function drawInv() {
         $r('#inv').innerHTML = BLOCKS.map(b => `<button data-b="${b[0]}" class="${sel === b[0] ? 'on' : ''} ${inv[b[0]] ? '' : 'zero'}" title="${b[2]}">${b[1]}<small>${inv[b[0]] || 0}</small></button>`).join('') +
           `<button data-b="erase" class="${sel === 'erase' ? 'on' : ''}" title="拆掉">🧽</button>`;
         root.querySelectorAll('#inv button').forEach(b => b.onclick = () => { sel = b.dataset.b; drawInv(); store(); });
       }
-      function drawLand() {
-        $r('#land').innerHTML = cells.map((c, i) => { const row = Math.floor(i / C.cols); return `<button data-i="${i}" class="${row === C.rows - 1 ? 'g2' : row === C.rows - 2 ? 'g' : ''}">${BE(c)}</button>`; }).join('');
-        root.querySelectorAll('#land button').forEach(b => b.onclick = () => place(+b.dataset.i, b));
+      /* ---------- 3D 世界 ---------- */
+      let ren, scene, cam, ray, meshes = new Map(), ground, yaw = Math.PI / 4, pitch = .75, dist = 14, stopLoop = null;
+      const GW = C.cols, GD = C.rows, GH = C.height, cell = (x, y, z) => new THREE.Vector3(x - GW / 2 + .5, y + .5, z - GD / 2 + .5);
+      const meshOf = t => { const d = BLOCKS.find(b => b[0] === t), glass = t === 'window' || t === 'water', glow = t === 'star' || t === 'light';
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: d[3], transparent: glass, opacity: glass ? .6 : 1, emissive: glow ? d[3] : 0x000000, emissiveIntensity: glow ? .55 : 0 }));
+        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .25 }))); return m; };
+      function put3(x, y, z, t) {
+        const k = x + ',' + y + ',' + z; if (meshes.has(k)) { scene.remove(meshes.get(k)); }
+        const m = meshOf(t); m.position.copy(cell(x, y, z)); m.userData = { x, y, z }; scene.add(m); meshes.set(k, m); world.set(k, t);
       }
-      function place(i, el) {
-        if (S.ended) return;
-        if (sel === 'erase') { if (!cells[i]) return; inv[cells[i]] = (inv[cells[i]] || 0) + 1; cells[i] = ''; }
-        else if (cells[i]) { inv[cells[i]] = (inv[cells[i]] || 0) + 1; if (!inv[sel]) { cells[i] = ''; } else { cells[i] = sel; inv[sel]--; } }
-        else if (inv[sel] > 0) { cells[i] = sel; inv[sel]--; }
-        else { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); $r('#soft').innerHTML = '<div class="soft">這種積木用完了，答題打開材料箱就能拿到！</div>'; return; }
-        el.textContent = BE(cells[i]); store(); drawInv();
+      function del3(x, y, z) { const k = x + ',' + y + ',' + z; if (meshes.has(k)) { scene.remove(meshes.get(k)); meshes.delete(k); } world.delete(k); }
+      function toast(txt, color) { S.pop($r('#sb3'), txt, color || '#fff', '40%', '40%'); }
+      function act(cx, cy) {                                              // 點到畫面上某一點
+        if (S.ended || S.locked || S.paused) return;
+        const r = $r('#cv').getBoundingClientRect(), v = new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+        ray.setFromCamera(v, cam);
+        const hit = ray.intersectObjects([...meshes.values(), ground], false)[0]; if (!hit) return;
+        if (sel === 'erase') {
+          const u = hit.object.userData; if (!u || u.x === undefined) return;
+          const t = world.get(u.x + ',' + u.y + ',' + u.z); del3(u.x, u.y, u.z); inv[t] = (inv[t] || 0) + 1; store(); drawInv(); return;
+        }
+        let x, y, z;
+        if (hit.object === ground) { x = Math.floor(hit.point.x + GW / 2); z = Math.floor(hit.point.z + GD / 2); y = 0; }
+        else { const u = hit.object.userData, n = hit.face.normal; x = u.x + Math.round(n.x); y = u.y + Math.round(n.y); z = u.z + Math.round(n.z); }
+        if (x < 0 || z < 0 || x >= GW || z >= GD || y < 0 || y >= GH) return toast('這裡放不下了', '#fff');
+        if (world.has(x + ',' + y + ',' + z)) return;
+        if (!(inv[sel] > 0)) { $r('#soft').innerHTML = '<div class="soft">這種積木用完了，答題打開材料箱就能拿到！</div>'; return; }
+        inv[sel]--; put3(x, y, z, sel); store(); drawInv(); S.hud();
+      }
+      function init() {
+        let g; try { ren = new THREE.WebGLRenderer({ canvas: $r('#cv'), antialias: true }); } catch (e) { return $r('#sb3').innerHTML = '<div class="qbox"><h3>😢 這台裝置打不開 3D 畫面</h3><p class="sub">請換一種玩法，或用比較新的瀏覽器再試一次。</p></div>'; }
+        $r('#ld').remove(); const host = $r('#sb3');
+        ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        scene = new THREE.Scene(); scene.background = new THREE.Color(0xa8dcf4); scene.fog = new THREE.Fog(0xa8dcf4, 40, 90);
+        cam = new THREE.PerspectiveCamera(50, 1, .1, 200); ray = new THREE.Raycaster();
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x88aa66, .85)); const sun = new THREE.DirectionalLight(0xffffff, .7); sun.position.set(8, 16, 6); scene.add(sun);
+        ground = new THREE.Mesh(new THREE.PlaneGeometry(GW, GD), new THREE.MeshLambertMaterial({ color: 0x7ccf5c })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+        const grid = new THREE.GridHelper(Math.max(GW, GD), Math.max(GW, GD), 0x4f9a3a, 0x4f9a3a); grid.position.y = .01; grid.material.transparent = true; grid.material.opacity = .45; scene.add(grid);
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(GW + 1.2, .6, GD + 1.2), new THREE.MeshLambertMaterial({ color: 0x8b6b3e })); rim.position.y = -.31; scene.add(rim);
+        const fit = () => { const w = host.clientWidth, h = host.clientHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+        fit(); window.addEventListener('resize', fit);
+        const look = () => { cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist + 1.5, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 1.5, 0); };
+        world.forEach((t, k) => { const [x, y, z] = k.split(',').map(Number); put3(x, y, z, t); });
+        // 拖曳轉視角、點一下放積木
+        const cv = $r('#cv'); let dn = null;
+        cv.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false }; cv.setPointerCapture(e.pointerId); });
+        cv.addEventListener('pointermove', e => { if (!dn) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; if (Math.abs(dx) + Math.abs(dy) > 8) dn.moved = true; if (dn.moved) { yaw = dn.yaw - dx * .01; pitch = Math.max(.25, Math.min(1.45, dn.pitch + dy * .008)); } });
+        cv.addEventListener('pointerup', e => { if (dn && !dn.moved) act(e.clientX, e.clientY); dn = null; });
+        cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(8, Math.min(34, dist + e.deltaY * .02)); }, { passive: false });
+        $r('#rl').onclick = () => { yaw -= .5; }; $r('#rr').onclick = () => { yaw += .5; };
+        $r('#zi').onclick = () => { dist = Math.max(8, dist - 3); }; $r('#zo').onclick = () => { dist = Math.min(34, dist + 3); };
+        $r('#tp').onclick = () => { pitch = pitch > 1 ? .75 : 1.4; };
+        window.__X3 = { act, world, inv, setSel: t => { sel = t; }, cam: () => cam, cell, GW, GD };    // 自動測試用
+        stopLoop = K.Loop(S, () => { look(); ren.render(scene, cam); });
+        S.cleanup = () => { stopLoop && stopLoop(); window.removeEventListener('resize', fit); ren.dispose(); };
       }
       function question() {
         if (S.ended) return;
@@ -286,70 +339,80 @@
       $r('#done').onclick = () => {
         if (S.ended) return;
         if (asked < C.questions && !confirm(`題目還有 ${C.questions - asked} 題沒答，確定要先完成作品嗎？（沒答完不算通關）`)) return;
-        const used = cells.filter(Boolean).length;
-        S.note = `🏗️ 你的作品用了 ${used} 塊積木，已經存起來了，下次玩「沙盒建造」可以接著蓋！`;
+        S.note = `🏗️ 你的作品用了 ${world.size} 塊積木，已經存起來了，下次玩「沙盒建造」可以接著蓋！`;
         S.finish(asked >= C.questions && asked > 0);
       };
-      drawInv(); drawLand(); question();
+      drawInv(); question();
+      K.need3D(err => { if (S.ended) return; if (err || !window.THREE) return $r('#sb3').innerHTML = '<div class="qbox"><h3>😢 3D 載入失敗</h3></div>'; init(); });
     }
   });
 
   /* =========================================================
-   * Y 換裝秀（國小）：挑掛著正確答案的衣架，衣服直接穿到你的勇者身上；答對幾題就把衣服永久收進衣櫃
-   * 和上方「👕 換裝」用同一個角色、同一個衣櫃
+   * Y 換裝秀（國小）：造型師（NPC）出題，貨架上有很多件衣服，每件下面的「價碼牌」就是答案選項。
+   * 挑對價碼的那一件 → 進試衣間 → 穿著新衣服帥氣走出來；挑錯 → 一樣進試衣間，但走出來穿得很邋遢。
+   * 答對幾題，身上那件衣服就永久收進衣櫃（和上方「👕 換裝」同一個角色、同一個衣櫃）
    * ========================================================= */
   put({
-    id: 'Y', code: 'Y', name: '換裝秀', emoji: '👗', src: '新玩法（國小熱門：換裝）', accepts: ['choice', 'tf'],
-    desc: '評審出題，挑掛著正確答案的衣架，禮物盒裡的衣服就會穿到你的勇者身上。答對越多，越多衣服收進衣櫃！',
+    id: 'Y', code: 'Y', name: '換裝秀', emoji: '👗', src: '新玩法（國小熱門：換裝；12-13 改成造型師出題＋試衣間）', accepts: ['choice', 'tf'],
+    desc: '造型師出題，貨架上有好多件衣服，每件下面的價碼牌就是選項。挑對價碼的那一件，進試衣間換上新衣服；挑錯了一樣進去換，但是走出來會穿得很邋遢！答對越多，越多衣服收進衣櫃。',
     start(S, root) {
       const C = CFG.dress, A = AV(); S.noHp = true;
       const wear = Object.assign({}, A.d().wear), unlocked = [];
+      const STYLIST = ['🧑‍🎤', '👩‍🎤', '🧑‍🎨', '💁'];
       let asked = 0, good = 0, fame = 0, last = null, q = null, opts = [], gifts = [], busy = true;
       S.hudExtra = () => `<span class="pill">👗 ${asked} / ${C.questions}</span><span class="pill">⭐ 時尚分 ${fame}</span><span class="pill">🔓 收進衣櫃 ${unlocked.length}</span>`;
-      root.innerHTML = `<div class="run9" style="background-image:url('${S.st.bg}')"><div class="judge9" id="judge">🧑‍⚖️🧑‍⚖️🧑‍⚖️</div><div class="meter9" id="meter"></div><div class="model9" id="model"></div></div>
-        <div class="qbox"><span class="g9tag">🎤 評審出題：挑掛著正確答案的衣架</span><div class="qtext" id="qt"></div>${K.timeBar(S)}<div id="hint"></div><div class="hang9" id="hang"></div></div>`;
+      root.innerHTML = `<div class="stage9" style="background-image:url('${S.st.bg}')">
+          <div class="stylist9"><span class="npc">${pick(STYLIST)}</span><div class="bub9"><small>造型師</small><b id="qt"></b></div></div>
+          <div class="fit9"><div class="room9" id="room"><div class="model9" id="model"></div><div class="cur9" id="cur"></div></div><div class="meter9" id="meter"></div></div>
+        </div>
+        <div class="qbox"><span class="g9tag">🏷️ 看價碼牌：挑「答案」寫在價碼牌上的那件衣服</span>${K.timeBar(S)}<div id="hint"></div><div class="rack9" id="rack"></div></div>`;
       const $r = s => root.querySelector(s);
-      const model = () => { $r('#model').innerHTML = A.html(150, wear); };
+      const model = (w, messy) => { $r('#model').innerHTML = `<div class="${messy ? 'messy' : ''}">${A.html(150, w || wear)}${messy ? '<span class="rag1">🩹</span><span class="rag2">🧦</span>' : ''}</div>`; };
       const meter = () => { const n = good % C.unlockEvery; $r('#meter').innerHTML = `🎫 設計師徽章 ${'★'.repeat(n)}${'☆'.repeat(C.unlockEvery - n)}`; };
       function round() {
         if (S.ended) return;
         if (asked >= C.questions) return finale();
         q = S.gen(); opts = T.opts(q, C.hangers);
         const own = A.d().own, fresh = CFG.avatar.items.filter(i => !own.includes(i.id));
-        gifts = opts.map(() => pick(fresh.length ? fresh : CFG.avatar.items));
+        gifts = shuffle((fresh.length >= opts.length ? fresh : CFG.avatar.items).slice()).slice(0, opts.length);
         $r('#qt').textContent = T.ask(q); $r('#hint').innerHTML = K.hint(S, q);
-        $r('#hang').innerHTML = opts.map((v, k) => `<button class="hg9" data-k="${k}"><span class="hook">🪝</span><span class="gift">🎁</span><b>${T.lab(v)}</b></button>`).join('');
+        $r('#rack').innerHTML = opts.map((v, k) => `<button class="hg9" data-k="${k}"><span class="hook">🪝</span><span class="gift">${gifts[k].emoji}</span><small class="nm">${esc(gifts[k].name)}</small><b class="tag9">🏷️ ${T.lab(v)}</b></button>`).join('');
         const btns = [...root.querySelectorAll('.hg9')]; btns.forEach((b, k) => b.onclick = () => choose(k)); T.keys(btns, choose);
-        $r('#judge').textContent = '🧑‍⚖️🧑‍⚖️🧑‍⚖️'; busy = false;
+        model(wear, false); busy = false;
         S.startQ(() => choose(null), '#tbar');
+      }
+      function fitting(after) {                         // 進試衣間：布簾拉上 → 換好 → 布簾打開
+        const cur = $r('#cur'); cur.classList.add('closed');
+        setTimeout(() => { after(); cur.classList.remove('closed'); }, 650);
       }
       function choose(k) {
         if (busy || S.locked || S.paused || S.ended) return; busy = true;
         const secs = S.secs(); S.stopQ();
         const v = k == null ? null : opts[k], ok = T.ok(S, q, v), btn = k == null ? null : root.querySelectorAll('.hg9')[k];
         S.record(q, ok, v, secs); asked++;
+        const it = k == null ? null : gifts[k], tryWear = it ? Object.assign({}, wear, { [it.slot]: it.id }) : wear;
+        if (btn) btn.classList.add(ok ? 'win' : 'fall');
         if (ok) {
-          const it = gifts[k]; wear[it.slot] = it.id; last = it; good++; fame += 10 + S.combo * 2;
-          btn.classList.add('win'); btn.querySelector('.gift').textContent = it.emoji;
-          $r('#judge').textContent = '👏😍👏'; model();
-          const m = $r('#model'); m.classList.remove('walk'); void m.offsetWidth; m.classList.add('walk');
-          S.pop($r('.run9'), `試穿：${it.name}`, '#e07a5f', '38%', '30%');
-          if (good % C.unlockEvery === 0) { A.own(last.id); if (!unlocked.includes(last)) unlocked.push(last); S.pop($r('.run9'), `🔓 ${last.name} 收進衣櫃！`, '#2e8b57', '30%', '10%'); A.refresh(); }
-          meter(); S.hud(); setTimeout(round, 1000);
+          wear[it.slot] = it.id; last = it; good++; fame += 10 + S.combo * 2;
+          fitting(() => { model(wear, false); const m = $r('#model'); m.classList.remove('walk'); void m.offsetWidth; m.classList.add('walk'); S.pop($r('.stage9'), `✨ 換上了：${it.name}`, '#e07a5f', '40%', '30%'); });
+          if (good % C.unlockEvery === 0) { A.own(last.id); if (!unlocked.includes(last)) unlocked.push(last); setTimeout(() => { S.pop($r('.stage9'), `🔓 ${last.name} 收進衣櫃！`, '#2e8b57', '30%', '10%'); A.refresh(); }, 700); }
+          meter(); S.hud(); setTimeout(round, 1700);
         } else {
-          if (btn) btn.classList.add('fall'); $r('#judge').textContent = '🤔👎🤔'; meter(); S.hud();
-          S.explain(q, v, round, v == null ? K.wrongTitle(null) : '✘ 衣架斷掉了，我們一起看一次');
+          fame = Math.max(0, fame - 5);
+          fitting(() => { model(tryWear, true); const m = $r('#model'); m.classList.remove('walk'); void m.offsetWidth; m.classList.add('walk'); });
+          meter(); S.hud();
+          setTimeout(() => { S.explain(q, v, round, v == null ? K.wrongTitle(null) : '✘ 走出試衣間，穿得亂七八糟…我們一起看一次'); }, 1500);
         }
       }
       function finale() {
         const own = A.d().own, a = A.d();
         Object.entries(wear).forEach(([slot, id]) => { if (own.includes(id)) a.wear[slot] = id; }); Save.set('avatar', a); A.refresh();
-        $r('#hang').innerHTML = `<div class="ending9">🌟 走秀時間！時尚分 ${fame}</div>`;
-        const m = $r('#model'); m.classList.add('walk');
+        $r('#rack').innerHTML = `<div class="ending9">🌟 走秀時間！時尚分 ${fame}</div>`;
+        $r('#model').classList.add('walk');
         S.note = unlocked.length ? `👗 這次收進衣櫃：${unlocked.map(i => i.emoji + i.name).join('、')}。按上面的「👕 換裝」就能穿！` : `每答對 ${C.unlockEvery} 題，身上那件衣服就會收進衣櫃喔！`;
         setTimeout(() => S.finish(true), 1500);
       }
-      model(); meter(); round();
+      model(wear, false); meter(); round();
     }
   });
 
@@ -557,17 +620,17 @@
    * ========================================================= */
   put({
     id: 'SV', code: 'SV', name: '生存淘汰', emoji: '🏝️', src: '新玩法（國中熱門：全班生存淘汰；單機版對電腦）', accepts: ['choice', 'tf'],
-    desc: '你和 11 位電腦對手站在浮島上。倒數結束前跑到寫著正確答案的格子，錯的格子會塌掉！撐到最後就贏。（單機版，對手是電腦）',
+    desc: '你和 11 位電腦對手站在浮島上。每回合大家先回到中間，倒數結束前要跑到寫著正確答案的格子，錯的格子會塌掉！你要活到最後、成為唯一的生存者才通關；答錯 3 次就出局。剩下一對一時，連續答對 5 次，電腦就會失誤！（單機版，對手是電腦）',
     start(S, root) {
       const C = CFG.survive, A = AV(); S.noHp = true;
       const NAMES = ['小明', '小美', '阿傑', '小華', '小芳', '大雄', '小玉', '阿德', '小琪', '阿豪', '小安', '小樂', '小真', '阿凱'];
       const FACES = ['🙂', '😎', '🤓', '😺', '🐶', '🐸', '🐵', '🐼', '🦁', '🐯', '🐷', '🐹', '🐰', '🐻'];
       const cnt = S.mode === 'teach' ? C.teachCount : C.count;
-      let lives = S.mode === 'teach' ? C.teachLives : C.lives, round = 0, q = null, opts = [], zones = [], mine = null, t = 0, phase = 'wait', age = 0;
-      const ps = [{ me: true, alive: true, x: 50, y: 50 }].concat(Array.from({ length: C.players - 1 }, (_, i) => ({ name: NAMES[i % NAMES.length], face: FACES[i % FACES.length], alive: true, x: R(10, 90), y: R(10, 90) })));
+      let lives = S.mode === 'teach' ? C.teachLives : C.lives, round = 0, q = null, opts = [], zones = [], mine = null, t = 0, phase = 'wait', age = 0, duelRound = false, streak = 0;
+      const ps = [{ me: true, alive: true, x: 50, y: 50 }].concat(Array.from({ length: C.players - 1 }, (_, i) => ({ name: NAMES[i % NAMES.length], face: FACES[i % FACES.length], alive: true, x: R(42, 58), y: R(42, 58) })));
       const alive = () => ps.filter(p => !p.me && p.alive).length;
-      S.hudExtra = () => `<span class="pill">❤️ ${lives}</span><span class="pill">👥 剩 ${alive() + 1} 人</span><span class="pill">🔄 第 ${round} 回合</span>`;
-      root.innerHTML = `<div class="svhead">🖥️ 單機版：你和 ${C.players - 1} 位電腦對手比賽（全班即時連線版需要另外架伺服器）</div>
+      S.hudExtra = () => `<span class="pill">❤️ ${lives}</span><span class="pill">👥 剩 ${alive() + 1} 人</span><span class="pill">🔄 第 ${round} 回合</span>${alive() === 1 ? `<span class="pill">⚔️ 一對一連對 ${streak} / ${C.duelStreak}</span>` : ''}`;
+      root.innerHTML = `<div class="svhead">🖥️ 單機版：你和 ${C.players - 1} 位電腦對手比賽。活到最後、成為唯一的生存者才通關，答錯 ${C.lives} 次就出局</div>
         <div class="qbox" style="padding:8px"><div class="qtext" id="qt" style="font-size:1.6rem"></div><div class="bar time" id="cbar" style="max-width:520px;margin:4px auto"><i style="width:100%"></i><em></em></div><div id="hint"></div></div>
         <div class="plat9" id="plat"></div><div id="soft"></div>`;
       const plat = root.querySelector('#plat'), soft = K.soft(root.querySelector('#soft'));
@@ -584,8 +647,9 @@
       function next() {
         if (S.ended) return;
         if (!alive()) { S.note = '🏆 你是最後的生存者！'; return S.finish(true); }
-        if (round >= C.rounds) { S.note = `🏝️ 撐完 ${C.rounds} 回合！還有 ${alive()} 位電腦對手也活著，你並列第 1 名。`; return S.finish(true); }
+        if (round >= C.rounds) { S.note = `🏝️ 撐了 ${C.rounds} 回合，還有 ${alive()} 位電腦對手活著，沒能成為唯一的生存者。`; return S.finish(false); }
         round++; q = S.gen(); opts = T.opts(q, 4); mine = null; t = cnt; age = 0;
+        ps.forEach(p => { if (p.me || p.alive) { p.x = R(42, 58); p.y = R(42, 58); placeTok(p); } });          // 每回合大家都先回到中間
         root.querySelector('#qt').textContent = T.ask(q); root.querySelector('#hint').innerHTML = K.hint(S, q);
         const L = layout(opts.length); zones = L;
         plat.querySelectorAll('.zone9').forEach(z => z.remove());
@@ -596,8 +660,12 @@
         });
         T.keys(opts, go);
         // 電腦對手：越後面的回合越容易答錯
-        const right = opts.findIndex(v => T.ok(S, q, v)), f = C.rounds > 1 ? (round - 1) / (C.rounds - 1) : 0, skill = C.aiSkill[0] + (C.aiSkill[1] - C.aiSkill[0]) * f;
-        ps.forEach(p => { if (p.me || !p.alive) return; let z = Math.random() < skill ? right : R(0, opts.length - 1); if (z < 0) z = 0; p.zone = z; p.go = Math.random() * cnt * 0.7; p.moved = false; });
+        // 電腦對手：每個人心裡先決定答案，但倒數時會在各個格子之間亂跳，最後一刻才站定，所以看人數看不出答案
+        const right = Math.max(0, opts.findIndex(v => T.ok(S, q, v))), f = Math.min(1, (round - 1) / 8), skill = C.aiSkill[0] + (C.aiSkill[1] - C.aiSkill[0]) * f;
+        const wrongZ = () => { const w = opts.map((_, i) => i).filter(i => i !== right); return w.length ? pick(w) : right; };
+        duelRound = alive() === 1; const forceWrong = duelRound && streak >= C.duelStreak - 1;   // 一對一：你連對 5 次，電腦就失誤
+        if (duelRound && streak === 0 && round > 1) S.pop(plat, '⚔️ 一對一！連續答對 ' + C.duelStreak + ' 次，電腦就會失誤', '#fff', '12%', '40%');
+        ps.forEach(p => { if (p.me || !p.alive) return; p.zone = forceWrong ? wrongZ() : duelRound ? right : (Math.random() < skill ? right : wrongZ()); p.hop = Math.random() * 0.6; p.moved = false; });
         phase = 'run'; S.hud();
       }
       function go(k) {
@@ -613,6 +681,7 @@
         zs.forEach((z, i) => { if (i !== right) z.classList.add('fall'); });
         let out = 0;
         ps.forEach(p => { if (!p.me && p.alive && p.zone !== right) { p.alive = false; p.el.classList.add('out'); out++; } });
+        if (duelRound) streak = ok ? streak + 1 : 0;
         if (ok) { S.pop(plat, `✔ 站對了！${out ? `淘汰 ${out} 人` : ''}`, '#2e8b57', '35%', '40%'); root.querySelector('#soft').innerHTML = ''; }
         else {
           lives--; soft(q, v, mine == null ? '⌛ 你沒有站到任何格子上' : `✘ 格子塌了！${lives > 0 ? `還剩 ${lives} 條命` : ''}`);
@@ -623,7 +692,11 @@
       const stop = K.Loop(S, dt => {
         if (phase !== 'run') return;
         t -= dt; age += dt;
-        ps.forEach(p => { if (!p.me && p.alive && !p.moved && cnt - t >= p.go) { p.moved = true; [p.x, p.y] = inside(zones[p.zone]); placeTok(p); } });
+        ps.forEach(p => {
+          if (p.me || !p.alive || p.moved) return;
+          if (t > C.settle) { p.hop -= dt; if (p.hop <= 0) { p.hop = 0.7 + Math.random() * 0.8; [p.x, p.y] = inside(zones[R(0, zones.length - 1)]); placeTok(p); } }
+          else { p.moved = true; [p.x, p.y] = inside(zones[p.zone]); placeTok(p); }          // 最後一刻才站到自己的答案上
+        });
         const bar = root.querySelector('#cbar'); bar.querySelector('i').style.width = Math.max(0, t / cnt * 100) + '%'; bar.querySelector('em').textContent = '⏱ ' + Math.max(0, Math.ceil(t)) + ' 秒後格子會塌！';
         if (t <= 0) resolve();
       });

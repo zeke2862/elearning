@@ -182,7 +182,7 @@
    * ========================================================= */
   put({
     id: 'C', code: 'C', name: '機關拼圖', emoji: '🧩', src: '減法勇者（金字塔機關）',
-    desc: '答對一題就拿到一塊拼圖，自己決定放在板子哪裡（也可以先拿在手上）。放錯了想搬動，要先答對一題拿「🔧 修正券」。全部拼對就破解機關！沒有血量。',
+    desc: '答對一題就拿到一塊拼圖，自己決定放在板子哪裡（也可以先放在旁邊暫放區）。放上去的拼圖想拿起來搬動或放到旁邊，要多答對一題換「🔧 修正券」。拼圖全部拿到後，板子上的參考圖會消失，要靠自己拼！全部拼對就破解機關。沒有血量。',
     fits: ['動手拖拉', '自己思考位置', '沒有扣血壓力'],
     start(S, root) {
       S.noHp = true;
@@ -195,15 +195,16 @@
         <div class="pzq">${K.timeBar(S)}<div class="qtext" id="qt"></div><div id="hint"></div><div class="choices" id="ch"></div>
           <label class="pzfix"><input type="checkbox" id="wf"> 🔧 下一題答對，拿修正券（不拿拼圖）</label></div>
         <div class="pzb" id="pzb" style="grid-template-columns:repeat(${n},1fr);background-image:linear-gradient(#efe6d6d9,#efe6d6d9),url('${S.st.bg}');background-size:100% 100%;background-origin:content-box">${Array.from({ length: N }, (_, k) => `<div class="slot" data-k="${k}"></div>`).join('')}</div>
-        <div class="tray" id="tray"></div><div class="sub" id="msg" style="min-height:1.3em;text-align:center"></div></div></div>`;
+        <div class="tray" id="tray" title="拼圖暫放區"></div><div class="sub" id="msg" style="min-height:1.3em;text-align:center"></div></div></div>`;
       const pzb = root.querySelector('#pzb'), trayEl = root.querySelector('#tray'), slots = [...pzb.children], msg = t => { root.querySelector('#msg').innerHTML = t; };
       const wf = root.querySelector('#wf'); wf.onchange = () => { wantFix = wf.checked; };
       function render() {
         slots.forEach((el, i) => { const k = board[i]; el.className = 'slot' + (k != null ? ' on' : '') + (sel && sel.from === 'b' && sel.i === i ? ' sel' : ''); el.setAttribute('style', k != null ? crop(k) : ''); });
-        trayEl.innerHTML = hand.length ? hand.map((k, j) => `<div class="pc${sel && sel.from === 'h' && sel.i === j ? ' sel' : ''}" data-j="${j}" style="${crop(k)}"></div>`).join('') : '<small class="sub">手上沒有拼圖（答對題目就會拿到）</small>';
+        trayEl.innerHTML = hand.length ? hand.map((k, j) => `<div class="pc${sel && sel.from === 'h' && sel.i === j ? ' sel' : ''}" data-j="${j}" style="${crop(k)}"></div>`).join('') : '<small class="sub">🧺 旁邊暫放區：手上沒有拼圖（答對題目會拿到；板子上的拼圖拿起來放這裡，要多答對一題）</small>';
         [...trayEl.querySelectorAll('.pc')].forEach((el, j) => grab(el, { from: 'h', i: j }));
         slots.forEach((el, i) => { if (board[i] != null) grab(el, { from: 'b', i }); });
         root.querySelector('.pzfix').style.display = got >= N ? 'none' : '';
+        pzb.style.backgroundImage = got >= N ? 'none' : `linear-gradient(#efe6d6d9,#efe6d6d9),url('${S.st.bg}')`;   // 拼圖全部拿到後，板子上的參考圖就消失，要靠自己拼
         S.hud();
       }
       /* 搬動規則：手上的拼圖放到空格免費；板子上的拼圖要搬（換位置、收回手上）用一張修正券 */
@@ -212,7 +213,7 @@
         if (src.from === 'b' && dst.from === 'b' && src.i === dst.i) return;
         if (src.from === 'h' && dst.from === 'h') return;
         const cost = src.from === 'b' || (dst.from === 'b' && board[dst.i] != null);
-        if (cost && fix <= 0) { msg('🔒 拼圖放上去就卡住了！要搬動得先答對一題拿 <b>🔧 修正券</b>（勾選題目下面的選項）'); sel = null; return render(); }
+        if (cost && fix <= 0) { wantFix = true; wf.checked = true; msg('🔒 拼圖放上去就卡住了！要拿起來搬動，得<b>多答對一題</b>換 <b>🔧 修正券</b>。已經幫你記下：下一題答對拿的是修正券（不是拼圖）'); sel = null; return render(); }
         if (cost) fix--;
         const k = src.from === 'h' ? hand[src.i] : board[src.i];
         if (src.from === 'h') hand.splice(src.i, 1); else board[src.i] = null;
