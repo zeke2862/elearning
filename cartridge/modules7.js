@@ -117,7 +117,7 @@
       S.hudExtra = () => `<span class="pill">🚪 房間 ${Math.min(room + 1, C.rooms)} / ${C.rooms}</span>`;
       root.innerHTML = `<div class="room3" id="rm"></div><div class="clues" id="cl"></div>
         <div class="dials" id="dl"></div><div style="text-align:center"><button class="btn" id="open">🔑 開門</button></div><div id="hint"></div>
-        <p class="sub" style="text-align:center">密碼＝紙條答案的<b>個位數</b>${S.ch.id === 'neg' ? '（負數只看數字）' : ''}${S.st.remRate ? '（有餘數只看商）' : ''}，照門上的顏色順序</p>`;
+        <p class="sub" style="text-align:center">密碼＝紙條答案的<b>個位數</b>${S.ch.id === 'neg' || S.ch.neg ? '（負數只看數字）' : ''}${S.st.remRate ? '（有餘數只看商）' : ''}，照門上的顏色順序</p>`;
       const rm = root.querySelector('#rm');
       function newRoom() {
         if (S.ended) return;

@@ -382,7 +382,7 @@
         <small class="sub">點殭屍換瞄準（鍵盤 ↑ ↓）；打出「瞄準那隻」的答案按 ✔ 開槍</small></div>`;
       const zf = root.querySelector('#zf'), soft = K.soft(root.querySelector('#soft'));
       const pad = K.Pad(S, root.querySelector('#padh'), root.querySelector('#ad'), submit);
-      pad.reset({ neg: S.ch.id === 'neg', hasRem: !!S.st.remRate });
+      pad.reset({ neg: S.ch.id === 'neg' || !!S.ch.neg, hasRem: !!S.st.remRate });
       /* 瞄準（Eric 12-11）：先選要打哪一隻，答案只對瞄準的那隻算 */
       function aim(z) {
         tgt = z; zs.forEach(x => x.el.classList.toggle('tgt', x === z));
