@@ -529,7 +529,27 @@ const Review = {
 const Avatar = window.CART_AVATAR = {
   d() { const a = Save.get('avatar', null) || {}; a.own = a.own || []; a.wear = a.wear || {}; return a; },
   item: id => CFG.avatar.items.find(i => i.id === id),
-  img: () => (SEL.pack && SEL.pack.heroImg) || PACKS[0].heroImg,
+  img: () => Save.get('avatarImg', null) || (SEL.pack && SEL.pack.heroImg) || PACKS[0].heroImg,   // 建立過角色就用角色的 2D 圖
+  profile: () => Avatar.d().profile || null,
+  /* 建立角色：先選男／女（之後再加髮型、臉型、身形、服裝、配件、種族）；3D 模型會自動拍成 2D 圖，3D 玩法直接用 3D 模型 */
+  create() {
+    const cur = Avatar.profile() || {}; let g = cur.gender || null;
+    UI.modal(`<div class="center"><h2 style="margin:0">🌟 建立你的角色</h2><p class="sub">選一個角色，所有遊戲都會用他（她）出場！</p>
+      <div class="row" style="justify-content:center;gap:14px;margin:8px 0">
+        <button class="btn ghost" id="cr-m" style="flex-direction:column;min-width:150px"><img id="cr-mi" alt="" style="width:130px;height:130px;object-fit:contain;visibility:hidden"><b>👦 男生</b></button>
+        <button class="btn ghost" id="cr-f" style="flex-direction:column;min-width:150px"><img id="cr-fi" alt="" style="width:130px;height:130px;object-fit:contain;visibility:hidden"><b>👧 女生</b></button></div>
+      <input id="cr-name" maxlength="8" placeholder="幫角色取個名字（最多 8 個字）" value="${esc(cur.name || '')}" style="font-size:1.1rem;padding:8px 12px;border-radius:12px;border:2px solid var(--line);width:min(100%,320px)">
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn green" id="cr-go" disabled>🚀 開始冒險</button></div></div>`);
+    const mark = () => { ['m', 'f'].forEach(k => $('#cr-' + k).classList.toggle('sel', g === k)); $('#cr-go').disabled = !g; };
+    ['m', 'f'].forEach(k => { $('#cr-' + k).onclick = () => { g = k; mark(); };
+      if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap({ gender: k }, url => { const im = $('#cr-' + k + 'i'); if (url && im) { im.src = url; im.style.visibility = 'visible'; } }, 200); });
+    mark();
+    $('#cr-go').onclick = () => {
+      const a = Avatar.d(); a.profile = { gender: g, name: $('#cr-name').value.trim() || (g === 'f' ? '小勇者妹' : '小勇者') }; Save.set('avatar', a);
+      const done = url => { if (url) Save.set('avatarImg', url); Avatar.refresh(); UI.closeModal(); };
+      if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap(a.profile, done, 256); else done(null);
+    };
+  },
   /* wear 可以傳進來試穿（換裝玩法用），沒傳就用存檔 */
   html(size, wear) {
     const w = wear || Avatar.d().wear, it = s => w[s] && Avatar.item(w[s]), aura = it('aura'), f = size * 0.34;
@@ -557,7 +577,7 @@ const Avatar = window.CART_AVATAR = {
           (on ? `<button class="ghost" onclick="Avatar.off('${slot}')">脫下</button>` : has ? `<button onclick="Avatar.wear('${i.id}')">穿上</button>`
             : `<button ${coins < i.price ? 'class="ghost"' : ''} onclick="Avatar.buy('${i.id}')">🪙 ${i.price}</button>`) + '</div>';
       }).join('') + '</div>').join('');
-    UI.modal(`<div class="center">${Avatar.html(110)}<h2 style="margin-bottom:0">👕 我的勇者</h2><p class="sub">所有玩法都是同一個勇者、同一個錢包。現在有 🪙 ${coins} 勇者幣。</p></div>${html}`);
+    UI.modal(`<div class="center">${Avatar.html(110)}<h2 style="margin-bottom:0">👕 ${esc((a.profile && a.profile.name) || '我的勇者')}</h2><button class="btn ghost" onclick="Avatar.create()">🧑 換角色（男／女）</button><p class="sub">所有玩法都是同一個勇者、同一個錢包。現在有 🪙 ${coins} 勇者幣。</p></div>${html}`);
   }
 };
 
@@ -989,6 +1009,7 @@ Object.assign(UI, {
 
 /* 啟動 */
 Avatar.refresh();
+if (!Avatar.profile() && !new URLSearchParams(location.search).get('m')) setTimeout(() => Avatar.create(), 500);   // 第一次進來先建立角色
 $('#cover-ver').textContent = `版本 ${CFG.version}｜目前教材：${PACKS.map(p => p.series).join('、')}｜每章先開放第一關試玩`;
 addCoins(0);
 // 測試用網址：?m=A&c=add&mode=battle 直接進第一關
