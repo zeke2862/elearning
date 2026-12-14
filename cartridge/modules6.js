@@ -67,6 +67,8 @@
   .silk2 .stmt{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fffdf8;border-radius:14px;padding:6px 16px;font-size:1.5rem;font-weight:900;z-index:5;white-space:nowrap}
   .silk2 .gapw{position:absolute;right:8px;top:56px;color:#fff;font-weight:900;background:#c0504d;border-radius:10px;padding:2px 8px;z-index:5}
   .w3.race{height:min(74vh,580px)}
+  .rank9{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:4px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:99px;padding:3px 8px;font-weight:900;font-size:.9rem;white-space:nowrap;box-shadow:0 2px 8px #0003}
+  .rank9 span{padding:0 6px;border-radius:99px}.rank9 span.me{background:#ffde59}
   .rpanel{position:absolute;z-index:6;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:16px;padding:8px;box-shadow:0 4px 14px #0003}
   .rq{left:8px;top:48px;width:min(42%,320px);max-height:calc(100% - 64px);overflow:auto;text-align:center}
   .rq .choices{display:grid;grid-template-columns:1fr;gap:6px;margin:4px 0 0}
@@ -100,10 +102,11 @@
       const C = CFG.race; S.noHp = true;
       const per = K.travel(S, C.timeMul) * (S.mode === 'teach' ? C.teachSlow : 1), v0 = C.speed, LXW = [-3, 0, 3], FIN = C.finishGap || 140;
       const me = { d: 0, lane: 1, x: 0, boost: 0, spin: 0, broke: 0 };
-      const ai = C.ai.map((f, k) => ({ name: ['小藍', '小綠', '小黃'][k], color: [0x2f6fdb, 0x2ea44f, 0xf2c200][k], d: 8 + k * 6, x: LXW[k], lane: k, v: v0 * f * (0.96 + Math.random() * 0.08), done: 0, fly: 0, dcd: 0 }));
-      let asked = 0, finishD = null, fin = false, tt = 0, top = false, q = null, opts = [], duel = null, qAge = 0, busy = false;
-      S.hudExtra = () => `<span class="pill">❓ 已答 ${asked} / ${C.goal}</span>`;
-      root.innerHTML = `<div class="w3 race" id="w3"><canvas id="cv"></canvas><button class="vbtn" id="vw">🔭 從上面看</button><div class="load" id="ld">載入 3D 中…</div>
+      const ai = C.ai.map((f, k) => ({ name: ['小藍', '小綠', '小黃'][k], color: [0x2f6fdb, 0x2ea44f, 0xf2c200][k], d: [3, 0, -3][k], x: LXW[k], lane: k, v: v0 * f * (0.96 + Math.random() * 0.08), done: 0, fly: 0, dcd: 0 }));
+      let rankKey = '', asked = 0, finishD = null, fin = false, tt = 0, top = false, q = null, opts = [], duel = null, qAge = 0, busy = false;
+      let rankNow = 1;
+      S.hudExtra = () => `<span class="pill">🏁 第 ${rankNow} 名</span><span class="pill">❓ 已答 ${asked} / ${C.goal}</span>`;
+      root.innerHTML = `<div class="w3 race" id="w3"><div class="rank9" id="rk"></div><canvas id="cv"></canvas><button class="vbtn" id="vw">🔭 從上面看</button><div class="load" id="ld">載入 3D 中…</div>
           <div class="rpanel rq" id="qp"><div id="dl" style="font-weight:900;color:#c0392b;min-height:1.2em;font-size:.9rem"></div><div class="qtext" id="qt" style="font-size:1.35rem;margin:0 0 4px">準備出發…</div>${K.timeBar(S)}<div id="hint"></div><div class="choices" id="ch"></div></div>
           <div class="rpanel rc"><button id="bl">◀</button><button id="br">▶</button></div></div>
         <div id="soft"></div><small class="sub" style="display:block;text-align:center">← → 或右邊的按鈕換車道｜左邊選答案（按 1～4 或直接點）｜撞到電腦車畫面會暫停，答完題才繼續｜🔭 切換視角</small>`;
@@ -179,6 +182,9 @@
         let fov = 66;
         nextQ();
         S.cleanup = (() => { const stop = K.Loop(S, dt => {
+          // 即時名次：自己和三台電腦車，誰跑得遠誰在前面
+          { const all = [{ n: '你', d: me.d, me: 1 }].concat(ai.map(a => ({ n: a.name, d: a.d }))).sort((p, q2) => q2.d - p.d), key = all.map(x => x.n).join(','), MD = ['🥇', '🥈', '🥉', '4️⃣'];
+            if (key !== rankKey) { rankKey = key; const r = all.findIndex(x => x.me) + 1; $q('#rk').innerHTML = all.map((x, i) => `<span class="${x.me ? 'me' : ''}">${MD[i]} ${x.n}</span>`).join(''); if (r !== rankNow) { rankNow = r; S.hud(); } } }
           if (duel) { ren.render(scene, cam); return; }   // 撞到對手：畫面暫停，答完題才繼續
           tt += dt; me.boost -= dt; me.spin -= dt; me.broke -= dt; if (q) qAge += dt;
           const v = v0 * (me.broke > 0 ? .12 : me.boost > 0 ? C.nitro : me.spin > 0 ? C.spinMul : 1);
@@ -203,7 +209,7 @@
           ren.render(scene, cam);
           if (!fin && finishD && me.d >= finishD) {
             fin = true; const rank = 1 + ai.filter(a => a.d >= finishD).length;
-            S.note = `🏁 你是第 <b>${rank}</b> 名衝過終點！${rank === 1 ? '冠軍！🏆' : '答對越多、噴射越多，撞飛對手更能領先，下次拿第一！'}`; S.finish(true);
+            S.note = `🏁 你是第 <b>${rank}</b> 名衝過終點！（前 ${rank - 1} 位：${ai.filter(a => a.d >= finishD).map(a => a.name).join('、') || '沒有'}）${rank === 1 ? '冠軍！🏆' : '答對越多、噴射越多，撞飛對手更能領先，下次拿第一！'}`; S.finish(true);
           }
         }); return () => { stop(); v3.dispose(); }; })();
       }

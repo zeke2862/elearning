@@ -501,6 +501,57 @@ const QT = window.CART_QT = {
 };
 
 /* =========================================================
+ * 題目變化器（Eric 12-14：題目太單調，數字和架構都一樣）
+ * 純算式的題目（例如「36 + 17」）會隨機換成不同「架構」：填空（□）、生活應用題、「哪個算式的答案是…」。
+ * 同一局不會出一模一樣的題目（Session 記得出過的題）。
+ * ========================================================= */
+const Vary = {
+  RE: /^\s*(-?\d+)\s*([+−\-×÷])\s*(-?\d+)\s*(?:=\s*\?)?\s*$/,
+  calc: (a, o, b) => o === '+' ? a + b : o === '×' ? a * b : o === '÷' ? (b !== 0 && a % b === 0 ? a / b : NaN) : a - b,
+  inv: { '+': (r, a, b) => `${r} − ${a} = ${b}`, '−': (r, a, b) => `${a} − ${r} = ${b}`, '×': (r, a, b) => `${r} ÷ ${a} = ${b}`, '÷': (r, a, b) => `${a} ÷ ${r} = ${b}` },
+  WORD: { '+': [(a, b) => `小明有 ${a} 顆糖，媽媽又給他 ${b} 顆，現在一共有幾顆？`, (a, b) => `書架上有 ${a} 本書，又放進 ${b} 本，現在共有幾本？`, (a, b) => `公車上有 ${a} 位乘客，到站又上來 ${b} 位，現在車上有幾位？`],
+    '−': [(a, b) => `商店有 ${a} 個蘋果，賣掉 ${b} 個，還剩幾個？`, (a, b) => `小美有 ${a} 張貼紙，送給朋友 ${b} 張，她還有幾張？`, (a, b) => `水槽裡有 ${a} 公升水，用掉 ${b} 公升，還剩幾公升？`],
+    '×': [(a, b) => `每盒有 ${a} 支筆，買了 ${b} 盒，一共有幾支筆？`, (a, b) => `一排有 ${a} 個座位，共 ${b} 排，一共有幾個座位？`, (a, b) => `每包餅乾 ${a} 片，${b} 包一共有幾片？`],
+    '÷': [(a, b) => `${a} 顆糖平分給 ${b} 位同學，每人分到幾顆？`, (a, b) => `${a} 張卡片，每 ${b} 張綁成一疊，可以綁成幾疊？`, (a, b) => `${a} 公尺的繩子，每 ${b} 公尺剪一段，可以剪成幾段？`] },
+  pickN: (arr, n, bad) => { const out = [], seen = new Set(bad.map(String)); for (const v of arr) { const k = String(v); if (!seen.has(k) && !(typeof v === 'number' && (v < 0 || !Number.isFinite(v)))) { seen.add(k); out.push(v); if (out.length >= n) break; } } return out; },
+  shuf: a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  /* q：原本的題目；accept：這個玩法吃得下的題型。回傳換了架構的新題（沒變就回傳原題） */
+  vary(q, accept) {
+    if (!q || typeof q.q !== 'string' || typeof q.ans !== 'number' || (q.type && !['number', 'choice', 'fill'].includes(q.type)) || q._rv) return q;
+    const m = Vary.RE.exec(q.q); if (!m) return q;
+    const a = +m[1].replace('−', '-'), o = m[2] === '-' ? '−' : m[2], b = +m[3].replace('−', '-'), r = Vary.calc(a, o, b);
+    if (!Number.isFinite(r) || r !== q.ans || Math.abs(a) > 9999 || Math.abs(b) > 9999) return q;
+    const canChoice = QT.itemOk('choice', accept), forms = ['gap1', 'gap2'];
+    if (a >= 0 && b >= 0 && r >= 0) forms.push('word', 'word');
+    if (canChoice) forms.push('expr', 'expr');
+    if (Math.random() < .3) return q;                                     // 約三成維持原本的樣子
+    const f = forms[Math.floor(Math.random() * forms.length)], x = a, y = b;
+    const base = { type: q.type === 'choice' ? 'number' : (q.type || 'number'), concept: q.concept, src: q.src, _ch: q._ch, _st: q._st };
+    const near = v => Vary.pickN([v + 1, v - 1, v + 2, v - 2, v + 10, v - 10, v * 2, Math.abs(v) + 3], 3, [v]);
+    if (f === 'gap1' || f === 'gap2') {
+      const left = f === 'gap2', ans = left ? x : y;                       // 原本的算式本來就成立，□ 放回去的就是原本那個數
+      if (o === '×' && (left ? y : x) === 0) return q;                     // 0 × □ ＝ 0：□ 可以是任何數，不出
+      if (o === '÷' && !left && (x === 0 || r === 0)) return q;
+      if (o === '÷' && left && y === 0) return q;
+      const text = left ? `□ ${o} ${y} = ${r}` : `${x} ${o} □ = ${r}`, w = near(ans);
+      return Object.assign(base, { q: text, ans, wrong: w.length === 3 ? w : null, hint: '把□放回算式，等號兩邊要一樣大。可以用相反的算法（加↔減、乘↔除）找出□。', explain: `${text.replace('□', ans)}，所以 □ = ${ans}。（檢查：${Vary.inv[o](r, x, y)}）` });
+    }
+    if (f === 'word') {
+      const tpl = Vary.WORD[o]; if (!tpl) return q; if (o === '−' && a < b) return q; if (o === '÷' && !(b > 0 && a % b === 0)) return q;
+      return Object.assign({}, q, { q: tpl[Math.floor(Math.random() * tpl.length)](x, y), type: q.type === 'choice' ? 'choice' : q.type, hint: '先想想這件事是「合起來」、「拿走」、「一樣多好幾次」，還是「平分」，再列出算式。', explain: `列式：${x} ${o} ${y} = ${r}，所以答案是 ${r}。` + (q.explain ? '　' + q.explain : '') });
+    }
+    // expr：哪一個算式的答案是 r？（選擇題）
+    const mk = (p, op, c) => `${p} ${op} ${c}`, good = mk(x, o, y), bads = new Set();
+    const cands = [[x + 1, o, y], [x, o, y + 1], [x - 1, o, y], [x, o, y - 1], [x + 2, o, y], [x, o, y + 2], [y, o, x]];
+    const ops = o === '+' ? ['−', '×'] : o === '−' ? ['+', '×'] : o === '×' ? ['+', '−'] : ['×', '+']; ops.forEach(op => cands.push([x, op, y]));
+    Vary.shuf(cands).forEach(([p, op, c]) => { if (bads.size >= 3) return; const v = Vary.calc(p, op, c); if (Number.isFinite(v) && v !== r && p >= 0 && c >= 0 && op !== '÷') bads.add(mk(p, op, c)); });
+    if (bads.size < 3 || !canChoice) return q;
+    return { type: 'choice', q: `下面哪一個算式的答案是 ${r}？`, ans: good, wrong: [...bads], hint: '把每個選項都算一算，找出剛好等於 ' + r + ' 的那一個。', explain: `${good} = ${r}，其他的算式答案都不是 ${r}。`, concept: q.concept, src: q.src, _ch: q._ch, _st: q._st };
+  }
+};
+window.CART_VARY = Vary;
+
+/* =========================================================
  * 錯題跨玩法回來：答錯的觀念記下來，之後在任何玩法裡「換一題新的」再出現
  * 記的是「教材｜章｜關｜觀念」，不是題目本身，所以回來時是重新出題（數字會不一樣）
  * ========================================================= */
@@ -687,7 +738,16 @@ function Session(mod) {
   S.heal = Math.max(1, Math.round((H.atk * 0.95 - S.monDef) * C.healRate));
   S.sid = Date.now(); S.rv = { asked: 0, cleared: 0 };
   S.accept = QT.usable(mod, ch, SEL.pack);              // 這個玩法在這份教材能用的題型
-  S.gen = () => { const q = Review.pick(S) || QT.make(ch, st, SEL.mode, S.accept, SEL.pack); S.showFig(q && q.fig); return q; };
+  S.seen = new Set();
+  S.gen = () => {
+    let q = null;
+    for (let i = 0; i < 8; i++) {                                   // 同一局不出一模一樣的題目
+      q = Review.pick(S) || QT.make(ch, st, SEL.mode, S.accept, SEL.pack);
+      if (q && !q._rv) { const v = Vary.vary(q, S.accept); if (v && v.wrong && v.wrong.length === 3 && QT.itemOk(v.type || 'number', S.accept)) q = v; else if (v && v !== q && v.wrong === null) { /* 誘答不夠，維持原題 */ } }
+      const key = q ? q.q + '|' + q.ans : ''; if (!q || !S.seen.has(key) || i === 7) { if (key) S.seen.add(key); break; }
+    }
+    S.showFig(q && q.fig); return q;
+  };
   /* 看圖題：這一題帶的圖（fig）顯示在遊戲畫面上方；沒有圖就收起來。同時出好幾題的玩法不收「看圖題」（accepts 沒寫 figure） */
   S.showFig = f => { const e = $('#qfig'); if (!e) return; e.innerHTML = f || ''; e.classList.toggle('on', !!f); };
   S.qTime = () => Math.max(3, Math.round(st.t * m.timeMul));
