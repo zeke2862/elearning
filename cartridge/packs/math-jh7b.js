@@ -46,7 +46,7 @@
         const b = pool[R(pool.length)], num = b[1] === 'n';
         const base = { hint: b[5] || '先想想這一節學過的方法，再一步一步算。', explain: b[6] || ('正確答案是 ' + b[3] + '。'), concept: s.name + '・' + b[7], src: '南一數學 中一下（第2冊） ' + c.name + ' ' + s.id + ' ' + s.name };
         if (wantTf) { const ok = Math.random() < 0.5, show = ok ? b[3] : b[4][R(3)];
-          return Object.assign(base, { type: 'tf', q: b[2] + '　答案是「' + show + '」，對嗎？', ans: ok, explain: (ok ? '對，' : '不對，') + base.explain }); }
+          return Object.assign(base, { type: 'tf', q: b[2] + '　答案是「' + show + '」，對嗎？', ans: ok, explain: (ok ? '對，' : '不對，') + base.explain }, b[8] ? { fig: b[8] } : {}); }   // 看圖題改成是非題時，圖也要帶著
         return Object.assign(base, { type: b[8] ? 'figure' : num ? 'number' : 'choice', q: b[2], ans: b[3], wrong: b[4].slice() }, num ? { neg: true } : {}, b[8] ? { fig: b[8] } : {});   // neg：數字鍵盤要有「−」鍵
       }
     }))
