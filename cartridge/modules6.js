@@ -87,6 +87,11 @@
   .board .sq .pr{position:absolute;top:1px;left:3px;font-size:.6rem;color:#888}
   .board .sq .lv{position:absolute;top:0;right:2px;font-size:.7rem}
   .board .sq .toks{position:absolute;bottom:-2px;left:0;right:0;text-align:center;font-size:1.1rem;line-height:1}
+  .board{position:relative}
+  .board .mid:has(.qtext){position:absolute;grid-column:auto;grid-row:auto;inset:1.5%;z-index:6;justify-content:flex-start;overflow-y:auto;padding:10px 12px;box-shadow:0 8px 24px #0005;border-style:solid}
+  .board .mid .qtext{font-size:clamp(1.1rem,4.6vw,1.5rem)!important;line-height:1.45;word-break:break-word}
+  .board .mid .choices{width:100%}
+  .board .mid .choices button{white-space:normal}
   .board .mid .choices{grid-template-columns:1fr 1fr;gap:6px;margin:0}
   .board .mid .choices button{min-height:42px;font-size:1.1rem}
   .mlog{max-width:420px;margin:4px auto;font-size:.9rem;color:var(--soft);min-height:1.4em;text-align:center}
