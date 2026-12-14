@@ -229,6 +229,11 @@ h1,h2,h3{margin:.3em 0}
 .big-pick .card .em{font-size:2.4rem;display:block}
 .book-h{margin:16px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #crumb span.lk{cursor:pointer}
+/* 看圖題：題目帶的圖（坐標平面、數線、統計表、幾何圖形）顯示在遊戲畫面上方 */
+#qfig{display:none;text-align:center;background:#fffdf8;border:2px solid var(--line);border-radius:14px;padding:6px;margin:0 0 8px}
+#qfig.on{display:block}
+#qfig svg{max-width:100%;max-height:170px;height:auto}
+#qfig table{margin:4px auto;border-collapse:collapse}#qfig td,#qfig th{border:1px solid #c9bda6;padding:2px 8px}
 #modal{position:fixed;inset:0;z-index:60;background:#3b3a4a77;display:none;align-items:center;justify-content:center;padding:14px}
 #modal.on{display:flex}
 #modal .box{background:#fffdf8;border-radius:22px;padding:18px;max-width:720px;width:100%;max-height:88vh;overflow:auto}
@@ -329,6 +334,7 @@ h1,h2,h3{margin:.3em 0}
   <!-- 4 遊戲 -->
   <section id="s-play" class="screen">
     <div id="hud"></div>
+    <div id="qfig"></div>
     <div id="arena"></div>
     <div id="explain"><div class="box"></div></div>
     <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn ghost" onclick="UI.quit()">🏳️ 離開這一關</button></div>
@@ -647,7 +653,9 @@ function Session(mod) {
   S.heal = Math.max(1, Math.round((H.atk * 0.95 - S.monDef) * C.healRate));
   S.sid = Date.now(); S.rv = { asked: 0, cleared: 0 };
   S.accept = QT.usable(mod, ch, SEL.pack);              // 這個玩法在這份教材能用的題型
-  S.gen = () => Review.pick(S) || QT.make(ch, st, SEL.mode, S.accept, SEL.pack);
+  S.gen = () => { const q = Review.pick(S) || QT.make(ch, st, SEL.mode, S.accept, SEL.pack); S.showFig(q && q.fig); return q; };
+  /* 看圖題：這一題帶的圖（fig）顯示在遊戲畫面上方；沒有圖就收起來。同時出好幾題的玩法不收「看圖題」（accepts 沒寫 figure） */
+  S.showFig = f => { const e = $('#qfig'); if (!e) return; e.innerHTML = f || ''; e.classList.toggle('on', !!f); };
   S.qTime = () => Math.max(3, Math.round(st.t * m.timeMul));
   S.fmt = v => FMT(v);
   /* 兩邊用同一套整理（減號統一、空白拿掉、… 統一）再比；以前只整理學生答的那一邊，答案裡有空格（例如「-9 公尺」）就永遠對不上 */
@@ -725,7 +733,7 @@ function Session(mod) {
 
   /* ---------- 結束 ---------- */
   S.finish = win => {
-    if (S.ended) return; S.ended = true; S.stopQ(); S.cleanup && S.cleanup(); KEY.pad = null; KEY.ex = null;
+    if (S.ended) return; S.ended = true; S.showFig(null); S.stopQ(); S.cleanup && S.cleanup(); KEY.pad = null; KEY.ex = null;
     $('#explain').classList.remove('on');
     setTimeout(() => UI.result(S, win), 500);
   };
@@ -752,7 +760,7 @@ const UI = {
     UI.crumb(name);
   },
   home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); UI.go(SEL.flow === 'island' ? 'island' : 'cover'); },
-  stop() { if (CUR) { CUR.ended = true; CUR.stopQ(); CUR.cleanup && CUR.cleanup(); } CUR = null; KEY.pad = null; KEY.ex = null; $('#explain').classList.remove('on'); },
+  stop() { try { CUR && CUR.showFig(null); } catch (e) {} if (CUR) { CUR.ended = true; CUR.stopQ(); CUR.cleanup && CUR.cleanup(); } CUR = null; KEY.pad = null; KEY.ex = null; $('#explain').classList.remove('on'); },
   crumb(name) {
     const M = SEL.module ? MODS.find(x => x.id === SEL.module) : null;
     if (SEL.flow === 'island' && name !== 'cover') return Island.crumb(name, M);

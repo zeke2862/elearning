@@ -12,6 +12,8 @@
  * ========================================================= */
 const fs = require('fs'), path = require('path');
 const H = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), PER = +process.env.PER || 20;
+const X = process.argv[3] && fs.existsSync(process.argv[3]) ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : {};   // harvest-jh7-extra.js 抽的「看圖題」和「分步驟互動題」
+const PER_FIG = +process.env.PER_FIG || 6, PER_STEP = +process.env.PER_STEP || 10;
 const ROOT = path.join(__dirname, '../..');
 const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '−': '⁻', 'n': 'ⁿ' };
 function txt(s) {
@@ -45,14 +47,48 @@ function convert(it) {
   if (h && ans.length > 1 && h.includes(ans)) h = '';
   return { t: nums ? 'n' : 'c', q, a: nums ? +ans : ans, w: opts.filter(o => o !== ans).map(o => nums ? +o : o), h, e, k: it.t || '' };
 }
+/* 看圖題：題目帶一張圖（坐標平面、幾何圖形…）。圖是自己獨立的 SVG／表格，存在第 9 欄 */
+function convertFig(it) {
+  if (!it.svg || !Array.isArray(it.options) || it.options.length !== 4) return null;
+  const opts = it.options.map(txt), ans = txt(it.ans), q = txt(it.text);
+  if (!opts.includes(ans) || new Set(opts).size !== 4 || !q || q.length > 190 || opts.some(o => !o || o.length > 40)) return null;
+  if (/拖曳|拖拉|點選|請(在|畫)/.test(q)) return null;
+  const nums = opts.every(o => /^-?\d+$/.test(o)), fig = String(it.svg).replace(/\s+/g, ' ').trim();
+  if (fig.length > 6000) return null;
+  return { t: nums ? 'n' : 'c', q, a: nums ? +ans : ans, w: opts.filter(o => o !== ans).map(o => nums ? +o : o), h: txt(it.hint), e: txt(it.explain), k: (it.t || '') + '圖', fig };
+}
+/* 互動題（拖拉、排積木、填商…）：原遊戲每一題附有「分步驟的選擇題」（問題、正確答案、錯誤選項和錯在哪），一步轉成卡帶的一題 */
+const kindOf = x => /^-?\d+$/.test(x) ? 'n' : /[×^²³⁴⁵⁶⁷⁸⁹]|[0-9]+\s*[xX]\s*[0-9]/.test(x) ? 'x' : /[0-9]/.test(x) ? 'm' : 't';
+function convertSteps(items) {
+  const pool = {}; items.forEach(it => (it.steps || []).forEach(st => { [st.ok, ...(st.wr || []).map(w => w[0])].forEach(v => { v = txt(v); if (v && v.length <= 30) (pool[kindOf(v)] = pool[kindOf(v)] || new Set()).add(v); }); }));
+  const out = [];
+  items.forEach(it => { const ctx = txt(it.text).split(/[。？！?]/)[0].slice(0, 70);
+    (it.steps || []).forEach((st, i) => {
+      const ok = txt(st.ok), wr = (st.wr || []).map(w => [txt(w[0]), txt(w[1])]).filter(w => w[0] && w[0] !== ok), say = txt(st.say);
+      if (!ok || !say || ok.length > 30 || say.length > 150) return;
+      const w = [...new Set(wr.map(x => x[0]))]; const norm = v => v.replace(/\s/g, '');
+      const cand = [...(pool[kindOf(ok)] || [])].filter(v => norm(v) !== norm(ok) && !w.some(x => norm(x) === norm(v)));
+      while (w.length < 3 && cand.length) w.push(cand.splice(Math.floor(Math.random() * cand.length), 1)[0]);
+      if (w.length < 3) return;
+      const q = (/\d/.test(say) || !ctx ? '' : ctx + '：') + say, line = txt(st.line), why = wr[0] ? wr[0][1] : '';
+      const nums = [ok, ...w.slice(0, 3)].every(o => /^-?\d+$/.test(o));
+      out.push({ lv: LV[it.m] || 2, t: nums ? 'n' : 'c', q, a: nums ? +ok : ok, w: w.slice(0, 3).map(o => nums ? +o : o), h: txt(it.hint), e: [line, why].filter(Boolean).join('。'), k: (it.t || '') + '步驟' });
+    }); });
+  return out;
+}
 function bankOf(url) {
   const r = H[url]; if (!r || !r.items) { console.log('  沒有資料：', url); return []; }
   const byLv = { 1: [], 2: [], 3: [] }, seen = new Set();
   r.items.forEach(it => { const c = convert(it); if (!c) return; const key = c.q + '|' + c.a; if (seen.has(key)) return; seen.add(key); byLv[LV[it.m] || 2].push(c); });
+  const ex = (X[url] && X[url].items) || [], extra = [];
+  ex.filter(it => it.svg).forEach(it => { const c = convertFig(it); if (!c) return; const key = c.q + '|' + c.a + '|' + c.fig.length; if (seen.has(key)) return; seen.add(key); extra.push(Object.assign({ lv: LV[it.m] || 2, kind: 'fig' }, c)); });
+  convertSteps(ex.filter(it => it.steps)).forEach(c => { const key = c.q + '|' + c.a; if (seen.has(key)) return; seen.add(key); extra.push(Object.assign({ kind: 'step' }, c)); });
   const out = [];
   [1, 2, 3].forEach(lv => { const by = {}; byLv[lv].forEach(c => (by[c.k] = by[c.k] || []).push(c)); const keys = Object.keys(by); let n = 0;
     for (let i = 0; n < PER; i++) { let any = false; keys.forEach(k => { if (n < PER && by[k][i]) { out.push([lv, ...Object.values(by[k][i])]); n++; any = true; } }); if (!any) break; } });
-  return out;   // [lv, t, q, a, w, h, e, k]
+  [1, 2, 3].forEach(lv => { ['fig', 'step'].forEach(kind => { const lim = kind === 'fig' ? PER_FIG : PER_STEP, by = {}; extra.filter(c => c.lv === lv && c.kind === kind).forEach(c => (by[c.k] = by[c.k] || []).push(c)); const keys = Object.keys(by); let n = 0;
+    for (let i = 0; n < lim; i++) { let any = false; keys.forEach(k => { if (n < lim && by[k][i]) { const c = by[k][i]; out.push([lv, c.t, c.q, c.a, c.w, c.h, c.e, c.k].concat(c.fig ? [c.fig] : [])); n++; any = true; } }); if (!any) break; } }); });
+  return out;   // [lv, t, q, a, w, h, e, k, 圖（看圖題才有）]
 }
 /* ---------- 第1冊 ---------- */
 const INT = fs.readFileSync(path.join(ROOT, 'math/JB1/stage-int.html'), 'utf8'), intT = {};
@@ -106,8 +142,8 @@ function build(chs, letter, bookNo, series, bookName) {
     chapters: CH.map((c, i) => ({
       id: PACK + '-ch' + (i + 1), unit: String(i + 1).padStart(2, '0'), name: c.name, emoji: c.emoji, color: COL[i % COL.length],
       seq: true, neg: true, game: c.game, gameName: '${letter === 'a' ? '國一上數學戰略地圖' : '數靈召喚師'}',
-      types: [...new Set(c.st.flatMap(s => s.bank.map(b => b[1] === 'n' ? 'number' : 'choice')).concat(['tf']))],  /* 每一節都能出是非題（由選擇題改寫） */
-      stages: c.st.map((s, k) => { const m = MON[(i * 3 + k) % MON.length]; return { id: s.id, boss: s.name, desc: s.desc, t: 30, img: A + m[0] + '/monster-' + m[1] + '.png', bg: A + m[0] + '/bg-' + m[2] + '.jpg', types: [...new Set(s.bank.map(b => b[1] === 'n' ? 'number' : 'choice').concat(['choice', 'tf']))] }; }),
+      types: [...new Set(c.st.flatMap(s => s.bank.map(b => b[8] ? 'figure' : b[1] === 'n' ? 'number' : 'choice')).concat(['tf']))],  /* 每一節都能出是非題（由選擇題改寫） */
+      stages: c.st.map((s, k) => { const m = MON[(i * 3 + k) % MON.length]; return { id: s.id, boss: s.name, desc: s.desc, t: 30, img: A + m[0] + '/monster-' + m[1] + '.png', bg: A + m[0] + '/bg-' + m[2] + '.jpg', types: [...new Set(s.bank.map(b => b[8] ? 'figure' : b[1] === 'n' ? 'number' : 'choice').concat(['choice', 'tf']))] }; }),
       gen(st, mode, opts) {
         const s = c.st.find(x => x.id === (st && st.id)) || c.st[0];
         const allow = opts && opts.types && opts.types.length ? opts.types : ['number', 'choice', 'tf'];
@@ -122,7 +158,8 @@ function build(chs, letter, bookNo, series, bookName) {
           if (s.bank.length === tfBank.length) return Object.assign(base, { type: 'number', q: b[2] + '（合理請填 1，不合理請填 0）', ans: b[3] ? 1 : 0, wrong: b[3] ? [0, 2, -1] : [1, 2, -1] });
         }
         const wantTf = allow.includes('tf') && (!allow.some(t => t === 'choice' || t === 'number') || Math.random() < 0.25);
-        const bank4 = s.bank.filter(b => b[1] !== 't');
+        let bank4 = s.bank.filter(b => b[1] !== 't' && (!b[8] || allow.includes('figure')));   // 看圖題只給吃得下的玩法
+        if (!bank4.length) bank4 = s.bank.filter(b => b[1] !== 't');
         let pool = wantTf ? bank4 : bank4.filter(b => allow.includes('choice') || (b[1] === 'n' && allow.includes('number')));
         if (!pool.length) pool = bank4;
         const want = opts && opts.concept, byC = want ? pool.filter(b => s.name + '・' + b[7] === want) : [];
@@ -131,7 +168,7 @@ function build(chs, letter, bookNo, series, bookName) {
         const base = { hint: b[5] || '先想想這一節學過的方法，再一步一步算。', explain: b[6] || ('正確答案是 ' + b[3] + '。'), concept: s.name + '・' + b[7], src: '${series} ' + c.name + ' ' + s.id + ' ' + s.name };
         if (wantTf) { const ok = Math.random() < 0.5, show = ok ? b[3] : b[4][R(3)];
           return Object.assign(base, { type: 'tf', q: b[2] + '　答案是「' + show + '」，對嗎？', ans: ok, explain: (ok ? '對，' : '不對，') + base.explain }); }
-        return Object.assign(base, { type: num ? 'number' : 'choice', q: b[2], ans: b[3], wrong: b[4].slice() }, num ? { neg: true } : {});   // neg：數字鍵盤要有「−」鍵
+        return Object.assign(base, { type: b[8] ? 'figure' : num ? 'number' : 'choice', q: b[2], ans: b[3], wrong: b[4].slice() }, num ? { neg: true } : {}, b[8] ? { fig: b[8] } : {});   // neg：數字鍵盤要有「−」鍵
       }
     }))
   });

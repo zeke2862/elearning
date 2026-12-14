@@ -81,19 +81,19 @@ window.CART_CFG = {
   // ---------- 題型標籤：教材每題帶 type，玩法寫明吃哪些題型 ----------
   // choice 單選（一個答案＋三個誘答，沒寫 type 就是它）、number 數字填答（也能當單選用）、fill 填空（也能當單選用）
   // tf 是非、pairs 配對、order 排序（句子重組）
-  qtypes: { choice: '單選', number: '數字', fill: '填空', tf: '是非', pairs: '配對', order: '排序' },
+  qtypes: { choice: '單選', number: '數字', fill: '填空', tf: '是非', pairs: '配對', order: '排序', figure: '看圖題' },
 
   // ---------- 玩法分類：四區＋推薦＋最近玩過 ----------
   moduleCats: [['action', '⚡', '動作'], ['puzzle', '🧩', '益智'], ['adventure', '🗺️', '冒險'], ['strategy', '♟️', '策略']],
   // 每個玩法：分區（cat）、吃哪些題型（accepts，沒寫＝choice）、適合年級（grade，只顯示用）
   moduleInfo: {
-    A: { cat: 'adventure', accepts: ['number'] }, B: { cat: 'action' }, C: { cat: 'puzzle' }, D: { cat: 'strategy' },
-    F: { cat: 'puzzle', accepts: ['choice', 'pairs'] }, G: { cat: 'action' }, H: { cat: 'action' }, I: { cat: 'action' },
-    J: { cat: 'action', accepts: ['number'] }, K: { cat: 'action' }, L: { cat: 'action', accepts: ['choice', 'tf'] }, M: { cat: 'strategy' },
-    N: { cat: 'puzzle', accepts: ['number'] }, O: { cat: 'action' }, P: { cat: 'adventure' }, Q: { cat: 'adventure' },
-    R: { cat: 'puzzle' }, S: { cat: 'adventure' }, T: { cat: 'adventure' }, U: { cat: 'puzzle' }, V: { cat: 'action' },
-    W: { cat: 'strategy', grade: '國小' }, X: { cat: 'puzzle', grade: '國小' }, Y: { cat: 'adventure', grade: '國小' },
-    Z: { cat: 'strategy', grade: '國中' }, TD: { cat: 'strategy', grade: '國中' }, SV: { cat: 'action', grade: '國中' }, SB: { cat: 'adventure', grade: '國中' }
+    A: { cat: 'adventure', accepts: ['number'] }, B: { cat: 'action', accepts: ['choice', 'figure'] }, C: { cat: 'puzzle', accepts: ['choice', 'figure'] }, D: { cat: 'strategy' },
+    F: { cat: 'puzzle', accepts: ['choice', 'pairs'] }, G: { cat: 'action' }, H: { cat: 'action', accepts: ['choice', 'figure'] }, I: { cat: 'action', accepts: ['choice', 'figure'] },
+    J: { cat: 'action', accepts: ['number'] }, K: { cat: 'action', accepts: ['choice', 'figure'] }, L: { cat: 'action', accepts: ['choice', 'tf'] }, M: { cat: 'strategy', accepts: ['choice', 'figure'] },
+    N: { cat: 'puzzle', accepts: ['number'] }, O: { cat: 'action', accepts: ['choice', 'figure'] }, P: { cat: 'adventure', accepts: ['choice', 'figure'] }, Q: { cat: 'adventure', accepts: ['choice', 'figure'] },
+    R: { cat: 'puzzle', accepts: ['choice', 'figure'] }, S: { cat: 'adventure', accepts: ['choice', 'figure'] }, T: { cat: 'adventure', accepts: ['choice', 'figure'] }, U: { cat: 'puzzle', accepts: ['choice', 'figure'] }, V: { cat: 'action', accepts: ['choice', 'figure'] },
+    W: { cat: 'strategy', accepts: ['choice', 'figure'], grade: '國小' }, X: { cat: 'puzzle', accepts: ['choice', 'figure'], grade: '國小' }, Y: { cat: 'adventure', accepts: ['choice', 'figure'], grade: '國小' },
+    Z: { cat: 'strategy', accepts: ['choice', 'figure'], grade: '國中' }, TD: { cat: 'strategy', grade: '國中' }, SV: { cat: 'action', accepts: ['choice', 'figure'], grade: '國中' }, SB: { cat: 'adventure', accepts: ['choice', 'figure'], grade: '國中' }
   },
   recommend: ['A', 'B', 'W', 'Y', 'X', 'V', 'Z', 'SB'],   // 「推薦」分頁放哪些玩法
   recentMax: 6,                                           // 「最近玩過」最多記幾個
