@@ -27,4 +27,13 @@ const D3 = ['H', 'I', 'P', 'S', 'X'];
     console.log(id, errs.length ? errs.slice(0, 2) : 'ok'); await pg.close();
   }
   await b.close();
+  // PNG → 16:10 的 640×400 JPG（需要 python3 + Pillow）
+  require('child_process').execFileSync('python3', ['-c', `
+from PIL import Image
+import glob, os
+for f in glob.glob(${JSON.stringify(path.join(__dirname, '../previews') + '/*.png')}):
+    im = Image.open(f).convert('RGB'); w, h = im.size; th = int(w * 10 / 16)
+    if h > th: im = im.crop((0, 0, w, th))
+    im.resize((640, 400), Image.LANCZOS).save(f[:-4] + '.jpg', quality=82, optimize=True); os.remove(f)
+`]);
 })();
