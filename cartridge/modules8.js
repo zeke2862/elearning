@@ -39,23 +39,37 @@
   }
   K.textTex = (...a) => textTex(...a);
   /* 我們自己的角色「小勇者」：圓頭、紅披風、背上一把木劍 */
+  /* 角色的選項（建立角色畫面用；mkHero 依 profile 組出模型）。之後加身形、服裝、配件、種族就是在這裡多加一組 */
+  K.HERO_OPT = {
+    hair: [['short', '短髮'], ['spiky', '刺蝟頭'], ['bun', '包子頭'], ['ponytail', '馬尾'], ['twin', '雙辮子'], ['long', '長髮']],
+    hairColor: [[0x2b1b12, '黑'], [0x6b4423, '棕'], [0xd9a441, '金'], [0xb5452c, '紅'], [0x3a6fc4, '藍'], [0xe58fb0, '粉']],
+    face: [['round', '圓臉'], ['oval', '鵝蛋臉'], ['square', '方臉']],
+    skin: [[0xffe0c4, '白皙'], [0xffd0a0, '一般'], [0xe0ac7a, '小麥'], [0x9a6a43, '深色']],
+    preset: g => g === 'f' ? { hair: 'long', hairColor: 0x6b4423, face: 'oval', skin: 0xffd9b3 } : { hair: 'short', hairColor: 0x2b1b12, face: 'round', skin: 0xffd9b3 }
+  };
   function mkHero(prof) {
     prof = prof || (window.CART_AVATAR && window.CART_AVATAR.d().profile) || { gender: 'm' };
-    const fem = prof.gender === 'f';
+    const fem = prof.gender === 'f', P = Object.assign({}, K.HERO_OPT.preset(fem ? 'f' : 'm'), prof);   // 沒選的欄位用該性別的預設
     const g = new THREE.Group(), M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .65 }, o || {}));
     const add = (geo, m, x, y, z, p) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); (p || g).add(o); return o; };
-    const skin = M(prof.skin || 0xffd9b3), tunic = M(fem ? 0xd9546f : 0x3d8fb0), hair = M(fem ? 0x3a2216 : 0x4a2f1c), cape = M(fem ? 0xf4b942 : 0xd94f3d, { side: THREE.DoubleSide }), boot = M(0x5a3a22);
-    add(new THREE.SphereGeometry(.55, 20, 16), skin, 0, 2.05, 0);
-    add(new THREE.SphereGeometry(.58, 20, 16, 0, Math.PI * 2, 0, Math.PI * .5), hair, 0, 2.12, .03);
+    const skin = M(P.skin), tunic = M(fem ? 0xd9546f : 0x3d8fb0), hair = M(P.hairColor), cape = M(fem ? 0xf4b942 : 0xd94f3d, { side: THREE.DoubleSide }), boot = M(0x5a3a22);
+    // 臉型：圓／鵝蛋（比較長）／方（下巴比較寬）
+    const head = add(new THREE.SphereGeometry(.55, 20, 16), skin, 0, 2.05, 0);
+    if (P.face === 'oval') head.scale.set(.9, 1.12, .95); else if (P.face === 'square') { head.scale.set(1.04, .94, 1); add(new THREE.BoxGeometry(.78, .34, .8), skin, 0, 1.84, -.02); }
+    const fy = P.face === 'oval' ? 1.12 : 1;
+    const hairTop = add(new THREE.SphereGeometry(.58, 20, 16, 0, Math.PI * 2, 0, Math.PI * .5), hair, 0, 2.12 + (fy - 1) * .3, .03); if (P.face === 'oval') hairTop.scale.set(.92, 1.05, .98);
     [-.2, .2].forEach(x => add(new THREE.SphereGeometry(.07, 8, 8), M(0x222222), x, 2.08, -.5));
     [-.34, .34].forEach(x => add(new THREE.SphereGeometry(.07, 8, 8), M(0xff9aa8), x, 1.95, -.46));   // 腮紅
-    if (fem) {
-      add(new THREE.BoxGeometry(1.0, 1.0, .32), hair, 0, 1.85, .38);                          // 後面的長髮
-      [-.52, .52].forEach(x => add(new THREE.CylinderGeometry(.14, .12, .8, 8), hair, x, 1.6, .05));   // 兩側髮辮
-      add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), -.28, 2.62, -.05);             // 蝴蝶結
-      add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), .28, 2.62, -.05);
-      add(new THREE.SphereGeometry(.09, 8, 8), M(0xc1121f), 0, 2.62, -.05);
+    const top = 2.12 + (fy - 1) * .3;
+    switch (P.hair) {
+      case 'spiky': for (let i = 0; i < 7; i++) { const a = (i / 6 - .5) * 2.4, c = add(new THREE.ConeGeometry(.17, .5, 5), hair, Math.sin(a) * .5, top + .42 + Math.cos(a) * .12, .03 + (Math.abs(a) < 1 ? 0 : .08)); c.rotation.z = -a * .55; } break;
+      case 'bun': add(new THREE.SphereGeometry(.26, 12, 12), hair, 0, top + .68, .08); break;
+      case 'ponytail': add(new THREE.SphereGeometry(.17, 10, 10), hair, 0, top + .38, .5); add(new THREE.CylinderGeometry(.14, .06, .8, 8), hair, 0, top - .05, .62).rotation.x = .35; break;
+      case 'twin': [-.52, .52].forEach(x => add(new THREE.CylinderGeometry(.14, .1, .85, 8), hair, x, 1.62, .05)); [-.52, .52].forEach(x => add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), x, 2.05, .02)); break;
+      case 'long': add(new THREE.BoxGeometry(1.0, 1.05, .32), hair, 0, 1.82, .38); [-.5, .5].forEach(x => add(new THREE.BoxGeometry(.16, .8, .3), hair, x, 1.7, .1)); break;
+      default: break;   // short：只有頭頂那一圈
     }
+    if (fem && !prof.hair) { add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), -.28, top + .5, -.05); add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), .28, top + .5, -.05); add(new THREE.SphereGeometry(.09, 8, 8), M(0xc1121f), 0, top + .5, -.05); }   // 預設女生戴蝴蝶結
     add(new THREE.BoxGeometry(.85, .95, .5), tunic, 0, 1.2, 0);
     add(new THREE.BoxGeometry(.9, .14, .55), M(0xe0a100), 0, .8, 0);
     if (fem) add(new THREE.CylinderGeometry(.45, .78, .6, 16), tunic, 0, .62, 0);          // 小裙子
@@ -75,7 +89,7 @@
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x998877, 1.05)); const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(3, 6, 8); sc.add(sun);
     const h = mkHero(prof); h.rotation.y = Math.PI; sc.add(h);   // 轉成正面朝向鏡頭
     const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, 1.4, 7.2); cam.lookAt(0, 1.3, 0);
-    ren.render(sc, cam); const url = ren.domElement.toDataURL('image/png'); ren.dispose(); cb(url);
+    ren.render(sc, cam); const url = ren.domElement.toDataURL('image/png'); ren.dispose(); try { ren.forceContextLoss(); } catch (e) {} cb(url);
   });
 
   const css = document.createElement('style');
