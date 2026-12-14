@@ -146,7 +146,7 @@
   css.textContent = `
   .w3{position:relative;height:min(58vh,460px);border-radius:16px;overflow:hidden;background:#9fd3ef;touch-action:none;user-select:none}
   .w3 canvas{width:100%;height:100%;display:block}
-  .w3 .q3{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:1.45rem;font-weight:900;z-index:5;white-space:nowrap;pointer-events:none}
+  .w3 .q3{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:clamp(1rem,4.2vw,1.45rem);font-weight:900;z-index:5;white-space:normal;width:max-content;max-width:92%;box-sizing:border-box;text-align:center;line-height:1.3;word-break:break-word;pointer-events:none}
   .w3 .mini3{position:absolute;right:8px;top:8px;width:110px;height:110px;background:#0007;border-radius:10px;z-index:5}
   .w3 .card3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,440px);background:#fffdf8;border-radius:16px;padding:12px;z-index:8;box-shadow:0 10px 30px #0008;text-align:center}
   .w3 .vbtn{position:absolute;right:8px;top:8px;z-index:6;border:2px solid #fff;background:#3b3a4acc;color:#fff;border-radius:12px;padding:6px 12px;font-weight:900;font-size:.95rem}

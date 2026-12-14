@@ -16,7 +16,7 @@
   .room3 .door{position:absolute;right:3%;top:16%;width:20%;height:58%;background:linear-gradient(#8a5a3a,#6a4228);border:4px solid #3a2618;border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;gap:4px}
   .room3 .deco{position:absolute;top:10%;font-size:2rem;opacity:.85;pointer-events:none}
   .room3 .door .ord{font-size:1.3rem;background:#0006;border-radius:8px;padding:2px 6px}
-  .room3 .say{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#fff;border-radius:12px;padding:3px 12px;font-weight:800;z-index:5;white-space:nowrap}
+  .room3 .say{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#fff;border-radius:12px;padding:3px 12px;font-weight:800;z-index:5;white-space:normal;width:max-content;max-width:92%;box-sizing:border-box;text-align:center;line-height:1.3;word-break:break-word}
   .clues{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
   .clues span{background:#f6ecd2;border-radius:8px;padding:4px 10px;font-weight:800;box-shadow:0 2px 0 #0002}
   .dials{display:flex;gap:10px;justify-content:center;align-items:center;margin:6px 0}

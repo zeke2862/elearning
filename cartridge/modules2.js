@@ -65,7 +65,7 @@
   .run .gate{position:absolute;left:0;right:0;display:flex;justify-content:space-around;z-index:2}
   .run .gate b{width:28%;text-align:center;background:#fffdf8;border:3px solid #e0a100;border-radius:12px;font-size:1.3rem;padding:6px 0;box-shadow:0 3px 0 #b58300}
   .run .rock{position:absolute;font-size:2rem;transform:translateX(-50%);z-index:2}
-  .run .qtop{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:1.5rem;font-weight:900;z-index:4;white-space:nowrap}
+  .run .qtop{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:clamp(1rem,4.2vw,1.5rem);font-weight:900;z-index:4;white-space:normal;width:max-content;max-width:92%;box-sizing:border-box;text-align:center;line-height:1.3;word-break:break-word}
   .ctrl{display:flex;gap:10px;justify-content:center;margin:10px 0}
   .ctrl button{flex:1;max-width:110px;min-width:0;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:1.5rem;box-shadow:0 3px 0 #e2d7c4}
   .track{background:#5b5f66;border-radius:14px;padding:8px;position:relative}

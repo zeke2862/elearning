@@ -106,11 +106,11 @@
   .cam3{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
   .cam3 button{width:42px;height:42px;border-radius:12px;border:2px solid #fff;background:#3b3a4acc;color:#fff;font-size:1.3rem;font-weight:900}
   /* Y 換裝秀 */
-  .stage9{position:relative;border-radius:18px;background-size:cover;background-position:center;padding:10px;display:flex;gap:10px;align-items:flex-end;min-height:250px;overflow:hidden}
+  .stage9{position:relative;border-radius:18px;background-size:cover;background-position:center;padding:10px;display:flex;gap:10px;align-items:flex-end;min-height:250px;overflow:hidden;flex-wrap:wrap}.stylist9{min-width:0;flex:1 1 200px}.fit9{flex:0 0 auto;max-width:100%}
   .stage9::before{content:"";position:absolute;inset:0;background:linear-gradient(#fffc,#fff6)}
   .stylist9,.fit9{position:relative;z-index:2}.stylist9{flex:1;display:flex;align-items:flex-end;gap:8px}
   .stylist9 .npc{font-size:4.4rem;line-height:1}.stylist9 .bub9 b{font-size:clamp(1.2rem,4vw,1.8rem)}.stylist9 .bub9 small{color:var(--soft)}
-  .room9{position:relative;width:200px;height:210px;border-radius:14px;background:#f6ecd6;border:4px solid #8b5e34;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .room9{position:relative;width:min(200px,100%);height:210px;border-radius:14px;background:#f6ecd6;border:4px solid #8b5e34;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
   .model9{position:relative;z-index:1;margin-bottom:14px}.model9.walk{animation:walk9 1.2s ease-in-out 2}
   @keyframes walk9{50%{transform:translateY(-10px) scale(1.06)}}
   .cur9{position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(90deg,#c94c6a 0 22px,#a83a56 22px 44px);transform:translateX(-102%);transition:transform .55s}
@@ -254,8 +254,8 @@
   /* =========================================================
    * X 沙盒建造（國小）：打開寫著正確答案的材料箱拿積木，想蓋什麼就蓋什麼；作品會一直存著
    * ========================================================= */
-  const BLOCKS = [['brick', '🧱', '磚塊', 0xc0583e], ['wood', '🪵', '木頭', 0xa8743f], ['rock', '🪨', '石頭', 0x8d9298], ['roof', '🔺', '屋瓦', 0xb03a48], ['door', '🚪', '門', 0x6b4423], ['window', '🪟', '玻璃', 0x9fd8f0],
-                  ['tree', '🌳', '樹葉', 0x2f9e44], ['flower', '🌷', '花', 0xf06595], ['water', '💧', '水', 0x3b9edb], ['star', '⭐', '星星', 0xffd43b], ['light', '💡', '燈', 0xfff3a0], ['flag', '🚩', '旗子', 0xe03131]];
+  const BLOCKS = [['brick', '🧱', '磚塊', 0xc0583e], ['wood', '🪵', '木頭', 0xa8743f], ['rock', '🪨', '石頭', 0x8d9298], ['roof', '🔺', '屋瓦', 0xb03a48], ['door', '🚪', '門', 0x6b4423], ['window', '🪟', '窗戶', 0x9fd8f0],
+                  ['tree', '🌳', '樹', 0x2f9e44], ['flower', '🌷', '花', 0xf06595], ['water', '💧', '水', 0x3b9edb], ['star', '⭐', '星星', 0xffd43b], ['light', '💡', '燈', 0xfff3a0], ['flag', '🚩', '旗子', 0xe03131]];
   const BE = id => (BLOCKS.find(b => b[0] === id) || ['', ''])[1];
   put({
     id: 'X', code: 'X', name: '沙盒建造', emoji: '🏗️', src: '新玩法（國小熱門：沙盒建造；12-13 改成 3D 方塊世界）', accepts: ['choice', 'tf', 'order', 'figure'],
@@ -282,12 +282,37 @@
       /* ---------- 3D 世界 ---------- */
       let ren, scene, cam, ray, meshes = new Map(), ground, yaw = Math.PI / 4, pitch = .75, dist = 14, stopLoop = null;
       const GW = C.cols, GD = C.rows, GH = C.height, cell = (x, y, z) => new THREE.Vector3(x - GW / 2 + .5, y + .5, z - GD / 2 + .5);
-      const meshOf = t => { const d = BLOCKS.find(b => b[0] === t), glass = t === 'window' || t === 'water', glow = t === 'star' || t === 'light';
-        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: d[3], transparent: glass, opacity: glass ? .6 : 1, emissive: glow ? d[3] : 0x000000, emissiveIntensity: glow ? .55 : 0 }));
-        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .25 }))); return m; };
+      /* 每一種材料都長成按鈕圖示的樣子：磚牆、木板、石頭、尖屋頂、門、窗、樹、花、水、星星、路燈、旗子（Eric 12-14） */
+      const tex = (draw, sz) => { const c = document.createElement('canvas'); c.width = c.height = sz || 64; draw(c.getContext('2d'), c.width); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t; };
+      const TEX = {
+        brick: () => tex((x, n) => { x.fillStyle = '#b5472f'; x.fillRect(0, 0, n, n); x.fillStyle = '#e9d8c0'; for (let r = 0; r < 4; r++) { x.fillRect(0, r * 16, n, 2); for (let k = 0; k < 2; k++) x.fillRect(((r % 2 ? 16 : 0) + k * 32) % n, r * 16, 2, 16); } }),
+        wood: () => tex((x, n) => { x.fillStyle = '#b8803f'; x.fillRect(0, 0, n, n); x.fillStyle = '#8a5a26'; for (let r = 0; r < 4; r++) { x.fillRect(0, r * 16, n, 2); x.fillRect((r * 23) % 50 + 6, r * 16 + 6, 18, 2); } })
+      };
+      const meshOf = t => {
+        const g = new THREE.Group(), Mt = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+        const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y - .5, z); g.add(o); return o; };       // y：從格子底部算起
+        const Bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+        switch (t) {
+          case 'brick': add(Bx(1, 1, 1), Mt(0xffffff, { map: TEX.brick() }), 0, .5, 0); break;
+          case 'wood': add(Bx(1, 1, 1), Mt(0xffffff, { map: TEX.wood() }), 0, .5, 0); break;
+          case 'rock': { const r = add(new THREE.DodecahedronGeometry(.55), Mt(0x8d9298), 0, .45, 0); r.scale.set(1, .85, 1); add(new THREE.DodecahedronGeometry(.25), Mt(0xa0a6ac), .3, .2, .3); break; }
+          case 'roof': { const r = add(new THREE.ConeGeometry(.74, .95, 4), Mt(0xb03a48), 0, .48, 0); r.rotation.y = Math.PI / 4; add(Bx(.1, .12, .1), Mt(0x7a2430), 0, .98, 0); break; }
+          case 'door': add(Bx(.9, 1, .14), Mt(0x6b4423), 0, .5, 0); add(Bx(.7, .8, .16), Mt(0x8b5a2b), 0, .5, 0); add(new THREE.SphereGeometry(.06, 8, 8), Mt(0xffd43b), .26, .5, .1); break;
+          case 'window': add(Bx(.95, .95, .16), Mt(0x8b5a2b), 0, .5, 0); add(Bx(.72, .72, .18), Mt(0xbfe6ff, { transparent: true, opacity: .55 }), 0, .5, 0); add(Bx(.06, .72, .2), Mt(0x8b5a2b), 0, .5, 0); add(Bx(.72, .06, .2), Mt(0x8b5a2b), 0, .5, 0); break;
+          case 'tree': add(new THREE.CylinderGeometry(.12, .17, .55, 8), Mt(0x6b4a2b), 0, .28, 0); add(new THREE.SphereGeometry(.42, 12, 10), Mt(0x2f9e44), 0, .8, 0); add(new THREE.SphereGeometry(.28, 10, 8), Mt(0x3bb356), .22, .62, .12); break;
+          case 'flower': add(new THREE.CylinderGeometry(.03, .03, .45, 6), Mt(0x3a8f3a), 0, .22, 0); [0, 1, 2, 3, 4].forEach(i => add(new THREE.SphereGeometry(.13, 8, 8), Mt(0xf06595), Math.cos(i * 1.2566) * .17, .52, Math.sin(i * 1.2566) * .17)); add(new THREE.SphereGeometry(.1, 8, 8), Mt(0xffd43b), 0, .52, 0); add(new THREE.SphereGeometry(.22, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), Mt(0x4cae4c), 0, 0, 0); break;
+          case 'water': add(Bx(1, .8, 1), Mt(0x3b9edb, { transparent: true, opacity: .68 }), 0, .4, 0); break;
+          case 'star': { const s1 = add(new THREE.OctahedronGeometry(.42), Mt(0xffd43b, { emissive: 0xffa500, emissiveIntensity: .6 }), 0, .55, 0); s1.scale.set(1, 1, .5); s1.rotation.z = .3; break; }
+          case 'light': add(new THREE.CylinderGeometry(.05, .07, .8, 8), Mt(0x555555), 0, .4, 0); add(new THREE.SphereGeometry(.24, 12, 10), Mt(0xfff3a0, { emissive: 0xffe066, emissiveIntensity: .9 }), 0, .88, 0); break;
+          case 'flag': add(new THREE.CylinderGeometry(.04, .04, 1, 6), Mt(0xdddddd), -.25, .5, 0); { const f = add(new THREE.PlaneGeometry(.55, .36), Mt(0xe03131, { side: THREE.DoubleSide }), .05, .8, 0); f.rotation.y = 0; } add(Bx(.3, .08, .3), Mt(0x777777), -.25, .04, 0); break;
+          default: add(Bx(1, 1, 1), Mt(0xcccccc), 0, .5, 0);
+        }
+        const hit = new THREE.Mesh(Bx(1, 1, 1), new THREE.MeshBasicMaterial({ visible: false })); g.add(hit); g.userData.hit = hit;          // 看不見的整格方塊，用來點選與判斷放在哪一面
+        return g;
+      };
       function put3(x, y, z, t) {
         const k = x + ',' + y + ',' + z; if (meshes.has(k)) { scene.remove(meshes.get(k)); }
-        const m = meshOf(t); m.position.copy(cell(x, y, z)); m.userData = { x, y, z }; scene.add(m); meshes.set(k, m); world.set(k, t);
+        const m = meshOf(t); m.position.copy(cell(x, y, z)); m.userData.hit.userData = { x, y, z }; scene.add(m); meshes.set(k, m); world.set(k, t);
       }
       function del3(x, y, z) { const k = x + ',' + y + ',' + z; if (meshes.has(k)) { scene.remove(meshes.get(k)); meshes.delete(k); } world.delete(k); }
       function toast(txt, color) { S.pop($r('#sb3'), txt, color || '#fff', '40%', '40%'); }
@@ -295,7 +320,7 @@
         if (S.ended || S.locked || S.paused) return;
         const r = $r('#cv').getBoundingClientRect(), v = new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
         ray.setFromCamera(v, cam);
-        const hit = ray.intersectObjects([...meshes.values(), ground], false)[0]; if (!hit) return;
+        const hit = ray.intersectObjects([...meshes.values()].map(m => m.userData.hit).concat([ground]), false)[0]; if (!hit) return;
         if (sel === 'erase') {
           const u = hit.object.userData; if (!u || u.x === undefined) return;
           const t = world.get(u.x + ',' + u.y + ',' + u.z); del3(u.x, u.y, u.z); inv[t] = (inv[t] || 0) + 1; store(); drawInv(); return;

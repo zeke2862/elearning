@@ -65,7 +65,7 @@
   .silk2 .who{position:absolute;font-size:2.4rem;transform:translate(-50%,-50%);transition:left .25s,top .3s;z-index:3}
   .silk2 .spd{position:absolute;left:50%;font-size:3rem;transform:translate(-50%,-50%);z-index:2}
   .silk2 .lotus{position:absolute;left:50%;font-size:2.4rem;transform:translate(-50%,-50%)}
-  .silk2 .stmt{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fffdf8;border-radius:14px;padding:6px 16px;font-size:1.5rem;font-weight:900;z-index:5;white-space:nowrap}
+  .silk2 .stmt{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fffdf8;border-radius:14px;padding:6px 16px;font-size:clamp(1rem,4.2vw,1.5rem);font-weight:900;z-index:5;white-space:normal;width:max-content;max-width:92%;box-sizing:border-box;text-align:center;line-height:1.3;word-break:break-word}
   .silk2 .gapw{position:absolute;right:8px;top:56px;color:#fff;font-weight:900;background:#c0504d;border-radius:10px;padding:2px 8px;z-index:5}
   .w3.race{height:min(74vh,580px)}
   .rank9{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:4px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:99px;padding:3px 8px;font-weight:900;font-size:.9rem;white-space:nowrap;box-shadow:0 2px 8px #0003}
