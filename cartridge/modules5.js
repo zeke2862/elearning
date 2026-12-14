@@ -70,7 +70,7 @@
   css.textContent = `
   .soft{max-width:620px;margin:6px auto;background:#fff1ef;border:2px solid #e8a49b;border-radius:12px;padding:6px 12px;font-size:.95rem;line-height:1.5;text-align:left}
   .qtop.qmid{top:50%;transform:translate(-50%,-50%);z-index:20;font-size:1.7rem;background:#3b3a4add;box-shadow:0 4px 18px #0006}
-  .qtop{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:1.4rem;font-weight:900;z-index:6;white-space:nowrap;pointer-events:none}
+  .qtop{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:clamp(1rem,4.2vw,1.4rem);font-weight:900;z-index:6;white-space:normal;width:max-content;max-width:92%;box-sizing:border-box;text-align:center;line-height:1.3;word-break:break-word;pointer-events:none}   /* 題目會換行，不再衝出螢幕 */
   .bub{position:relative;height:min(56vh,440px);background-size:cover;background-position:center;overflow:hidden;touch-action:none}
   .bub .bmon{position:absolute;left:50%;top:16%;transform:translateX(-50%);height:42%;opacity:.9;transition:transform .2s}
   .bubble{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.35rem;color:#2b2a3a;cursor:pointer;z-index:4;
@@ -99,10 +99,12 @@
   .field .blt{position:absolute;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:linear-gradient(#fff,#ffde59);box-shadow:0 0 8px #ffde59;z-index:3}
   .field .enemy{cursor:pointer;z-index:2}
   .field .enemy b{font-size:1.05rem;padding:2px 8px}
+  .field .enemy,.zf .zb{max-width:min(46vw,230px)}.field .enemy b{display:block;white-space:normal;word-break:break-word;line-height:1.25;font-size:clamp(.78rem,3.2vw,1.05rem)}   /* 殭屍頭上的題目會換行 */
   .field .enemy.flip b{animation:snap .3s}
   .field .enemy.rush img{filter:drop-shadow(0 0 8px #ff4a4a)}
   .field .danger{position:absolute;left:0;right:0;top:80%;border-top:2px dashed #ff6b6b88}
   .zf .zb{cursor:pointer;padding:4px;border-radius:12px;z-index:3}
+  .zf .zb{width:max-content;max-width:min(46vw,230px);text-align:center}.zf .zb b{display:block;white-space:normal;word-break:break-word;line-height:1.25;font-size:clamp(.78rem,3.2vw,1.05rem)}   /* 殭屍頭上的長題目會換行 */
   .zf .zb.tgt{background:#ffde5966;box-shadow:0 0 0 3px #ffde59}.zf .zb.tgt::before{content:'🎯';position:absolute;left:-26px;top:30%;font-size:1.3rem}
   .zf .zb.tgt b{background:#c0504d}
   .zaim{font-size:1.25rem;font-weight:900;text-align:center;margin:2px 0 4px;color:#3b3a4a}
