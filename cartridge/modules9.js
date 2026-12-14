@@ -17,7 +17,8 @@
     // 數學題後面加「= ?」；中文題加問號；填空題（有＿＿）原樣顯示
     ask(q) {
       const s = String(q.q);
-      if (!/[㐀-鿿]/.test(s) || (q.type === 'number' && !/[？?：:。！]$/.test(s))) return s + ' = ?';   // 已經是問句（？結尾）就不再加
+      if (/[？?]$/.test(s) || /□/.test(s)) return s; if (/[=＝]/.test(s)) return s + '？';      // 填空（□）已經是完整的算式；有等號的是非題加「？」
+      if (/[㐀-鿿]/.test(s) && /[是幾多少哪嗎呢]/.test(s) && !/[+−×÷]/.test(s)) return s + '？'; if (!/[㐀-鿿]/.test(s) || (q.type === 'number' && !/[？?：:。！]$/.test(s))) return s + ' = ?';   // 已經是問句（？結尾）就不再加
       if (q.type === 'order' || /[＿_]/.test(s) || /[？?：:。！]$/.test(s)) return s;
       return s + '？';
     },
