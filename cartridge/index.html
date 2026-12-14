@@ -230,6 +230,10 @@ h1,h2,h3{margin:.3em 0}
 .book-h{margin:16px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #crumb span.lk{cursor:pointer}
 /* 看圖題：題目帶的圖（坐標平面、數線、統計表、幾何圖形）顯示在遊戲畫面上方 */
+/* 我的角色：縮圖列 */
+.mine-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.mine-c button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:2px 6px;display:flex;flex-direction:column;align-items:center;min-width:64px}
+.mine-c.on button{border-color:var(--ok);background:#eefaf2}.mine-c img{width:52px;height:52px;object-fit:contain}.mine-c small{font-size:.75rem}
 #qfig{display:none;text-align:center;background:#fffdf8;border:2px solid var(--line);border-radius:14px;padding:6px;margin:0 0 8px}
 #qfig.on{display:block}
 #qfig svg{max-width:100%;max-height:170px;height:auto}
@@ -545,6 +549,12 @@ const Avatar = window.CART_AVATAR = {
   item: id => CFG.avatar.items.find(i => i.id === id),
   img: () => Save.get('avatarImg', null) || (SEL.pack && SEL.pack.heroImg) || PACKS[0].heroImg,   // 建立過角色就用角色的 2D 圖
   profile: () => Avatar.d().profile || null,
+  /* 我的角色：最多存 8 個（用名字當代號，同名會蓋掉）；隨時可以切換，所有玩法都會跟著換 */
+  mine: () => Save.get('myChars', []),
+  saveMine(profile, img) { const L = Avatar.mine().filter(c => c.id !== profile.name); L.unshift({ id: profile.name, profile, img: img || Save.get('avatarImg', null) }); Save.set('myChars', L.slice(0, 8)); },
+  useMine(id) { const c = Avatar.mine().find(x => x.id === id); if (!c) return; const a = Avatar.d(); a.profile = c.profile; Save.set('avatar', a); if (c.img) Save.set('avatarImg', c.img); Avatar.refresh(); Avatar.shop(); },
+  delMine(id) { Save.set('myChars', Avatar.mine().filter(c => c.id !== id)); Avatar.shop(); },
+  mineHtml(fn) { const cur = Avatar.profile(); return Avatar.mine().map(c => `<span class="mine-c ${cur && cur.name === c.id ? 'on' : ''}"><button onclick="${fn}('${esc(c.id)}')" title="${esc(c.id)}">${c.img ? `<img src="${c.img}" alt="">` : '🧑'}<small>${esc(c.id)}</small></button></span>`).join(''); },
   /* 建立角色：先選男／女（之後再加髮型、臉型、身形、服裝、配件、種族）；3D 模型會自動拍成 2D 圖，3D 玩法直接用 3D 模型 */
   create() {
     const O = (window.CART_KIT && CART_KIT.HERO_OPT) || null, cur = Avatar.profile() || {};
@@ -563,24 +573,28 @@ const Avatar = window.CART_AVATAR = {
       <div class="cr-row"><b>帽子</b><div>${O.hat.map(([v, n]) => chip('hat', v, n, P.hat === v)).join('')}</div></div>
       <div class="cr-row"><b>背包</b><div>${O.pack.map(([v, n]) => chip('pack', v, n, P.pack === v)).join('')}</div></div>
       <div class="cr-row"><b>配件色</b><div>${O.accColor.map(([c, n]) => sw('accColor', c, c, n, P.accColor === c)).join('')}</div></div>`;
-    UI.modal(`<div class="center"><h2 style="margin:0">🌟 建立你的角色</h2><p class="sub">選好樣子，所有遊戲都會用他（她）出場！之後想換隨時可以重選。</p>
+    UI.modal(`<div class="center"><h2 style="margin:0">🌟 建立你的角色</h2><p class="sub">選好樣子，所有遊戲都會用他（她）出場！可以存成「我的角色」，之後隨時切換。</p>
+      <div class="mine-row" id="cr-mine">${Avatar.mineHtml('Avatar._load')}</div>
       <style>.cr-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.cr-row>b{min-width:42px;text-align:left}.cr-row>div{display:flex;gap:6px;flex-wrap:wrap}.cr-opt.sel:not([style*="border-radius"]){background:#3d8fb0!important;color:#fff!important}</style>
       <div class="row" style="gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap;max-height:62vh;overflow:auto">
         <div style="min-width:190px"><img id="cr-pv" alt="" style="width:190px;height:190px;object-fit:contain;background:#f3ecdc;border-radius:16px;visibility:hidden">
           <div class="row" style="justify-content:center;margin-top:6px"><button class="btn ghost" id="cr-m">👦 男生</button><button class="btn ghost" id="cr-f">👧 女生</button></div></div>
         <div style="flex:1;min-width:260px;text-align:left" id="cr-rows">${rows()}
           <div class="cr-row"><b>名字</b><input id="cr-name" maxlength="8" placeholder="最多 8 個字" value="${esc(cur.name || '')}" style="font-size:1.05rem;padding:6px 10px;border-radius:12px;border:2px solid var(--line);width:180px"></div></div></div>
-      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn green" id="cr-go" disabled>🚀 開始冒險</button></div></div>`);
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" id="cr-save" disabled>💾 存成我的角色</button><button class="btn green" id="cr-go" disabled>🚀 開始冒險</button></div><div class="sub" id="cr-msg" style="min-height:1.3em"></div></div>`);
     let tick = 0; const full = () => Object.assign({ gender: g || 'm' }, P);
     const preview = () => { const my = ++tick; if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap(full(), url => { const im = $('#cr-pv'); if (url && im && my === tick) { im.src = url; im.style.visibility = 'visible'; } }, 220); };
-    const mark = () => { ['m', 'f'].forEach(k => $('#cr-' + k).classList.toggle('sel', g === k)); $('#cr-go').disabled = !g; };
+    const mark = () => { ['m', 'f'].forEach(k => $('#cr-' + k).classList.toggle('sel', g === k)); $('#cr-go').disabled = !g; $('#cr-save').disabled = !g; };
     const bind = () => document.querySelectorAll('#cr-rows .cr-opt').forEach(b => b.onclick = () => { const k = b.dataset.k; P[k] = ['hair', 'face', 'body', 'outfit', 'species', 'glasses', 'hat', 'pack'].includes(k) ? b.dataset.v : +b.dataset.v; $('#cr-rows').querySelector('.cr-row:last-child') && 0; redraw(); preview(); });
     const redraw = () => { const nm = $('#cr-name').value; $('#cr-rows').innerHTML = rows() + `<div class="cr-row"><b>名字</b><input id="cr-name" maxlength="8" placeholder="最多 8 個字" value="${esc(nm)}" style="font-size:1.05rem;padding:6px 10px;border-radius:12px;border:2px solid var(--line);width:180px"></div>`; bind(); };
     ['m', 'f'].forEach(k => { $('#cr-' + k).onclick = () => { g = k; Object.assign(P, O ? O.preset(k) : {}); mark(); redraw(); preview(); }; });
+    Avatar._load = id => { const c = Avatar.mine().find(x => x.id === id); if (!c) return; g = c.profile.gender; Object.keys(P).forEach(k => delete P[k]); Object.assign(P, O ? O.preset(g) : {}, c.profile); mark(); redraw(); $('#cr-name').value = c.id; preview(); };   // 點「我的角色」：載入到編輯畫面
+    $('#cr-save').onclick = () => { const nm = $('#cr-name').value.trim() || (g === 'f' ? '小勇者妹' : '小勇者'), prof = Object.assign({ gender: g, name: nm }, P);
+      CART_KIT.heroSnap(prof, url => { Avatar.saveMine(prof, url); $('#cr-mine').innerHTML = Avatar.mineHtml('Avatar._load'); $('#cr-msg').textContent = `✅ 已存成「我的角色」：${nm}`; }, 160); };
     bind(); mark(); preview();
     $('#cr-go').onclick = () => {
       const a = Avatar.d(); a.profile = Object.assign({ gender: g, name: $('#cr-name').value.trim() || (g === 'f' ? '小勇者妹' : '小勇者') }, P); Save.set('avatar', a);
-      const done = url => { if (url) Save.set('avatarImg', url); Avatar.refresh(); UI.closeModal(); };
+      const done = url => { if (url) Save.set('avatarImg', url); Avatar.saveMine(a.profile, url); Avatar.refresh(); UI.closeModal(); };
       if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap(a.profile, done, 256); else done(null);
     };
   },
@@ -611,7 +625,7 @@ const Avatar = window.CART_AVATAR = {
           (on ? `<button class="ghost" onclick="Avatar.off('${slot}')">脫下</button>` : has ? `<button onclick="Avatar.wear('${i.id}')">穿上</button>`
             : `<button ${coins < i.price ? 'class="ghost"' : ''} onclick="Avatar.buy('${i.id}')">🪙 ${i.price}</button>`) + '</div>';
       }).join('') + '</div>').join('');
-    UI.modal(`<div class="center">${Avatar.html(110)}<h2 style="margin-bottom:0">👕 ${esc((a.profile && a.profile.name) || '我的勇者')}</h2><button class="btn ghost" onclick="Avatar.create()">🧑 換角色（男／女）</button><p class="sub">所有玩法都是同一個勇者、同一個錢包。現在有 🪙 ${coins} 勇者幣。</p></div>${html}`);
+    UI.modal(`<div class="center">${Avatar.html(110)}<h2 style="margin-bottom:0">👕 ${esc((a.profile && a.profile.name) || '我的勇者')}</h2><div class="mine-row">${Avatar.mineHtml('Avatar.useMine')}</div><button class="btn ghost" onclick="Avatar.create()">✏️ 編輯這個角色／建立新角色</button><p class="sub">所有玩法都是同一個勇者、同一個錢包。現在有 🪙 ${coins} 勇者幣。</p></div>${html}`);
   }
 };
 

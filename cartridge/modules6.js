@@ -226,7 +226,7 @@
       S.hudExtra = () => `<span class="pill">🪧 路牌 ${si} / ${C.questions}</span><span class="pill">👀 被抓 ${caught}</span>`;
       root.innerHTML = `<div class="gw" id="rl"><div class="sky"></div><svg class="ground" id="gd" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
         <span class="ghost" id="gh"><span class="gt"><svg class="gf" viewBox="0 0 100 110"><path d="M8 102V46a42 42 0 0 1 84 0v56l-14-10-14 10-14-10-14 10-14-10z" fill="#fff" stroke="#c9c9e6" stroke-width="3"/><ellipse cx="35" cy="48" rx="7" ry="11" fill="#222"/><ellipse cx="65" cy="48" rx="7" ry="11" fill="#222"/><ellipse cx="50" cy="75" rx="8" ry="10" fill="#222"/><circle cx="35" cy="44" r="2.5" fill="#ff4040"/><circle cx="65" cy="44" r="2.5" fill="#ff4040"/></svg><svg class="gb" viewBox="0 0 100 110"><path d="M8 102V46a42 42 0 0 1 84 0v56l-14-10-14 10-14-10-14 10-14-10z" fill="#d6d6ee" stroke="#9a9ac4" stroke-width="3"/><path d="M50 12V92" stroke="#9a9ac4" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M42 8q8-10 16 0" fill="none" stroke="#9a9ac4" stroke-width="4" stroke-linecap="round"/><path d="M26 66q12 8 24 0M50 66q12 8 24 0" fill="none" stroke="#b5b5da" stroke-width="2.5"/></svg></span></span><span class="say" id="say"></span><span class="light" id="lt"></span>
-        <div class="sign" id="sign"></div><span class="me" id="me">🧒</span><div class="dist"><i id="dbar"></i></div></div>
+        <div class="sign" id="sign"></div><span class="me" id="me">${window.CART_AVATAR ? window.CART_AVATAR.html(64) : '🧒'}</span><div class="dist"><i id="dbar"></i></div></div>
         <div id="hint"></div><div class="choices" id="ch" style="max-width:520px;margin:6px auto"></div>
         <div class="ctrl"><button class="walk" id="walk" style="max-width:260px">🚶 按住往前走</button></div><small class="sub" style="display:block;text-align:center">電腦：按住空白鍵或 ↑ 走；路牌題目按 1～3 或點選項</small>`;
       const rl = root.querySelector('#rl'), me = root.querySelector('#me'), wb = root.querySelector('#walk'), gh = root.querySelector('#gh'), gd = root.querySelector('#gd');
@@ -297,7 +297,7 @@
       root.innerHTML = `<div class="silk2" id="sk"><div class="stmt" id="qt"></div><div class="gapw" id="gw"></div>
 <svg class="web" id="web" preserveAspectRatio="none" viewBox="0 0 100 90"></svg>
         <span class="lbl" style="left:22%">↖ ⭕ 對</span><span class="lbl" style="left:78%">❌ 錯 ↗</span>
-        <span class="lotus" id="lo">🪷</span><span class="spd" id="sp">🕷️</span><span class="who" id="who">🧗</span></div>
+        <span class="lotus" id="lo">🪷</span><span class="spd" id="sp">🕷️</span><span class="who" id="who">${window.CART_AVATAR ? window.CART_AVATAR.html(58) : '🧗'}</span></div>
         <div id="soft"></div><div id="hint"></div>
         <div class="tf"><button id="t1">⭕ 對（←）</button><button id="t2">❌ 錯（→）</button></div>`;
       const sk = root.querySelector('#sk'), soft = K.soft(root.querySelector('#soft'));

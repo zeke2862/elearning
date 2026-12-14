@@ -76,6 +76,7 @@
   .top9{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 10px;margin-top:-34px;position:relative}
   .clock9{background:#fff;border:5px solid #c94a4a;border-radius:50%;width:74px;height:74px;display:grid;place-items:center;font-weight:900;font-size:1.7rem;color:#c0392b;box-shadow:0 4px 0 #0003;position:relative;margin-bottom:6px}
   .clock9 span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:1.4rem}
+  .keeper9{text-align:center;font-weight:800;font-size:.8rem;line-height:1.2}.keeper9 small{display:block;background:#fff;border-radius:8px;padding:0 6px}
   .person9{flex:1;text-align:center}.person9 .face9{font-size:5rem}
   .sold9{background:#fff;border:4px solid #f2b705;border-radius:18px;padding:4px 12px;font-weight:900;text-align:center;line-height:1.5;box-shadow:0 4px 0 #0003}
   .sold9 b{font-size:1.5rem;color:#c0392b}
@@ -194,6 +195,7 @@
         <div class="sky9"></div>
         <div class="sign9" id="sign"></div>
         <div class="top9"><div class="clock9"><span>⏰</span><b id="sec">--</b></div>
+          <div class="keeper9">${AV().html(74)}<small>店長 ${esc((AV().profile() && AV().profile().name) || '小勇者')}</small></div>
           <div class="person9"><span class="face9" id="face"></span><div class="queue9" id="queue"></div></div>
           <div class="sold9">你賣了 <b id="sold">0</b> 位<br>💰 <b id="mny">0</b></div></div>
         <div class="belt9"><div class="beltrun"></div><div class="ticket9" id="tk"><small>🧾 客人的訂單</small><b id="order"></b></div></div>
