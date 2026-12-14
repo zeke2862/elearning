@@ -650,7 +650,9 @@ function Session(mod) {
   S.gen = () => Review.pick(S) || QT.make(ch, st, SEL.mode, S.accept, SEL.pack);
   S.qTime = () => Math.max(3, Math.round(st.t * m.timeMul));
   S.fmt = v => FMT(v);
-  S.same = (given, ans) => String(given).replace(/−/g, '-').replace(/\s/g, '').replace(/\.\.\.|⋯/g, '…') === String(ans).replace(/−/g, '-');
+  /* 兩邊用同一套整理（減號統一、空白拿掉、… 統一）再比；以前只整理學生答的那一邊，答案裡有空格（例如「-9 公尺」）就永遠對不上 */
+  const normA = v => String(v).replace(/−/g, '-').replace(/\s/g, '').replace(/\.\.\.|⋯/g, '…');
+  S.same = (given, ans) => normA(given) === normA(ans);
 
   /* 記錄一題 */
   S.record = (q, ok, given, secs) => {
