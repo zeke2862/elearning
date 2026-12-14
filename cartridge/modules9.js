@@ -81,12 +81,13 @@
   .person9{flex:1;text-align:center}.person9 .face9{font-size:5rem}
   .sold9{background:#fff;border:4px solid #f2b705;border-radius:18px;padding:4px 12px;font-weight:900;text-align:center;line-height:1.5;box-shadow:0 4px 0 #0003}
   .sold9 b{font-size:1.5rem;color:#c0392b}
-  .belt9{position:relative;height:96px;margin:6px 0 4px;background:#3a4a5e;border-top:5px solid #8fa3b8;border-bottom:5px solid #243040;overflow:hidden}
+  .belt9{position:relative;min-height:96px;margin:6px 0 4px;padding:8px 0;display:flex;align-items:center;justify-content:center;background:#3a4a5e;border-top:5px solid #8fa3b8;border-bottom:5px solid #243040;overflow:hidden}   /* 高度跟著題目長度長高，不會再把長題目擋住 */
   .beltrun{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#46586f 0 26px,#3a4a5e 26px 52px);animation:belt9 1.2s linear infinite}
   @keyframes belt9{to{background-position:-52px 0}}
-  .ticket9{position:absolute;left:50%;top:50%;width:min(86%,520px);transform:translate(130%,-50%);transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .4s;background:#fffdf3;border:3px dashed #c9a24a;border-radius:10px;padding:4px 14px;text-align:center;box-shadow:0 5px 0 #0004;opacity:0}
-  .ticket9.in{transform:translate(-50%,-50%);opacity:1}.ticket9.out{transform:translate(-190%,-50%);opacity:0}
+  .ticket9{position:relative;z-index:1;width:min(90%,560px);transform:translateX(130%);transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .4s;background:#fffdf3;border:3px dashed #c9a24a;border-radius:10px;padding:4px 14px;text-align:center;box-shadow:0 5px 0 #0004;opacity:0;word-break:break-word}
+  .ticket9.in{transform:none;opacity:1}.ticket9.out{transform:translateX(-190%);opacity:0}
   .ticket9 small{display:block;color:#8a6d1a}.ticket9 b{display:block;font-size:clamp(1.15rem,4.2vw,1.8rem);line-height:1.35;color:#3b3a4a}
+  .ticket9.long b{font-size:clamp(.98rem,3.4vw,1.3rem)}.ticket9.xlong b{font-size:clamp(.88rem,3vw,1.05rem);line-height:1.3}
   .hint9{text-align:center;color:#fff;font-weight:800;margin:4px 0;text-shadow:0 1px 2px #0006}
   .shop9.city .shelf9{background:#e9f4fc;border-radius:16px;margin:0 8px;box-shadow:inset 0 4px 0 #bcd7ea}
   .shop9.city .prod9{border:3px solid #bcd7ea;box-shadow:0 4px 0 #8fb7d1}
@@ -216,7 +217,7 @@
         }
         q = S.gen(); opts = T.opts(q, 4);
         const face = $r('#face'); face.classList.remove('leave'); face.textContent = faces[served];
-        $r('#order').textContent = T.ask(q); const tk = $r('#tk'); tk.classList.remove('in', 'out'); void tk.offsetWidth; tk.classList.add('in');    // 訂單從輸送帶右邊滑進來
+        const ot = T.ask(q); $r('#order').textContent = ot; const tk = $r('#tk'); tk.classList.remove('in', 'out'); tk.classList.toggle('long', ot.length > 28); tk.classList.toggle('xlong', ot.length > 56);   // 題目越長字越小 void tk.offsetWidth; tk.classList.add('in');    // 訂單從輸送帶右邊滑進來
         $r('#queue').textContent = faces.slice(served + 1, served + 1 + C.queue).join('');
         const foods = shuffle(FOOD);
         $r('#shelf').innerHTML = opts.map((v, k) => `<button class="prod9" data-k="${k}"><span>${q.type === 'tf' ? (v ? '⭕' : '❌') : foods[k]}</span><b>${T.lab(v)}</b></button>`).join('');

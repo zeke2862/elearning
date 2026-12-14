@@ -87,7 +87,7 @@
 
   function vary(q, accept) {
     if (!q || typeof q.q !== 'string' || q._rv || (q.type && !['number', 'choice', 'fill'].includes(q.type))) return q;
-    const m = RE.exec(q.q); if (!m) return q;
+    const m = RE.exec(q.q); if (!m) return window.CART_VARY_GEO ? window.CART_VARY_GEO.make(q, accept) : q;      // 不是純算式：試試幾何、單位換算的應用題
     const X = parse(m[1]), Y = parse(m[3]), A = parse(q.ans), o = m[2] === '-' ? '−' : m[2];
     if (!X || !Y || !A) return q;
     const r0 = calc(X.r, o, Y.r); if (!eq(r0, A.r)) return q;                                  // 原題的答案要對得上，才敢換架構
