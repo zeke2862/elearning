@@ -163,7 +163,7 @@ window.CART_CFG = {
 
   // ---------- 7 種新玩法（modules9.js）----------
   shop:    { customers: 10, queue: 3, pay: [20, 40], tip: 10, lvUp: [80, 200, 360], patienceMul: 1.2 },   // W 經營小店：一天幾位客人、排隊顯示幾位、商品價格範圍、連對小費、店升級門檻（營業額）、耐心＝每題限時×patienceMul
-  sandbox: { questions: 10, cols: 12, rows: 12, height: 8, reward: 3, saveKey: 'build3d' },   // X 沙盒建造（3D）：一局答幾題、地面寬×深（格）、最多疊幾層、答對一次拿幾塊積木、作品存檔名稱（會一直保留）
+  sandbox: { questions: 10, cols: 12, rows: 12, height: 8, reward: 3, colorChance: 0.45, saveKey: 'build3d' },   // X 沙盒建造（3D）：一局答幾題、地面寬×深（格）、最多疊幾層、答對一次拿幾塊積木（純色方塊給兩倍）、答對拿到純色方塊的機率、作品存檔名稱（會一直保留）
   dress:   { questions: 9, hangers: 3, unlockEvery: 3 },                         // Y 換裝秀：一局幾題、每輪幾個衣架、連對幾題把身上那件「永久收進衣櫃」
   cards:   { deckSize: 6, hand: 3, enemyHp: 7, playerHp: 100, enemyAtk: 8, teachAtkMul: 0.6, intents: [[1, '⚔️ 攻擊'], [1.6, '💥 重擊'], [0, '🛡️ 防禦']],
              pool: [['slash', '⚔️', '斬擊', '造成 1 倍傷害', 1], ['heavy', '🔨', '重擊', '造成 1.8 倍傷害，但這回合被打會多痛 50%', 1.8], ['guard', '🛡️', '鐵壁', '擋下這回合的攻擊', 0],
