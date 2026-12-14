@@ -29,6 +29,8 @@ function txt(s) {
 }
 const FIG = /(圖中|如圖|下圖|上圖|右圖|左圖|看圖|圖上|這張圖|哪一張圖|哪一個圖|哪個圖|下列.{0,8}圖形?[？?]|下表|上表|如下表|表中|格子圖|方格紙|積木|拖曳|拖拉|點選|畫出)/;
 const LV = { easy: 1, real: 2, hard: 3, '': 2, null: 2 };
+/* 問「到 x 軸／y 軸的距離」，點的兩個坐標絕對值一樣（例如 A(4, 4)）→ 分不出到哪一軸，不收 */
+function sameXY(q) { if (!/距離|到 [xy] 軸|離 [xy] 軸|[xy] 軸/.test(q)) return false; return [...q.matchAll(/\(\s*([−-]?\d+)\s*[,，]\s*([−-]?\d+)\s*\)/g)].some(m => { const a = Math.abs(+m[1].replace('−', '-')), b = Math.abs(+m[2].replace('−', '-')); return a !== 0 && a === b; }); }
 function convert(it) {
   if (Array.isArray(it.options) && it.options.length === 2) {           // 兩選一的「合理嗎／對嗎」→ 是非題
     const o = it.options.map(txt), a = txt(it.ans), yes = o.findIndex(x => /^(合理|對|正確|是)/.test(x)), q = txt(it.text);
@@ -39,7 +41,7 @@ function convert(it) {
   const opts = it.options.map(txt), ans = txt(it.ans);
   if (!opts.includes(ans) || new Set(opts).size !== 4 || opts.some(o => !o || o.length > 40)) return null;
   if (opts.every(o => /^[A-HＡ-Ｈ甲乙丙丁]$/.test(o))) return null;
-  const q = txt(it.text); if (!q || q.length > 190 || FIG.test(q)) return null;
+  const q = txt(it.text); if (!q || q.length > 190 || FIG.test(q) || sameXY(q)) return null;
   if (/[P-Z]\s?點(代表|是|在)/.test(q) && !/[(（]/.test(q)) return null;
   if (ans.length >= 5 && q.includes(ans)) return null;          // 題目裡就看得到答案（例如點坐標）→ 不收
   const nums = opts.every(o => /^-?\d+$/.test(o));
@@ -51,7 +53,7 @@ function convert(it) {
 function convertFig(it) {
   if (!it.svg || !Array.isArray(it.options) || it.options.length !== 4) return null;
   const opts = it.options.map(txt), ans = txt(it.ans), q = txt(it.text);
-  if (!opts.includes(ans) || new Set(opts).size !== 4 || !q || q.length > 190 || opts.some(o => !o || o.length > 40)) return null;
+  if (!opts.includes(ans) || new Set(opts).size !== 4 || !q || q.length > 190 || opts.some(o => !o || o.length > 40) || sameXY(q)) return null;
   if (/拖曳|拖拉|點選|請(在|畫)/.test(q)) return null;
   const nums = opts.every(o => /^-?\d+$/.test(o)), fig = String(it.svg).replace(/\s+/g, ' ').trim();
   if (fig.length > 6000) return null;
@@ -147,6 +149,10 @@ function build(chs, letter, bookNo, series, bookName) {
       gen(st, mode, opts) {
         const s = c.st.find(x => x.id === (st && st.id)) || c.st[0];
         const allow = opts && opts.types && opts.types.length ? opts.types : ['number', 'choice', 'tf'];
+        // 象限判斷：題庫的題目太少會一直重複，改成現場出（P 在第 1～4 象限、Q 的座標用 a、b 的各種加減乘除組合，見 quad.js）
+        // 點到坐標軸的距離：不出兩個坐標一樣的點，句型和數字都現場變（見 quad.js 的 dist）
+        if (window.CART_QUAD && /坐標軸的距離/.test(s.name) && (allow.includes('choice') || allow.includes('number')) && Math.random() < 0.65) { const g = window.CART_QUAD.dist(LVOF[mode] || 2); if (g && allow.includes(g.type === 'number' && !allow.includes('number') ? 'choice' : g.type)) return Object.assign(g, { concept: s.name + '・距離', src: '${series} ' + c.name + ' ' + s.id + ' ' + s.name }); }
+        if (window.CART_QUAD && /象限/.test(s.name) && allow.includes('choice') && !(opts && opts.concept && !/象限判斷/.test(opts.concept)) && Math.random() < 0.55) { const g = window.CART_QUAD.make(LVOF[mode] || 2); if (g) return Object.assign(g, { concept: s.name + '・象限判斷', src: '${series} ' + c.name + ' ' + s.id + ' ' + s.name }); }
         const tfBank = s.bank.filter(b => b[1] === 't');
         if (tfBank.length && (allow.includes('tf') || s.bank.length === tfBank.length)) {
           const b = tfBank[R(tfBank.length)];
