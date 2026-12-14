@@ -137,8 +137,22 @@ window.CART_CFG = {
   },
 
   avatar: {
-    slots: { hat: '🎩 帽子', hand: '🗡️ 手上', pet: '🐾 夥伴', aura: '✨ 光環' },
+    // 這裡賣的每一樣，都會真的穿／拿在角色身上（3D 模型和 2D 圖都一樣）；id 的後半段就是 3D 造型的名字（見 modules8.js 的 mkHero）
+    slots: { outfit: '👕 衣服', hat: '🎩 帽子', glasses: '👓 眼鏡', pack: '🎒 背包', hand: '🗡️ 手上拿的', pet: '🐾 夥伴', aura: '✨ 光環' },
     items: [
+      { id: 'outfit-hero', slot: 'outfit', emoji: '🦸', name: '勇者服', price: 0 },
+      { id: 'outfit-uniform', slot: 'outfit', emoji: '🎒', name: '學校制服', price: 60 },
+      { id: 'outfit-sport', slot: 'outfit', emoji: '⚽', name: '運動服', price: 80 },
+      { id: 'outfit-robe', slot: 'outfit', emoji: '🧙', name: '魔法袍', price: 120 },
+      { id: 'outfit-pirate', slot: 'outfit', emoji: '🏴‍☠️', name: '海盜裝', price: 150 },
+      { id: 'glasses-round', slot: 'glasses', emoji: '👓', name: '圓框眼鏡', price: 40 },
+      { id: 'glasses-square', slot: 'glasses', emoji: '🤓', name: '方框眼鏡', price: 40 },
+      { id: 'glasses-sun', slot: 'glasses', emoji: '🕶️', name: '墨鏡', price: 70 },
+      { id: 'pack-school', slot: 'pack', emoji: '🎒', name: '書包', price: 60 },
+      { id: 'pack-wings', slot: 'pack', emoji: '🪽', name: '小翅膀', price: 150 },
+      { id: 'hat-cap', slot: 'hat', emoji: '🧢', name: '棒球帽', price: 50 },
+      { id: 'hat-party', slot: 'hat', emoji: '🥳', name: '派對帽', price: 40 },
+      { id: 'hat-straw', slot: 'hat', emoji: '👒', name: '草帽', price: 60 },
       { id: 'hat-bow', slot: 'hat', emoji: '🎀', name: '蝴蝶結', price: 40 },
       { id: 'hat-top', slot: 'hat', emoji: '🎩', name: '紳士帽', price: 50 },
       { id: 'hat-grad', slot: 'hat', emoji: '🎓', name: '學士帽', price: 80 },

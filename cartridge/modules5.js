@@ -95,6 +95,8 @@
   .pc.sel{outline:4px solid var(--a)}.pc.bad{animation:shake .35s}
   .pc.drag{position:fixed;z-index:50;pointer-events:none;transform:scale(1.1)}
   .pc.decoy{filter:grayscale(1) brightness(.8)}
+  .field .tkg{position:absolute;left:50%;top:44%;transform:translateX(-50%);z-index:6;background:#fffdf8f2;color:#3b3a4a;border-radius:12px;padding:6px 12px;font-weight:700;text-align:center;max-width:92%;box-shadow:0 4px 14px #0007;font-size:.95rem}
+  .field .tkg .cd{color:#c0504d}
   .field .ship2{position:absolute;bottom:3%;font-size:2.6rem;transform:translateX(-50%) rotate(-45deg);z-index:4}
   .field .blt{position:absolute;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:linear-gradient(#fff,#ffde59);box-shadow:0 0 8px #ffde59;z-index:3}
   .field .enemy{cursor:pointer;z-index:2}
@@ -291,10 +293,10 @@
     deferred: true,
     start(S, root) {
       const G = CFG.shooter, waves = G.waves, COLS = [14, 38, 62, 86];
-      let wave = 0, asked = 0, es = [], q = null, x = 50, mv = 0, mvT = 0, chase = null, cd = 0, bl = [], banner = 1.2, qAge = 0, tt = 0;
+      let think = null, wasThought = false, wave = 0, asked = 0, es = [], q = null, x = 50, mv = 0, mvT = 0, chase = null, cd = 0, bl = [], banner = 1.2, qAge = 0, tt = 0;
       const speed = () => G.speed * (S.mode === 'teach' ? G.teachSlow : 1) / S.m.timeMul * Math.pow(G.speedStep, wave);
       S.hudExtra = () => `<span class="pill">🌊 第 ${Math.min(wave + 1, waves.length)} / ${waves.length} 波</span><span class="pill">🎯 ${asked} / ${waves[Math.min(wave, waves.length - 1)]}</span>`;
-      root.innerHTML = `<div class="field" id="fd"><div class="qtop qmid" id="qt">準備…</div><div class="danger"></div><div class="ship2" id="sh">🚀</div></div><div id="soft"></div><div id="hint"></div>
+      root.innerHTML = `<div class="field" id="fd"><div class="qtop qmid" id="qt">準備…</div><div class="danger"></div><div class="ship2" id="sh">🚀</div><div class="tkg" id="tkg" style="display:none"></div></div><div id="soft"></div><div id="hint"></div>
         <div class="ctrl"><button id="bl">◀</button><button id="bfire" style="max-width:160px">🔥 發射</button><button id="br">▶</button></div>
         <small class="sub" style="display:block;text-align:center">電腦：← → 移動、空白鍵發射｜手機：直接點怪物，太空船會飛過去開炮</small>`;
       const fd = root.querySelector('#fd'), sh = root.querySelector('#sh'), soft = K.soft(root.querySelector('#soft'));
@@ -308,12 +310,17 @@
           el.addEventListener('pointerdown', ev => { ev.preventDefault(); chase = e; }); fd.appendChild(el); es.push(e);
         }
       }
+      /* 怪物壓到思考線就暫停：想清楚、瞄準後開第一炮才繼續；極限模式倒數 60 秒，時間到＝被撞 */
+      const THINK_Y = 36, LIM = S.mode === 'extreme' ? 60 : 0, tkg = () => root.querySelector('#tkg');
+      const tkTxt = () => `⏸ 怪物停下來了！先算一算，移到正確答案下面再開炮${LIM ? `　<b class="cd">⏱ ${Math.max(0, Math.ceil(think.left))} 秒</b>` : ''}`;
+      const endThink = () => { think = null; const t = tkg(); if (t) t.style.display = 'none'; };
       function ask() {
+        endThink(); wasThought = false;
         fill(); q = S.gen(); qAge = 0; const vals = K.opts(q);
         es.forEach((e, k) => { e.v = vals[k]; e.el.querySelector('b').innerHTML = lb(vals[k]); e.el.classList.remove('flip'); void e.el.offsetWidth; e.el.classList.add('flip'); });
         root.querySelector('#qt').textContent = '🎯 ' + window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
       }
-      function fire() { if (cd > 0 || !q) return; cd = 0.35; const el = document.createElement('div'); el.className = 'blt'; fd.appendChild(el); bl.push({ x, y: 86, el }); }
+      function fire() { if (cd > 0 || !q) return; endThink(); cd = 0.35; const el = document.createElement('div'); el.className = 'blt'; fd.appendChild(el); bl.push({ x, y: 86, el }); }
       const rm = e => { es = es.filter(o => o !== e); e.el.remove(); if (chase === e) chase = null; };
       function nextQ() {
         q = null;
@@ -354,7 +361,12 @@
         else if (mvT > 0) { x += mv * 85 * dt; mvT -= dt; }
         x = Math.max(6, Math.min(94, x)); sh.style.left = x + '%';
         const sp = speed();
+        if (!think && q && !wasThought && es.some(e => e.y >= THINK_Y)) { wasThought = true; think = { left: LIM || 1e9 }; const t = tkg(); t.style.display = ''; t.innerHTML = tkTxt(); }
+        if (think) {
+          qAge += 0; if (LIM) { think.left -= dt; tkg().innerHTML = tkTxt(); if (think.left <= 0) { const low = es.reduce((a, b) => b.y > a.y ? b : a); endThink(); crash(low); if (S.ended) return; } }
+        }
         for (const e of es.slice()) {
+          if (think && e.rush <= 0) { e.x = COLS[e.col] + Math.sin(tt * 1.2 + e.ph) * 4; e.el.style.left = e.x + '%'; continue; }
           e.y += sp * dt * (e.rush > 0 ? 5 : 1); e.rush -= dt; e.x = COLS[e.col] + Math.sin(tt * 1.2 + e.ph) * 4;
           e.el.style.left = e.x + '%'; e.el.style.top = e.y + '%'; e.el.classList.toggle('rush', e.rush > 0);
           if (e.y >= 78) { crash(e); if (S.ended) return; }
