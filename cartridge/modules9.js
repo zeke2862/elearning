@@ -427,13 +427,23 @@
         </div>
         <div class="qbox"><span class="g9tag">🏷️ 看價碼牌：挑「答案」寫在價碼牌上的那件衣服</span>${K.timeBar(S)}<div id="hint"></div><div class="rack9" id="rack"></div></div>`;
       const $r = s => root.querySelector(s);
-      const model = (w, messy) => { $r('#model').innerHTML = `<div class="${messy ? 'messy' : ''}">${A.html(150, w || wear)}${messy ? '<span class="rag1">🩹</span><span class="rag2">🧦</span>' : ''}</div>`; };
+      /* 模特兒＝真的把這套穿搭套到 3D 角色上，再拍成圖（同一套穿搭只拍一次，之後用快取） */
+      const snaps = {}; let tok = 0;
+      const model = (w, messy) => {
+        const ww = w || wear, key = JSON.stringify(ww), run = ++tok;
+        const draw = url => { if (run !== tok || S.ended) return; $r('#model').innerHTML = `<div class="${messy ? 'messy' : ''}">${url ? `<img class="ava3d" src="${url}" width="150" height="150" alt="">` : A.html(150)}${messy ? '<span class="rag1">🩹</span><span class="rag2">🧦</span>' : ''}</div>`; };
+        if (snaps[key]) return draw(snaps[key]);
+        const prof = A.profile && A.profile();
+        if (!prof || !K.heroSnap) return draw(null);
+        draw(snaps.cur || null);                        // 先留著舊圖，新圖拍好再換
+        K.heroSnap(prof, url => { if (url) { snaps[key] = snaps.cur = url; } draw(url); }, 256, ww);
+      };
       const meter = () => { const n = good % C.unlockEvery; $r('#meter').innerHTML = `🎫 設計師徽章 ${'★'.repeat(n)}${'☆'.repeat(C.unlockEvery - n)}`; };
       function round() {
         if (S.ended) return;
         if (asked >= C.questions) return finale();
         q = S.gen(); opts = T.opts(q, C.hangers);
-        const own = A.d().own, fresh = CFG.avatar.items.filter(i => !own.includes(i.id));
+        const own = A.d().own, fresh = CFG.avatar.items.filter(i => !A.has(i) && !Object.values(wear).includes(i.id));
         gifts = shuffle((fresh.length >= opts.length ? fresh : CFG.avatar.items).slice()).slice(0, opts.length);
         $r('#qt').textContent = T.ask(q); $r('#hint').innerHTML = K.hint(S, q);
         $r('#rack').innerHTML = opts.map((v, k) => `<button class="hg9" data-k="${k}"><span class="hook">🪝</span><span class="gift">${gifts[k].emoji}</span><small class="nm">${esc(gifts[k].name)}</small><b class="tag9">🏷️ ${T.lab(v)}</b></button>`).join('');
@@ -466,7 +476,7 @@
       }
       function finale() {
         const own = A.d().own, a = A.d();
-        Object.entries(wear).forEach(([slot, id]) => { if (own.includes(id)) a.wear[slot] = id; }); Save.set('avatar', a); A.refresh();
+        Object.entries(wear).forEach(([slot, id]) => { if (own.includes(id)) a.wear[slot] = id; }); Save.set('avatar', a); A.refresh(); if (A.rebake) A.rebake();
         $r('#rack').innerHTML = `<div class="ending9">🌟 走秀時間！時尚分 ${fame}</div>`;
         $r('#model').classList.add('walk');
         S.note = unlocked.length ? `👗 這次收進衣櫃：${unlocked.map(i => i.emoji + i.name).join('、')}。按上面的「👕 換裝」就能穿！` : `每答對 ${C.unlockEvery} 題，身上那件衣服就會收進衣櫃喔！`;

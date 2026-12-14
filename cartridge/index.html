@@ -558,7 +558,7 @@ const Avatar = window.CART_AVATAR = {
   /* 我的角色：最多存 8 個（用名字當代號，同名會蓋掉）；隨時可以切換，所有玩法都會跟著換 */
   mine: () => Save.get('myChars', []),
   saveMine(profile, img) { const L = Avatar.mine().filter(c => c.id !== profile.name); L.unshift({ id: profile.name, profile, img: img || Save.get('avatarImg', null) }); Save.set('myChars', L.slice(0, 8)); },
-  useMine(id) { const c = Avatar.mine().find(x => x.id === id); if (!c) return; const a = Avatar.d(); a.profile = c.profile; Save.set('avatar', a); if (c.img) Save.set('avatarImg', c.img); Avatar.refresh(); Avatar.shop(); },
+  useMine(id) { const c = Avatar.mine().find(x => x.id === id); if (!c) return; const a = Avatar.d(); a.profile = c.profile; Save.set('avatar', a); if (c.img) Save.set('avatarImg', c.img); Avatar.refresh(); Avatar.rebake(); Avatar.shop(); },
   delMine(id) { Save.set('myChars', Avatar.mine().filter(c => c.id !== id)); Avatar.shop(); },
   mineHtml(fn) { const cur = Avatar.profile(); return Avatar.mine().map(c => `<span class="mine-c ${cur && cur.name === c.id ? 'on' : ''}"><button onclick="${fn}('${esc(c.id)}')" title="${esc(c.id)}">${c.img ? `<img src="${c.img}" alt="">` : '🧑'}<small>${esc(c.id)}</small></button></span>`).join(''); },
   /* 建立角色：先選男／女（之後再加髮型、臉型、身形、服裝、配件、種族）；3D 模型會自動拍成 2D 圖，3D 玩法直接用 3D 模型 */
@@ -600,33 +600,41 @@ const Avatar = window.CART_AVATAR = {
     bind(); mark(); preview();
     $('#cr-go').onclick = () => {
       const a = Avatar.d(); a.profile = Object.assign({ gender: g, name: $('#cr-name').value.trim() || (g === 'f' ? '小勇者妹' : '小勇者') }, P); Save.set('avatar', a);
-      const done = url => { if (url) Save.set('avatarImg', url); Avatar.saveMine(a.profile, url); Avatar.refresh(); UI.closeModal(); };
-      if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap(a.profile, done, 256); else done(null);
+      const done = url => { if (url) { Save.set('avatarImg', url); Save.set('avatarSig', JSON.stringify([a.profile, a.wear])); } Avatar.saveMine(a.profile, url); Avatar.refresh(); UI.closeModal(); };
+      if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap(a.profile, done, 256, a.wear); else done(null);
     };
   },
-  /* wear 可以傳進來試穿（換裝玩法用），沒傳就用存檔 */
-  html(size, wear) {
-    const w = wear || Avatar.d().wear, it = s => w[s] && Avatar.item(w[s]), aura = it('aura'), f = size * 0.34;
-    return `<span class="ava" style="width:${size}px;height:${size}px"><img src="${Avatar.img()}" alt="我的勇者" style="${aura ? `filter:drop-shadow(0 0 ${Math.max(3, size / 12)}px ${aura.color}) drop-shadow(0 0 ${Math.max(2, size / 20)}px ${aura.color})` : ''}">` +
-      ['hat:ah', 'hand:ai', 'pet:ap'].map(x => { const [s, c] = x.split(':'), i = it(s); return i ? `<i class="${c}" style="font-size:${f}px">${i.emoji}</i>` : ''; }).join('') + '</span>';
-  },
+  /* 角色的 2D 圖：衣服、帽子、眼鏡、背包、手上拿的、夥伴、光環都已經畫在 3D 模型上，再整個拍成這張圖（Avatar.rebake） */
+  html(size) { return `<span class="ava" style="width:${size}px;height:${size}px"><img src="${Avatar.img()}" alt="我的勇者"></span>`; },
   refresh() {
     document.querySelectorAll('.ava-slot').forEach(e => { e.innerHTML = Avatar.html(+e.dataset.size || 60); });
     const b = $('#ava-btn'); if (b) b.innerHTML = Avatar.html(30) + '<span>換裝</span>';
   },
+  has: i => !!i && (i.price === 0 || Avatar.d().own.includes(i.id)),
   own(id) { const a = Avatar.d(); if (!a.own.includes(id)) { a.own.push(id); Save.set('avatar', a); } },
+  /* 穿的東西一換，就把 3D 模型重拍成 2D 圖（所有玩法用的角色圖） */
+  _bk: 0,
+  sig: () => JSON.stringify([Avatar.profile(), Avatar.d().wear]),
+  rebake(cb) {
+    const a = Avatar.d(), prof = a.profile; if (!prof || !window.CART_KIT || !CART_KIT.heroSnap) { cb && cb(null); return; }
+    const run = ++Avatar._bk, sig = Avatar.sig();
+    CART_KIT.heroSnap(prof, url => {
+      if (url && run === Avatar._bk) { Save.set('avatarImg', url); Save.set('avatarSig', sig); const L = Avatar.mine(), e = L.find(c => c.id === prof.name); if (e) { e.img = url; Save.set('myChars', L); } Avatar.refresh(); }
+      cb && cb(url);
+    }, 256, a.wear);
+  },
   buy(id) {
     const i = Avatar.item(id), c = Save.get('coins', 0); if (!i) return;
     if (c < i.price) return alert(`勇者幣不夠喔！還差 ${i.price - c} 枚。去玩一關賺勇者幣吧！`);
     addCoins(-i.price); Avatar.own(id); Avatar.wear(id);
   },
-  wear(id) { const a = Avatar.d(), i = Avatar.item(id); if (!i || !a.own.includes(id)) return; a.wear[i.slot] = id; Save.set('avatar', a); Avatar.refresh(); if ($('#modal').classList.contains('on') && $('#modal .wardrobe')) Avatar.shop(); },
-  off(slot) { const a = Avatar.d(); delete a.wear[slot]; Save.set('avatar', a); Avatar.refresh(); if ($('#modal .wardrobe')) Avatar.shop(); },
+  wear(id) { const a = Avatar.d(), i = Avatar.item(id); if (!i || !Avatar.has(i)) return; a.wear[i.slot] = id; Save.set('avatar', a); Avatar.rebake(); if ($('#modal').classList.contains('on') && $('#modal .wardrobe')) Avatar.shop(); },
+  off(slot) { const a = Avatar.d(); delete a.wear[slot]; Save.set('avatar', a); Avatar.rebake(); if ($('#modal .wardrobe')) Avatar.shop(); },
   shop() {
     const a = Avatar.d(), coins = Save.get('coins', 0);
     const html = Object.entries(CFG.avatar.slots).map(([slot, name]) => `<h3>${name}</h3><div class="wardrobe">` +
       CFG.avatar.items.filter(i => i.slot === slot).map(i => {
-        const has = a.own.includes(i.id), on = a.wear[slot] === i.id;
+        const has = Avatar.has(i), on = a.wear[slot] === i.id;
         return `<div class="${on ? 'on' : ''}"><span class="ie" ${i.color ? `style="text-shadow:0 0 10px ${i.color}"` : ''}>${i.emoji}</span><b>${esc(i.name)}</b><br>` +
           (on ? `<button class="ghost" onclick="Avatar.off('${slot}')">脫下</button>` : has ? `<button onclick="Avatar.wear('${i.id}')">穿上</button>`
             : `<button ${coins < i.price ? 'class="ghost"' : ''} onclick="Avatar.buy('${i.id}')">🪙 ${i.price}</button>`) + '</div>';
@@ -1126,6 +1134,7 @@ Object.assign(UI, {
 
 /* 啟動 */
 Avatar.refresh();
+if (Avatar.profile() && Save.get('avatarSig', null) !== Avatar.sig()) setTimeout(() => Avatar.rebake(), 600);   // 舊存檔：把目前穿的東西重拍成角色圖
 if (!Avatar.profile() && !new URLSearchParams(location.search).get('m')) setTimeout(() => Avatar.create(), 500);   // 第一次進來先建立角色
 $('#cover-ver').textContent = `版本 ${CFG.version}｜目前教材：${PACKS.map(p => p.series).join('、')}｜每章先開放第一關試玩`;
 addCoins(0);
