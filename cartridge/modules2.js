@@ -11,7 +11,7 @@
   const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   const timeBar = S => S.m.timer ? '<div class="bar time" id="tbar" style="max-width:520px;margin:0 auto 8px"><i style="width:100%"></i><em></em></div>' : '';
   const hint = (S, q) => S.m.hint && q && q.hint ? `<div class="hintline">🐱 小老師提示：${esc(q.hint)}</div>` : '';
-  const travel = (S, mul) => Math.max(4, (S.mode === 'teach' ? S.st.t * 1.5 : S.qTime()) * (mul || 1));   // 一題可用秒數（跟著修改器的限時）
+  const travel = (S, mul) => Math.max(4, (S.mode === 'teach' ? S.st.t * 2.2 : Math.max(S.qTime() * 1.7, 12)) * (mul || 1));   // 動作類遊戲留足夠時間算數學：挑戰／極限 ×1.7（至少 12 秒）、教學 ×2.2   // 一題可用秒數（跟著修改器的限時）
 
   /* 小工具：數字鍵盤（沿用第一批的 Pad 寫法） */
   function Pad(S, host, disp, onSubmit, opt) {

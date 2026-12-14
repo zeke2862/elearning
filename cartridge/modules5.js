@@ -20,7 +20,7 @@
   K.put = m => { const i = MODULES.findIndex(x => x.id === m.id); if (i >= 0) MODULES[i] = m; else MODULES.push(m); };
   K.hint = (S, q) => S.m.hint && q && q.hint ? `<div class="hintline">🐱 小老師提示：${K.esc(q.hint)}</div>` : '';
   K.timeBar = S => S.m.timer ? '<div class="bar time" id="tbar" style="max-width:520px;margin:0 auto 8px"><i style="width:100%"></i><em></em></div>' : '';
-  K.travel = (S, mul) => Math.max(4, (S.mode === 'teach' ? S.st.t * 1.5 : S.qTime()) * (mul || 1));   // 一題可用秒數（跟著修改器）
+  K.travel = (S, mul) => Math.max(4, (S.mode === 'teach' ? S.st.t * 2.2 : Math.max(S.qTime() * 1.7, 12)) * (mul || 1));   // 動作類遊戲留足夠時間算數學：挑戰／極限 ×1.7（至少 12 秒）、教學 ×2.2   // 一題可用秒數（跟著修改器）
   K.wrongTitle = v => v == null ? '⏰ 時間到了，我們一起看一次' : null;
   /* 動畫迴圈：休息、看解說時自動停 */
   K.Loop = (S, step) => {
