@@ -69,6 +69,25 @@
   .prod9{border:none;background:#fffdf8;border-radius:14px;padding:6px;min-height:96px;box-shadow:0 4px 0 #b98a5f;transition:transform .3s}
   .prod9 span{font-size:2.2rem;display:block}.prod9 b{font-size:1.3rem}.prod9 small{display:block;color:#8a5a00}
   .prod9.fly{transform:translateY(-140px) scale(.5);opacity:0}.prod9.bad{animation:shake .35s;background:#fbe4e2}
+  /* W 經營小店（城市街景版：訂單在輸送帶上、商品在最下面選） */
+  .shop9.city{background:linear-gradient(#bfe3ff,#eaf6ff 45%,#7ec1e8 45%,#4e9fd0);padding:0 0 10px;overflow:hidden}
+  .sky9{height:96px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 96' preserveAspectRatio='none'><g fill='%23cfe3f3'><rect x='10' y='30' width='26' height='66'/><rect x='44' y='10' width='22' height='86'/><rect x='74' y='38' width='30' height='58'/><rect x='116' y='2' width='24' height='94'/><rect x='150' y='28' width='34' height='68'/><rect x='194' y='16' width='22' height='80'/><rect x='226' y='36' width='30' height='60'/><rect x='266' y='6' width='26' height='90'/><rect x='300' y='24' width='30' height='72'/><rect x='342' y='40' width='24' height='56'/><rect x='372' y='18' width='26' height='78'/></g><g fill='%2395bfdc' opacity='.55'><rect x='54' y='26' width='8' height='6'/><rect x='54' y='44' width='8' height='6'/><rect x='124' y='20' width='8' height='6'/><rect x='124' y='40' width='8' height='6'/><rect x='274' y='24' width='8' height='6'/><rect x='274' y='46' width='8' height='6'/></g><path d='M0 96 Q30 70 60 90 T130 86 T200 92 T270 84 T340 90 T400 82 V96Z' fill='%2362b05a'/></svg>") center bottom/100% 100% no-repeat}
+  .shop9.city .sign9{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:1rem;padding:3px 14px;white-space:nowrap}
+  .top9{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 10px;margin-top:-34px;position:relative}
+  .clock9{background:#fff;border:5px solid #c94a4a;border-radius:50%;width:74px;height:74px;display:grid;place-items:center;font-weight:900;font-size:1.7rem;color:#c0392b;box-shadow:0 4px 0 #0003;position:relative;margin-bottom:6px}
+  .clock9 span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:1.4rem}
+  .person9{flex:1;text-align:center}.person9 .face9{font-size:5rem}
+  .sold9{background:#fff;border:4px solid #f2b705;border-radius:18px;padding:4px 12px;font-weight:900;text-align:center;line-height:1.5;box-shadow:0 4px 0 #0003}
+  .sold9 b{font-size:1.5rem;color:#c0392b}
+  .belt9{position:relative;height:96px;margin:6px 0 4px;background:#3a4a5e;border-top:5px solid #8fa3b8;border-bottom:5px solid #243040;overflow:hidden}
+  .beltrun{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#46586f 0 26px,#3a4a5e 26px 52px);animation:belt9 1.2s linear infinite}
+  @keyframes belt9{to{background-position:-52px 0}}
+  .ticket9{position:absolute;left:50%;top:50%;width:min(86%,520px);transform:translate(130%,-50%);transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .4s;background:#fffdf3;border:3px dashed #c9a24a;border-radius:10px;padding:4px 14px;text-align:center;box-shadow:0 5px 0 #0004;opacity:0}
+  .ticket9.in{transform:translate(-50%,-50%);opacity:1}.ticket9.out{transform:translate(-190%,-50%);opacity:0}
+  .ticket9 small{display:block;color:#8a6d1a}.ticket9 b{display:block;font-size:clamp(1.15rem,4.2vw,1.8rem);line-height:1.35;color:#3b3a4a}
+  .hint9{text-align:center;color:#fff;font-weight:800;margin:4px 0;text-shadow:0 1px 2px #0006}
+  .shop9.city .shelf9{background:#e9f4fc;border-radius:16px;margin:0 8px;box-shadow:inset 0 4px 0 #bcd7ea}
+  .shop9.city .prod9{border:3px solid #bcd7ea;box-shadow:0 4px 0 #8fb7d1}
   /* X 沙盒建造 */
   .qz9{background:#fffdf8;border:2px solid var(--line);border-radius:16px;padding:8px 10px;text-align:center}
   .crates9{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0}
@@ -171,15 +190,21 @@
       let served = 0, money = 0, lv = 0, q = null, opts = [], busy = true;
       const base = S.qTime; S.qTime = () => Math.max(4, Math.round(base() * C.patienceMul));
       S.hudExtra = () => `<span class="pill">👥 ${served} / ${C.customers}</span><span class="pill">💰 ${money}</span><span class="pill">🏪 Lv.${lv + 1}</span>`;
-      root.innerHTML = `<div class="shop9" style="background-image:linear-gradient(#fffdf8cc,#fffdf8cc),url('${S.st.bg}')">
+      root.innerHTML = `<div class="shop9 city">
+        <div class="sky9"></div>
         <div class="sign9" id="sign"></div>
-        <div class="street9"><div class="cust9"><span class="face9" id="face"></span><div class="bub9" id="order"></div></div><div class="queue9" id="queue"></div></div>
+        <div class="top9"><div class="clock9"><span>⏰</span><b id="sec">--</b></div>
+          <div class="person9"><span class="face9" id="face"></span><div class="queue9" id="queue"></div></div>
+          <div class="sold9">你賣了 <b id="sold">0</b> 位<br>💰 <b id="mny">0</b></div></div>
+        <div class="belt9"><div class="beltrun"></div><div class="ticket9" id="tk"><small>🧾 客人的訂單</small><b id="order"></b></div></div>
         ${K.timeBar(S)}
-        <div class="counter9">🧾 櫃台：點貨架上的商品拿給客人（答得越快，客人給的錢越多）${S.m.timer ? '・黃色條是客人的耐心' : ''}</div>
+        <div class="hint9">👇 從下面的商品，選出訂單要的答案拿給客人（答得越快，客人給的錢越多）</div>
         <div class="shelf9" id="shelf"></div></div>
         <div id="soft"></div><div id="hint"></div>`;
       const $r = s => root.querySelector(s), soft = K.soft($r('#soft')), shop = root.querySelector('.shop9');
-      const sign = () => { $r('#sign').textContent = `${DECO[lv]} 🏪 ${NAMES[lv]}　💰 ${money} ${DECO[lv]}`; };
+      const sign = () => { $r('#sign').textContent = `${DECO[lv]} 🏪 ${NAMES[lv]} Lv.${lv + 1} ${DECO[lv]}`; $r('#sold').textContent = served; $r('#mny').textContent = money; };
+      const clock = setInterval(() => { if (S.ended) return; const e = $r('#sec'); if (!e) return; e.textContent = S.m.timer && S.qclock ? Math.max(0, Math.ceil(S.qTime() - S.elapsed(S.qclock))) : '∞'; }, 250);
+      S.cleanup = () => clearInterval(clock);
       function next() {
         if (S.ended) return;
         if (served >= C.customers) {
@@ -188,7 +213,7 @@
         }
         q = S.gen(); opts = T.opts(q, 4);
         const face = $r('#face'); face.classList.remove('leave'); face.textContent = faces[served];
-        $r('#order').innerHTML = q.type === 'tf' ? `請問老闆：<b>${esc(T.ask(q))}</b>` : `我要買的是：<b>${esc(T.ask(q))}</b>`;
+        $r('#order').textContent = T.ask(q); const tk = $r('#tk'); tk.classList.remove('in', 'out'); void tk.offsetWidth; tk.classList.add('in');    // 訂單從輸送帶右邊滑進來
         $r('#queue').textContent = faces.slice(served + 1, served + 1 + C.queue).join('');
         const foods = shuffle(FOOD);
         $r('#shelf').innerHTML = opts.map((v, k) => `<button class="prod9" data-k="${k}"><span>${q.type === 'tf' ? (v ? '⭕' : '❌') : foods[k]}</span><b>${T.lab(v)}</b></button>`).join('');
@@ -215,7 +240,7 @@
           soft(q, v, k == null ? '⌛ 客人等太久，走掉了' : '✘ 拿錯了，客人不開心地走了');
         }
         served++; sign(); S.hud();
-        setTimeout(() => { face.classList.add('leave'); }, 350);
+        setTimeout(() => { face.classList.add('leave'); $r('#tk').classList.add('out'); }, 350);
         setTimeout(next, ok ? 800 : 1300);
       }
       next();

@@ -29,7 +29,7 @@ window.CART_CFG = {
   puzzle:  { size: 3, maxQ: 24 },                        // C 機關拼圖：3×3＝答對 9 題拿 9 塊；一局最多幾題（修正券也要靠答題拿）
   match:   { pairs: 5, boards: 2 },                      // F 連連看：每盤幾對、幾盤
   runner:   { gates: 10, rockGap: 2.4, rockDmg: 40, timeMul: 0.6 },   // H 跑酷：看板數、石頭間隔秒、撞石頭扣血、看板跑過來的時間（× 每題秒數）
-  race:     { speed: 34, goal: 10, ai: [0.95, 1.05, 1.15], nitro: 1.6, nitroT: 0.35, spinMul: 0.35, spinT: 0.2, timeMul: 0.4, teachSlow: 1.6, band: [0.12, 0.7, 1.5], mood: [0.65, 1.25] },  // I 賽車（3D）：車速（單位／秒）、加速板數、電腦車速度倍率、噴射倍率、噴射時間（× 每塊間隔）、打滑速度倍率、打滑時間、間隔＝每題限時×timeMul；band＝橡皮筋［強度（每差一塊加速板改變多少）, 最慢倍率, 最快倍率］、mood＝電腦車隨機快慢範圍
+  race:     { speed: 34, goal: 10, finishGap: 140, ai: [0.95, 1.05, 1.15], nitro: 1.6, nitroT: 0.35, spinMul: 0.35, spinT: 0.2, timeMul: 0.4, teachSlow: 1.6, band: [0.12, 0.7, 1.5], mood: [0.65, 1.25] },  // I 賽車（3D）：車速（單位／秒）、整條賽道要答幾題才出現終點、答滿後終點在前方多遠、電腦車速度倍率、噴射倍率、噴射時間（× 每塊間隔）、打滑速度倍率、打滑時間、間隔＝每題限時×timeMul；band＝橡皮筋［強度（每差一塊加速板改變多少）, 最慢倍率, 最快倍率］、mood＝電腦車隨機快慢範圍
   zombie:   { total: 10, maxOnField: 3, gap: 3, slowMul: 2, rage: 2.5, rageMul: 2.6, lunge: 6 },   // J 殭屍：總數、同時最多幾隻、出現間隔秒、走完全程＝每題限時×slowMul；答錯：暴衝秒數、暴衝速度倍率、往前跳幾 %
   redlight: { questions: 8, walk: 7, greenMin: 3, greenMax: 6, warn: 1, teachWarn: 2, red: 2.2 },  // K 木頭人：幾個題目路牌（隨機距離出現）、走路速度（全程 100）、綠燈秒數範圍、「一二三」預告秒數（教學模式較長）、紅燈秒數
   climb:    { goal: 10, slip: 1, gap: 3, spiderMul: 1.3, timeMul: 0.6 },   // L 爬升：爬幾格過關、判斷錯滑幾格、蜘蛛一開始在下面幾格、蜘蛛爬一格秒數＝每題限時×timeMul×spiderMul
