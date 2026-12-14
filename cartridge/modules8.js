@@ -48,7 +48,12 @@
     body: [['slim', '纖細'], ['normal', '標準'], ['sturdy', '壯碩']],
     outfit: [['hero', '勇者服'], ['uniform', '校服'], ['robe', '魔法袍'], ['pirate', '海盜裝'], ['sport', '運動服']],
     outfitColor: [[0x3d8fb0, '藍'], [0xd9546f, '粉紅'], [0x3d9a5b, '綠'], [0xe0a100, '金黃'], [0x8b5fc7, '紫'], [0xd94f3d, '紅']],
-    preset: g => g === 'f' ? { hair: 'long', hairColor: 0x6b4423, face: 'oval', skin: 0xffd9b3, body: 'normal', outfit: 'hero', outfitColor: 0xd9546f } : { hair: 'short', hairColor: 0x2b1b12, face: 'round', skin: 0xffd9b3, body: 'normal', outfit: 'hero', outfitColor: 0x3d8fb0 }
+    species: [['human', '人類'], ['elf', '精靈'], ['cat', '貓族'], ['bunny', '兔族'], ['dragon', '龍族']],
+    glasses: [['none', '沒有'], ['round', '圓框眼鏡'], ['square', '方框眼鏡'], ['sun', '墨鏡']],
+    hat: [['none', '沒有'], ['cap', '棒球帽'], ['crown', '皇冠'], ['party', '派對帽'], ['straw', '草帽']],
+    pack: [['none', '沒有'], ['school', '書包'], ['wings', '小翅膀']],
+    accColor: [[0xe63946, '紅'], [0x3d8fb0, '藍'], [0xffd43b, '黃'], [0x3d9a5b, '綠'], [0x8b5fc7, '紫'], [0x222222, '黑']],
+    preset: g => g === 'f' ? { hair: 'long', hairColor: 0x6b4423, face: 'oval', skin: 0xffd9b3, body: 'normal', outfit: 'hero', outfitColor: 0xd9546f, species: 'human', glasses: 'none', hat: 'none', pack: 'none', accColor: 0xe63946 } : { hair: 'short', hairColor: 0x2b1b12, face: 'round', skin: 0xffd9b3, body: 'normal', outfit: 'hero', outfitColor: 0x3d8fb0, species: 'human', glasses: 'none', hat: 'none', pack: 'none', accColor: 0xe63946 }
   };
   function mkHero(prof) {
     prof = prof || (window.CART_AVATAR && window.CART_AVATAR.d().profile) || { gender: 'm' };
@@ -75,7 +80,7 @@
     if (fem && !prof.hair) { add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), -.28, top + .5, -.05); add(new THREE.SphereGeometry(.17, 10, 10), M(0xe63946), .28, top + .5, -.05); add(new THREE.SphereGeometry(.09, 8, 8), M(0xc1121f), 0, top + .5, -.05); }   // 預設女生戴蝴蝶結
     // 身形：軀幹寬度、手臂位置、腿的間距
     const BW = { slim: .82, normal: 1, sturdy: 1.28 }[P.body] || 1, AX = .55 * BW, LX = .22 * (BW > 1 ? 1.15 : BW < 1 ? .9 : 1);
-    const O = P.outfit || 'hero', legC = O === 'uniform' ? 0x2c3e66 : O === 'pirate' ? 0x3a2a1a : O === 'sport' ? M(0x222222).color.getHex() : fem && O === 'hero' ? 0xf1e4d0 : 0x2c3e50;
+    const noHat = !P.hat || P.hat === 'none', O = P.outfit || 'hero', legC = O === 'uniform' ? 0x2c3e66 : O === 'pirate' ? 0x3a2a1a : O === 'sport' ? M(0x222222).color.getHex() : fem && O === 'hero' ? 0xf1e4d0 : 0x2c3e50;
     const torso = add(new THREE.BoxGeometry(.85, .95, .5), tunic, 0, 1.2, 0); torso.scale.x = BW;
     let cp = null;
     if (O === 'hero') {
@@ -90,19 +95,35 @@
     } else if (O === 'robe') {
       add(new THREE.CylinderGeometry(.5 * BW, .95 * BW, 1.4, 18), tunic, 0, .78, 0);                          // 長袍
       add(new THREE.BoxGeometry(.9, .12, .55), M(0xffd43b), 0, 1.0, 0).scale.x = BW;
-      add(new THREE.ConeGeometry(.55, 1, 16), M(0x4b2e83), 0, top + .75, 0); add(new THREE.CylinderGeometry(.85, .85, .08, 16), M(0x4b2e83), 0, top + .3, 0);   // 魔法帽
-      add(new THREE.SphereGeometry(.1, 8, 8), M(0xffd43b), 0, top + .95, -.1);
+      if (noHat) { add(new THREE.ConeGeometry(.55, 1, 16), M(0x4b2e83), 0, top + .75, 0); add(new THREE.CylinderGeometry(.85, .85, .08, 16), M(0x4b2e83), 0, top + .3, 0);   // 魔法帽
+      add(new THREE.SphereGeometry(.1, 8, 8), M(0xffd43b), 0, top + .95, -.1); }
     } else if (O === 'pirate') {
       add(new THREE.BoxGeometry(.95, 1.05, .56), M(0xb02a37), 0, 1.15, 0).scale.x = BW;                       // 紅外套
       add(new THREE.BoxGeometry(.9, .14, .55), M(0xe0a100), 0, .8, 0).scale.x = BW;
-      add(new THREE.BoxGeometry(1.5, .12, .9), M(0x1a1a1a), 0, top + .38, -.05); add(new THREE.CylinderGeometry(.5, .6, .5, 14), M(0x1a1a1a), 0, top + .62, 0);     // 海盜帽
-      add(new THREE.SphereGeometry(.12, 8, 8), M(0xffffff), 0, top + .62, -.52);
+      if (noHat) { add(new THREE.BoxGeometry(1.5, .12, .9), M(0x1a1a1a), 0, top + .38, -.05); add(new THREE.CylinderGeometry(.5, .6, .5, 14), M(0x1a1a1a), 0, top + .62, 0);     // 海盜帽
+      add(new THREE.SphereGeometry(.12, 8, 8), M(0xffffff), 0, top + .62, -.52); }
       add(new THREE.BoxGeometry(.22, .18, .05), M(0x111111), -.2, 2.1, -.53);                                 // 眼罩
     } else if (O === 'sport') {
       add(new THREE.BoxGeometry(.1, .96, .52), M(0xffffff), 0, 1.2, 0);                                        // 球衣中線
       add(new THREE.BoxGeometry(.95, .3, .56), M(0x222222), 0, .8, 0).scale.x = BW;                            // 短褲
       add(new THREE.BoxGeometry(1.2, .14, .5), tunic, 0, top + .1, 0).scale.z = 1.2;                           // 頭帶
     }
+    // ---- 種族：耳朵、角、尾巴 ----
+    const AC = M(P.accColor == null ? 0xe63946 : P.accColor), hairM = hair, SP = P.species || 'human';
+    if (SP === 'elf') [-1, 1].forEach(sd => { const e = add(new THREE.ConeGeometry(.13, .55, 6), skin, sd * .62, 2.12, 0); e.rotation.z = -sd * 1.25; });
+    else if (SP === 'cat') { [-1, 1].forEach(sd => { add(new THREE.ConeGeometry(.2, .45, 4), hairM, sd * .33, top + .36, .02).rotation.z = -sd * .25; add(new THREE.ConeGeometry(.1, .25, 4), M(0xffb3c1), sd * .33, top + .32, -.05).rotation.z = -sd * .25; }); const t = add(new THREE.CylinderGeometry(.07, .05, .9, 6), hairM, 0, .75, .5); t.rotation.x = -.7; add(new THREE.SphereGeometry(.09, 8, 8), hairM, 0, 1.15, .78); }
+    else if (SP === 'bunny') { [-1, 1].forEach(sd => { add(new THREE.CylinderGeometry(.12, .1, .95, 8), hairM, sd * .22, top + .75, 0).rotation.z = -sd * .12; add(new THREE.CylinderGeometry(.06, .05, .8, 8), M(0xffb3c1), sd * .22, top + .75, -.07).rotation.z = -sd * .12; }); add(new THREE.SphereGeometry(.2, 10, 10), M(0xffffff), 0, .85, .42); }
+    else if (SP === 'dragon') { [-1, 1].forEach(sd => add(new THREE.ConeGeometry(.1, .4, 6), M(0xf0e6c8), sd * .26, top + .32, -.05).rotation.z = -sd * .3); const t = add(new THREE.ConeGeometry(.16, 1.1, 6), M(0x3d9a5b), 0, .8, .62); t.rotation.x = 1.9; add(new THREE.ConeGeometry(.2, .35, 4), M(0xd94f3d), 0, .55, 1.12).rotation.x = 1.9; }
+    // ---- 配件：眼鏡、帽子、背包 ----
+    if (P.glasses === 'round') [-.2, .2].forEach(x => add(new THREE.TorusGeometry(.13, .028, 8, 16), AC, x, 2.08, -.55)), add(new THREE.BoxGeometry(.12, .03, .03), AC, 0, 2.1, -.55);
+    else if (P.glasses === 'square') { [-.2, .2].forEach(x => { [[0, .12, .3, .03], [0, -.12, .3, .03], [-.15, 0, .03, .24], [.15, 0, .03, .24]].forEach(([dx, dy, w, h]) => add(new THREE.BoxGeometry(w, h, .03), AC, x + dx, 2.08 + dy, -.55)); }); add(new THREE.BoxGeometry(.12, .03, .03), AC, 0, 2.1, -.55); }
+    else if (P.glasses === 'sun') { [-.2, .2].forEach(x => add(new THREE.BoxGeometry(.3, .2, .04), M(0x111111), x, 2.08, -.55)); add(new THREE.BoxGeometry(.14, .04, .04), M(0x111111), 0, 2.12, -.55); }
+    if (P.hat === 'cap') { add(new THREE.SphereGeometry(.6, 16, 10, 0, Math.PI * 2, 0, Math.PI * .5), AC, 0, top - .02, .03); add(new THREE.BoxGeometry(.7, .06, .5), AC, 0, top - .02, -.62); }
+    else if (P.hat === 'crown') { add(new THREE.CylinderGeometry(.5, .5, .25, 16, 1, true), M(0xffd43b), 0, top + .38, 0); [0, 1, 2, 3, 4].forEach(i => add(new THREE.ConeGeometry(.1, .3, 4), M(0xffd43b), Math.cos(i * 1.2566) * .5, top + .6, Math.sin(i * 1.2566) * .5)); add(new THREE.SphereGeometry(.07, 8, 8), M(0xe63946), 0, top + .4, -.5); }
+    else if (P.hat === 'party') { add(new THREE.ConeGeometry(.38, .95, 14), AC, 0, top + .78, 0).rotation.z = .1; add(new THREE.SphereGeometry(.1, 8, 8), M(0xffd43b), .05, top + 1.28, 0); }
+    else if (P.hat === 'straw') { add(new THREE.CylinderGeometry(.95, .95, .06, 20), M(0xe8c872), 0, top + .22, 0); add(new THREE.SphereGeometry(.5, 14, 10, 0, Math.PI * 2, 0, Math.PI * .5), M(0xf0d890), 0, top + .22, 0); add(new THREE.CylinderGeometry(.51, .51, .1, 14), AC, 0, top + .27, 0); }
+    if (P.pack === 'school') { add(new THREE.BoxGeometry(.7 * BW, .85, .3), AC, 0, 1.2, .45); add(new THREE.BoxGeometry(.45 * BW, .3, .08), M(0xffffff), 0, 1.0, .62); [-.3, .3].forEach(x => add(new THREE.BoxGeometry(.1, .7, .06), M(0x222222), x * BW, 1.35, -.27)); }
+    else if (P.pack === 'wings') [-1, 1].forEach(sd => { const w = add(new THREE.PlaneGeometry(.9, 1.2), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: .5 }), sd * .55 * BW, 1.5, .42); w.rotation.set(.1, sd * .6, sd * .5); });
     const limb = (x, y, len, m, tip) => { const p = new THREE.Group(); p.position.set(x, y, 0); g.add(p); const th = BW > 1 ? 1.2 : BW < 1 ? .85 : 1; add(new THREE.CylinderGeometry(.13 * th, .13 * th, len, 10), m, 0, -len / 2, 0, p); add(new THREE.SphereGeometry(.16 * th, 10, 8), tip, 0, -len, 0, p); return p; };
     const sleeve = O === 'uniform' ? M(0xffffff) : tunic, pant = M(legC);
     g.u = { aL: limb(-AX, 1.6, .7, sleeve, skin), aR: limb(AX, 1.6, .7, sleeve, skin), lL: limb(-LX, .75, .6, pant, boot), lR: limb(LX, .75, .6, pant, boot), cape: cp || new THREE.Object3D() };
@@ -117,7 +138,7 @@
     ren.setClearColor(0x000000, 0); ren.setSize(size || 256, size || 256, false);
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x998877, 1.05)); const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(3, 6, 8); sc.add(sun);
     const h = mkHero(prof); h.rotation.y = Math.PI; sc.add(h);   // 轉成正面朝向鏡頭
-    const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, 1.4, 7.2); cam.lookAt(0, 1.3, 0);
+    const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, 1.5, 8.6); cam.lookAt(0, 1.5, 0);
     ren.render(sc, cam); const url = ren.domElement.toDataURL('image/png'); ren.dispose(); try { ren.forceContextLoss(); } catch (e) {} cb(url);
   });
 

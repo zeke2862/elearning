@@ -66,6 +66,16 @@
   .silk2 .lotus{position:absolute;left:50%;font-size:2.4rem;transform:translate(-50%,-50%)}
   .silk2 .stmt{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fffdf8;border-radius:14px;padding:6px 16px;font-size:1.5rem;font-weight:900;z-index:5;white-space:nowrap}
   .silk2 .gapw{position:absolute;right:8px;top:56px;color:#fff;font-weight:900;background:#c0504d;border-radius:10px;padding:2px 8px;z-index:5}
+  .w3.race{height:min(74vh,580px)}
+  .rpanel{position:absolute;z-index:6;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:16px;padding:8px;box-shadow:0 4px 14px #0003}
+  .rq{left:8px;top:48px;width:min(42%,320px);max-height:calc(100% - 64px);overflow:auto;text-align:center}
+  .rq .choices{display:grid;grid-template-columns:1fr;gap:6px;margin:4px 0 0}
+  .rq .choices button{min-height:44px;padding:4px 8px;font-size:1.15rem;background:rgba(255,255,255,.75)}
+  .rq .bar{max-width:100%!important;margin:0 0 4px!important}
+  .rq .hintline{font-size:.8rem;margin:2px 0;padding:2px 6px}
+  .rc{right:8px;bottom:12px;display:flex;gap:12px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+  .rc button{width:88px;height:88px;border-radius:22px;border:2px solid #fff9;background:rgba(255,255,255,.5);font-size:2.2rem;box-shadow:0 4px 12px #0003;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .rc button:active{background:rgba(255,222,89,.8)}
   .mono-top{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
   .mono-top span{border:2px solid var(--line);border-radius:12px;padding:3px 10px;background:#fff;font-weight:800}
   .mono-top span.turn{border-color:var(--a);background:#fff3ee}
@@ -93,11 +103,10 @@
       const ai = C.ai.map((f, k) => ({ name: ['小藍', '小綠', '小黃'][k], color: [0x2f6fdb, 0x2ea44f, 0xf2c200][k], d: 8 + k * 6, x: LXW[k], lane: k, v: v0 * f * (0.96 + Math.random() * 0.08), done: 0, fly: 0, dcd: 0 }));
       let asked = 0, finishD = null, fin = false, tt = 0, top = false, q = null, opts = [], duel = null, qAge = 0, busy = false;
       S.hudExtra = () => `<span class="pill">❓ 已答 ${asked} / ${C.goal}</span>`;
-      root.innerHTML = `<div class="w3" id="w3"><canvas id="cv"></canvas><button class="vbtn" id="vw">🔭 從上面看</button><div class="load" id="ld">載入 3D 中…</div></div>
-        <div class="mini" id="mini"><span id="mme">🏎️</span>${ai.map((a, k) => `<span id="m${k}">${['🚙', '🚗', '🚕'][k]}</span>`).join('')}<span style="right:-6px;left:auto">🏁</span></div>
-        <div class="qbox" id="qp" style="margin-top:6px"><div id="dl" style="font-weight:900;color:#c0504d;min-height:1.3em"></div><div class="qtext" id="qt" style="font-size:1.6rem;margin:0 0 4px">準備出發…</div>${K.timeBar(S)}<div id="hint"></div><div class="choices" id="ch" style="max-width:560px;margin:6px auto"></div></div>
-        <div id="soft"></div>
-        <div class="ctrl"><button id="bl">◀</button><button id="br">▶</button></div><small class="sub" style="display:block;text-align:center">← → 或滑動換車道｜答案按 1～4 或直接點｜撞到電腦車要答題｜🔭 切換視角</small>`;
+      root.innerHTML = `<div class="w3 race" id="w3"><canvas id="cv"></canvas><button class="vbtn" id="vw">🔭 從上面看</button><div class="load" id="ld">載入 3D 中…</div>
+          <div class="rpanel rq" id="qp"><div id="dl" style="font-weight:900;color:#c0392b;min-height:1.2em;font-size:.9rem"></div><div class="qtext" id="qt" style="font-size:1.35rem;margin:0 0 4px">準備出發…</div>${K.timeBar(S)}<div id="hint"></div><div class="choices" id="ch"></div></div>
+          <div class="rpanel rc"><button id="bl">◀</button><button id="br">▶</button></div></div>
+        <div id="soft"></div><small class="sub" style="display:block;text-align:center">← → 或右邊的按鈕換車道｜左邊選答案（按 1～4 或直接點）｜撞到電腦車畫面會暫停，答完題才繼續｜🔭 切換視角</small>`;
       const host = root.querySelector('#w3'), soft = K.soft(root.querySelector('#soft')), $q = s => root.querySelector(s);
       K.need3D(err => { if (S.ended) return; if (err || !window.THREE) return K.no3D(root); init(); });
       function init() {
@@ -137,7 +146,7 @@
         const aiMesh = ai.map(a => { const m = mkCar(a.color); scene.add(m); return m; });
         const lane = d => { me.lane = Math.max(0, Math.min(2, me.lane + d)); };
         $q('#bl').onclick = () => lane(-1); $q('#br').onclick = () => lane(1);
-        host.addEventListener('pointerdown', e => { if (e.target.closest('.vbtn')) return; const r = host.getBoundingClientRect(); lane(e.clientX - r.left < r.width / 2 ? -1 : 1); });
+        host.addEventListener('pointerdown', e => { if (e.target.closest('.vbtn, .rpanel')) return; const r = host.getBoundingClientRect(); lane(e.clientX - r.left < r.width / 2 ? -1 : 1); });
         const vw = $q('#vw'); vw.onclick = e => { e.stopPropagation(); top = !top; vw.textContent = top ? '🚗 坐在車裡' : '🔭 從上面看'; };
         K.swipe(host, d => d === 'L' ? lane(-1) : d === 'R' ? lane(1) : 0);
 
@@ -147,7 +156,7 @@
           if (asked >= C.goal) { $q('#qp').style.display = 'none'; return; }
           q = S.gen(); opts = K.opts(q); qAge = 0; busy = false;
           $q('#qt').textContent = K.ask(q); $q('#hint').innerHTML = K.hint(S, q);
-          $q('#dl').textContent = duel ? `💥 撞到 ${duel.name} 了！答對把他撞飛，答錯換你拋錨！` : '';
+          $q('#dl').textContent = duel ? `💥 撞到 ${duel.name} 了！畫面暫停，答對把他撞飛，答錯換你拋錨！` : '';
           const ch = $q('#ch'); ch.innerHTML = opts.map((o, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${K.lb(o)}</button>`).join('');
           ch.querySelectorAll('button').forEach(b => b.onclick = () => answer(opts[+b.dataset.k]));
           S.startQ(() => answer(null), '#tbar');
@@ -170,6 +179,7 @@
         let fov = 66;
         nextQ();
         S.cleanup = (() => { const stop = K.Loop(S, dt => {
+          if (duel) { ren.render(scene, cam); return; }   // 撞到對手：畫面暫停，答完題才繼續
           tt += dt; me.boost -= dt; me.spin -= dt; me.broke -= dt; if (q) qAge += dt;
           const v = v0 * (me.broke > 0 ? .12 : me.boost > 0 ? C.nitro : me.spin > 0 ? C.spinMul : 1);
           me.d += v * dt; me.x += (LXW[me.lane] - me.x) * Math.min(1, dt * 10);
@@ -180,14 +190,13 @@
             const diff = (a.d - me.d) / (v0 * 6); let band = Math.max(C.band[1], Math.min(C.band[2], 1 - C.band[0] * diff * 6)); if (a.fly > 0) band = .25;
             a.d += a.v * (a.mood || 1) * band * dt; if (Math.random() < dt * 0.25) a.lane = R(0, 2); a.x += (LXW[a.lane] - a.x) * Math.min(1, dt * 3);
             // 撞到對手：同一條車道、距離很近 → 要答一題
-            if (!duel && !finishD && a.dcd <= 0 && a.fly <= 0 && Math.abs(a.d - me.d) < 4 && Math.abs(a.x - me.x) < 1.6) { duel = a; $q('#dl').textContent = `💥 撞到 ${a.name} 了！答對把他撞飛，答錯換你拋錨！`; if (!q && !busy) nextQ(); }
+            if (!duel && !finishD && a.dcd <= 0 && a.fly <= 0 && Math.abs(a.d - me.d) < 4 && Math.abs(a.x - me.x) < 1.6) { duel = a; $q('#dl').textContent = `💥 撞到 ${a.name} 了！畫面暫停，答對把他撞飛，答錯換你拋錨！`; if (!q && !busy) nextQ(); }
           });
           if (!q && !busy && asked < C.goal && !fin && $q('#ch').innerHTML === '') { /* 等 nextQ 的計時 */ }
           const nb = null; void nb;
           car.position.set(me.x, 0, -me.d); car.rotation.y = (me.broke > 0 ? Math.sin(tt * 40) * .15 : me.spin > 0 ? Math.sin(tt * 30) * .5 : (LXW[me.lane] - me.x) * -.08); car.visible = top;
           ai.forEach((a, k) => { const m = aiMesh[k]; m.position.set(a.x + (a.fly > 0 ? (k % 2 ? 4 : -4) * (1.8 - a.fly) : 0), a.fly > 0 ? Math.sin((1.8 - a.fly) / 1.8 * Math.PI) * 5 : 0, -a.d); m.rotation.set(0, (LXW[a.lane] - a.x) * -.08, a.fly > 0 ? (1.8 - a.fly) * 7 : 0);
-            const T = finishD || (v0 * per * C.goal * .8 + FIN); $q('#m' + k).style.left = Math.min(100, Math.max(0, a.d / T * 100)) + '%'; });
-          $q('#mme').style.left = Math.min(100, me.d / (finishD || (v0 * per * C.goal * .8 + FIN)) * 100) + '%';
+            });
           const tf = (me.boost > 0 ? 82 : 66); fov += (tf - fov) * Math.min(1, dt * 6); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
           if (top) { cam.position.set(me.x * .4, 30, -me.d + 11); cam.lookAt(me.x * .4, 0, -me.d - 20); }
           else { cam.position.set(me.x, 1.4 + (me.spin > 0 || me.broke > 0 ? 0 : Math.sin(tt * 40) * .015), -me.d + .4); cam.lookAt(me.x * .5, 1.25, -me.d - 14); if (me.spin > 0 || me.broke > 0) cam.rotation.z += Math.sin(tt * 28) * .12; }

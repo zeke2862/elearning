@@ -557,7 +557,12 @@ const Avatar = window.CART_AVATAR = {
       <div class="cr-row"><b>膚色</b><div>${O.skin.map(([c, n]) => sw('skin', c, c, n, P.skin === c)).join('')}</div></div>
       <div class="cr-row"><b>身形</b><div>${O.body.map(([v, n]) => chip('body', v, n, P.body === v)).join('')}</div></div>
       <div class="cr-row"><b>服裝</b><div>${O.outfit.map(([v, n]) => chip('outfit', v, n, P.outfit === v)).join('')}</div></div>
-      <div class="cr-row"><b>衣服色</b><div>${O.outfitColor.map(([c, n]) => sw('outfitColor', c, c, n, P.outfitColor === c)).join('')}</div></div>`;
+      <div class="cr-row"><b>衣服色</b><div>${O.outfitColor.map(([c, n]) => sw('outfitColor', c, c, n, P.outfitColor === c)).join('')}</div></div>
+      <div class="cr-row"><b>種族</b><div>${O.species.map(([v, n]) => chip('species', v, n, P.species === v)).join('')}</div></div>
+      <div class="cr-row"><b>眼鏡</b><div>${O.glasses.map(([v, n]) => chip('glasses', v, n, P.glasses === v)).join('')}</div></div>
+      <div class="cr-row"><b>帽子</b><div>${O.hat.map(([v, n]) => chip('hat', v, n, P.hat === v)).join('')}</div></div>
+      <div class="cr-row"><b>背包</b><div>${O.pack.map(([v, n]) => chip('pack', v, n, P.pack === v)).join('')}</div></div>
+      <div class="cr-row"><b>配件色</b><div>${O.accColor.map(([c, n]) => sw('accColor', c, c, n, P.accColor === c)).join('')}</div></div>`;
     UI.modal(`<div class="center"><h2 style="margin:0">🌟 建立你的角色</h2><p class="sub">選好樣子，所有遊戲都會用他（她）出場！之後想換隨時可以重選。</p>
       <style>.cr-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.cr-row>b{min-width:42px;text-align:left}.cr-row>div{display:flex;gap:6px;flex-wrap:wrap}.cr-opt.sel:not([style*="border-radius"]){background:#3d8fb0!important;color:#fff!important}</style>
       <div class="row" style="gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap;max-height:62vh;overflow:auto">
@@ -569,7 +574,7 @@ const Avatar = window.CART_AVATAR = {
     let tick = 0; const full = () => Object.assign({ gender: g || 'm' }, P);
     const preview = () => { const my = ++tick; if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap(full(), url => { const im = $('#cr-pv'); if (url && im && my === tick) { im.src = url; im.style.visibility = 'visible'; } }, 220); };
     const mark = () => { ['m', 'f'].forEach(k => $('#cr-' + k).classList.toggle('sel', g === k)); $('#cr-go').disabled = !g; };
-    const bind = () => document.querySelectorAll('#cr-rows .cr-opt').forEach(b => b.onclick = () => { const k = b.dataset.k; P[k] = ['hair', 'face', 'body', 'outfit'].includes(k) ? b.dataset.v : +b.dataset.v; $('#cr-rows').querySelector('.cr-row:last-child') && 0; redraw(); preview(); });
+    const bind = () => document.querySelectorAll('#cr-rows .cr-opt').forEach(b => b.onclick = () => { const k = b.dataset.k; P[k] = ['hair', 'face', 'body', 'outfit', 'species', 'glasses', 'hat', 'pack'].includes(k) ? b.dataset.v : +b.dataset.v; $('#cr-rows').querySelector('.cr-row:last-child') && 0; redraw(); preview(); });
     const redraw = () => { const nm = $('#cr-name').value; $('#cr-rows').innerHTML = rows() + `<div class="cr-row"><b>名字</b><input id="cr-name" maxlength="8" placeholder="最多 8 個字" value="${esc(nm)}" style="font-size:1.05rem;padding:6px 10px;border-radius:12px;border:2px solid var(--line);width:180px"></div>`; bind(); };
     ['m', 'f'].forEach(k => { $('#cr-' + k).onclick = () => { g = k; Object.assign(P, O ? O.preset(k) : {}); mark(); redraw(); preview(); }; });
     bind(); mark(); preview();
