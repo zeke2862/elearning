@@ -75,6 +75,7 @@
   .rq .choices button{min-height:44px;padding:4px 8px;font-size:1.15rem;background:rgba(255,255,255,.75)}
   .rq .bar{max-width:100%!important;margin:0 0 4px!important}
   .rq .hintline{font-size:.8rem;margin:2px 0;padding:2px 6px}
+  @media(max-width:600px){.rq{width:46%;top:40px;padding:6px}.rq .qtext{font-size:1.02rem!important}.rq .choices button{min-height:38px;font-size:1rem}.rq .hintline{display:none}.rc button{width:72px;height:72px}}
   .rc{right:8px;bottom:12px;display:flex;gap:12px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
   .rc button{width:88px;height:88px;border-radius:22px;border:2px solid #fff9;background:rgba(255,255,255,.5);font-size:2.2rem;box-shadow:0 4px 12px #0003;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   .rc button:active{background:rgba(255,222,89,.8)}
@@ -102,7 +103,7 @@
       const C = CFG.race; S.noHp = true;
       const per = K.travel(S, C.timeMul) * (S.mode === 'teach' ? C.teachSlow : 1), v0 = C.speed, LXW = [-3, 0, 3], FIN = C.finishGap || 140;
       const me = { d: 0, lane: 1, x: 0, boost: 0, spin: 0, broke: 0 };
-      const ai = C.ai.map((f, k) => ({ name: ['小藍', '小綠', '小黃'][k], color: [0x2f6fdb, 0x2ea44f, 0xf2c200][k], d: [3, 0, -3][k], x: LXW[k], lane: k, v: v0 * f * (0.96 + Math.random() * 0.08), done: 0, fly: 0, dcd: 0 }));
+      const ai = C.ai.map((f, k) => ({ name: ['小藍', '小綠', '小黃'][k], color: [0x2f6fdb, 0x2ea44f, 0xf2c200][k], d: [12, 6, -6][k], x: LXW[k], lane: k, v: v0 * f * (0.96 + Math.random() * 0.08), done: 0, fly: 0, dcd: 4 }));
       let rankKey = '', asked = 0, finishD = null, fin = false, tt = 0, top = false, q = null, opts = [], duel = null, qAge = 0, busy = false;
       let rankNow = 1;
       S.hudExtra = () => `<span class="pill">🏁 第 ${rankNow} 名</span><span class="pill">❓ 已答 ${asked} / ${C.goal}</span>`;
