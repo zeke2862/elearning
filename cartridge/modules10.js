@@ -44,8 +44,8 @@
       const keys = {};
       /* ---------- 島會成長：答對的題目在島上蓋東西（記在這支手機上，下次來島還在），材料也會送進「沙盒建造」 ---------- */
       const SLOTS = [['tree', -2.8, 1.5], ['house', 2.6, -1.4], ['tree', 1.2, 3.2], ['harbor', 0, 0], ['house', -3, -2.2], ['flower', 3.6, 2.4], ['tree', -1, -3.8], ['light', 4.6, 0.4]];
-      const PIECE = { tree: ['🌳', '種了一棵樹', { tree: 2, wood: 1 }], house: ['🏠', '蓋好一間房子', { brick: 4, roof: 2, door: 1, window: 1 }], harbor: ['⚓', '建好了港口', { wood: 6, water: 2 }], flower: ['🌷', '開出一片花園', { flower: 3 }], light: ['🗼', '蓋好了燈塔', { rock: 4, light: 1, star: 1 }] };
-      const BN = { tree: '樹葉', wood: '木頭', brick: '磚塊', roof: '屋瓦', door: '門', window: '玻璃', water: '水', flower: '花', rock: '石頭', light: '燈', star: '星星' };
+      const PIECE = { tree: ['🌳', '種了一棵樹', { tree: 2, wood: 1, 'c-green': 3 }], house: ['🏠', '蓋好一間房子', { brick: 4, roof: 2, door: 1, window: 1, 'c-red': 2, 'c-white': 2 }], harbor: ['⚓', '建好了港口', { wood: 6, water: 2, 'c-blue': 3 }], flower: ['🌷', '開出一片花園', { flower: 3, 'c-pink': 2, 'c-yellow': 2 }], light: ['🗼', '蓋好了燈塔', { rock: 4, light: 1, star: 1, 'c-white': 2, 'c-red': 2 }] };
+      const BN = { tree: '樹葉', wood: '木頭', brick: '磚塊', roof: '屋瓦', door: '門', window: '玻璃', water: '水', flower: '花', rock: '石頭', light: '燈', star: '星星', 'c-red': '紅色方塊', 'c-orange': '橘色方塊', 'c-yellow': '黃色方塊', 'c-green': '綠色方塊', 'c-blue': '藍色方塊', 'c-purple': '紫色方塊', 'c-pink': '粉紅方塊', 'c-white': '白色方塊', 'c-black': '黑色方塊', 'c-brown': '棕色方塊' };
       const growth = Save.get('isleGrow', []), built = () => growth.reduce((a, b) => a + (b || 0), 0);
       S.hudExtra = () => `<span class="pill">🗺️ 地圖碎片 ${got} / ${C.count}</span><span class="pill">💰 寶箱 ${chests}</span><span class="pill">🏗️ 島上建設 ${built()}</span>`;
       root.innerHTML = `<div class="sail3" id="sl"><canvas class="cv" id="cv"></canvas><canvas class="mini3" id="mini" width="240" height="240"></canvas><div class="tip3" id="tip">找一座島靠過去上岸 🏝️</div><div class="load" id="ld">載入 3D 中…</div></div>

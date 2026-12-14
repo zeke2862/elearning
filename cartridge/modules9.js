@@ -100,6 +100,7 @@
   .inv9{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
   .inv9 button{border:2px solid var(--line);background:#fff;border-radius:12px;min-width:54px;min-height:50px;font-size:1.3rem;position:relative}
   .inv9 button small{position:absolute;right:3px;bottom:1px;font-size:.7rem;font-weight:800}
+  .invlab9{flex-basis:100%;text-align:center;font-weight:800;font-size:.85rem;color:var(--soft);margin-top:2px}
   .inv9 button.on{border-color:var(--a);box-shadow:0 0 0 3px #e07a5f55}.inv9 button.zero{opacity:.4}
   .sb3{position:relative;height:min(52vh,420px);max-width:760px;margin:0 auto;border-radius:16px;overflow:hidden;background:#a8dcf4;touch-action:none;user-select:none;border:3px solid #9ec6a6}
   .sb3 canvas{width:100%;height:100%;display:block;cursor:crosshair}
@@ -256,7 +257,11 @@
    * ========================================================= */
   const BLOCKS = [['brick', '🧱', '磚塊', 0xc0583e], ['wood', '🪵', '木頭', 0xa8743f], ['rock', '🪨', '石頭', 0x8d9298], ['roof', '🔺', '屋瓦', 0xb03a48], ['door', '🚪', '門', 0x6b4423], ['window', '🪟', '窗戶', 0x9fd8f0],
                   ['tree', '🌳', '樹', 0x2f9e44], ['flower', '🌷', '花', 0xf06595], ['water', '💧', '水', 0x3b9edb], ['star', '⭐', '星星', 0xffd43b], ['light', '💡', '燈', 0xfff3a0], ['flag', '🚩', '旗子', 0xe03131]];
-  const BE = id => (BLOCKS.find(b => b[0] === id) || ['', ''])[1];
+  /* 純色方塊（Eric 12-14）：讓孩子自由堆色做作品；一樣是答對拿到、可以一直累積 */
+  const COLORS = [['c-red', '🟥', '紅色方塊', 0xe03131], ['c-orange', '🟧', '橘色方塊', 0xff922b], ['c-yellow', '🟨', '黃色方塊', 0xffd43b], ['c-green', '🟩', '綠色方塊', 0x51cf66], ['c-blue', '🟦', '藍色方塊', 0x339af0],
+                  ['c-purple', '🟪', '紫色方塊', 0x9775fa], ['c-pink', '🩷', '粉紅方塊', 0xf783ac], ['c-white', '⬜', '白色方塊', 0xf8f9fa], ['c-black', '⬛', '黑色方塊', 0x343a40], ['c-brown', '🟫', '棕色方塊', 0x8b5a2b]];
+  const ALL = BLOCKS.concat(COLORS);
+  const BE = id => (ALL.find(b => b[0] === id) || ['', ''])[1];
   put({
     id: 'X', code: 'X', name: '沙盒建造', emoji: '🏗️', src: '新玩法（國小熱門：沙盒建造；12-13 改成 3D 方塊世界）', accepts: ['choice', 'tf', 'order', 'figure'],
     desc: '3D 方塊世界！答對就打開材料箱拿積木，在草地上一塊一塊往上疊，蓋房子、城堡、高塔。可以轉動視角、拆掉重蓋，作品會一直存著，下次接著蓋！',
@@ -264,7 +269,7 @@
       const C = CFG.sandbox; S.noHp = true;
       const sv = Save.get(C.saveKey, null) || {};
       const world = new Map();                                             // "x,y,z" → 積木代號
-      (Array.isArray(sv.blocks) ? sv.blocks : []).forEach(b => { if (BLOCKS.some(t => t[0] === b[3])) world.set(b[0] + ',' + b[1] + ',' + b[2], b[3]); });
+      (Array.isArray(sv.blocks) ? sv.blocks : []).forEach(b => { if (ALL.some(t => t[0] === b[3])) world.set(b[0] + ',' + b[1] + ',' + b[2], b[3]); });
       const inv = Object.assign({}, sv.inv || {});
       let sel = sv.sel || 'brick', asked = 0, got = 0, q = null, opts = [], busy = true;
       const store = () => Save.set(C.saveKey, { blocks: [...world].map(([k, t]) => k.split(',').map(Number).concat(t)), inv, sel });
@@ -275,8 +280,8 @@
         <div class="row" style="justify-content:space-between;margin-top:8px"><small class="sub" style="flex:1">點上面的積木，再點方塊世界放上去（可以疊在別的積木上面）；選 🧽 點積木就拆掉。拖曳畫面可以轉視角，作品會自動存起來。</small><button class="btn green" id="done">🏁 完成作品</button></div></div>`;
       const $r = s => root.querySelector(s), soft = K.soft($r('#soft'));
       function drawInv() {
-        $r('#inv').innerHTML = BLOCKS.map(b => `<button data-b="${b[0]}" class="${sel === b[0] ? 'on' : ''} ${inv[b[0]] ? '' : 'zero'}" title="${b[2]}">${b[1]}<small>${inv[b[0]] || 0}</small></button>`).join('') +
-          `<button data-b="erase" class="${sel === 'erase' ? 'on' : ''}" title="拆掉">🧽</button>`;
+        const btn = b => `<button data-b="${b[0]}" class="${sel === b[0] ? 'on' : ''} ${inv[b[0]] ? '' : 'zero'}" title="${b[2]}">${b[1]}<small>${inv[b[0]] || 0}</small></button>`;
+        $r('#inv').innerHTML = BLOCKS.map(btn).join('') + `<button data-b="erase" class="${sel === 'erase' ? 'on' : ''}" title="拆掉">🧽</button>` + '<span class="invlab9">🎨 純色方塊：自由堆色做成你的作品</span>' + COLORS.map(btn).join('');
         root.querySelectorAll('#inv button').forEach(b => b.onclick = () => { sel = b.dataset.b; drawInv(); store(); });
       }
       /* ---------- 3D 世界 ---------- */
@@ -305,7 +310,7 @@
           case 'star': { const s1 = add(new THREE.OctahedronGeometry(.42), Mt(0xffd43b, { emissive: 0xffa500, emissiveIntensity: .6 }), 0, .55, 0); s1.scale.set(1, 1, .5); s1.rotation.z = .3; break; }
           case 'light': add(new THREE.CylinderGeometry(.05, .07, .8, 8), Mt(0x555555), 0, .4, 0); add(new THREE.SphereGeometry(.24, 12, 10), Mt(0xfff3a0, { emissive: 0xffe066, emissiveIntensity: .9 }), 0, .88, 0); break;
           case 'flag': add(new THREE.CylinderGeometry(.04, .04, 1, 6), Mt(0xdddddd), -.25, .5, 0); { const f = add(new THREE.PlaneGeometry(.55, .36), Mt(0xe03131, { side: THREE.DoubleSide }), .05, .8, 0); f.rotation.y = 0; } add(Bx(.3, .08, .3), Mt(0x777777), -.25, .04, 0); break;
-          default: add(Bx(1, 1, 1), Mt(0xcccccc), 0, .5, 0);
+          default: { const col = (COLORS.find(c => c[0] === t) || [0, 0, 0, 0xcccccc])[3], cube = add(Bx(1, 1, 1), Mt(col), 0, .5, 0); cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .22 }))); }
         }
         const hit = new THREE.Mesh(Bx(1, 1, 1), new THREE.MeshBasicMaterial({ visible: false })); g.add(hit); g.userData.hit = hit;          // 看不見的整格方塊，用來點選與判斷放在哪一面
         return g;
@@ -381,8 +386,9 @@
         const secs = S.secs(); S.stopQ(); const ok = T.ok(S, q, v);
         S.record(q, ok, v, secs); asked++;
         if (ok) {
-          const b = pick(BLOCKS); inv[b[0]] = (inv[b[0]] || 0) + C.reward; got += C.reward; sel = b[0];
-          $r('#qz').innerHTML = `<div style="font-size:2rem">${b[1].repeat(C.reward)}</div><b>答對了！拿到 ${C.reward} 個${b[2]}</b>`;
+          const b = Math.random() < (C.colorChance == null ? .45 : C.colorChance) ? pick(COLORS) : pick(BLOCKS), n = b[0].startsWith('c-') ? C.reward * 2 : C.reward;     // 純色方塊一次給兩倍，才夠自由堆色
+          inv[b[0]] = (inv[b[0]] || 0) + n; got += n; sel = b[0];
+          $r('#qz').innerHTML = `<div style="font-size:2rem">${b[1].repeat(Math.min(n, 8))}</div><b>答對了！拿到 ${n} 個${b[2]}</b>`;
           $r('#soft').innerHTML = ''; store(); drawInv();
         } else {
           if (el) el.classList.add('bad');
