@@ -83,105 +83,118 @@
    * I 答題賽車
    * ========================================================= */
   put({
-    id: 'I', code: 'I', name: '答題賽車', emoji: '🏎️', src: '打字賽車（12-13 改成 3D 第一人稱）',
-    desc: '3D 賽車！坐在車裡用第一人稱往前衝，三條車道上有寫著答案的加速板，開進「正確答案」那格就噴射加速，開錯會打滑。旁邊看得到電腦的車，按 🔭 可以切換成從上往下看（看到車頂）。超過它們拿第一！',
+    id: 'I', code: 'I', name: '答題賽車', emoji: '🏎️', src: '打字賽車（12-13 改成 3D 第一人稱；12-14 改成「題目下面直接選答案」）',
+    desc: '3D 賽車！題目和答案就在畫面下面：答對車子噴射加速，答錯打滑變慢。跑道上的電腦車如果被你撞到，要答一題——答對把他撞飛，答錯換你拋錨！整條賽道要答完 10 題，終點才會出現。按 🔭 可以切成從上往下看（看到車頂）。',
     fits: ['反應型', '換車道', '有競爭感'],
     start(S, root) {
       const C = CFG.race; S.noHp = true;
-      const per = travel(S, C.timeMul) * (S.mode === 'teach' ? C.teachSlow : 1), v0 = C.speed, gap = v0 * per, L = gap * (C.goal + 1), LXW = [-3, 0, 3];
-      const me = { d: 0, lane: 1, x: 0, boost: 0, spin: 0 };
-      const ai = C.ai.map((f, k) => ({ name: ['小藍', '小綠', '小黃'][k], color: [0x2f6fdb, 0x2ea44f, 0xf2c200][k], d: 0, x: LXW[k], lane: k, v: v0 * f * (0.96 + Math.random() * 0.08), done: 0 }));
-      let boards = [], bi = 0, passed = 0, fin = false, tt = 0, top = false;
-      S.hudExtra = () => `<span class="pill">🚩 加速板 ${passed} / ${C.goal}</span>`;
-      root.innerHTML = `<div class="qtext" id="qt" style="font-size:1.6rem;margin:0 0 6px">準備出發…</div>
-        <div class="w3" id="w3"><canvas id="cv"></canvas><button class="vbtn" id="vw">🔭 從上面看</button><div class="load" id="ld">載入 3D 中…</div></div>
+      const per = K.travel(S, C.timeMul) * (S.mode === 'teach' ? C.teachSlow : 1), v0 = C.speed, LXW = [-3, 0, 3], FIN = C.finishGap || 140;
+      const me = { d: 0, lane: 1, x: 0, boost: 0, spin: 0, broke: 0 };
+      const ai = C.ai.map((f, k) => ({ name: ['小藍', '小綠', '小黃'][k], color: [0x2f6fdb, 0x2ea44f, 0xf2c200][k], d: 8 + k * 6, x: LXW[k], lane: k, v: v0 * f * (0.96 + Math.random() * 0.08), done: 0, fly: 0, dcd: 0 }));
+      let asked = 0, finishD = null, fin = false, tt = 0, top = false, q = null, opts = [], duel = null, qAge = 0, busy = false;
+      S.hudExtra = () => `<span class="pill">❓ 已答 ${asked} / ${C.goal}</span>`;
+      root.innerHTML = `<div class="w3" id="w3"><canvas id="cv"></canvas><button class="vbtn" id="vw">🔭 從上面看</button><div class="load" id="ld">載入 3D 中…</div></div>
         <div class="mini" id="mini"><span id="mme">🏎️</span>${ai.map((a, k) => `<span id="m${k}">${['🚙', '🚗', '🚕'][k]}</span>`).join('')}<span style="right:-6px;left:auto">🏁</span></div>
-        <div id="soft"></div><div id="hint"></div>
-        <div class="ctrl"><button id="bl">◀</button><button id="br">▶</button></div><small class="sub" style="display:block;text-align:center">← → 或滑動換車道；手機也可以點畫面的左半邊／右半邊｜🔭 切換「坐在車裡」或「從上往下看」</small>`;
-      const host = root.querySelector('#w3'), soft = K.soft(root.querySelector('#soft'));
+        <div class="qbox" id="qp" style="margin-top:6px"><div id="dl" style="font-weight:900;color:#c0504d;min-height:1.3em"></div><div class="qtext" id="qt" style="font-size:1.6rem;margin:0 0 4px">準備出發…</div>${K.timeBar(S)}<div id="hint"></div><div class="choices" id="ch" style="max-width:560px;margin:6px auto"></div></div>
+        <div id="soft"></div>
+        <div class="ctrl"><button id="bl">◀</button><button id="br">▶</button></div><small class="sub" style="display:block;text-align:center">← → 或滑動換車道｜答案按 1～4 或直接點｜撞到電腦車要答題｜🔭 切換視角</small>`;
+      const host = root.querySelector('#w3'), soft = K.soft(root.querySelector('#soft')), $q = s => root.querySelector(s);
       K.need3D(err => { if (S.ended) return; if (err || !window.THREE) return K.no3D(root); init(); });
       function init() {
-        const v3 = K.mk3D(S, host, root.querySelector('#cv')); if (!v3) return K.no3D(root);
-        root.querySelector('#ld').remove();
+        const v3 = K.mk3D(S, host, $q('#cv')); if (!v3) return K.no3D(root);
+        $q('#ld').remove();
         const { ren, cam } = v3, scene = new THREE.Scene();
         scene.background = new THREE.Color(0x9fd3ef); scene.fog = new THREE.Fog(0x9fd3ef, 70, 230);
         scene.add(new THREE.HemisphereLight(0xffffff, 0x88aa66, .95)); const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(20, 40, 10); scene.add(sun);
         const M = c => new THREE.MeshLambertMaterial({ color: c });
-        const total = L + 160;
+        const total = 4000;
         const grass = new THREE.Mesh(new THREE.PlaneGeometry(400, total + 80), M(0x6cc24a)); grass.rotation.x = -Math.PI / 2; grass.position.z = -(total / 2 - 40); scene.add(grass);
         const rc = document.createElement('canvas'); rc.width = 64; rc.height = 64; const rx = rc.getContext('2d'); rx.fillStyle = '#4d5170'; rx.fillRect(0, 0, 64, 64); rx.fillStyle = '#ffffffcc'; rx.fillRect(20, 6, 3, 30); rx.fillRect(41, 6, 3, 30); rx.fillStyle = '#ffde59'; rx.fillRect(0, 0, 4, 64); rx.fillRect(60, 0, 4, 64);
         const rtex = new THREE.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = THREE.RepeatWrapping; rtex.repeat.set(1, total / 8);
         const road = new THREE.Mesh(new THREE.PlaneGeometry(10, total), new THREE.MeshLambertMaterial({ map: rtex })); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, -(total / 2 - 40)); scene.add(road);
-        // 終點線＋拱門
+        // 終點線＋拱門：答滿題數才會出現
+        const finG = new THREE.Group(); finG.visible = false; scene.add(finG);
         const fc = document.createElement('canvas'); fc.width = 128; fc.height = 32; const fx = fc.getContext('2d'); for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { fx.fillStyle = (i + j) % 2 ? '#fff' : '#222'; fx.fillRect(i * 8, j * 8, 8, 8); }
-        const fl = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fc) })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, .04, -L); scene.add(fl);
-        [-5.2, 5.2].forEach(x => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, 7, 8), M(0xdddddd)); p.position.set(x, 3.5, -L); scene.add(p); });
-        const ban = new THREE.Mesh(new THREE.BoxGeometry(10.8, 1.6, .3), [M(0xe0a100), M(0xe0a100), M(0xe0a100), M(0xe0a100), new THREE.MeshBasicMaterial({ map: K.textTex('🏁 終點', '#fffdf8', '#3b3a4a', 320, 96) }), M(0xe0a100)]); ban.position.set(0, 6.6, -L); scene.add(ban);
+        const fl = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fc) })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, .04, 0); finG.add(fl);
+        [-5.2, 5.2].forEach(x => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, 7, 8), M(0xdddddd)); p.position.set(x, 3.5, 0); finG.add(p); });
+        const ban = new THREE.Mesh(new THREE.BoxGeometry(10.8, 1.6, .3), [M(0xe0a100), M(0xe0a100), M(0xe0a100), M(0xe0a100), new THREE.MeshBasicMaterial({ map: K.textTex('🏁 終點', '#fffdf8', '#3b3a4a', 320, 96) }), M(0xe0a100)]); ban.position.set(0, 6.6, 0); finG.add(ban);
         // 路邊的樹
         const tkG = new THREE.CylinderGeometry(.3, .4, 2, 6), lfG = new THREE.ConeGeometry(1.6, 4, 8), tkM = M(0x6b4a2b), lfM = M(0x2f9e44);
-        for (let z = 20; z > -(L + 80); z -= 13) [-1, 1].forEach(sd => { const tr = new THREE.Group(), a = new THREE.Mesh(tkG, tkM), b = new THREE.Mesh(lfG, lfM); a.position.y = 1; b.position.y = 4; tr.add(a, b); tr.position.set(sd * (8.5 + Math.random() * 7), 0, z + Math.random() * 6); tr.scale.setScalar(.9 + Math.random() * .5); scene.add(tr); });
-        // 賽車：車身顏色＋比較亮的車頂（從上面看會看到車頂）
-        function mkCar(color, st) {          // st：車庫買的外觀 { paint, stripe, deco }；電腦車不用
+        for (let z = 20; z > -2600; z -= 13) [-1, 1].forEach(sd => { const tr = new THREE.Group(), a = new THREE.Mesh(tkG, tkM), b = new THREE.Mesh(lfG, lfM); a.position.y = 1; b.position.y = 4; tr.add(a, b); tr.position.set(sd * (8.5 + Math.random() * 7), 0, z + Math.random() * 6); tr.scale.setScalar(.9 + Math.random() * .5); scene.add(tr); });
+        // 賽車：車身顏色＋比較亮的車頂（從上面看會看到車頂）；自己的車穿車庫買的外觀
+        function mkCar(color, st) {
           const g = new THREE.Group(), add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
           add(new THREE.BoxGeometry(1.9, .7, 3.8), M(color), 0, .6, 0);
           add(new THREE.BoxGeometry(1.5, .55, 1.9), new THREE.MeshLambertMaterial({ color, emissive: 0xffffff, emissiveIntensity: .22 }), 0, 1.15, .25);
           add(new THREE.BoxGeometry(1.3, .12, 1.5), M(0xffffff), 0, 1.46, .25);
-          if (st && st.stripe.color != null) add(new THREE.BoxGeometry(.38, .04, 3.8), M(st.stripe.color), 0, 1.53, 0).renderOrder = 2;                       // 賽車條紋
+          if (st && st.stripe.color != null) add(new THREE.BoxGeometry(.38, .04, 3.8), M(st.stripe.color), 0, 1.53, 0);
           if (st && st.stripe.color != null) add(new THREE.BoxGeometry(.38, .04, 3.6), M(st.stripe.color), 0, .96, 0);
           if (st && st.deco.emoji) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = '96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(st.deco.emoji, 64, 70); const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true })); pl.rotation.x = -Math.PI / 2; pl.position.set(0, 1.58, .25); g.add(pl); }
           [[-1, -1.2], [1, -1.2], [-1, 1.2], [1, 1.2]].forEach(([sx, z]) => { const w = add(new THREE.CylinderGeometry(.42, .42, .35, 12), M(0x222222), sx * .95, .42, z); w.rotation.z = Math.PI / 2; });
           return g;
         }
-        const GS = window.CART_GARAGE && window.CART_GARAGE.style('car'), car = mkCar(GS ? GS.paint.color : 0xe03131, GS); scene.add(car);   // 穿上在「車庫」買的外觀
+        const GS = window.CART_GARAGE && window.CART_GARAGE.style('car'), car = mkCar(GS ? GS.paint.color : 0xe03131, GS); scene.add(car);
         const aiMesh = ai.map(a => { const m = mkCar(a.color); scene.add(m); return m; });
         const lane = d => { me.lane = Math.max(0, Math.min(2, me.lane + d)); };
-        root.querySelector('#bl').onclick = () => lane(-1); root.querySelector('#br').onclick = () => lane(1);
+        $q('#bl').onclick = () => lane(-1); $q('#br').onclick = () => lane(1);
         host.addEventListener('pointerdown', e => { if (e.target.closest('.vbtn')) return; const r = host.getBoundingClientRect(); lane(e.clientX - r.left < r.width / 2 ? -1 : 1); });
-        const vw = root.querySelector('#vw'); vw.onclick = e => { e.stopPropagation(); top = !top; vw.textContent = top ? '🚗 坐在車裡' : '🔭 從上面看'; };
-        KEY.pad = e => { if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); lane(-1); } if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); lane(1); } if (e.key === 'v' || e.key === 'ArrowUp') { e.preventDefault(); vw.click(); } };
+        const vw = $q('#vw'); vw.onclick = e => { e.stopPropagation(); top = !top; vw.textContent = top ? '🚗 坐在車裡' : '🔭 從上面看'; };
         K.swipe(host, d => d === 'L' ? lane(-1) : d === 'R' ? lane(1) : 0);
-        function addBoard(i) {
-          const q = S.gen(), vals = shuffle([q.ans, q.wrong[0], q.wrong[1]]), g = new THREE.Group();
-          vals.forEach((v, k) => {
-            const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), new THREE.MeshBasicMaterial({ map: K.textTex(FMT(v), '#ffde59', '#3b3a4a', 256, 256) })); pl.rotation.x = -Math.PI / 2; pl.position.set(LXW[k], .06, 0); g.add(pl);
-            const sg = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, .2), [M(0xe0a100), M(0xe0a100), M(0xe0a100), M(0xe0a100), new THREE.MeshBasicMaterial({ map: K.textTex(FMT(v)) }), M(0xe0a100)]); sg.position.set(LXW[k], 3.4, 0); g.add(sg);
-            [-1.25, 1.25].forEach(dx => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 3.4, 6), M(0x777777)); p.position.set(LXW[k] + dx, 1.7, 0); g.add(p); });
-          });
-          g.position.z = -(i + 1) * gap; scene.add(g);
-          boards.push({ i, d: (i + 1) * gap, q, vals, g, age: 0 });
+
+        /* ---------- 題目：答案在題目下面直接選 ---------- */
+        function nextQ() {
+          if (S.ended || fin) return;
+          if (asked >= C.goal) { $q('#qp').style.display = 'none'; return; }
+          q = S.gen(); opts = K.opts(q); qAge = 0; busy = false;
+          $q('#qt').textContent = K.ask(q); $q('#hint').innerHTML = K.hint(S, q);
+          $q('#dl').textContent = duel ? `💥 撞到 ${duel.name} 了！答對把他撞飛，答錯換你拋錨！` : '';
+          const ch = $q('#ch'); ch.innerHTML = opts.map((o, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${K.lb(o)}</button>`).join('');
+          ch.querySelectorAll('button').forEach(b => b.onclick = () => answer(opts[+b.dataset.k]));
+          S.startQ(() => answer(null), '#tbar');
         }
-        function pass(b) {
-          scene.remove(b.g); boards = boards.filter(x => x !== b); passed++; bi++;
-          const v = b.vals[me.lane], ok = S.same(v, b.q.ans); S.record(b.q, ok, v, Math.round(b.age * 10) / 10);
-          if (ok) { me.boost = per * C.nitroT; me.spin = 0; S.pop(host, '🔥 噴射加速！', '#ffde59', '45%', '55%'); }
-          else { me.spin = per * C.spinT; me.boost = 0; soft(b.q, v, '💦 開錯加速板，打滑了！'); }
-          S.hud(); S.afterAnswer(ok, () => {});
-          root.querySelector('#qt').textContent = bi < C.goal ? '下一塊加速板…' : '🏁 衝向終點！';
+        function answer(v) {
+          if (busy || !q || S.locked || S.paused || S.ended) return; busy = true;
+          const secs = S.secs(); S.stopQ(); const cq = q, ok = v != null && S.same(v, cq.ans); q = null; S.record(cq, ok, v, secs); asked++; S.hud();
+          $q('#ch').innerHTML = ''; $q('#dl').textContent = '';
+          if (duel) {
+            const a = duel; duel = null; a.dcd = 5;
+            if (ok) { a.fly = 1.8; a.d = Math.max(0, a.d - 45); S.pop(host, `💥 把 ${a.name} 撞飛了！`, '#ffde59', '40%', '40%'); me.boost = per * C.nitroT * .6; }
+            else { me.broke = 3.6; me.boost = 0; S.pop(host, '🔧 拋錨了！', '#c0504d', '45%', '45%'); soft(cq, v, '💥 撞車答錯，車子拋錨了！'); }
+          } else if (ok) { me.boost = per * C.nitroT; me.spin = 0; S.pop(host, '🔥 噴射加速！', '#ffde59', '45%', '55%'); }
+          else { me.spin = per * C.spinT; me.boost = 0; soft(cq, v, '💦 答錯了，車子打滑變慢！'); }
+          if (asked >= C.goal) { finishD = me.d + FIN; finG.position.z = -finishD; finG.visible = true; $q('#qp').style.display = 'none'; S.pop(host, '🏁 終點就在前方！', '#fff', '40%', '30%'); return; }
+          setTimeout(nextQ, ok ? 600 : 900);
         }
-        window.__I3 = { st: () => ({ me, boards: boards.map(b => ({ d: b.d, ans: b.vals.findIndex(v => S.same(v, b.q.ans)) })), top, gap, L }), lane, pass };   // 自動測試用
+        KEY.pad = e => { if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); lane(-1); } if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); lane(1); } if (e.key === 'v' || e.key === 'ArrowUp') { e.preventDefault(); vw.click(); } const n = +e.key; if (q && n >= 1 && n <= opts.length) answer(opts[n - 1]); };
+        window.__I3 = { st: () => ({ me, asked, finishD, duel: duel && duel.name, top, ai: ai.map(a => ({ d: a.d, lane: a.lane })) }), lane, correct: () => q ? opts.findIndex(o => S.same(o, q.ans)) : -1, ask: () => q && q.q, hitAI: k => { me.lane = ai[k].lane; me.d = ai[k].d; } };   // 自動測試用
         let fov = 66;
+        nextQ();
         S.cleanup = (() => { const stop = K.Loop(S, dt => {
-          tt += dt; me.boost -= dt; me.spin -= dt;
-          const v = v0 * (me.boost > 0 ? C.nitro : me.spin > 0 ? C.spinMul : 1);
+          tt += dt; me.boost -= dt; me.spin -= dt; me.broke -= dt; if (q) qAge += dt;
+          const v = v0 * (me.broke > 0 ? .12 : me.boost > 0 ? C.nitro : me.spin > 0 ? C.spinMul : 1);
           me.d += v * dt; me.x += (LXW[me.lane] - me.x) * Math.min(1, dt * 10);
           ai.forEach(a => {
             // 橡皮筋：電腦車領先太多會慢下來、落後會追上來，再加上隨機「衝刺／失誤」，像一群人在比賽
             a.mt = (a.mt || 0) - dt; if (a.mt <= 0) { a.mt = 3 + Math.random() * 5; a.mood = C.mood[0] + Math.random() * (C.mood[1] - C.mood[0]); }
-            const diff = (a.d - me.d) / gap; let band = Math.max(C.band[1], Math.min(C.band[2], 1 - C.band[0] * diff)); if (me.d > L * 0.85) band = 1 + (band - 1) * 0.4;
-            if (a.d < L) a.d += a.v * a.mood * band * dt; else if (!a.done) a.done = 1; if (Math.random() < dt * 0.25) a.lane = R(0, 2); a.x += (LXW[a.lane] - a.x) * Math.min(1, dt * 3); });
-          if (boards.length === 0 && bi < C.goal && (bi + 1) * gap - me.d < gap * 0.95) addBoard(bi);
-          const nb = boards[0];
-          if (nb) { nb.age += dt; root.querySelector('#qt').textContent = '🚩 ' + window.CART_KIT.ask(nb.q); if (nb.age < dt * 1.5) root.querySelector('#hint').innerHTML = hint(S, nb.q); if (me.d >= nb.d) pass(nb); }
-          car.position.set(me.x, 0, -me.d); car.rotation.y = (me.spin > 0 ? Math.sin(tt * 30) * .5 : (LXW[me.lane] - me.x) * -.08); car.visible = top;
-          ai.forEach((a, k) => { aiMesh[k].position.set(a.x, 0, -a.d); aiMesh[k].rotation.y = (LXW[a.lane] - a.x) * -.08; root.querySelector('#m' + k).style.left = Math.min(100, a.d / L * 100) + '%'; });
-          root.querySelector('#mme').style.left = Math.min(100, me.d / L * 100) + '%';
+            a.dcd -= dt; a.fly -= dt;
+            const diff = (a.d - me.d) / (v0 * 6); let band = Math.max(C.band[1], Math.min(C.band[2], 1 - C.band[0] * diff * 6)); if (a.fly > 0) band = .25;
+            a.d += a.v * (a.mood || 1) * band * dt; if (Math.random() < dt * 0.25) a.lane = R(0, 2); a.x += (LXW[a.lane] - a.x) * Math.min(1, dt * 3);
+            // 撞到對手：同一條車道、距離很近 → 要答一題
+            if (!duel && !finishD && a.dcd <= 0 && a.fly <= 0 && Math.abs(a.d - me.d) < 4 && Math.abs(a.x - me.x) < 1.6) { duel = a; $q('#dl').textContent = `💥 撞到 ${a.name} 了！答對把他撞飛，答錯換你拋錨！`; if (!q && !busy) nextQ(); }
+          });
+          if (!q && !busy && asked < C.goal && !fin && $q('#ch').innerHTML === '') { /* 等 nextQ 的計時 */ }
+          const nb = null; void nb;
+          car.position.set(me.x, 0, -me.d); car.rotation.y = (me.broke > 0 ? Math.sin(tt * 40) * .15 : me.spin > 0 ? Math.sin(tt * 30) * .5 : (LXW[me.lane] - me.x) * -.08); car.visible = top;
+          ai.forEach((a, k) => { const m = aiMesh[k]; m.position.set(a.x + (a.fly > 0 ? (k % 2 ? 4 : -4) * (1.8 - a.fly) : 0), a.fly > 0 ? Math.sin((1.8 - a.fly) / 1.8 * Math.PI) * 5 : 0, -a.d); m.rotation.set(0, (LXW[a.lane] - a.x) * -.08, a.fly > 0 ? (1.8 - a.fly) * 7 : 0);
+            const T = finishD || (v0 * per * C.goal * .8 + FIN); $q('#m' + k).style.left = Math.min(100, Math.max(0, a.d / T * 100)) + '%'; });
+          $q('#mme').style.left = Math.min(100, me.d / (finishD || (v0 * per * C.goal * .8 + FIN)) * 100) + '%';
           const tf = (me.boost > 0 ? 82 : 66); fov += (tf - fov) * Math.min(1, dt * 6); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
           if (top) { cam.position.set(me.x * .4, 30, -me.d + 11); cam.lookAt(me.x * .4, 0, -me.d - 20); }
-          else { cam.position.set(me.x, 1.4 + (me.spin > 0 ? 0 : Math.sin(tt * 40) * .015), -me.d + .4); cam.lookAt(me.x * .5, 1.25, -me.d - 14); if (me.spin > 0) cam.rotation.z += Math.sin(tt * 28) * .12; }
+          else { cam.position.set(me.x, 1.4 + (me.spin > 0 || me.broke > 0 ? 0 : Math.sin(tt * 40) * .015), -me.d + .4); cam.lookAt(me.x * .5, 1.25, -me.d - 14); if (me.spin > 0 || me.broke > 0) cam.rotation.z += Math.sin(tt * 28) * .12; }
           ren.render(scene, cam);
-          if (!fin && me.d >= L) {
-            fin = true; const rank = 1 + ai.filter(a => a.d >= L).length;
-            S.note = `🏁 你是第 <b>${rank}</b> 名衝過終點！${rank === 1 ? '冠軍！🏆' : '答對越多、噴射越多，下次拿第一！'}`; S.finish(true);
+          if (!fin && finishD && me.d >= finishD) {
+            fin = true; const rank = 1 + ai.filter(a => a.d >= finishD).length;
+            S.note = `🏁 你是第 <b>${rank}</b> 名衝過終點！${rank === 1 ? '冠軍！🏆' : '答對越多、噴射越多，撞飛對手更能領先，下次拿第一！'}`; S.finish(true);
           }
         }); return () => { stop(); v3.dispose(); }; })();
       }
