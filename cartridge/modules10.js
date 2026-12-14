@@ -27,7 +27,19 @@
     deferred: true,
     start(S, root) {
       const C = CFG.islands;
-      const NAME = ['貝殼島', '椰子島', '燈塔島', '珊瑚島', '彩虹島', '火山島'], NPC = ['🧙 島上的魔法師', '🧜 海灣的人魚', '🦜 會說話的鸚鵡', '🧑‍🌾 果園的農夫', '🐢 老海龜', '🤖 燈塔機器人'];
+      /* ---------- 劇情：每座島一個小任務（答對一題＝找到一個任務物品），收齊就拿到地圖碎片 ---------- */
+      const who = () => (window.CART_AVATAR && window.CART_AVATAR.profile() && window.CART_AVATAR.profile().name) || '小船長';
+      const PROLOGUE = () => [`老船長留給${who()}一張撕成四片的藏寶圖，說海上藏著一個「失落的知識寶藏」。`, '四片地圖分別交給了四座島上的居民保管。他們都有一件麻煩事，幫他們解決，就能換到地圖碎片。', '記得小心海上的漩渦、調皮的海盜船，還有可以撈的漂流寶箱。出發吧，小船長！⛵'];
+      const ST = [
+        { npc: '🧜 人魚艾拉', quest: '幫人魚找回散落的珍珠', item: '🦪', intro: ['哎呀，是小船長！我的珍珠項鍊被海浪打散了……', '每一顆珍珠都藏在一個問題後面，答對就能把它撈回來，可以幫幫我嗎？'], win: ['太好了，珍珠都找回來了！項鍊又閃閃發亮了✨', '這是我保管的地圖碎片，送給你，謝謝你！'], lose: ['珍珠還沒找齊……沒關係，休息一下再來試試吧。'] },
+        { npc: '🦜 鸚鵡船長', quest: '幫鸚鵡拼回被風吹散的口訣', item: '🥥', intro: ['呱！我是這座島的鸚鵡船長，地圖口訣被風吹散，藏進椰子裡啦！', '打開椰子要先答對問題，幫我找出口訣的字條吧，呱！'], win: ['呱呱！字條都湊齊了，口訣想起來了！', '地圖碎片就在椰子樹下，拿去吧！'], lose: ['字條還不夠呢，呱……再來一次吧！'] },
+        { npc: '🤖 燈塔機器人', quest: '幫燈塔機器人修好燈塔', item: '🔧', intro: ['嗶嗶，燈塔的燈壞了，夜裡的船都看不到路。', '修燈需要零件，每個零件都鎖在一道題目後面。請幫我解開它們，嗶！'], win: ['嗶嗶！燈亮了！船隻再也不會迷路了。', '這片地圖碎片是燈塔的備用能源，請收下，嗶！'], lose: ['零件還不夠，燈還是暗的……再試一次吧，嗶。'] },
+        { npc: '🐢 老海龜', quest: '幫老海龜找回走散的龜蛋', item: '🥚', intro: ['孩子，我的龜蛋被潮水沖散在沙灘上了，我年紀大，走不快……', '每一顆蛋都要答對一題才找得到，拜託你了。'], win: ['謝謝你，蛋都找回來了，小海龜們要出生囉！', '這片地圖碎片很久以前就由我們家保管，現在交給你。'], lose: ['還有蛋沒找到呢……慢慢來，再試一次吧。'] },
+        { npc: '🧙 彩虹魔法師', quest: '幫魔法師找回彩虹的顏色', item: '🌈', intro: ['彩虹島的顏色全被偷走了！只剩下灰灰的天空。', '每答對一題，就能找回一種顏色。幫我把彩虹變回來吧！'], win: ['彩虹回來了，真漂亮！', '作為謝禮，這片地圖碎片是你的。'], lose: ['顏色還沒找齊……再來一次吧。'] },
+        { npc: '🧑‍🌾 火山島居民', quest: '幫居民撲滅小火苗', item: '💧', intro: ['火山又在冒煙了，小火苗點燃了我們的果園！', '每答對一題就能灑出一桶水，幫我把火苗撲滅！'], win: ['火撲滅了，果園保住了！', '這片地圖碎片就送給你當謝禮。'], lose: ['火還沒滅完……再試一次吧！'] }
+      ];
+      const BOSSST = { npc: '🏴‍☠️ 知識守衛', quest: '打開知識寶箱', item: '🗝️', intro: ['你竟然集齊了四片地圖！我是守護寶藏的知識守衛。', '寶箱只認真正會的人，答對題目，鑰匙就會一把一把出現。'], win: ['寶箱打開了！裡面不是金幣，是閃閃發亮的知識。', '你學到的東西，才是最珍貴的寶藏，小船長。'], lose: ['鑰匙還沒集齊……再來挑戰吧。'] };
+      const NAME = ['貝殼島', '椰子島', '燈塔島', '珊瑚島', '彩虹島', '火山島'], NPC = ST.map(x => x.npc);
       let got = 0, chests = 0, asking = false, cool = 0, t = 0, yaw = 0, px = 0, pz = 78;
       const keys = {};
       S.hudExtra = () => `<span class="pill">🗺️ 地圖碎片 ${got} / ${C.count}</span><span class="pill">💰 寶箱 ${chests}</span>`;
@@ -77,9 +89,9 @@
           return g;
         }
         const label = (txt, c) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: K.textTex(txt, c || '#fffdf8', '#3b3a4a', 256, 96), transparent: true })); sp.scale.set(9, 3.4, 1); return sp; };
-        const isles = Array.from({ length: C.count }, (_, i) => { const a = i / C.count * Math.PI * 2 + .4 + Math.random() * .4, r = 52 + Math.random() * 14; return { name: NAME[i], npc: NPC[i], x: Math.sin(a) * r, z: -Math.cos(a) * r + 6, done: false, mesh: null, lab: null }; });
+        const isles = Array.from({ length: C.count }, (_, i) => { const a = i / C.count * Math.PI * 2 + .4 + Math.random() * .4, r = 52 + Math.random() * 14; return { name: NAME[i], npc: NPC[i], st: ST[i], x: Math.sin(a) * r, z: -Math.cos(a) * r + 6, done: false, mesh: null, lab: null }; });
         isles.forEach(o => { o.mesh = mkIsle(false); o.mesh.position.set(o.x, 0, o.z); scene.add(o.mesh); o.lab = label('🏝️ ' + o.name); o.lab.position.set(o.x, 10, o.z); scene.add(o.lab); });
-        const boss = { name: '知識寶藏島', npc: '🏴‍☠️ ' + S.st.boss, x: 0, z: -4, boss: true, done: false, mesh: null, lab: null };
+        const boss = { name: '知識寶藏島', npc: BOSSST.npc, st: BOSSST, x: 0, z: -4, boss: true, done: false, mesh: null, lab: null };
         boss.mesh = mkIsle(false, true); boss.mesh.position.set(0, 0, boss.z); boss.mesh.visible = false; scene.add(boss.mesh);
         boss.lab = label('💎 知識寶藏島', '#fff3b0'); boss.lab.position.set(0, 11, boss.z); boss.lab.visible = false; scene.add(boss.lab);
         const fog = label('❓ 迷霧中…', '#dfe8f0'); fog.position.set(0, 9, boss.z); scene.add(fog);
@@ -100,7 +112,7 @@
           const card = document.createElement('div'); card.className = 'card3'; host.appendChild(card);
           function next() {
             q = S.gen(); opts = K.opts(q);
-            card.innerHTML = `<b>${o.title}</b>${o.total > 1 ? `　第 ${qi + 1} / ${o.total} 題（要答對 ${o.need} 題）` : ''}<div class="qtext" style="font-size:1.6rem;margin:4px 0">${esc(window.CART_KIT.ask(q))}</div>${hint(S, q)}<div class="choices" style="margin:6px 0">${opts.map((v, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${lb(v)}</button>`).join('')}</div>${K.timeBar(S)}`;
+            card.innerHTML = `<b>${o.title}</b>${o.item ? `<div style="font-size:1.5rem;letter-spacing:4px">${o.item.repeat(ok0)}${'○'.repeat(Math.max(0, o.total - ok0))}</div>` : ''}${o.total > 1 ? `　第 ${qi + 1} / ${o.total} 題（要答對 ${o.need} 題）` : ''}<div class="qtext" style="font-size:1.6rem;margin:4px 0">${esc(window.CART_KIT.ask(q))}</div>${hint(S, q)}<div class="choices" style="margin:6px 0">${opts.map((v, i) => `<button data-k="${i}"><small style="color:#aaa;font-size:.75rem">${i + 1}</small> ${lb(v)}</button>`).join('')}</div>${K.timeBar(S)}`;
             card.querySelectorAll('.choices button').forEach(b => b.onclick = () => pick(opts[+b.dataset.k]));
             KEY.pad = e => { const n = +e.key; if (n >= 1 && n <= opts.length) pick(opts[n - 1]); };
             S.startQ(() => pick(null), '.card3 #tbar');
@@ -116,16 +128,32 @@
           next();
         }
         const push = (x, z, d) => { const dx = px - x, dz = pz - z, l = Math.hypot(dx, dz) || 1; px = x + dx / l * d; pz = z + dz / l * d; };
+        /* 劇情卡：一頁一頁看，最後一頁按「開始」 */
+        function story(lines, who, done) {
+          asking = true; keys.U = keys.D = keys.L = keys.R = 0; let i = 0;
+          const card = document.createElement('div'); card.className = 'card3'; host.appendChild(card);
+          const em = who.split(' ')[0], nm = who.split(' ').slice(1).join(' ');
+          const show = () => {
+            const last = i >= lines.length - 1;
+            card.innerHTML = `<div style="font-size:3rem;line-height:1">${em}</div><b>${esc(nm)}</b><p style="font-size:1.15rem;line-height:1.8;margin:8px 4px;min-height:4.5em">${esc(lines[i])}</p><button class="btn ${last ? 'green' : 'blue'}" id="nx">${last ? '▶ 好！' : '下一頁 ▶'}</button><div class="sub">${i + 1} / ${lines.length}</div>`;
+            card.querySelector('#nx').onclick = () => { if (S.locked || S.paused) return; if (last) { card.remove(); KEY.pad = kd; done && done(); } else { i++; show(); } };
+          };
+          KEY.pad = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = card.querySelector('#nx'); b && b.click(); } };
+          show();
+        }
         function dock(o) {
-          quiz({ title: `${o.boss ? '💎 ' : '🏝️ '}${o.npc}：${o.boss ? '你竟然集滿了地圖碎片！答對 ' + C.bossNeed + ' 題才能打開寶箱！' : '想要地圖碎片嗎？' + C.perIsle + ' 題答對 ' + C.need + ' 題就給你！'}`, total: o.boss ? C.bossQ : C.perIsle, need: o.boss ? C.bossNeed : C.need, hurt: !!o.boss }, win => {
-            if (win) {
-              o.done = true;
-              if (o.boss) { S.note = `🏴‍☠️ 找到失落的知識寶藏了！一共撿了 ${chests} 個漂流寶箱`; return S.finish(true); }
-              got++; scene.remove(o.mesh); o.mesh = mkIsle(true); o.mesh.position.set(o.x, 0, o.z); scene.add(o.mesh); S.hud();
-              S.pop(host, `🗺️ 拿到地圖碎片 ${got} / ${C.count}`, '#e0a100', '40%', '35%');
-              if (got >= C.count) { scene.remove(fog); boss.mesh.visible = boss.lab.visible = true; S.pop(host, '🌟 迷霧散開了！知識寶藏島出現在海中央！', '#fff', '30%', '45%'); tip.textContent = '💎 前往海中央的知識寶藏島！'; }
-            } else { push(o.x, o.z, 16); S.pop(host, '😅 這次沒拿到，再試一次吧', '#fff', '38%', '40%'); }
-          });
+          const st = o.st;
+          story(st.intro, st.npc, () => quiz({ title: `${o.boss ? '💎' : '🏝️'} 任務：${st.quest}`, item: st.item, total: o.boss ? C.bossQ : C.perIsle, need: o.boss ? C.bossNeed : C.need, hurt: !!o.boss }, win => {
+            story(win ? st.win : st.lose, st.npc, () => { asking = false; cool = 3;
+              if (win) {
+                o.done = true;
+                if (o.boss) return story(['你把四片地圖拼在一起，順著海圖找到了失落的知識寶藏。', `${who()}成了真正的小船長，${chests ? '還撈到了 ' + chests + ' 個漂流寶箱，' : ''}冒險還會繼續！`], '🏴‍☠️ 旁白', () => { S.note = `🏴‍☠️ 找到失落的知識寶藏了！一共撿了 ${chests} 個漂流寶箱`; S.finish(true); });
+                got++; scene.remove(o.mesh); o.mesh = mkIsle(true); o.mesh.position.set(o.x, 0, o.z); scene.add(o.mesh); S.hud();
+                S.pop(host, `🗺️ 拿到地圖碎片 ${got} / ${C.count}`, '#e0a100', '40%', '35%');
+                if (got >= C.count) { scene.remove(fog); boss.mesh.visible = boss.lab.visible = true; S.pop(host, '🌟 迷霧散開了！知識寶藏島出現在海中央！', '#fff', '30%', '45%'); tip.textContent = '💎 前往海中央的知識寶藏島！'; }
+              } else { push(o.x, o.z, 16); S.pop(host, '😅 這次沒拿到，再試一次吧', '#fff', '38%', '40%'); }
+            });
+          }));
         }
         window.__P3 = { st: () => ({ px, pz, yaw, asking, got, isles: isles.map(o => ({ x: o.x, z: o.z, done: o.done })), whirls: whirls.length, pirates: pirates.length, boxes: boxes.length }), tp: (x, z) => { px = x; pz = z; cool = 0; }, bossVisible: () => boss.mesh.visible };   // 自動測試用
         const mini = root.querySelector('#mini'), mx = mini.getContext('2d');
@@ -168,6 +196,7 @@
           drawMini(); ren.render(scene, cam);
         }); return () => { stop(); v3.dispose(); document.removeEventListener('keyup', ku); }; })();
         drawMini();
+        story(PROLOGUE(), '🧭 老船長的信', () => { asking = false; cool = 1; });   // 開場劇情
       }
     }
   });

@@ -547,19 +547,31 @@ const Avatar = window.CART_AVATAR = {
   profile: () => Avatar.d().profile || null,
   /* 建立角色：先選男／女（之後再加髮型、臉型、身形、服裝、配件、種族）；3D 模型會自動拍成 2D 圖，3D 玩法直接用 3D 模型 */
   create() {
-    const cur = Avatar.profile() || {}; let g = cur.gender || null;
-    UI.modal(`<div class="center"><h2 style="margin:0">🌟 建立你的角色</h2><p class="sub">選一個角色，所有遊戲都會用他（她）出場！</p>
-      <div class="row" style="justify-content:center;gap:14px;margin:8px 0">
-        <button class="btn ghost" id="cr-m" style="flex-direction:column;min-width:150px"><img id="cr-mi" alt="" style="width:130px;height:130px;object-fit:contain;visibility:hidden"><b>👦 男生</b></button>
-        <button class="btn ghost" id="cr-f" style="flex-direction:column;min-width:150px"><img id="cr-fi" alt="" style="width:130px;height:130px;object-fit:contain;visibility:hidden"><b>👧 女生</b></button></div>
-      <input id="cr-name" maxlength="8" placeholder="幫角色取個名字（最多 8 個字）" value="${esc(cur.name || '')}" style="font-size:1.1rem;padding:8px 12px;border-radius:12px;border:2px solid var(--line);width:min(100%,320px)">
+    const O = (window.CART_KIT && CART_KIT.HERO_OPT) || null, cur = Avatar.profile() || {};
+    let g = cur.gender || null; const P = Object.assign({}, O ? O.preset(g || 'm') : {}, cur);
+    const hx = n => '#' + (n >>> 0).toString(16).padStart(6, '0'), chip = (k, v, label, on) => `<button class="btn ghost cr-opt ${on ? 'sel' : ''}" data-k="${k}" data-v="${v}" style="padding:4px 10px;font-size:.95rem">${label}</button>`;
+    const sw = (k, v, c, name, on) => `<button class="cr-opt ${on ? 'sel' : ''}" data-k="${k}" data-v="${v}" title="${name}" style="width:34px;height:34px;border-radius:50%;background:${hx(c)};border:3px solid ${on ? '#3b3a4a' : '#fff'};box-shadow:0 0 0 2px #c9bda6;padding:0"></button>`;
+    const rows = () => !O ? '' : `<div class="cr-row"><b>髮型</b><div>${O.hair.map(([v, n]) => chip('hair', v, n, P.hair === v)).join('')}</div></div>
+      <div class="cr-row"><b>髮色</b><div>${O.hairColor.map(([c, n]) => sw('hairColor', c, c, n, P.hairColor === c)).join('')}</div></div>
+      <div class="cr-row"><b>臉型</b><div>${O.face.map(([v, n]) => chip('face', v, n, P.face === v)).join('')}</div></div>
+      <div class="cr-row"><b>膚色</b><div>${O.skin.map(([c, n]) => sw('skin', c, c, n, P.skin === c)).join('')}</div></div>`;
+    UI.modal(`<div class="center"><h2 style="margin:0">🌟 建立你的角色</h2><p class="sub">選好樣子，所有遊戲都會用他（她）出場！之後想換隨時可以重選。</p>
+      <style>.cr-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.cr-row>b{min-width:42px;text-align:left}.cr-row>div{display:flex;gap:6px;flex-wrap:wrap}.cr-opt.sel:not([style*="border-radius"]){background:#3d8fb0!important;color:#fff!important}</style>
+      <div class="row" style="gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap">
+        <div style="min-width:190px"><img id="cr-pv" alt="" style="width:190px;height:190px;object-fit:contain;background:#f3ecdc;border-radius:16px;visibility:hidden">
+          <div class="row" style="justify-content:center;margin-top:6px"><button class="btn ghost" id="cr-m">👦 男生</button><button class="btn ghost" id="cr-f">👧 女生</button></div></div>
+        <div style="flex:1;min-width:260px;text-align:left" id="cr-rows">${rows()}
+          <div class="cr-row"><b>名字</b><input id="cr-name" maxlength="8" placeholder="最多 8 個字" value="${esc(cur.name || '')}" style="font-size:1.05rem;padding:6px 10px;border-radius:12px;border:2px solid var(--line);width:180px"></div></div></div>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn green" id="cr-go" disabled>🚀 開始冒險</button></div></div>`);
+    let tick = 0; const full = () => Object.assign({ gender: g || 'm' }, P);
+    const preview = () => { const my = ++tick; if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap(full(), url => { const im = $('#cr-pv'); if (url && im && my === tick) { im.src = url; im.style.visibility = 'visible'; } }, 220); };
     const mark = () => { ['m', 'f'].forEach(k => $('#cr-' + k).classList.toggle('sel', g === k)); $('#cr-go').disabled = !g; };
-    ['m', 'f'].forEach(k => { $('#cr-' + k).onclick = () => { g = k; mark(); };
-      if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap({ gender: k }, url => { const im = $('#cr-' + k + 'i'); if (url && im) { im.src = url; im.style.visibility = 'visible'; } }, 200); });
-    mark();
+    const bind = () => document.querySelectorAll('#cr-rows .cr-opt').forEach(b => b.onclick = () => { const k = b.dataset.k; P[k] = k === 'hair' || k === 'face' ? b.dataset.v : +b.dataset.v; $('#cr-rows').querySelector('.cr-row:last-child') && 0; redraw(); preview(); });
+    const redraw = () => { const nm = $('#cr-name').value; $('#cr-rows').innerHTML = rows() + `<div class="cr-row"><b>名字</b><input id="cr-name" maxlength="8" placeholder="最多 8 個字" value="${esc(nm)}" style="font-size:1.05rem;padding:6px 10px;border-radius:12px;border:2px solid var(--line);width:180px"></div>`; bind(); };
+    ['m', 'f'].forEach(k => { $('#cr-' + k).onclick = () => { g = k; Object.assign(P, O ? O.preset(k) : {}); mark(); redraw(); preview(); }; });
+    bind(); mark(); preview();
     $('#cr-go').onclick = () => {
-      const a = Avatar.d(); a.profile = { gender: g, name: $('#cr-name').value.trim() || (g === 'f' ? '小勇者妹' : '小勇者') }; Save.set('avatar', a);
+      const a = Avatar.d(); a.profile = Object.assign({ gender: g, name: $('#cr-name').value.trim() || (g === 'f' ? '小勇者妹' : '小勇者') }, P); Save.set('avatar', a);
       const done = url => { if (url) Save.set('avatarImg', url); Avatar.refresh(); UI.closeModal(); };
       if (window.CART_KIT && CART_KIT.heroSnap) CART_KIT.heroSnap(a.profile, done, 256); else done(null);
     };
