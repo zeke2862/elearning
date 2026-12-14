@@ -37,7 +37,8 @@
   .gw .light{position:absolute;top:8px;left:8px;font-weight:900;padding:4px 12px;border-radius:99px;color:#fff;z-index:5}
   .gw .say:empty{display:none}
   .gw .say{position:absolute;top:8px;right:8px;font-weight:900;background:#fff;border-radius:12px;padding:4px 10px;z-index:5}
-  .gw .sign{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%) scale(0);background:#f3e2b8;border:4px solid #8a6a3a;border-radius:10px;padding:6px 16px;font-size:2rem;font-weight:900;color:#3b3a4a;z-index:6;transition:transform .25s;white-space:nowrap}
+  .gw .sign{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%) scale(0);background:#f3e2b8;border:4px solid #8a6a3a;border-radius:10px;padding:6px 16px;font-size:clamp(1.15rem,4.6vw,2rem);font-weight:900;color:#3b3a4a;z-index:6;transition:transform .25s;white-space:normal;width:max-content;max-width:90%;box-sizing:border-box;text-align:center;line-height:1.35;word-break:break-word}   /* 會換行，不再衝出螢幕 */
+  .gw .sign.long{font-size:clamp(.98rem,3.6vw,1.45rem)}.gw .sign.xlong{font-size:clamp(.86rem,3.1vw,1.15rem);line-height:1.3}
   .gw .sign.on{transform:translate(-50%,-50%) scale(1)}
   .gw .dist{position:absolute;left:10%;right:10%;bottom:6px;height:6px;background:#0004;border-radius:6px;z-index:5}.gw .dist i{display:block;height:100%;background:#ffde59;border-radius:6px}
   .gw.caught{animation:flashr .5s}
@@ -249,7 +250,7 @@
       }
       function ask() {
         q = S.gen(); qAge = 0; vals = shuffle([q.ans, q.wrong[0], q.wrong[1]]); setWalk(false);
-        root.querySelector('#sign').innerHTML = `🪧 ${esc(window.CART_KIT.ask(q))}`; root.querySelector('#sign').classList.add('on');
+        { const sg = root.querySelector('#sign'), tx = window.CART_KIT.ask(q); sg.innerHTML = `🪧 ${esc(tx)}`; sg.classList.toggle('long', tx.length > 18); sg.classList.toggle('xlong', tx.length > 40); sg.classList.add('on'); }   // 題目越長字越小
         const ch = root.querySelector('#ch'); ch.innerHTML = vals.map((v, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(v)}</button>`).join('');
         ch.querySelectorAll('button').forEach(b => b.onclick = () => pick(+b.dataset.k));
         root.querySelector('#hint').innerHTML = hint(S, q);
