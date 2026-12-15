@@ -179,7 +179,7 @@
   css.textContent = `
   .w3{position:relative;height:min(58vh,460px);border-radius:16px;overflow:hidden;background:#9fd3ef;touch-action:none;user-select:none}
   .w3 canvas{width:100%;height:100%;display:block}
-  .w3 .tk3{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:6;background:#fffdf8f5;border-radius:18px;padding:10px 12px;text-align:center;box-shadow:0 10px 30px #0008;width:min(94%,460px);font-weight:700;color:#3b3a4a}
+  .w3 .tk3{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:6;background:#fffdf8f5;border-radius:18px;padding:10px 12px;text-align:center;box-shadow:0 10px 30px #0008;width:min(94%,460px);font-weight:700;color:#3b3a4a}
   .w3 .tk3 .tq{font-size:clamp(1.05rem,4.4vw,1.4rem);font-weight:900;margin-bottom:6px;line-height:1.4}
   .w3 .tk3 .ans3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .w3 .tk3 .ans3 button{margin:0;padding:14px 4px;font-size:clamp(1.4rem,6vw,2rem);border:3px solid #e0a100;border-radius:16px;background:#fff;color:#3b3a4a;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #c98f00}
