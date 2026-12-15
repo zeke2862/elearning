@@ -56,7 +56,7 @@ window.CART_CFG = {
     critRate: 0.3, blockRate: 0.35, rageHeal: 0.06, mageBurst: 2.5,
     expWin: 30, expPerOk: 3, expNeed: 60, gearVal: [5, 10, 18, 30]
   },
-  runner3d: { gates: 10, spawn: 60, timeMul: 0.42, jumpV: 9, grav: 24, obsGap: 2.2, obsDmg: 40 },  // H 3D 跑酷：看板數、看板出現距離、看板跑到面前時間（× 每題秒數）、跳躍力、重力、柵欄最短間隔秒、撞柵欄扣血
+  runner3d: { gates: 10, spawn: 60, speed: 26, timeMul: 0.42, jumpV: 9, grav: 24, obsGap: 2.2, obsDmg: 40 },  // H 3D 跑酷：看板數、看板出現距離、看板跑到面前時間（× 每題秒數）、跳躍力、重力、柵欄最短間隔秒、撞柵欄扣血
   maze3d:   { size: 6, minForks: 4, maxForks: 7, speed: 5, turn: 2.4 },        // S 3D 迷宮：邊長（格）、岔路口數量範圍（每個岔路口的每條路都有題目門）、走路速度、轉身速度
   frog:     { lanes: [[4, 1], [6, -1], [5, 1], [7, -1], [5.5, 1], [8, -1]], pads: 3, reach: 15, lives: 3, teachSlow: 0.6, stageGrow: 0.06 },  // V 青蛙過河：6 排荷葉［流速（畫面寬 %／秒）, 方向 1 往右 −1 往左］、每排幾片、跳得到的左右距離（%）、機會數、教學模式流速倍率、每關加快比例
   shooter: { waves: [6, 6], speed: 4, speedStep: 1.25, teachSlow: 0.5, push: 10, bulletSpeed: 160 },  // G 射擊：每波幾題、怪物整隊下降速度（畫面高度 %／秒）、每波加快倍率、教學放慢、打對震退幾 %、子彈速度
