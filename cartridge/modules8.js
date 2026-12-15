@@ -179,7 +179,7 @@
   css.textContent = `
   .w3{position:relative;height:min(58vh,460px);border-radius:16px;overflow:hidden;background:#9fd3ef;touch-action:none;user-select:none}
   .w3 canvas{width:100%;height:100%;display:block}
-  .w3 .tk3{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:6;background:#fffdf8f5;border-radius:18px;padding:10px 12px;text-align:center;box-shadow:0 10px 30px #0008;width:min(94%,460px);font-weight:700;color:#3b3a4a}
+  .w3 .tk3{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:6;background:#fffdf8f5;border-radius:18px;padding:10px 12px;text-align:center;box-shadow:0 10px 30px #0008;width:min(94%,460px);font-weight:700;color:#3b3a4a}
   .w3 .tk3 .tq{font-size:clamp(1.05rem,4.4vw,1.4rem);font-weight:900;margin-bottom:6px;line-height:1.4}
   .w3 .tk3 .ans3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .w3 .tk3 .ans3 button{margin:0;padding:16px 2px;font-size:clamp(1.2rem,5.2vw,1.9rem);border:3px solid #e0a100;border-radius:16px;background:#fff;color:#3b3a4a;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #c98f00}
@@ -233,16 +233,16 @@
       function init() {
         const v3 = mk3D(S, host, root.querySelector('#cv')); if (!v3) return no3D(root);
         root.querySelector('#ld').remove();
-        const { ren, cam } = v3, scene = new THREE.Scene(), LX = [-5.4, -1.8, 1.8, 5.4];   // 四條跑道（更寬的路）
+        const { ren, cam } = v3, scene = new THREE.Scene(), LX = [-10.8, -3.6, 3.6, 10.8];   // 四條跑道（更寬的路）
         scene.background = new THREE.Color(0x9fd3ef); scene.fog = new THREE.Fog(0x9fd3ef, 30, 90);
         scene.add(new THREE.HemisphereLight(0xffffff, 0x88aa66, .95)); const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(5, 12, 6); scene.add(sun);
         const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .8 });
         const grass = new THREE.Mesh(new THREE.PlaneGeometry(200, 400), M(0x6cc24a)); grass.rotation.x = -Math.PI / 2; grass.position.z = -150; scene.add(grass);
         const rc = document.createElement('canvas'); rc.width = 64; rc.height = 64; const rx = rc.getContext('2d'); rx.fillStyle = '#5a5f86'; rx.fillRect(0, 0, 64, 64); rx.fillStyle = '#ffffffaa'; rx.fillRect(15, 0, 2, 32); rx.fillRect(31, 0, 2, 32); rx.fillRect(47, 0, 2, 32);
         const rtex = new THREE.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = THREE.RepeatWrapping; rtex.repeat.set(1, 60);
-        const road = new THREE.Mesh(new THREE.PlaneGeometry(16, 400), new THREE.MeshStandardMaterial({ map: rtex })); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -150); scene.add(road);
+        const road = new THREE.Mesh(new THREE.PlaneGeometry(32, 400), new THREE.MeshStandardMaterial({ map: rtex })); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -150); scene.add(road);
         const hero = mkHero(); hero.rotation.y = 0; scene.add(hero);   // 臉朝 -z（跑的方向），背對鏡頭
-        cam.position.set(0, 6.6, 10.5); cam.lookAt(0, 1.6, -10);
+        cam.position.set(0, 10, 16); cam.lookAt(0, 1.8, -12);
         let lane = 1, hx = 0, hy = 0, vy = 0, t = 0, gates = 0, gate = null, obs = [], deco = [], wait = .8, since = 0;
         const v = () => (C.speed || 26) * (S.mode === 'teach' ? .8 : S.mode === 'extreme' ? 1.2 : 1);   // 跑速（單位／秒）：固定快速往前衝，想題目靠看板前的暫停
         S.hudExtra = () => `<span class="pill">🚩 看板 ${gates} / ${C.gates}</span>`; S.hud();
@@ -267,9 +267,9 @@
         function newGate() {
           const q = S.gen(), vals = shuffle([q.ans, q.wrong[0], q.wrong[1], q.wrong[2] != null ? q.wrong[2] : q.wrong[0] + ' ']), g = new THREE.Group();
           vals.forEach((val, k) => {
-            const b = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.6, .2), [M(0xe0a100), M(0xe0a100), M(0xe0a100), M(0xe0a100), new THREE.MeshBasicMaterial({ map: textTex(FMT(val)) }), M(0xe0a100)]);
-            b.position.set(LX[k], 3.3, 0); g.add(b);
-            [-1.5, 1.5].forEach(dx => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 3.3, 6), M(0x777777)); p.position.set(LX[k] + dx, 1.65, 0); g.add(p); });
+            const b = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.2, .3), [M(0xe0a100), M(0xe0a100), M(0xe0a100), M(0xe0a100), new THREE.MeshBasicMaterial({ map: textTex(FMT(val)) }), M(0xe0a100)]);
+            b.position.set(LX[k], 4.4, 0); g.add(b);
+            [-3, 3].forEach(dx => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 4.4, 6), M(0x777777)); p.position.set(LX[k] + dx, 2.2, 0); g.add(p); });
           });
           g.position.z = -C.spawn; scene.add(g); gate = { q, vals, g, age: 0 };
           root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
@@ -286,15 +286,15 @@
         }
         function addObs() {
           const l = R(0, 3), o = new THREE.Group();
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(2.6, .45, .3), M(0xe63946)); bar.position.y = .75; o.add(bar);
-          [-1.1, 1.1].forEach(dx => { const p = new THREE.Mesh(new THREE.BoxGeometry(.2, .9, .2), M(0xffffff)); p.position.set(dx, .45, 0); o.add(p); });
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(5.6, .45, .3), M(0xe63946)); bar.position.y = .75; o.add(bar);
+          [-2.6, 2.6].forEach(dx => { const p = new THREE.Mesh(new THREE.BoxGeometry(.2, .9, .2), M(0xffffff)); p.position.set(dx, .45, 0); o.add(p); });
           o.position.set(LX[l], 0, -C.spawn); scene.add(o); obs.push({ o, l });
         }
         function addTree() {
           const s = Math.random() < .5 ? -1 : 1, tr = new THREE.Group();
           const tk = new THREE.Mesh(new THREE.CylinderGeometry(.25, .35, 1.6, 6), M(0x6b4a2b)); tk.position.y = .8; tr.add(tk);
           const lf = new THREE.Mesh(new THREE.ConeGeometry(1.3, 3, 8), M(0x2f9e44)); lf.position.y = 3; tr.add(lf);
-          tr.position.set(s * (7 + Math.random() * 6), 0, -C.spawn - 10); scene.add(tr); deco.push(tr);
+          tr.position.set(s * (19 + Math.random() * 10), 0, -C.spawn - 10); scene.add(tr); deco.push(tr);
         }
         for (let z = 0; z < C.spawn; z += 8) { addTree(); deco[deco.length - 1].position.z = -z; }
         S.cleanup = (() => { const stop = K.Loop(S, dt => {
