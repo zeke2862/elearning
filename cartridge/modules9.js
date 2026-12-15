@@ -165,6 +165,11 @@
   .tok9 small{display:block;font-size:.6rem;background:#0007;color:#fff;border-radius:6px;white-space:nowrap}
   .tok9.me{z-index:6}.tok9.out{opacity:0}
   /* SB 劇情分支 */
+  .sbwrap{position:relative;width:100%;max-width:460px;margin:6px auto;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px #0004;touch-action:none}
+  .sbwrap canvas{display:block;width:100%;height:auto;image-rendering:auto;user-select:none}
+  .sbgoal{position:absolute;left:8px;right:8px;top:8px;background:#3b3a4acc;color:#fff;border-radius:12px;padding:4px 10px;font-weight:800;font-size:.92rem;text-align:center;pointer-events:none}
+  .sbp{position:absolute;inset:0;display:none;overflow-y:auto;border-radius:0!important;min-height:0!important;justify-content:flex-end;z-index:5}
+  .sbpad{display:grid!important;grid-template-columns:repeat(4,1fr);max-width:460px;margin:6px auto}
   .story9{border-radius:18px;background-size:cover;background-position:center;min-height:380px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:10px}
   .who9{display:flex;align-items:flex-end;gap:14px;min-height:96px}
   .who9 .npc9{font-size:3.6rem;line-height:1}.who9 img.boss9{height:120px;object-fit:contain;filter:drop-shadow(0 0 8px #f55)}
@@ -776,49 +781,150 @@
   });
 
   /* =========================================================
-   * SB 劇情分支（國中）：你的選擇和答題結果會改變故事走向與結局
+   * SB 劇情分支（國中）v2：2D 俯視冒險地圖。勇者自己走路，地形會擋路／拖慢／扎人，
+   * 走到人物或機關前面才會觸發故事與題目；走哪條路由地形決定。總共有 6 種結局。
    * ========================================================= */
+  const SBMAP = [
+    '#############',
+    '#,,,,,,,,,,,#',
+    '#,,,,,,,,,,,#',
+    '######,######',
+    '^^^^.,,,.^^^^',
+    '^^^..,,,..^^^',
+    '~~~~~~=~~~~~~',
+    '~~~~~~=~~~~~~',
+    'TT...,,,...TT',
+    'T..f.,,,.f..T',
+    'T....,,,....T',
+    'TTT..,,,..TTT',
+    'TTT.TTTTT.TTT',
+    'TTT.TT^^^.^^^',
+    'TTT.TT^^^..^^',
+    'TTT.TT^^^.x^^',
+    'TTT.TT^^^x.^^',
+    'TT..TT^^^..^^',
+    'T...TT^^^x.^^',
+    'T.mmTT^^^..^^',
+    'T.mmTT^^^..^^',
+    'T...TT^^^.x^^',
+    'T...TT^^^..^^',
+    'TT.........TT',
+    'T...f...f...T',
+    'T.....,.....T',
+    'T....,,,....T',
+    'TTTT.,,,.TTTT'
+  ];
   put({
-    id: 'SB', code: 'SB', name: '劇情分支', emoji: '📖', src: '新玩法（國中熱門：劇情分支、多結局）', accepts: ['choice', 'tf', 'order', 'figure'],
-    desc: '一段冒險故事：走哪條路、要不要幫小狐狸由你決定；答對答錯也會改變劇情，總共有 6 種結局。',
+    id: 'SB', code: 'SB', name: '劇情分支', emoji: '📖', src: '新玩法（國中熱門：劇情分支、多結局；12-15 改成 2D 冒險地圖）', accepts: ['choice', 'tf', 'order', 'figure'],
+    desc: '2D 冒險地圖！用方向鍵（或按鈕、手指拖曳）自己走路：左邊森林小路安全但有爛泥巴會走很慢，右邊山洞比較快但地上有尖刺。走到人物、大樹、石門、河上的石橋、城門前面，就會遇到故事和題目；救不救小狐狸、走哪條路，都會改變結局（共 6 種）。',
     start(S, root) {
       const C = CFG.story, A = AV(); S.noHp = true;
-      const boss = S.st.boss;
-      let hearts = 3, bossUp = 0, q = null, opts = [], busy = true;
-      const fl = { courage: 0, wisdom: 0, kind: 0, fox: false }, seen = [];
+      const boss = S.st.boss, MW = 13, MH = SBMAP.length, TS = 48, VW = 9, VH = 11;
+      let hearts = 3, bossUp = 0, q = null, opts = [], busy = true, mode = 'talk', spikeHits = 0;
+      const fl = { courage: 0, wisdom: 0, kind: 0, fox: false }, seen = ['start'];
       S.hudExtra = () => `<span class="pill">${'❤️'.repeat(Math.max(0, hearts))}${'🤍'.repeat(Math.max(0, 3 - hearts))}</span>${fl.fox ? '<span class="pill">🦊 夥伴</span>' : ''}`;
       const NODES = {
-        start: { npc: '👴', text: `「勇者啊！${boss}佔領了山上的城堡，村子的井水全都乾了。」村長緊緊握著你的手。你要走哪條路上山？`,
-          choices: [['🌲 走森林小路（比較安全，但比較遠）', 'forest', { wisdom: 1 }], ['⛰️ 走山洞捷徑（比較快，但比較危險）', 'cave', { courage: 1 }]] },
-        forest: { npc: '🌳', text: '森林起霧了，三棵大樹上刻著奇怪的符號。只有刻著正確答案的那棵樹後面有路。', obj: '🌳',
+        start: { npc: '👴', text: `「勇者啊！${boss}佔領了山上的城堡，村子的井水全都乾了。」村長緊緊握著你的手。「往北走，到岔路口你自己選：左邊是森林小路，比較安全但有爛泥巴（走很慢）；右邊是山洞，比較快但地上有尖刺。」` },
+        forest: { npc: '🌳', text: '森林起霧了，三棵大樹上刻著奇怪的符號。只有刻著正確答案的那棵樹後面有路。', obj: '🌳', fx: { wisdom: 1 },
           ok: ['fox', '你繞過那棵樹，霧散開了，前面出現一條小路。'], bad: ['fox', '你走錯樹，在霧裡繞了好大一圈……魔王趁這段時間變強了。', { bossUp: 1 }] },
-        cave: { npc: '🪨', text: '山洞深處有一扇石門，門上嵌著幾顆會發光的寶石。只有按下寫著正確答案的寶石，門才會打開。', obj: '💎',
+        cave: { npc: '🪨', text: '山洞深處有一扇石門，門上嵌著幾顆會發光的寶石。只有按下寫著正確答案的寶石，門才會打開。', obj: '💎', fx: { courage: 1 },
           ok: ['fox', '轟隆隆——石門打開了，你很快就穿過了山洞。'], bad: ['fox', '寶石射出一道光，你被彈到地上（體力 −1），還好門最後還是開了。', { hearts: -1 }] },
-        fox: { npc: '🦊', text: '出了山路，你看到一隻腳受傷的小狐狸，牠可憐地看著你。',
+        fox: { npc: '🦊', text: '你看到一隻腳受傷的小狐狸，牠可憐地看著你。',
           choices: [['🩹 停下來幫牠包紮', 'river', { kind: 1, fox: true }], ['🏃 沒時間了，繼續趕路', 'river', { courage: 1 }]] },
         river: { npc: '🌊', text: '一條湍急的大河擋住去路，河面上浮著幾塊石頭，上面各寫著一個答案。', obj: '🪨',
           ok: ['gate', '你踩著正確的石頭，一步一步跳過了河！'], bad: ['gate', '石頭一翻，你掉進河裡，好不容易才游上岸（體力 −1）。', { hearts: -1 }] },
         gate: { npc: '🏯', text: `${boss}的城門上掛著幾個大鎖，只有一把鎖上寫著正確答案。`, obj: '🔒',
           ok: ['boss', '喀嚓！城門悄悄打開了，魔王還沒發現你。'], bad: ['boss', '鎖頭噴出紫色煙霧，魔王聽到聲音，做好了準備。', { bossUp: 1 }] }
       };
-      root.innerHTML = `<div class="story9" style="background-image:linear-gradient(#0005,#000a),url('${S.st.bg}')"><div class="who9" id="who"></div><div class="page9" id="page"></div></div>`;
-      const $r = s => root.querySelector(s), page = () => $r('#page');
+      const GOALS = { start: '🧭 往北走（↑），到岔路口選左邊森林或右邊山洞', forest: '🦊 繼續往北走，前面好像有動靜…', cave: '🦊 繼續往北走，前面好像有動靜…', fox: '🌊 往北找河上的石橋', river: `🏯 城堡就在前面！去敲城門`, gate: `👹 ${boss}就在城堡裡面！` };
+      // 地圖上的人物／機關：走到旁邊就觸發（solid＝擋路，處理完就消失）
+      const objs = [
+        { id: 'elder', x: 6, y: 25, e: '👴', solid: true },
+        { id: 'forest', x: 3, y: 13, e: '🌳', big: 1.25, solid: true },
+        { id: 'cave', x: 9, y: 13, e: '🪨', big: 1.25, solid: true },
+        { id: 'fox', x: 6, y: 9, e: '🦊', solid: true },
+        { id: 'river', x: 6, y: 7, e: '🪨', big: 1.1, solid: true },
+        { id: 'gate', x: 6, y: 3, e: '🔒', big: 1.2, solid: true },
+        { id: 'boss', x: 6, y: 1, e: '', solid: true }
+      ];
+      let goalKey = 'start';
+      root.innerHTML = `<div class="sbwrap"><canvas id="sbc" width="${VW * TS}" height="${VH * TS}"></canvas><div class="sbgoal" id="goal"></div>
+          <div class="story9 sbp" id="sbp" style="background-image:linear-gradient(#0007,#000b),url('${S.st.bg}')"><div class="who9" id="who"></div><div class="page9" id="page"></div></div></div>
+        <div class="ctrl sbpad"><button id="bl">◀</button><button id="bu">▲</button><button id="bd">▼</button><button id="br">▶</button></div>
+        <small class="sub" style="display:block;text-align:center">電腦：方向鍵或 WASD 走路｜手機：按上面的按鈕，或在地圖上按住想去的方向</small>`;
+      const $r = s => root.querySelector(s), page = () => $r('#page'), cv = $r('#sbc'), g = cv.getContext('2d');
+      const setGoal = () => { $r('#goal').textContent = GOALS[goalKey] || ''; };
       const who = npc => { $r('#who').innerHTML = A.html(84) + (npc === 'boss' ? `<img class="boss9" src="${S.st.img}" alt="">` : `<span class="npc9">${npc || ''}</span>`) + (fl.fox ? '<span class="npc9" style="font-size:2.2rem">🦊</span>' : ''); };
+      const openP = () => { $r('#sbp').style.display = 'flex'; mode = 'talk'; keys.clear(); };
+      const closeP = () => { $r('#sbp').style.display = 'none'; KEY.pad = null; mode = 'walk'; setGoal(); };
       const apply = fx => { if (!fx) return; Object.entries(fx).forEach(([k, v]) => { if (k === 'fox') fl.fox = v; else if (k === 'bossUp') bossUp += v; else if (k === 'hearts') hearts += v; else fl[k] += v; }); S.hud(); };
-      function show(id) {
-        if (S.ended) return; const n = NODES[id]; seen.push(id);
-        if (id === 'boss') return bossFight();
-        who(n.npc);
+      // ---- 地圖：地形 ----
+      const tile = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? '#' : SBMAP[y][x];
+      const objAt = (x, y) => objs.find(o => o.solid && !o.done && o.x === x && o.y === y);
+      const blocked = (x, y) => '^T~#'.includes(tile(x, y)) || !!objAt(x, y);
+      const img = src => { const i = new Image(); i.src = src; return i; };
+      const heroImg = Save.get('avatarImg', null) ? img(Save.get('avatarImg', null)) : null, bossImg = img(S.st.img);
+      // 先在記憶體裡把整張地形畫好（比每格即時畫快），之後只要剪出畫面範圍
+      const bg = document.createElement('canvas'); bg.width = MW * TS; bg.height = MH * TS; const bx = bg.getContext('2d');
+      const deco = (x, y, ch, sz, dy) => { bx.font = `${sz}px serif`; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillText(ch, x * TS + TS / 2, y * TS + TS / 2 + (dy || 0)); };
+      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+        const t = tile(x, y), px = x * TS, py = y * TS, ck = (x + y) % 2;
+        if (t === '~') { bx.fillStyle = ck ? '#3f8fc0' : '#4a9bcb'; bx.fillRect(px, py, TS, TS); bx.strokeStyle = '#ffffff55'; bx.beginPath(); bx.moveTo(px + 8, py + 18); bx.quadraticCurveTo(px + 20, py + 10, px + 32, py + 18); bx.stroke(); continue; }
+        bx.fillStyle = t === ',' || t === '=' ? (ck ? '#d9c08a' : '#d2b87f') : t === '#' ? '#5b5478' : t === '^' ? '#8b8f98' : t === 'm' ? '#7a6a45' : t === 'x' ? '#8a7f6a' : (ck ? '#7cc36a' : '#72ba60');
+        bx.fillRect(px, py, TS, TS);
+        if (t === 'T') { bx.fillStyle = '#5fae52'; bx.fillRect(px, py, TS, TS); deco(x, y, '🌲', TS * .95); }
+        else if (t === '^') deco(x, y, '⛰️', TS * .95);
+        else if (t === '#') { bx.fillStyle = '#463f63'; bx.fillRect(px + 2, py + 2, TS - 4, TS - 4); }
+        else if (t === 'm') { bx.fillStyle = '#5e5033'; bx.beginPath(); bx.ellipse(px + 24, py + 28, 14, 8, 0, 0, 7); bx.fill(); }
+        else if (t === 'x') deco(x, y, '🔺', TS * .7);
+        else if (t === 'f') { bx.fillStyle = ck ? '#7cc36a' : '#72ba60'; bx.fillRect(px, py, TS, TS); deco(x, y, '🌼', TS * .6); }
+        else if (t === '=') { bx.fillStyle = '#a07a45'; bx.fillRect(px + 6, py, TS - 12, TS); bx.fillStyle = '#7d5a2e'; for (let k = 0; k < 4; k++) bx.fillRect(px + 6, py + k * 12 + 3, TS - 12, 2); }
+        else if (t === ',') { bx.fillStyle = '#c4a96e'; bx.fillRect(px + 10, py + 22, 6, 4); }
+      }
+      // 城堡：城牆上加旗子、庭院
+      for (let x = 1; x < MW - 1; x++) { bx.fillStyle = '#e8d9a0'; bx.fillRect(x * TS, TS, TS, TS * 2); }
+      deco(1, 0, '🏴', TS * .8); deco(11, 0, '🏴', TS * .8); deco(6, 0, '🏯', TS * 1.1);
+      // ---- 勇者 ----
+      let hx = 6.5, hy = 26.5, face = 1, tstep = 0, lastKey = '', hurtCd = 0, tt = 0;
+      const trail = [];
+      const keys = new Set(); let pdir = null;
+      const dirv = () => {
+        let dx = 0, dy = 0;
+        if (keys.has('L')) dx -= 1; if (keys.has('R')) dx += 1; if (keys.has('U')) dy -= 1; if (keys.has('D')) dy += 1;
+        if (!dx && !dy && pdir) { dx = pdir.x; dy = pdir.y; }
+        const l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l];
+      };
+      const KMAP = { ArrowLeft: 'L', a: 'L', A: 'L', ArrowRight: 'R', d: 'R', D: 'R', ArrowUp: 'U', w: 'U', W: 'U', ArrowDown: 'D', s: 'D', S: 'D' };
+      const kd = e => { const k = KMAP[e.key]; if (k && mode === 'walk') { e.preventDefault(); keys.add(k); } };
+      const ku = e => { const k = KMAP[e.key]; if (k) keys.delete(k); };
+      document.addEventListener('keydown', kd); document.addEventListener('keyup', ku);
+      [['bl', 'L'], ['br', 'R'], ['bu', 'U'], ['bd', 'D']].forEach(([id, k]) => K.hold($r('#' + id), on => { if (on && mode === 'walk') keys.add(k); else keys.delete(k); }));
+      const ptr = e => { const r = cv.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * VW * TS, sy = (e.clientY - r.top) / r.height * VH * TS; const cx = hx * TS - camX(), cy = hy * TS - camY(); const dx = sx - cx, dy = sy - cy; pdir = Math.hypot(dx, dy) > 14 ? { x: dx, y: dy } : null; };
+      cv.addEventListener('pointerdown', e => { if (mode !== 'walk') return; e.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); ptr(e); });
+      cv.addEventListener('pointermove', e => { if (pdir) ptr(e); });
+      const pend = () => { pdir = null; }; cv.addEventListener('pointerup', pend); cv.addEventListener('pointercancel', pend);
+      const camX = () => Math.max(0, Math.min(MW * TS - VW * TS, hx * TS - VW * TS / 2)), camY = () => Math.max(0, Math.min(MH * TS - VH * TS, hy * TS - VH * TS / 2));
+      const free = (x, y) => { const r = .28; return ![[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]].some(([a, b]) => blocked(Math.floor(a), Math.floor(b))); };
+      // ---- 故事流程 ----
+      function finishObj(id) { const o = objs.find(o => o.id === id); if (o) o.done = true; }
+      function resume(next) { closeP(); if (next) { goalKey = next; setGoal(); } }
+      function touch(o) {
+        if (mode !== 'walk' || o.done) return;
+        if (o.id === 'elder') return;
+        keys.clear(); pdir = null; openP();
+        if (o.id === 'boss') { seen.push('boss'); return bossFight(); }
+        seen.push(o.id); const n = NODES[o.id]; who(n.npc);
+        if (n.fx) apply(n.fx);
         if (n.choices) {
           page().innerHTML = `<p>${esc(n.text)}</p>` + n.choices.map((c, k) => `<button class="pathbtn9" data-k="${k}">${esc(c[0])}</button>`).join('');
-          page().querySelectorAll('.pathbtn9').forEach(b => b.onclick = () => { const c = n.choices[+b.dataset.k]; apply(c[2]); show(c[1]); });
-          KEY.pad = e => { const k = +e.key - 1; if (n.choices[k]) { apply(n.choices[k][2]); show(n.choices[k][1]); } };
+          const pickC = k => { const c = n.choices[k]; if (!c) return; apply(c[2]); finishObj(o.id); resume(o.id); };
+          page().querySelectorAll('.pathbtn9').forEach(b => b.onclick = () => pickC(+b.dataset.k)); KEY.pad = e => pickC(+e.key - 1);
           return;
         }
-        quiz(n.text, n.obj, (ok, cont) => {
-          const r = ok ? n.ok : n.bad; apply(r[2]);
+        quiz(n.text, n.obj, ok => {
+          const r = ok ? n.ok : n.bad; apply(r[2]); finishObj(o.id);
           page().innerHTML = `<p>${esc(r[1])}</p><button class="btn blue" id="cont">繼續 ▶</button>`;
-          const go = () => { KEY.ex = null; if (hearts <= 0) return ending(false); show(r[0]); };
+          const go = () => { if (hearts <= 0) return ending(false); resume(o.id); };
           $r('#cont').onclick = go; KEY.pad = e => { if (e.key === 'Enter' || e.key === ' ') go(); };
         });
       }
@@ -860,7 +966,7 @@
         round(bossUp ? `魔王變強了（多了 ${bossUp} 點防護）。` : '');
       }
       function ending(won) {
-        S.stopQ(); KEY.pad = null;
+        S.stopQ(); KEY.pad = null; openP(); mode = 'end';
         const acc = S.total ? S.correct / S.total : 0;
         let t;
         if (!won) t = '🌙 撤退結局：你帶著傷回到村子。村長說：「沒關係，練得更強再去吧！」';
@@ -870,11 +976,58 @@
         else if (fl.courage >= 2) t = '⚔️ 勇者結局：你走最危險的路、最快趕到，村民把你的故事刻在村口的石碑上。';
         else t = '🏆 勝利結局：井水又湧出來了，村子恢復了笑聲。';
         who(won ? '🎉' : '🌙');
-        page().innerHTML = `<div class="ending9">${esc(t)}</div><p class="sub">你走過的路：${seen.filter(s => s !== 'boss').map(s => NODES[s].npc).join(' → ')} → ${won ? '🏆' : '🌙'}　（共有 6 種結局，換條路、換個選擇再玩看看！）</p><button class="btn" id="fin">看結算 ▶</button>`;
+        const route = seen.includes('cave') ? '⛰️ 山洞捷徑' : seen.includes('forest') ? '🌲 森林小路' : '';
+        page().innerHTML = `<div class="ending9">${esc(t)}</div><p class="sub">你走的路：${route}${spikeHits ? `（踩到尖刺 ${spikeHits} 次）` : ''}${fl.fox ? ' → 🦊 救了小狐狸' : ''} → ${won ? '🏆' : '🌙'}　（共有 6 種結局，換條路、換個選擇再玩看看！）</p><button class="btn" id="fin">看成績 ▶</button>`;
         S.note = t;
         $r('#fin').onclick = () => S.finish(won);
       }
-      show('start');
+      // ---- 主迴圈 ----
+      const draw = () => {
+        const cx = Math.round(camX()), cy = Math.round(camY());
+        g.clearRect(0, 0, cv.width, cv.height); g.drawImage(bg, cx, cy, VW * TS, VH * TS, 0, 0, VW * TS, VH * TS);
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        const sp = (x, y, ch, sz, bob) => { g.font = `${sz}px serif`; g.fillText(ch, x * TS - cx, y * TS - cy + (bob || 0)); };
+        objs.forEach(o => {
+          if (o.done) return; const x = (o.x + .5) * TS - cx, y = (o.y + .5) * TS - cy; if (x < -TS || x > cv.width + TS || y < -TS || y > cv.height + TS) return;
+          const near = Math.abs(hx - o.x - .5) < 3 && Math.abs(hy - o.y - .5) < 3 && o.id !== 'elder';
+          if (near) { g.fillStyle = '#ffde5966'; g.beginPath(); g.arc(x, y + 6, TS * .55 + Math.sin(tt * 5) * 3, 0, 7); g.fill(); }
+          if (o.id === 'boss') { if (bossImg.complete && bossImg.naturalWidth) g.drawImage(bossImg, x - TS * .9, y - TS * 1.1 + Math.sin(tt * 2) * 3, TS * 1.8, TS * 1.8); else sp(o.x + .5, o.y + .5, '👹', TS * 1.4); return; }
+          g.fillStyle = '#000'; g.font = `${TS * (o.big || 1)}px serif`; g.fillText(o.e, x, y + Math.sin(tt * 3 + o.x) * 2);
+          if (near) { g.font = `bold ${TS * .4}px sans-serif`; g.fillStyle = '#fff'; g.strokeStyle = '#000a'; g.lineWidth = 4; g.strokeText('❗', x + TS * .35, y - TS * .45); g.fillText('❗', x + TS * .35, y - TS * .45); }
+        });
+        g.fillStyle = '#000'; if (fl.fox && trail.length) { const f = trail[Math.max(0, trail.length - 14)]; g.save(); g.translate(f[0] * TS - cx, f[1] * TS - cy); g.font = `${TS * .85}px serif`; g.fillText('🦊', 0, Math.sin(tt * 9) * 2); g.restore(); }
+        const hxp = hx * TS - cx, hyp = hy * TS - cy + (tstep > 0 ? Math.abs(Math.sin(tt * 12)) * -4 : 0);
+        g.fillStyle = '#0003'; g.beginPath(); g.ellipse(hxp, hy * TS - cy + TS * .32, TS * .3, TS * .1, 0, 0, 7); g.fill();
+        g.save(); g.translate(hxp, hyp); g.scale(face, 1);
+        if (heroImg && heroImg.complete && heroImg.naturalWidth) g.drawImage(heroImg, -TS * .6, -TS * .85, TS * 1.2, TS * 1.2); else { g.fillStyle = '#000'; g.font = `${TS}px serif`; g.fillText('🧑', 0, 0); }
+        g.restore();
+        if (hurtCd > 0.55) { g.fillStyle = '#ff3b3b33'; g.fillRect(0, 0, cv.width, cv.height); }
+      };
+      setGoal(); closeP(); mode = 'talk';
+      S.cleanup = (() => { const stop = K.Loop(S, dt => {
+        tt += dt; hurtCd = Math.max(0, hurtCd - dt);
+        if (mode === 'walk') {
+          const [dx, dy] = dirv(), moving = dx || dy;
+          const tc = tile(Math.floor(hx), Math.floor(hy)), spd = 3.4 * (tc === 'm' ? .4 : tc === ',' || tc === '=' ? 1.15 : 1);
+          tstep = moving ? 1 : 0;
+          if (moving) {
+            if (dx) face = dx > 0 ? 1 : -1;
+            const nx = hx + dx * spd * dt, ny = hy + dy * spd * dt;
+            if (free(nx, hy)) hx = nx; if (free(hx, ny)) hy = ny;
+            trail.push([hx, hy]); if (trail.length > 60) trail.shift();
+          }
+          const key = Math.floor(hx) + ',' + Math.floor(hy);
+          if (key !== lastKey) { lastKey = key; if (tile(Math.floor(hx), Math.floor(hy)) === 'x' && hurtCd <= 0) { hurtCd = 1; hearts--; spikeHits++; S.hud(); S.pop($r('.sbwrap'), '🔺 被尖刺刺到了！−1', '#ff6b6b', '40%', '50%'); if (hearts <= 0) return ending(false); } }
+          for (const o of objs) if (!o.done && o.id !== 'elder' && Math.abs(hx - o.x - .5) < 1.05 && Math.abs(hy - o.y - .5) < 1.05) { touch(o); break; }
+        }
+        draw();
+      }); draw(); return () => { stop(); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); }; })();
+      window.__SB = { tp: (x, y) => { hx = x; hy = y; }, pos: () => [hx, hy, mode, hearts] };   // 自動測試用
+      // 開場：村長說明
+      openP(); who('👴');
+      page().innerHTML = `<p>${esc(NODES.start.text)}</p><button class="btn blue" id="go">🚶 出發！</button>`;
+      const go0 = () => { finishObj('elder'); closeP(); mode = 'walk'; };
+      $r('#go').onclick = go0; KEY.pad = e => { if (e.key === 'Enter' || e.key === ' ') go0(); };
     }
   });
 })();
