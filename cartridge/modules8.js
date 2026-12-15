@@ -179,9 +179,13 @@
   css.textContent = `
   .w3{position:relative;height:min(58vh,460px);border-radius:16px;overflow:hidden;background:#9fd3ef;touch-action:none;user-select:none}
   .w3 canvas{width:100%;height:100%;display:block}
-  .w3 .tk3{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;background:#fffdf8f2;border-radius:14px;padding:8px 14px;text-align:center;box-shadow:0 6px 18px #0006;max-width:94%;font-weight:700;color:#3b3a4a}
-  .w3 .tk3 button{margin-top:4px;font-size:1.1rem;padding:6px 18px;border:0;border-radius:12px;background:#e0a100;color:#fff;font-weight:900;cursor:pointer}
-  .w3 .tk3 .cd{color:#c0504d;font-size:1.2rem}
+  .w3 .tk3{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:6;background:#fffdf8f5;border-radius:18px;padding:10px 12px;text-align:center;box-shadow:0 10px 30px #0008;width:min(94%,460px);font-weight:700;color:#3b3a4a}
+  .w3 .tk3 .tq{font-size:clamp(1.05rem,4.4vw,1.4rem);font-weight:900;margin-bottom:6px;line-height:1.4}
+  .w3 .tk3 .ans3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .w3 .tk3 .ans3 button{margin:0;padding:14px 4px;font-size:clamp(1.4rem,6vw,2rem);border:3px solid #e0a100;border-radius:16px;background:#fff;color:#3b3a4a;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #c98f00}
+  .w3 .tk3 .ans3 button small{display:block;font-size:.7rem;color:#999;font-weight:700}
+  .w3 .tk3 .ans3 button.sel{background:#fff3c4;border-color:#ff9f1c}
+  .w3 .tk3 .cd{color:#c0504d;font-size:1.1rem}
   .w3 .q3{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#3b3a4aee;color:#fff;border-radius:14px;padding:6px 16px;font-size:clamp(1rem,4.2vw,1.45rem);font-weight:900;z-index:5;white-space:normal;width:max-content;max-width:92%;box-sizing:border-box;text-align:center;line-height:1.3;word-break:break-word;pointer-events:none}
   .w3 .mini3{position:absolute;right:8px;top:8px;width:110px;height:110px;background:#0007;border-radius:10px;z-index:5}
   .w3 .card3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,440px);background:#fffdf8;border-radius:16px;padding:12px;z-index:8;box-shadow:0 10px 30px #0008;text-align:center}
@@ -240,19 +244,25 @@
         const hero = mkHero(); hero.rotation.y = 0; scene.add(hero);   // 臉朝 -z（跑的方向），背對鏡頭
         cam.position.set(0, 5.2, 8.5); cam.lookAt(0, 1.4, -10);
         let lane = 1, hx = 0, hy = 0, vy = 0, t = 0, gates = 0, gate = null, obs = [], deco = [], wait = .8, since = 0;
-        const v = () => C.spawn / travel(S, C.timeMul);
+        const v = () => (C.speed || 26) * (S.mode === 'teach' ? .8 : S.mode === 'extreme' ? 1.2 : 1);   // 跑速（單位／秒）：固定快速往前衝，想題目靠看板前的暫停
         S.hudExtra = () => `<span class="pill">🚩 看板 ${gates} / ${C.gates}</span>`; S.hud();
-        const mv = d => { if (!S.locked && !S.paused) lane = Math.max(0, Math.min(2, lane + d)); };
+        const mv = d => { if (!S.locked && !S.paused) { lane = Math.max(0, Math.min(2, lane + d)); if (think) hlSel(); } };
         const jump = () => { if (think) return dash(); if (hy < .05 && !S.locked && !S.paused) vy = C.jumpV; };
         /* 看板跑到面前先暫停：想清楚、選好跑道再按「衝！」；極限模式倒數 60 秒，時間到＝答錯 */
         const STOP = 12, tk = root.querySelector('#tk'), LIM = S.mode === 'extreme' ? 60 : 0;
         let think = null;
-        const tkHtml = () => `⏸ 看板到了！先算一算，用 ◀ ▶ 選好跑道${LIM ? `　<span class="cd">⏱ ${Math.max(0, Math.ceil(think.left))} 秒</span>` : ''}<br><button id="go">🏃 衝！（空白鍵／↑）</button>`;
-        function startThink() { think = { left: LIM || 1e9 }; tk.style.display = ''; tk.innerHTML = tkHtml(); tk.querySelector('#go').onclick = dash; root.querySelector('#bj').textContent = '🏃 衝！'; }
+        const hlSel = () => tk.querySelectorAll('.ans3 button').forEach((b, k) => b.classList.toggle('sel', k === lane));
+        function startThink() {
+          think = { left: LIM || 1e9 }; tk.style.display = '';
+          tk.innerHTML = `<div class="tq">${esc(window.CART_KIT.ask(gate.q))}${LIM ? '　<span class="cd" id="cd"></span>' : ''}</div><div class="ans3">${gate.vals.map((v, k) => `<button data-k="${k}"><small>${k + 1}</small>${esc(FMT(v))}</button>`).join('')}</div>`;
+          tk.querySelectorAll('.ans3 button').forEach(b => b.onclick = e => { e.stopPropagation(); lane = +b.dataset.k; dash(); });
+          hlSel(); root.querySelector('#bj').textContent = '🏃 衝！';
+        }
         function endThink() { think = null; tk.style.display = 'none'; root.querySelector('#bj').textContent = '⤒ 跳'; }
         function dash() { if (!think || S.locked || S.paused) return; endThink(); }
+        const numKey = e => { if (think && /^[1-3]$/.test(e.key)) { lane = +e.key - 1; dash(); return true; } };
         root.querySelector('#bl').onclick = () => mv(-1); root.querySelector('#br').onclick = () => mv(1); root.querySelector('#bj').onclick = jump;
-        KEY.pad = e => { if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); mv(-1); } else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); mv(1); } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') { e.preventDefault(); jump(); } };
+        KEY.pad = e => { if (numKey(e)) return; if (e.key === 'Enter') { e.preventDefault(); return jump(); } if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); mv(-1); } else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); mv(1); } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') { e.preventDefault(); jump(); } };
         K.swipe(host, d => d === 'L' ? mv(-1) : d === 'R' ? mv(1) : d === 'U' ? jump() : 0);
         function newGate() {
           const q = S.gen(), vals = shuffle([q.ans, q.wrong[0], q.wrong[1]]), g = new THREE.Group();
@@ -290,7 +300,7 @@
         S.cleanup = (() => { const stop = K.Loop(S, dt => {
           t += dt; const sp = v();
           if (think) {                                   // 暫停想題目：場景不動，只有倒數
-            gate.age += dt; if (LIM) { think.left -= dt; tk.innerHTML = tkHtml(); tk.querySelector('#go').onclick = dash; }
+            gate.age += dt; if (LIM) { think.left -= dt; const cd = tk.querySelector('#cd'); if (cd) cd.textContent = '⏱ ' + Math.max(0, Math.ceil(think.left)) + ' 秒'; }
             hx += (LX[lane] - hx) * Math.min(1, dt * 12); hero.position.set(hx, 0, 0); hero.anim(t, .3);
             if (LIM && think.left <= 0) { endThink(); judge(true); if (S.ended) return; }
             ren.render(scene, cam); return;

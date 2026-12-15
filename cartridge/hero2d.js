@@ -160,7 +160,7 @@
     const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true })); sp.scale.set(3.3, 3.3, 1); sp.position.y = 1.55;
     const g = new T.Group(); g.add(sp);
     g.u = { aL: new T.Object3D(), aR: new T.Object3D(), lL: new T.Object3D(), lR: new T.Object3D(), cape: new T.Object3D() };
-    g.anim = (t, run) => { const s = Math.abs(Math.sin(t * 11)) * run; sp.position.y = 1.55 + s * .22; sp.scale.set(3.3 * (1 + s * .03), 3.3 * (1 - s * .04), 1); };
+    g.anim = (t, run) => { const w = Math.sin(t * 14), s = Math.abs(w) * run; sp.position.y = 1.55 + s * .42; sp.scale.set(3.3 * (1 - s * .05 + (w > 0 ? .03 : 0) * run), 3.3 * (1 + s * .06), 1); sp.material.rotation = w * .09 * run; };
     return g;
   };
 })();
