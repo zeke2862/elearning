@@ -19,10 +19,10 @@
   let grain = null;
   const mkGrain = () => { const t = document.createElement('canvas'); t.width = t.height = 128; const x = t.getContext('2d'); for (let i = 0; i < 26; i++) { const gx = Math.random() * 128, gy = Math.random() * 128, r = 14 + Math.random() * 30, gr = x.createRadialGradient(gx, gy, 0, gx, gy, r); const dk = Math.random() < .5; gr.addColorStop(0, dk ? 'rgba(120,80,60,.16)' : 'rgba(255,250,240,.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); } const im = x.getImageData(0, 0, 128, 128); for (let i = 0; i < im.data.length; i += 4) { const n = (Math.random() - .5) * 26; im.data[i] += n; im.data[i + 1] += n; im.data[i + 2] += n; im.data[i + 3] = Math.max(im.data[i + 3], 18); } x.putImageData(im, 0, 0); return t; };
   /* 完成：加水彩紙紋，再外加一圈白色貼紙邊（和修仙的人物圖同一個味道） */
-  function finish(cv) {
+  function finish(cv, noGrain) {
     const n = cv.width, k = n / 200; grain = grain || mkGrain();
     const w = document.createElement('canvas'); w.width = w.height = n; const wx = w.getContext('2d');
-    wx.drawImage(cv, 0, 0); wx.globalCompositeOperation = 'source-atop'; wx.fillStyle = wx.createPattern(grain, 'repeat'); wx.globalAlpha = .55; wx.fillRect(0, 0, n, n);
+    wx.drawImage(cv, 0, 0); if (!noGrain) { wx.globalCompositeOperation = 'source-atop'; wx.fillStyle = wx.createPattern(grain, 'repeat'); wx.globalAlpha = .55; wx.fillRect(0, 0, n, n); }
     const sil = document.createElement('canvas'); sil.width = sil.height = n; const sx = sil.getContext('2d'); sx.drawImage(cv, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#ffffff'; sx.fillRect(0, 0, n, n);
     const out = document.createElement('canvas'); out.width = out.height = n; const ox = out.getContext('2d');
     ox.shadowColor = 'rgba(90,70,60,.28)'; ox.shadowBlur = 5 * k; ox.shadowOffsetY = 1.5 * k;
@@ -31,12 +31,32 @@
     return out;
   }
 
+  /* ---------- AI 水彩零件（cartridge/heroparts/*.png）：有零件的部位用零件，沒做的部位照舊用程式畫 ---------- */
+  const PNAMES = ['head_round', 'head_oval', 'head_square', 'outfit_hero', 'outfit_uniform', 'outfit_robe', 'outfit_pirate', 'outfit_sport', 'cape', 'hair_short', 'hair_spiky', 'hat_crown'];
+  const PI = {}; let pending = 0, readyCbs = [];
+  const loadParts = () => { if (K._partsLoading) return; K._partsLoading = true; PNAMES.forEach(n => { const i = new Image(); pending++; const done = () => { if (--pending === 0) { const l = readyCbs; readyCbs = []; l.forEach(f => f()); } }; i.onload = i.onerror = done; i.src = 'heroparts/' + n + '.png'; PI[n] = i; }); };
+  K.heroPartsReady = cb => { loadParts(); if (pending === 0) cb(); else readyCbs.push(cb); };
+  const okp = n => PI[n] && PI[n].complete && PI[n].naturalWidth > 0;
+  const smask = (r, g2, b) => (r > g2 + 6) && (g2 >= b - 2) && (r > 170) && ((r - b) < 95);       // 偏橘的淺色＝膚色像素
+  const cache = {};
+  const recolor = (name, key, fn, srcImg) => { const k = name + '|' + key; if (cache[k]) return cache[k]; const im = srcImg || PI[name], c = document.createElement('canvas'); const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; c.width = iw; c.height = ih; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) fn(a, i); x.putImageData(d, 0, 0); return (cache[k] = c); };
+  const recolorOld = (name, key, fn) => { const k = name + '|' + key; if (cache[k]) return cache[k]; const im = PI[name], c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) fn(a, i); x.putImageData(d, 0, 0); return (cache[k] = c); };
+  const rgbOf = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const tinted = (name, col, skipSkin) => { const c = rgbOf(col); return recolor(name, 't' + col + skipSkin, (a, i) => { if (skipSkin && smask(a[i], a[i + 1], a[i + 2])) return; for (let j = 0; j < 3; j++) a[i + j] = Math.min(255, a[i + j] * (c[j] / 255 * .9 + .1)); }); };
+  const skinned = (name, col, srcImg, tag) => { const c = rgbOf(col), base = [255, 226, 204]; return recolor(name, 's' + col + (tag || ''), (a, i) => { if (!smask(a[i], a[i + 1], a[i + 2])) return; for (let j = 0; j < 3; j++) a[i + j] = Math.min(255, a[i + j] * c[j] / base[j]); }, srcImg); };
+  const HAIRMAP = { short: 'short', spiky: 'spiky', bun: 'spiky', ponytail: 'spiky', twin: 'short', long: 'short' };
+
   function draw(prof, wear, size, view) {
     prof = prof || (window.CART_AVATAR && window.CART_AVATAR.d().profile) || { gender: 'm' };
     const fem = prof.gender === 'f', P = Object.assign({}, K.HERO_OPT.preset(fem ? 'f' : 'm'), prof);
     const W = wear || (window.CART_AVATAR && window.CART_AVATAR.d().wear) || {}, wk = sl => W[sl] ? String(W[sl]).replace(/^[a-z]+-/, '') : null;
     if (wk('outfit')) P.outfit = wk('outfit'); if (wk('glasses')) P.glasses = wk('glasses'); if (wk('hat')) P.hat = wk('hat'); if (wk('pack')) P.pack = wk('pack');
-    const back = view === 'back', cv = document.createElement('canvas'); cv.width = cv.height = size || 256; const g = cv.getContext('2d'); g.scale(cv.width / 200, cv.height / 200);
+    const back = view === 'back', cv = document.createElement('canvas'); cv.width = cv.height = size || 256; let g = cv.getContext('2d'); g.scale(cv.width / 200, cv.height / 200);
+    const gReal = g, nullG = document.createElement('canvas').getContext('2d'), mute = on => { g = on ? nullG : gReal; };
+    const useParts = mode() === 'parts' && !back; if (useParts) loadParts();
+    const PT = {}; if (useParts) { PT.head = okp('head_' + (P.face || 'round')); PT.outfit = okp('outfit_' + (P.outfit || 'hero')); PT.cape = (P.outfit || 'hero') === 'hero' && okp('cape'); PT.hair = okp('hair_' + HAIRMAP[P.hair || 'short']); PT.crown = okp('hat_crown'); }
+    const putW = (img, x, y, w, anchor) => { const h = img.height * w / img.width; gReal.drawImage(img, x - w / 2, anchor === 'b' ? y - h : anchor === 't' ? y : y - h / 2, w, h); };
+    const putH = (img, x, y, h, wmul) => { const w = img.width * h / img.height * (wmul || 1); gReal.drawImage(img, x - w / 2, y - h, w, h); };
     g.lineJoin = 'round'; g.lineCap = 'round';
     const skin = hex(P.skin), hairC = hex(P.hairColor), tun = hex(P.outfit === 'uniform' ? 0xffffff : P.outfitColor), AC = hex(P.accColor == null ? 0xe63946 : P.accColor);
     const BW = { slim: .82, normal: 1, sturdy: 1.25 }[P.body] || 1, O = P.outfit || 'hero', SP = P.species || 'human', noHat = !P.hat || P.hat === 'none';
@@ -46,7 +66,7 @@
     const rrect = (x, y, w, h, r, c, o) => { c = pas(c); const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, lite(c, .38)); gr.addColorStop(.55, c); gr.addColorStop(1, dark(c, .14)); g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); if (!o || o.line !== false) { g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); } };
     const poly = (pts, c, line) => { g.fillStyle = pas(c); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); if (line !== false) { g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); } };
     // ---- 腳下陰影／光環 ----
-    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(cx, legBot + 2, 46 * BW, 9, 0, 0, 7); g.fill();
+    if (!PT.outfit) { g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(cx, legBot + 2, 46 * BW, 9, 0, 0, 7); g.fill(); }
     const aura = wk('aura');
     if (aura) { const col = { gold: '#ffcf3a', blue: '#4cc3ff', pink: '#ff7fc8', green: '#5be08a' }[aura] || '#fff'; g.strokeStyle = col; g.lineWidth = 6; g.globalAlpha = .85; g.beginPath(); g.ellipse(cx, legBot + 1, 56, 13, 0, 0, 7); g.stroke(); g.globalAlpha = .25; g.fillStyle = col; g.beginPath(); g.ellipse(cx, legBot + 1, 56, 13, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
     // ---- 夥伴（站在旁邊） ----
@@ -61,7 +81,8 @@
     }
     // ---- 背後的東西：翅膀、披風（正面時在身體後面） ----
     if (P.pack === 'wings' && !back) [-1, 1].forEach(sd => poly([[cx + sd * 26 * BW, bodyTop + 6], [cx + sd * 78, bodyTop - 26], [cx + sd * 70, bodyTop + 22], [cx + sd * 40, bodyTop + 40]], '#ffffff'));
-    if (O === 'hero' && !back) poly([[cx - 30 * BW, bodyTop + 4], [cx + 30 * BW, bodyTop + 4], [cx + 40 * BW, bodyBot + 22], [cx - 40 * BW, bodyBot + 22]], fem ? '#f4b942' : '#d94f3d');
+    if (PT.cape) putW(tinted('cape', fem ? '#f4b942' : '#d94f3d', false), 100, 98, 108 * Math.min(1.1, BW), 't'); else if (O === 'hero' && !back) poly([[cx - 30 * BW, bodyTop + 4], [cx + 30 * BW, bodyTop + 4], [cx + 40 * BW, bodyBot + 22], [cx - 40 * BW, bodyBot + 22]], fem ? '#f4b942' : '#d94f3d');
+    mute(!!PT.outfit);
     // ---- 腿 ----
     const legC = O === 'uniform' ? '#2c3e66' : O === 'pirate' ? '#3a2a1a' : O === 'sport' ? '#222222' : fem && O === 'hero' ? '#f1e4d0' : '#2c3e50', LX = 15 * (BW > 1 ? 1.15 : BW < 1 ? .9 : 1);
     [-1, 1].forEach(sd => { rrect(cx + sd * LX - 8, bodyBot - 8, 16, legBot - bodyBot, 5, legC); ball(cx + sd * LX + sd * 1, legBot - 2, 11, 6.5, '#5a3a22'); });
@@ -75,13 +96,14 @@
     else if (O === 'pirate') { rrect(tx - 2, bodyBot - 14, tw + 4, 8, 3, '#e0a100'); if (!back) { g.strokeStyle = '#f3d98b'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx - 14, bodyTop + 6); g.lineTo(cx + 14, bodyTop + 44); g.stroke(); } }
     else if (O === 'sport') { if (!back) rrect(cx - 4, bodyTop, 8, bodyBot - bodyTop, 2, '#ffffff', { line: false }); rrect(tx - 2, bodyBot - 12, tw + 4, 14, 3, '#222222'); }
     if (O === 'hero' && back) { poly([[cx - 30 * BW, bodyTop + 2], [cx + 30 * BW, bodyTop + 2], [cx + 38 * BW, bodyBot + 24], [cx - 38 * BW, bodyBot + 24]], fem ? '#f4b942' : '#d94f3d'); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx, bodyTop + 6); g.lineTo(cx, bodyBot + 20); g.stroke(); }
+    mute(false); if (PT.outfit) { const on = 'outfit_' + (P.outfit || 'hero'), col = (P.outfit === 'hero' || P.outfit === 'robe') ? tinted(on, tun, true) : null; putH(skinned(on, skin, col, col ? 'T' + tun : ''), 100, 182, P.outfit === 'robe' ? 92 : 86, BW); }
     // ---- 背包（背面時在身上；正面時露出肩帶） ----
     if (P.pack === 'school') { if (back) { rrect(cx - 24 * BW, bodyTop + 4, 48 * BW, 46, 8, AC); rrect(cx - 16 * BW, bodyTop + 30, 32 * BW, 14, 4, '#ffffff'); } else [-1, 1].forEach(sd => rrect(cx + sd * 16 * BW - 3, bodyTop, 6, 42, 3, '#333', { line: false })); }
     if (P.pack === 'wings' && back) [-1, 1].forEach(sd => poly([[cx + sd * 18 * BW, bodyTop + 8], [cx + sd * 74, bodyTop - 24], [cx + sd * 66, bodyTop + 24], [cx + sd * 34, bodyTop + 42]], '#ffffff'));
     // ---- 手臂＋手上拿的 ----
     const sleeve = O === 'uniform' ? '#ffffff' : O === 'pirate' ? '#b02a37' : tun, AXo = 27 * BW + 6, hand = wk('hand');
-    const armR = () => { rrect(cx + AXo - 6, bodyTop + 4, 13, 38, 6, sleeve); ball(cx + AXo, bodyTop + 46, 7, 7, skin); };
-    const armL = () => { rrect(cx - AXo - 7, bodyTop + 4, 13, 38, 6, sleeve); ball(cx - AXo, bodyTop + 46, 7, 7, skin); };
+    const armR = PT.outfit ? () => {} : () => { rrect(cx + AXo - 6, bodyTop + 4, 13, 38, 6, sleeve); ball(cx + AXo, bodyTop + 46, 7, 7, skin); };
+    const armL = PT.outfit ? () => {} : () => { rrect(cx - AXo - 7, bodyTop + 4, 13, 38, 6, sleeve); ball(cx - AXo, bodyTop + 46, 7, 7, skin); };
     const hx = cx + AXo, hy = bodyTop + 46;                     // 畫面右邊那隻手
     const heldBehind = false;
     if (hand === 'shield') { armL(); ball(cx - AXo - 6, bodyTop + 38, 17, 21, '#3d8fb0'); ball(cx - AXo - 6, bodyTop + 38, 6, 7, '#ffd43b'); } else armL();
@@ -94,20 +116,24 @@
     }
     // ---- 頭（先畫頭髮後層：長髮、雙辮、馬尾、包子頭在頭後面） ----
     const hy0 = headY - (P.face === 'oval' ? 3 : 0), rx = headR * (P.face === 'oval' ? .92 : P.face === 'square' ? 1.04 : 1), ry = headR * (P.face === 'oval' ? 1.1 : P.face === 'square' ? .96 : 1);
+    mute(!!PT.hair);
     if (P.hair === 'long') rrect(cx - rx - 8, hy0 - 10, rx * 2 + 16, 84, 18, hairC);
     if (P.hair === 'twin') [-1, 1].forEach(sd => { rrect(cx + sd * (rx + 8) - 8, hy0 + 4, 16, 52, 8, hairC); ball(cx + sd * (rx + 8), hy0 + 6, 9, 9, '#e63946', { line: false }); });
     if (P.hair === 'ponytail') { if (back) { rrect(cx - 8, hy0 - 4, 16, 62, 8, hairC); } else { ball(cx + rx + 6, hy0 + 14, 9, 22, hairC, { rot: -.3 }); } }
     if (P.hair === 'bun') ball(cx, hy0 - ry - 10, 14, 14, hairC);
+    mute(false);
     // 種族（頭後面的耳朵／角）
     const earY = hy0 - 4;
     if (SP === 'bunny') [-1, 1].forEach(sd => { ball(cx + sd * 15, hy0 - ry - 22, 8, 28, hairC, { rot: sd * .12 }); ball(cx + sd * 15, hy0 - ry - 20, 4, 22, '#ffb3c1', { rot: sd * .12, line: false }); });
     if (SP === 'cat') [-1, 1].forEach(sd => { poly([[cx + sd * 10, hy0 - ry + 6], [cx + sd * 30, hy0 - ry - 18], [cx + sd * 32, hy0 - ry + 12]], hairC); poly([[cx + sd * 16, hy0 - ry + 4], [cx + sd * 28, hy0 - ry - 10], [cx + sd * 29, hy0 - ry + 8]], '#ffb3c1', false); });
     if (SP === 'dragon') { [-1, 1].forEach(sd => poly([[cx + sd * 14, hy0 - ry + 6], [cx + sd * 22, hy0 - ry - 16], [cx + sd * 26, hy0 - ry + 8]], '#f0e6c8')); if (!back) { poly([[cx + 36, legBot - 20], [cx + 70, legBot - 6], [cx + 36, legBot - 6]], '#3d9a5b'); } }
     if (SP === 'elf') [-1, 1].forEach(sd => poly([[cx + sd * (rx - 4), earY - 6], [cx + sd * (rx + 26), earY - 14], [cx + sd * (rx - 2), earY + 12]], skin));
-    ball(cx, hy0, rx, ry, skin);
-    if (P.face === 'square') rrect(cx - rx * .8, hy0 + ry * .25, rx * 1.6, ry * .72, 8, skin, { line: false });
+    if (PT.head) { const hn = 'head_' + (P.face || 'round'); putW(skinned(hn, hex(P.skin)), 100, 66, 86); }
+    else { ball(cx, hy0, rx, ry, skin);
+    if (P.face === 'square') rrect(cx - rx * .8, hy0 + ry * .25, rx * 1.6, ry * .72, 8, skin, { line: false }); }
     // ---- 頭髮前層 ----
     const top = hy0 - ry;
+    mute(!!PT.hair);
     if (back) { ball(cx, hy0 - 2, rx + 2, ry + 2, hairC); if (P.hair === 'long') rrect(cx - rx, hy0 + 4, rx * 2, 64, 14, hairC); }
     else {
       g.fillStyle = hairC; g.beginPath(); g.ellipse(cx, hy0 - 2, rx + 2, ry + 1, 0, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill();
@@ -115,14 +141,15 @@
       g.fillStyle = hairC; g.beginPath(); g.moveTo(cx - rx, hy0 - 4); g.quadraticCurveTo(cx - rx * .4, hy0 + 14, cx, hy0 - 8); g.quadraticCurveTo(cx + rx * .4, hy0 + 14, cx + rx, hy0 - 4); g.quadraticCurveTo(cx + rx, hy0 - ry, cx, hy0 - ry - 2); g.quadraticCurveTo(cx - rx, hy0 - ry, cx - rx, hy0 - 4); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.4; g.stroke();
     }
     if (P.hair === 'spiky') for (let i = 0; i < 7; i++) { const a = (i / 6 - .5) * 2.4, bx = cx + Math.sin(a) * (rx - 2), by = top + 8 - Math.abs(Math.sin(a)) * -6; poly([[bx - 9, by + 6], [bx + Math.sin(a) * 12, by - 22 - Math.cos(a) * 6], [bx + 9, by + 6]], hairC); }
+    mute(false); if (PT.hair) { const hk = HAIRMAP[P.hair || 'short']; putW(tinted('hair_' + hk, hairC, false), 100, 59, hk === 'short' ? 104 : 112); }
     // ---- 臉 ----
     if (!back) {
-      const ey = hy0 + 2;
-      [-1, 1].forEach(sd => { const ex = cx + sd * 13; const rg = g.createRadialGradient(cx + sd * 23, ey + 10, 0, cx + sd * 23, ey + 10, 9); rg.addColorStop(0, 'rgba(255,125,130,.55)'); rg.addColorStop(1, 'rgba(255,125,130,0)'); g.fillStyle = rg; g.beginPath(); g.arc(cx + sd * 23, ey + 10, 9, 0, 7); g.fill();
+      const ey = hy0 + 2 + (PT.head ? 6 : 0);
+      if (!PT.head) [-1, 1].forEach(sd => { const ex = cx + sd * 13; const rg = g.createRadialGradient(cx + sd * 23, ey + 10, 0, cx + sd * 23, ey + 10, 9); rg.addColorStop(0, 'rgba(255,125,130,.55)'); rg.addColorStop(1, 'rgba(255,125,130,0)'); g.fillStyle = rg; g.beginPath(); g.arc(cx + sd * 23, ey + 10, 9, 0, 7); g.fill();
         const eg = g.createRadialGradient(ex - 1, ey - 2, 0, ex, ey, 6.5); eg.addColorStop(0, '#6b4a3a'); eg.addColorStop(.6, '#33221c'); eg.addColorStop(1, '#201410'); g.fillStyle = eg; g.beginPath(); g.ellipse(ex, ey, 4.6, 6.2, 0, 0, 7); g.fill();
         g.fillStyle = '#fff'; g.beginPath(); g.arc(ex - 1.6, ey - 2.4, 1.9, 0, 7); g.fill(); g.beginPath(); g.arc(ex + 1.4, ey + 2, 1, 0, 7); g.fill();
         g.strokeStyle = '#4a3026'; g.lineWidth = 1.5; g.beginPath(); g.arc(ex, ey - .5, 6.4, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); });
-      g.strokeStyle = '#b0594a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 4.5, ey + 15); g.quadraticCurveTo(cx, ey + 19, cx + 4.5, ey + 15); g.stroke();
+      if (!PT.head) {      g.strokeStyle = '#b0594a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 4.5, ey + 15); g.quadraticCurveTo(cx, ey + 19, cx + 4.5, ey + 15); g.stroke(); }
       if (SP === 'cat') { g.strokeStyle = 'rgba(60,40,40,.55)'; g.lineWidth = 1.2; [-1, 1].forEach(sd => [-3, 3].forEach(d => { g.beginPath(); g.moveTo(cx + sd * 22, ey + 10 + d); g.lineTo(cx + sd * 38, ey + 8 + d * 2); g.stroke(); })); }
       if (P.glasses === 'round') { g.strokeStyle = AC; g.lineWidth = 2.6; [-1, 1].forEach(sd => { g.beginPath(); g.arc(cx + sd * 13, ey, 10, 0, 7); g.stroke(); }); g.beginPath(); g.moveTo(cx - 3, ey - 1); g.lineTo(cx + 3, ey - 1); g.stroke(); }
       else if (P.glasses === 'square') { g.strokeStyle = AC; g.lineWidth = 2.6; [-1, 1].forEach(sd => g.strokeRect(cx + sd * 13 - 9.5, ey - 8, 19, 16)); g.beginPath(); g.moveTo(cx - 3, ey - 1); g.lineTo(cx + 3, ey - 1); g.stroke(); }
@@ -138,20 +165,21 @@
     else if (hat === 'grad') { poly([[cx - 40, hatTop - 2], [cx, hatTop - 14], [cx + 40, hatTop - 2], [cx, hatTop + 8]], '#222'); rrect(cx - 22, hatTop + 4, 44, 12, 4, '#222'); g.strokeStyle = '#ffd43b'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, hatTop - 3); g.lineTo(cx + 36, hatTop + 8); g.stroke(); ball(cx + 36, hatTop + 12, 3, 5, '#ffd43b', { line: false }); }
     else if (hat === 'helm') { g.fillStyle = '#e0a100'; g.beginPath(); g.ellipse(cx, hy0 - 4, rx + 4, ry + 2, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); rrect(cx - 4, hatTop - 12, 8, 18, 2, '#e63946'); rrect(cx - rx - 6, hy0 - 6, rx * 2 + 12, 6, 2, '#c98f00'); }
     else if (hat === 'cap') { g.fillStyle = AC; g.beginPath(); g.ellipse(cx, hy0 - 6, rx + 3, ry, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); if (!back) ball(cx, hatTop + 22, 34, 6, dark(AC, .1)); }
+    else if (hat === 'crown' && PT.crown) putW(skinned('hat_crown', '#ffffff'), 100, 44, 60, 'b');
     else if (hat === 'crown') { poly([[cx - 28, hatTop + 8], [cx - 28, hatTop - 16], [cx - 14, hatTop - 2], [cx, hatTop - 22], [cx + 14, hatTop - 2], [cx + 28, hatTop - 16], [cx + 28, hatTop + 8]], '#ffd43b'); [-1, 0, 1].forEach(i => ball(cx + i * 14, hatTop - (i ? 14 : 20) * (i ? 1 : 1) + 24, 3, 3, i ? '#e63946' : '#4cc3ff', { line: false })); }
     else if (hat === 'party') { poly([[cx - 22, hatTop + 8], [cx + 2, hatTop - 52], [cx + 24, hatTop + 8]], AC); ball(cx + 2, hatTop - 54, 6, 6, '#ffd43b', { line: false }); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 14, hatTop - 6); g.lineTo(cx + 10, hatTop - 22); g.stroke(); }
     else if (hat === 'straw') { ball(cx, hatTop + 6, 54, 10, '#e8c872'); g.fillStyle = '#f0d890'; g.beginPath(); g.ellipse(cx, hatTop + 6, 30, 26, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); rrect(cx - 30, hatTop - 4, 60, 8, 2, '#e63946', { line: false }); }
     else if (O === 'robe' && noHat) { poly([[cx - 40, hatTop + 8], [cx, hatTop - 62], [cx + 40, hatTop + 8]], '#4b2e83'); rrect(cx - 56, hatTop + 4, 112, 8, 4, '#4b2e83'); ball(cx + 2, hatTop - 54, 5, 5, '#ffd43b', { line: false }); }
     else if (O === 'pirate' && noHat) { rrect(cx - 50, hatTop + 2, 100, 10, 4, '#1a1a1a'); g.fillStyle = '#1a1a1a'; g.beginPath(); g.ellipse(cx, hatTop + 2, 32, 26, 0, Math.PI, Math.PI * 2); g.fill(); if (!back) { ball(cx, hatTop - 8, 6, 6, '#ffffff', { line: false }); } }
     else if (O === 'sport' && noHat) rrect(cx - rx - 3, hy0 - ry * .45, rx * 2 + 6, 9, 3, tun);
-    return finish(cv);
+    return finish(cv, !!(PT.head || PT.outfit));
   }
   K.hero2D = draw;
   K.heroSnap3D = K.heroSnap; K.mkHero3D = K.mkHero;
   K.heroSnap = (prof, cb, size, wear) => {
     if (mode() === '3d') return K.heroSnap3D(prof, cb, size, wear);
-    let url = null; try { url = draw(prof, wear, size || 256, 'front').toDataURL('image/png'); } catch (e) {}
-    cb(url);
+    const go = () => { let url = null; try { url = draw(prof, wear, size || 256, 'front').toDataURL('image/png'); } catch (e) {} cb(url); };
+    if (mode() === 'parts') K.heroPartsReady(go); else go();
   };
   /* 3D 遊戲裡的角色：一張永遠面向鏡頭的圖（背面圖，因為鏡頭在角色後面）。比建立整個 3D 模型省很多記憶體 */
   K.mkHero = (prof, wear) => {
