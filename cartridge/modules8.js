@@ -241,7 +241,7 @@
         const rc = document.createElement('canvas'); rc.width = 64; rc.height = 64; const rx = rc.getContext('2d'); rx.fillStyle = '#5a5f86'; rx.fillRect(0, 0, 64, 64); rx.fillStyle = '#ffffffaa'; rx.fillRect(15, 0, 2, 32); rx.fillRect(31, 0, 2, 32); rx.fillRect(47, 0, 2, 32);
         const rtex = new THREE.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = THREE.RepeatWrapping; rtex.repeat.set(1, 60);
         const road = new THREE.Mesh(new THREE.PlaneGeometry(32, 400), new THREE.MeshStandardMaterial({ map: rtex })); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -150); scene.add(road);
-        const hero = mkHero(); hero.rotation.y = 0; scene.add(hero);   // 臉朝 -z（跑的方向），背對鏡頭
+        const hero = mkHero(); hero.rotation.y = 0; hero.scale.setScalar(2.4); scene.add(hero);   // 跑道很寬，角色放大才看得清楚   // 臉朝 -z（跑的方向），背對鏡頭
         cam.position.set(0, 10, 16); cam.lookAt(0, 1.8, -12);
         let lane = 1, hx = 0, hy = 0, vy = 0, t = 0, gates = 0, gate = null, obs = [], deco = [], wait = .8, since = 0;
         const v = () => (C.speed || 26) * (S.mode === 'teach' ? .8 : S.mode === 'extreme' ? 1.2 : 1);   // 跑速（單位／秒）：固定快速往前衝，想題目靠看板前的暫停
@@ -256,6 +256,7 @@
           think = { left: LIM || 1e9 }; tk.style.display = '';
           tk.innerHTML = `${LIM ? '<div class="tq"><span class="cd" id="cd"></span></div>' : ''}<div class="ans3">${gate.vals.map((v, k) => `<button data-k="${k}"><small>${k + 1}</small>${esc(FMT(v))}</button>`).join('')}</div>`;
           tk.querySelectorAll('.ans3 button').forEach(b => b.onclick = e => { e.stopPropagation(); lane = +b.dataset.k; dash(); });
+          { const qb = root.querySelector('#qt'); tk.style.top = (qb.offsetTop + qb.offsetHeight + 8) + 'px'; }   // 緊貼在題目下面，題目再長也不會被蓋住
           hlSel(); root.querySelector('#bj').textContent = '🏃 衝！';
         }
         function endThink() { think = null; tk.style.display = 'none'; root.querySelector('#bj').textContent = '⤒ 跳'; }
