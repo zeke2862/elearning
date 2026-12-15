@@ -13,7 +13,23 @@
   const hex = n => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
   const mix = (c, t, a) => { const n = parseInt(c.slice(1), 16), m = parseInt(t.slice(1), 16), f = (s, i) => Math.round(((n >> s) & 255) * (1 - a) + ((m >> s) & 255) * a); return '#' + [16, 8, 0].map(s => f(s).toString(16).padStart(2, '0')).join(''); };
   const lite = (c, a) => mix(c, '#ffffff', a), dark = (c, a) => mix(c, '#000000', a);
-  const OUT = 'rgba(40,30,50,.55)';
+  const OUT = 'rgba(92,60,44,.75)';   // 修仙風：細細的暖棕色墨線
+  const pas = c => mix(c, '#fff3df', .16);   // 水彩的粉嫩感：每個顏色都稍微調淡、偏暖
+  /* 水彩紙紋：一張會重複貼的小雜訊（只做一次） */
+  let grain = null;
+  const mkGrain = () => { const t = document.createElement('canvas'); t.width = t.height = 128; const x = t.getContext('2d'); for (let i = 0; i < 26; i++) { const gx = Math.random() * 128, gy = Math.random() * 128, r = 14 + Math.random() * 30, gr = x.createRadialGradient(gx, gy, 0, gx, gy, r); const dk = Math.random() < .5; gr.addColorStop(0, dk ? 'rgba(120,80,60,.16)' : 'rgba(255,250,240,.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); } const im = x.getImageData(0, 0, 128, 128); for (let i = 0; i < im.data.length; i += 4) { const n = (Math.random() - .5) * 26; im.data[i] += n; im.data[i + 1] += n; im.data[i + 2] += n; im.data[i + 3] = Math.max(im.data[i + 3], 18); } x.putImageData(im, 0, 0); return t; };
+  /* 完成：加水彩紙紋，再外加一圈白色貼紙邊（和修仙的人物圖同一個味道） */
+  function finish(cv) {
+    const n = cv.width, k = n / 200; grain = grain || mkGrain();
+    const w = document.createElement('canvas'); w.width = w.height = n; const wx = w.getContext('2d');
+    wx.drawImage(cv, 0, 0); wx.globalCompositeOperation = 'source-atop'; wx.fillStyle = wx.createPattern(grain, 'repeat'); wx.globalAlpha = .55; wx.fillRect(0, 0, n, n);
+    const sil = document.createElement('canvas'); sil.width = sil.height = n; const sx = sil.getContext('2d'); sx.drawImage(cv, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#ffffff'; sx.fillRect(0, 0, n, n);
+    const out = document.createElement('canvas'); out.width = out.height = n; const ox = out.getContext('2d');
+    ox.shadowColor = 'rgba(90,70,60,.28)'; ox.shadowBlur = 5 * k; ox.shadowOffsetY = 1.5 * k;
+    for (let a = 0; a < 20; a++) { const r = 3.4 * k; ox.drawImage(sil, Math.cos(a / 20 * 6.2832) * r, Math.sin(a / 20 * 6.2832) * r); }
+    ox.shadowColor = 'transparent'; ox.drawImage(w, 0, 0);
+    return out;
+  }
 
   function draw(prof, wear, size, view) {
     prof = prof || (window.CART_AVATAR && window.CART_AVATAR.d().profile) || { gender: 'm' };
@@ -24,11 +40,11 @@
     g.lineJoin = 'round'; g.lineCap = 'round';
     const skin = hex(P.skin), hairC = hex(P.hairColor), tun = hex(P.outfit === 'uniform' ? 0xffffff : P.outfitColor), AC = hex(P.accColor == null ? 0xe63946 : P.accColor);
     const BW = { slim: .82, normal: 1, sturdy: 1.25 }[P.body] || 1, O = P.outfit || 'hero', SP = P.species || 'human', noHat = !P.hat || P.hat === 'none';
-    const cx = 100, headY = 62, headR = 34, bodyTop = 94, bodyBot = 146, legBot = 180;
+    const cx = 100, headY = 60, headR = 38, bodyTop = 94, bodyBot = 146, legBot = 180;
     // ---- 小工具 ----
-    const ball = (x, y, rx, ry, c, o) => { const gr = g.createRadialGradient(x - rx * .35, y - ry * .4, Math.min(rx, ry) * .1, x, y, Math.max(rx, ry) * 1.05); gr.addColorStop(0, lite(c, .35)); gr.addColorStop(.6, c); gr.addColorStop(1, dark(c, .28)); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, (o && o.rot) || 0, 0, 7); g.fill(); if (!o || o.line !== false) { g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); } };
-    const rrect = (x, y, w, h, r, c, o) => { const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, lite(c, .3)); gr.addColorStop(.55, c); gr.addColorStop(1, dark(c, .25)); g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); if (!o || o.line !== false) { g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); } };
-    const poly = (pts, c, line) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); if (line !== false) { g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); } };
+    const ball = (x, y, rx, ry, c, o) => { c = pas(c); const gr = g.createRadialGradient(x - rx * .35, y - ry * .4, Math.min(rx, ry) * .1, x, y, Math.max(rx, ry) * 1.05); gr.addColorStop(0, lite(c, .42)); gr.addColorStop(.62, c); gr.addColorStop(1, dark(c, .16)); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, (o && o.rot) || 0, 0, 7); g.fill(); if (!o || o.line !== false) { g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); } };
+    const rrect = (x, y, w, h, r, c, o) => { c = pas(c); const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, lite(c, .38)); gr.addColorStop(.55, c); gr.addColorStop(1, dark(c, .14)); g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); if (!o || o.line !== false) { g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); } };
+    const poly = (pts, c, line) => { g.fillStyle = pas(c); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); if (line !== false) { g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); } };
     // ---- 腳下陰影／光環 ----
     g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(cx, legBot + 2, 46 * BW, 9, 0, 0, 7); g.fill();
     const aura = wk('aura');
@@ -72,7 +88,7 @@
     armR();
     if (hand && hand !== 'shield') {
       if (hand === 'sword') { rrect(hx - 3, hy - 70, 7, 66, 2, '#dfe6ee'); rrect(hx - 11, hy - 6, 23, 5, 2, '#e0a100'); rrect(hx - 2.5, hy - 2, 6, 14, 2, '#6b4423'); }
-      else if (hand === 'umb') { rrect(hx - 1.5, hy - 54, 3, 62, 1, '#6b4423', { line: false }); g.fillStyle = '#4c8dff'; g.beginPath(); g.moveTo(hx - 34, hy - 50); g.quadraticCurveTo(hx, hy - 96, hx + 34, hy - 50); g.closePath(); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); }
+      else if (hand === 'umb') { rrect(hx - 1.5, hy - 54, 3, 62, 1, '#6b4423', { line: false }); g.fillStyle = '#4c8dff'; g.beginPath(); g.moveTo(hx - 34, hy - 50); g.quadraticCurveTo(hx, hy - 96, hx + 34, hy - 50); g.closePath(); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); }
       else if (hand === 'lan') { rrect(hx - 1, hy - 12, 2, 12, 1, '#444', { line: false }); rrect(hx - 10, hy - 12 + 8, 20, 24, 5, '#e63946'); ball(hx, hy + 20, 5, 5, '#fff3a0', { line: false }); g.globalAlpha = .3; g.fillStyle = '#ffd43b'; g.beginPath(); g.arc(hx, hy + 20, 18, 0, 7); g.fill(); g.globalAlpha = 1; }
       else if (hand === 'wand') { rrect(hx - 2, hy - 52, 4, 58, 2, '#8b5a2b'); g.fillStyle = '#c77dff'; g.beginPath(); g.moveTo(hx, hy - 76); g.lineTo(hx + 10, hy - 62); g.lineTo(hx, hy - 50); g.lineTo(hx - 10, hy - 62); g.closePath(); g.fill(); g.strokeStyle = OUT; g.stroke(); g.globalAlpha = .35; g.fillStyle = '#9d4edd'; g.beginPath(); g.arc(hx, hy - 62, 16, 0, 7); g.fill(); g.globalAlpha = 1; }
     }
@@ -102,8 +118,11 @@
     // ---- 臉 ----
     if (!back) {
       const ey = hy0 + 2;
-      [-1, 1].forEach(sd => { g.fillStyle = '#222'; g.beginPath(); g.ellipse(cx + sd * 13, ey, 4.2, 5.8, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + sd * 13 - 1.4, ey - 2.2, 1.7, 0, 7); g.fill(); g.fillStyle = 'rgba(255,120,140,.45)'; g.beginPath(); g.ellipse(cx + sd * 22, ey + 10, 6, 3.6, 0, 0, 7); g.fill(); });
-      g.strokeStyle = '#7a3b2e'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 6, ey + 14); g.quadraticCurveTo(cx, ey + 20, cx + 6, ey + 14); g.stroke();
+      [-1, 1].forEach(sd => { const ex = cx + sd * 13; const rg = g.createRadialGradient(cx + sd * 23, ey + 10, 0, cx + sd * 23, ey + 10, 9); rg.addColorStop(0, 'rgba(255,125,130,.55)'); rg.addColorStop(1, 'rgba(255,125,130,0)'); g.fillStyle = rg; g.beginPath(); g.arc(cx + sd * 23, ey + 10, 9, 0, 7); g.fill();
+        const eg = g.createRadialGradient(ex - 1, ey - 2, 0, ex, ey, 6.5); eg.addColorStop(0, '#6b4a3a'); eg.addColorStop(.6, '#33221c'); eg.addColorStop(1, '#201410'); g.fillStyle = eg; g.beginPath(); g.ellipse(ex, ey, 4.6, 6.2, 0, 0, 7); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(ex - 1.6, ey - 2.4, 1.9, 0, 7); g.fill(); g.beginPath(); g.arc(ex + 1.4, ey + 2, 1, 0, 7); g.fill();
+        g.strokeStyle = '#4a3026'; g.lineWidth = 1.5; g.beginPath(); g.arc(ex, ey - .5, 6.4, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); });
+      g.strokeStyle = '#b0594a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 4.5, ey + 15); g.quadraticCurveTo(cx, ey + 19, cx + 4.5, ey + 15); g.stroke();
       if (SP === 'cat') { g.strokeStyle = 'rgba(60,40,40,.55)'; g.lineWidth = 1.2; [-1, 1].forEach(sd => [-3, 3].forEach(d => { g.beginPath(); g.moveTo(cx + sd * 22, ey + 10 + d); g.lineTo(cx + sd * 38, ey + 8 + d * 2); g.stroke(); })); }
       if (P.glasses === 'round') { g.strokeStyle = AC; g.lineWidth = 2.6; [-1, 1].forEach(sd => { g.beginPath(); g.arc(cx + sd * 13, ey, 10, 0, 7); g.stroke(); }); g.beginPath(); g.moveTo(cx - 3, ey - 1); g.lineTo(cx + 3, ey - 1); g.stroke(); }
       else if (P.glasses === 'square') { g.strokeStyle = AC; g.lineWidth = 2.6; [-1, 1].forEach(sd => g.strokeRect(cx + sd * 13 - 9.5, ey - 8, 19, 16)); g.beginPath(); g.moveTo(cx - 3, ey - 1); g.lineTo(cx + 3, ey - 1); g.stroke(); }
@@ -117,15 +136,15 @@
     if (hat === 'bow') { [-1, 1].forEach(sd => ball(cx + sd * 14, hatTop + 4, 12, 8, '#ff6b9d', { rot: sd * .4 })); ball(cx, hatTop + 4, 5, 5, '#e63975'); }
     else if (hat === 'top') { rrect(cx - 40, hatTop + 4, 80, 8, 4, '#1a1a1a'); rrect(cx - 22, hatTop - 34, 44, 40, 4, '#1a1a1a'); rrect(cx - 22, hatTop - 4, 44, 8, 2, '#e63946', { line: false }); }
     else if (hat === 'grad') { poly([[cx - 40, hatTop - 2], [cx, hatTop - 14], [cx + 40, hatTop - 2], [cx, hatTop + 8]], '#222'); rrect(cx - 22, hatTop + 4, 44, 12, 4, '#222'); g.strokeStyle = '#ffd43b'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, hatTop - 3); g.lineTo(cx + 36, hatTop + 8); g.stroke(); ball(cx + 36, hatTop + 12, 3, 5, '#ffd43b', { line: false }); }
-    else if (hat === 'helm') { g.fillStyle = '#e0a100'; g.beginPath(); g.ellipse(cx, hy0 - 4, rx + 4, ry + 2, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); rrect(cx - 4, hatTop - 12, 8, 18, 2, '#e63946'); rrect(cx - rx - 6, hy0 - 6, rx * 2 + 12, 6, 2, '#c98f00'); }
-    else if (hat === 'cap') { g.fillStyle = AC; g.beginPath(); g.ellipse(cx, hy0 - 6, rx + 3, ry, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); if (!back) ball(cx, hatTop + 22, 34, 6, dark(AC, .1)); }
+    else if (hat === 'helm') { g.fillStyle = '#e0a100'; g.beginPath(); g.ellipse(cx, hy0 - 4, rx + 4, ry + 2, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); rrect(cx - 4, hatTop - 12, 8, 18, 2, '#e63946'); rrect(cx - rx - 6, hy0 - 6, rx * 2 + 12, 6, 2, '#c98f00'); }
+    else if (hat === 'cap') { g.fillStyle = AC; g.beginPath(); g.ellipse(cx, hy0 - 6, rx + 3, ry, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); if (!back) ball(cx, hatTop + 22, 34, 6, dark(AC, .1)); }
     else if (hat === 'crown') { poly([[cx - 28, hatTop + 8], [cx - 28, hatTop - 16], [cx - 14, hatTop - 2], [cx, hatTop - 22], [cx + 14, hatTop - 2], [cx + 28, hatTop - 16], [cx + 28, hatTop + 8]], '#ffd43b'); [-1, 0, 1].forEach(i => ball(cx + i * 14, hatTop - (i ? 14 : 20) * (i ? 1 : 1) + 24, 3, 3, i ? '#e63946' : '#4cc3ff', { line: false })); }
     else if (hat === 'party') { poly([[cx - 22, hatTop + 8], [cx + 2, hatTop - 52], [cx + 24, hatTop + 8]], AC); ball(cx + 2, hatTop - 54, 6, 6, '#ffd43b', { line: false }); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 14, hatTop - 6); g.lineTo(cx + 10, hatTop - 22); g.stroke(); }
-    else if (hat === 'straw') { ball(cx, hatTop + 6, 54, 10, '#e8c872'); g.fillStyle = '#f0d890'; g.beginPath(); g.ellipse(cx, hatTop + 6, 30, 26, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.6; g.stroke(); rrect(cx - 30, hatTop - 4, 60, 8, 2, '#e63946', { line: false }); }
+    else if (hat === 'straw') { ball(cx, hatTop + 6, 54, 10, '#e8c872'); g.fillStyle = '#f0d890'; g.beginPath(); g.ellipse(cx, hatTop + 6, 30, 26, 0, Math.PI, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.lineWidth = 1.15; g.stroke(); rrect(cx - 30, hatTop - 4, 60, 8, 2, '#e63946', { line: false }); }
     else if (O === 'robe' && noHat) { poly([[cx - 40, hatTop + 8], [cx, hatTop - 62], [cx + 40, hatTop + 8]], '#4b2e83'); rrect(cx - 56, hatTop + 4, 112, 8, 4, '#4b2e83'); ball(cx + 2, hatTop - 54, 5, 5, '#ffd43b', { line: false }); }
     else if (O === 'pirate' && noHat) { rrect(cx - 50, hatTop + 2, 100, 10, 4, '#1a1a1a'); g.fillStyle = '#1a1a1a'; g.beginPath(); g.ellipse(cx, hatTop + 2, 32, 26, 0, Math.PI, Math.PI * 2); g.fill(); if (!back) { ball(cx, hatTop - 8, 6, 6, '#ffffff', { line: false }); } }
     else if (O === 'sport' && noHat) rrect(cx - rx - 3, hy0 - ry * .45, rx * 2 + 6, 9, 3, tun);
-    return cv;
+    return finish(cv);
   }
   K.hero2D = draw;
   K.heroSnap3D = K.heroSnap; K.mkHero3D = K.mkHero;
