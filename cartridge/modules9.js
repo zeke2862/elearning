@@ -161,7 +161,7 @@
   .zone9 span{background:#fffd;border-radius:12px;padding:2px 12px}
   .zone9.mine{box-shadow:inset 0 0 0 6px #ffde59}
   .zone9.fall{opacity:.08;transform:scale(.85)}
-  .tok9{position:absolute;margin:-18px 0 0 -18px;width:36px;text-align:center;transition:left .45s,top .45s,opacity .6s;z-index:5;pointer-events:none;font-size:1.6rem;line-height:1}
+  .tok9{position:absolute;margin:-30px 0 0 -28px;width:56px;text-align:center;transition:left .45s,top .45s,opacity .6s;z-index:5;pointer-events:none;font-size:1.6rem;line-height:1}
   .tok9 small{display:block;font-size:.6rem;background:#0007;color:#fff;border-radius:6px;white-space:nowrap}
   .tok9.me{z-index:6}.tok9.out{opacity:0}
   /* SB 劇情分支 */
@@ -203,7 +203,7 @@
         <div class="sky9"></div>
         <div class="sign9" id="sign"></div>
         <div class="top9"><div class="clock9"><span>⏰</span><b id="sec">--</b></div>
-          <div class="keeper9">${AV().html(74)}<small>店長 ${esc((AV().profile() && AV().profile().name) || '小勇者')}</small></div>
+          <div class="keeper9">${AV().html(110)}<small>店長 ${esc((AV().profile() && AV().profile().name) || '小勇者')}</small></div>
           <div class="person9"><span class="face9" id="face"></span><div class="queue9" id="queue"></div></div>
           <div class="sold9">你賣了 <b id="sold">0</b> 位<br>💰 <b id="mny">0</b></div></div>
         <div class="belt9"><div class="beltrun"></div><div class="ticket9" id="tk"><small>🧾 客人的訂單</small><b id="order"></b></div></div>
@@ -524,7 +524,7 @@
         root.innerHTML = `<div class="duel9" id="duel" style="background-image:url('${S.st.bg}')">
           <div class="foe9"><img src="${S.st.img}" alt="${esc(S.st.boss)}" id="foe"><div class="bar mon"><i id="ehp"></i><em id="ehpt"></em></div><div class="intent9" id="intent"></div></div>
           <div class="runes9" id="runes"></div>
-          <div class="me9">${A.html(64)}<div class="bar"><i id="php"></i><em id="phpt"></em></div></div></div>
+          <div class="me9">${A.html(100)}<div class="bar"><i id="php"></i><em id="phpt"></em></div></div></div>
           <div class="qbox"><span class="g9tag">✨ 魔王的弱點</span><div class="qtext" id="qt" style="font-size:1.6rem"></div>${K.timeBar(S)}<div id="hint"></div>
           <div class="sub" id="msg">先點一張手牌，再點上面寫著正確答案的符文</div><div class="hand9" id="hand"></div></div>`;
         turn();
@@ -709,7 +709,7 @@
         <div class="qbox" style="padding:8px"><div class="qtext" id="qt" style="font-size:1.6rem"></div><div class="bar time" id="cbar" style="max-width:520px;margin:4px auto"><i style="width:100%"></i><em></em></div><div id="hint"></div></div>
         <div class="plat9" id="plat"></div><div id="soft"></div>`;
       const plat = root.querySelector('#plat'), soft = K.soft(root.querySelector('#soft'));
-      ps.forEach(p => { const e = document.createElement('div'); e.className = 'tok9' + (p.me ? ' me' : ''); e.innerHTML = p.me ? A.html(34) + '<small>我</small>' : `${p.face}<small>${p.name}</small>`; plat.appendChild(e); p.el = e; });
+      ps.forEach(p => { const e = document.createElement('div'); e.className = 'tok9' + (p.me ? ' me' : ''); e.innerHTML = p.me ? A.html(54) + '<small>我</small>' : `${p.face}<small>${p.name}</small>`; plat.appendChild(e); p.el = e; });
       const placeTok = p => { p.el.style.left = p.x + '%'; p.el.style.top = p.y + '%'; };
       ps.forEach(placeTok);
       const COL = ['#ffd6c9', '#cfe9f7', '#d8ead9', '#efe0fa'];
@@ -854,7 +854,7 @@
         <small class="sub" style="display:block;text-align:center">電腦：方向鍵或 WASD 走路｜手機：按上面的按鈕，或在地圖上按住想去的方向</small>`;
       const $r = s => root.querySelector(s), page = () => $r('#page'), cv = $r('#sbc'), g = cv.getContext('2d');
       const setGoal = () => { $r('#goal').textContent = GOALS[goalKey] || ''; };
-      const who = npc => { $r('#who').innerHTML = A.html(84) + (npc === 'boss' ? `<img class="boss9" src="${S.st.img}" alt="">` : `<span class="npc9">${npc || ''}</span>`) + (fl.fox ? '<span class="npc9" style="font-size:2.2rem">🦊</span>' : ''); };
+      const who = npc => { $r('#who').innerHTML = A.html(130) + (npc === 'boss' ? `<img class="boss9" src="${S.st.img}" alt="">` : `<span class="npc9">${npc || ''}</span>`) + (fl.fox ? '<span class="npc9" style="font-size:2.2rem">🦊</span>' : ''); };
       const openP = () => { $r('#sbp').style.display = 'flex'; mode = 'talk'; keys.clear(); };
       const closeP = () => { $r('#sbp').style.display = 'none'; KEY.pad = null; mode = 'walk'; setGoal(); };
       const apply = fx => { if (!fx) return; Object.entries(fx).forEach(([k, v]) => { if (k === 'fox') fl.fox = v; else if (k === 'bossUp') bossUp += v; else if (k === 'hearts') hearts += v; else fl[k] += v; }); S.hud(); };
@@ -997,9 +997,9 @@
         });
         g.fillStyle = '#000'; if (fl.fox && trail.length) { const f = trail[Math.max(0, trail.length - 14)]; g.save(); g.translate(f[0] * TS - cx, f[1] * TS - cy); g.font = `${TS * .85}px serif`; g.fillText('🦊', 0, Math.sin(tt * 9) * 2); g.restore(); }
         const hxp = hx * TS - cx, hyp = hy * TS - cy + (tstep > 0 ? Math.abs(Math.sin(tt * 12)) * -4 : 0);
-        g.fillStyle = '#0003'; g.beginPath(); g.ellipse(hxp, hy * TS - cy + TS * .32, TS * .3, TS * .1, 0, 0, 7); g.fill();
+        g.fillStyle = '#0003'; g.beginPath(); g.ellipse(hxp, hy * TS - cy + TS * .32, TS * .45, TS * .13, 0, 0, 7); g.fill();
         g.save(); g.translate(hxp, hyp); g.scale(face, 1);
-        if (heroImg && heroImg.complete && heroImg.naturalWidth) g.drawImage(heroImg, -TS * .6, -TS * .85, TS * 1.2, TS * 1.2); else { g.fillStyle = '#000'; g.font = `${TS}px serif`; g.fillText('🧑', 0, 0); }
+        if (heroImg && heroImg.complete && heroImg.naturalWidth) g.drawImage(heroImg, -TS * .95, -TS * 1.5, TS * 1.9, TS * 1.9); else { g.fillStyle = '#000'; g.font = `${TS}px serif`; g.fillText('🧑', 0, 0); }
         g.restore();
         if (hurtCd > 0.55) { g.fillStyle = '#ff3b3b33'; g.fillRect(0, 0, cv.width, cv.height); }
       };
@@ -1159,7 +1159,7 @@
         const hxp = hx * TS - cx, hyp = hy * TS - cy + (tstep ? Math.abs(Math.sin(tt * 12)) * -4 : 0);
         g.fillStyle = '#0003'; g.beginPath(); g.ellipse(hxp, hy * TS - cy + TS * .32, TS * .3, TS * .1, 0, 0, 7); g.fill();
         g.save(); g.translate(hxp, hyp); g.scale(face, 1); if (inv > 0 && Math.floor(tt * 10) % 2) g.globalAlpha = .45;
-        if (heroImg && heroImg.complete && heroImg.naturalWidth) g.drawImage(heroImg, -TS * .6, -TS * .85, TS * 1.2, TS * 1.2); else { g.fillStyle = '#000'; g.font = `${TS}px serif`; g.fillText(inv > 0 ? '😵' : '🧑‍🎓', 0, 0); }
+        if (heroImg && heroImg.complete && heroImg.naturalWidth) g.drawImage(heroImg, -TS * .95, -TS * 1.5, TS * 1.9, TS * 1.9); else { g.fillStyle = '#000'; g.font = `${TS}px serif`; g.fillText(inv > 0 ? '😵' : '🧑‍🎓', 0, 0); }
         g.restore(); g.globalAlpha = 1;
         if (danger) { const gr = g.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * .25, cv.width / 2, cv.height / 2, cv.height * .65); gr.addColorStop(0, '#ff000000'); gr.addColorStop(1, '#ff000044'); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height); }
       };
