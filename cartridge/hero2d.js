@@ -32,7 +32,7 @@
   }
 
   /* ---------- AI 水彩零件（cartridge/heroparts/*.png）：有零件的部位用零件，沒做的部位照舊用程式畫 ---------- */
-  const PNAMES = ['head_back', 'hairb_short', 'hairb_spiky', 'hairb_bun', 'hairb_ponytail', 'hairb_twin', 'hairb_long', 'head_round', 'head_oval', 'head_square', 'outfit_hero', 'outfit_uniform', 'outfit_robe', 'outfit_pirate', 'outfit_sport', 'cape', 'hair_short', 'hair_spiky', 'hair_bun', 'hair_ponytail', 'hair_twin', 'hair_long', 'hair_long_back', 'hat_crown', 'hat_bow', 'hat_top', 'hat_grad', 'hat_helm', 'hat_cap', 'hat_party', 'hat_straw', 'glasses_round', 'glasses_square', 'glasses_sun', 'ears_elf', 'ears_cat', 'ears_bunny', 'horns_dragon', 'pack_wings', 'pack_school', 'hand_sword', 'hand_umb', 'hand_lan', 'hand_wand', 'hand_shield', 'pet_chick', 'pet_cat', 'pet_dog', 'pet_owl', 'pet_dragon'];
+  const PNAMES = ['outfitb_hero', 'head_back', 'hairb_short', 'hairb_spiky', 'hairb_bun', 'hairb_ponytail', 'hairb_twin', 'hairb_long', 'head_round', 'head_oval', 'head_square', 'outfit_hero', 'outfit_uniform', 'outfit_robe', 'outfit_pirate', 'outfit_sport', 'cape', 'hair_short', 'hair_spiky', 'hair_bun', 'hair_ponytail', 'hair_twin', 'hair_long', 'hair_long_back', 'hat_crown', 'hat_bow', 'hat_top', 'hat_grad', 'hat_helm', 'hat_cap', 'hat_party', 'hat_straw', 'glasses_round', 'glasses_square', 'glasses_sun', 'ears_elf', 'ears_cat', 'ears_bunny', 'horns_dragon', 'pack_wings', 'pack_school', 'hand_sword', 'hand_umb', 'hand_lan', 'hand_wand', 'hand_shield', 'pet_chick', 'pet_cat', 'pet_dog', 'pet_owl', 'pet_dragon'];
   const PI = {}; let pending = 0, readyCbs = [];
   const loadParts = () => { if (K._partsLoading) return; K._partsLoading = true; PNAMES.forEach(n => { const i = new Image(); pending++; const done = () => { if (--pending === 0) { const l = readyCbs; readyCbs = []; l.forEach(f => f()); } }; i.onload = i.onerror = done; i.src = 'heroparts/' + n + '.png'; PI[n] = i; }); };
   K.heroPartsReady = cb => { loadParts(); if (pending === 0) cb(); else readyCbs.push(cb); };
@@ -60,7 +60,7 @@
     const usePA = mode() === 'parts', useParts = usePA && !back; if (usePA) { loadParts(); g.translate(10, 20); g.scale(.9, .9); }
     const PT = {}; const HKEY = HAIRMAP[P.hair || 'short'], OKEY = P.outfit || 'hero';
     PT.crown = usePA && okp('hat_crown');
-    if (usePA && back) { PT.head = okp('head_back'); PT.hair = okp('hairb_' + HKEY); PT.outfitName = okp('outfitb_' + OKEY) ? 'outfitb_' + OKEY : okp('outfit_' + OKEY) ? 'outfit_' + OKEY : null; PT.outfit = !!PT.outfitName; PT.capeB = OKEY === 'hero' && (okp('capeb') ? 'capeb' : okp('cape') ? 'cape' : null); }
+    if (usePA && back) { PT.head = okp('head_back'); PT.hair = okp('hairb_' + HKEY); PT.outfitName = okp('outfitb_' + OKEY) ? 'outfitb_' + OKEY : (OKEY !== 'robe' && okp('outfitb_hero')) ? 'outfitb_hero' : okp('outfit_' + OKEY) ? 'outfit_' + OKEY : null; PT.outfit = !!PT.outfitName; PT.capeB = OKEY === 'hero' && (okp('capeb') ? 'capeb' : okp('cape') ? 'cape' : null); }
     if (useParts) { PT.outfitName = 'outfit_' + OKEY; PT.head = okp('head_' + (P.face || 'round')); PT.outfit = okp('outfit_' + (P.outfit || 'hero')); PT.cape = (P.outfit || 'hero') === 'hero' && okp('cape'); PT.hair = okp('hair_' + HAIRMAP[P.hair || 'short']); PT.crown = okp('hat_crown'); }
     const putW = (img, x, y, w, anchor) => { const h = img.height * w / img.width; gReal.drawImage(img, x - w / 2, anchor === 'b' ? y - h : anchor === 't' ? y : y - h / 2, w, h); };
     const putH = (img, x, y, h, wmul) => { const w = img.width * h / img.height * (wmul || 1); gReal.drawImage(img, x - w / 2, y - h, w, h); };
@@ -107,7 +107,7 @@
     else if (O === 'pirate') { rrect(tx - 2, bodyBot - 14, tw + 4, 8, 3, '#e0a100'); if (!back) { g.strokeStyle = '#f3d98b'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx - 14, bodyTop + 6); g.lineTo(cx + 14, bodyTop + 44); g.stroke(); } }
     else if (O === 'sport') { if (!back) rrect(cx - 4, bodyTop, 8, bodyBot - bodyTop, 2, '#ffffff', { line: false }); rrect(tx - 2, bodyBot - 12, tw + 4, 14, 3, '#222222'); }
     if (O === 'hero' && back) { poly([[cx - 30 * BW, bodyTop + 2], [cx + 30 * BW, bodyTop + 2], [cx + 38 * BW, bodyBot + 24], [cx - 38 * BW, bodyBot + 24]], fem ? '#f4b942' : '#d94f3d'); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx, bodyTop + 6); g.lineTo(cx, bodyBot + 20); g.stroke(); }
-    mute(false); if (PT.outfit) { const on = PT.outfitName, col = (P.outfit === 'hero' || P.outfit === 'robe') ? tinted(on, tun, true) : null; putH(skinned(on, skin, col, col ? 'T' + tun : ''), 100, 182, P.outfit === 'robe' ? 92 : 86, BW); }
+    mute(false); if (PT.outfit) { const on = PT.outfitName, col = (PT.outfitName === 'outfitb_hero' || P.outfit === 'hero' || P.outfit === 'robe') ? tinted(on, (back && OKEY === 'uniform') ? '#ffffff' : (back && OKEY === 'pirate') ? '#b02a37' : tun, true) : null; putH(skinned(on, skin, col, col ? 'T' + tun : ''), 100, 182, P.outfit === 'robe' ? 92 : 86, BW); }
     if (back && PT.capeB) putW(tinted(PT.capeB, fem ? '#f4b942' : '#d94f3d', false), 100, 96, 100, 't');
     // ---- 背包（背面時在身上；正面時露出肩帶） ----
     if (P.pack === 'school' && useParts && okp('pack_school')) { /* 已在身體後面畫好 */ }
