@@ -241,8 +241,9 @@
         const rc = document.createElement('canvas'); rc.width = 64; rc.height = 64; const rx = rc.getContext('2d'); rx.fillStyle = '#5a5f86'; rx.fillRect(0, 0, 64, 64); rx.fillStyle = '#ffffffaa'; rx.fillRect(15, 0, 2, 32); rx.fillRect(31, 0, 2, 32); rx.fillRect(47, 0, 2, 32);
         const rtex = new THREE.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = THREE.RepeatWrapping; rtex.repeat.set(1, 60);
         const road = new THREE.Mesh(new THREE.PlaneGeometry(32, 400), new THREE.MeshStandardMaterial({ map: rtex })); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -150); scene.add(road);
-        const hero = mkHero(); hero.rotation.y = 0; hero.scale.setScalar(2.4); scene.add(hero);   // 跑道很寬，角色放大才看得清楚   // 臉朝 -z（跑的方向），背對鏡頭
-        cam.position.set(0, 10, 16); cam.lookAt(0, 1.8, -12);
+        const hero = mkHero(); hero.rotation.y = 0; hero.scale.setScalar(3.1); scene.add(hero);   // 跑道很寬，角色放大才看得清楚   // 臉朝 -z（跑的方向），背對鏡頭
+        cam.position.set(0, 10, 16); cam.lookAt(0, 5.3, -12);
+        const HZ = 4;   // 角色站在畫面最下面（靠近鏡頭）；看板、柵欄跑到這裡才算數
         let lane = 1, hx = 0, hy = 0, vy = 0, t = 0, gates = 0, gate = null, obs = [], deco = [], wait = .8, since = 0;
         const v = () => (C.speed || 26) * (S.mode === 'teach' ? .8 : S.mode === 'extreme' ? 1.2 : 1);   // 跑速（單位／秒）：固定快速往前衝，想題目靠看板前的暫停
         S.hudExtra = () => `<span class="pill">🚩 看板 ${gates} / ${C.gates}</span>`; S.hud();
@@ -302,23 +303,23 @@
           t += dt; const sp = v();
           if (think) {                                   // 暫停想題目：場景不動，只有倒數
             gate.age += dt; if (LIM) { think.left -= dt; const cd = tk.querySelector('#cd'); if (cd) cd.textContent = '⏱ ' + Math.max(0, Math.ceil(think.left)) + ' 秒'; }
-            hx += (LX[lane] - hx) * Math.min(1, dt * 12); hero.position.set(hx, 0, 0); hero.anim(t, .3);
+            hx += (LX[lane] - hx) * Math.min(1, dt * 12); hero.position.set(hx, 0, HZ); hero.anim(t, .3);
             if (LIM && think.left <= 0) { endThink(); judge(true); if (S.ended) return; }
             ren.render(scene, cam); return;
           }
           if (!gate && gates < C.gates) { wait -= dt; if (wait <= 0) newGate(); }
-          if (gate) { gate.g.position.z += sp * dt; gate.age += dt; if (!gate.thought && gate.g.position.z >= -STOP) { gate.g.position.z = -STOP; gate.thought = true; startThink(); } if (gate.g.position.z >= 0) judge(); if (S.ended) return; }
+          if (gate) { gate.g.position.z += sp * dt; gate.age += dt; if (!gate.thought && gate.g.position.z >= -STOP) { gate.g.position.z = -STOP; gate.thought = true; startThink(); } if (gate.g.position.z >= HZ) judge(); if (S.ended) return; }
           since += dt; if (since > C.obsGap && gate && gate.g.position.z < -C.spawn * .55 && gate.g.position.z > -C.spawn * .85) { since = 0; addObs(); }
           if (Math.random() < dt * 1.2) addTree();
           for (const ob of obs.slice()) {
             ob.o.position.z += sp * dt;
-            if (!ob.hit && ob.l === lane && Math.abs(ob.o.position.z) < .6 && hy < .9) { ob.hit = 1; S.hp = Math.max(0, S.hp - C.obsDmg); S.hud(); S.pop(host, '💥 −' + C.obsDmg, '#c0504d', '45%', '55%'); if (S.hp <= 0) return S.finish(false); }
-            if (ob.o.position.z > 10) { scene.remove(ob.o); obs = obs.filter(x => x !== ob); }
+            if (!ob.hit && ob.l === lane && Math.abs(ob.o.position.z - HZ) < .6 && hy < .9) { ob.hit = 1; S.hp = Math.max(0, S.hp - C.obsDmg); S.hud(); S.pop(host, '💥 −' + C.obsDmg, '#c0504d', '45%', '55%'); if (S.hp <= 0) return S.finish(false); }
+            if (ob.o.position.z > 10 + HZ) { scene.remove(ob.o); obs = obs.filter(x => x !== ob); }
           }
           deco = deco.filter(d => { d.position.z += sp * dt; if (d.position.z > 12) { scene.remove(d); return false; } return true; });
           rtex.offset.y += sp * dt / 400 * 60 * -1 / 6.6;
           vy -= C.grav * dt; hy = Math.max(0, hy + vy * dt); if (hy === 0) vy = Math.max(0, vy);
-          hx += (LX[lane] - hx) * Math.min(1, dt * 12); hero.position.set(hx, hy, 0); hero.anim(t, hy > 0 ? .3 : 1);
+          hx += (LX[lane] - hx) * Math.min(1, dt * 12); hero.position.set(hx, hy, HZ); hero.anim(t, hy > 0 ? .3 : 1);
           ren.render(scene, cam);
         }); ren.render(scene, cam); return () => { stop(); v3.dispose(); }; })();
       }
