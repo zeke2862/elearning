@@ -58,7 +58,7 @@ window.CART_CFG = {
   },
   runner3d: { gates: 10, spawn: 60, speed: 26, timeMul: 0.42, jumpV: 9, grav: 24, obsGap: 2.2, obsDmg: 40 },  // H 3D 跑酷：看板數、看板出現距離、看板跑到面前時間（× 每題秒數）、跳躍力、重力、柵欄最短間隔秒、撞柵欄扣血
   maze3d:   { size: 6, minForks: 4, maxForks: 7, speed: 5, turn: 2.4 },        // S 3D 迷宮：邊長（格）、岔路口數量範圍（每個岔路口的每條路都有題目門）、走路速度、轉身速度
-  frog:     { lanes: [[4, 1], [6, -1], [5, 1], [7, -1], [5.5, 1], [8, -1]], pads: 3, reach: 15, lives: 3, teachSlow: 0.6, stageGrow: 0.06 },  // V 青蛙過河：6 排荷葉［流速（畫面寬 %／秒）, 方向 1 往右 −1 往左］、每排幾片、跳得到的左右距離（%）、機會數、教學模式流速倍率、每關加快比例
+  frog:     { lanes: [[4, 1], [6, -1], [5, 1], [7, -1], [5.5, 1], [8, -1]], pads: 4, reach: 15, lives: 3, teachSlow: 0.6, stageGrow: 0.06 },  // V 青蛙過河：6 排荷葉［流速（畫面寬 %／秒）, 方向 1 往右 −1 往左］、每排幾片、跳得到的左右距離（%）、機會數、教學模式流速倍率、每關加快比例
   shooter: { waves: [6, 6], speed: 4, speedStep: 1.25, teachSlow: 0.5, push: 10, bulletSpeed: 160 },  // G 射擊：每波幾題、怪物整隊下降速度（畫面高度 %／秒）、每波加快倍率、教學放慢、打對震退幾 %、子彈速度
 
   // ---------- 勇者幣（一款遊戲一種錢，整數勇者 9.1）----------
@@ -179,7 +179,7 @@ window.CART_CFG = {
   // ---------- 7 種新玩法（modules9.js）----------
   shop:    { customers: 10, queue: 3, pay: [20, 40], tip: 10, lvUp: [80, 200, 360], patienceMul: 1.2 },   // W 經營小店：一天幾位客人、排隊顯示幾位、商品價格範圍、連對小費、店升級門檻（營業額）、耐心＝每題限時×patienceMul
   sandbox: { questions: 10, cols: 12, rows: 12, height: 8, reward: 3, colorChance: 0.45, saveKey: 'build3d' },   // X 沙盒建造（3D）：一局答幾題、地面寬×深（格）、最多疊幾層、答對一次拿幾塊積木（純色方塊給兩倍）、答對拿到純色方塊的機率、作品存檔名稱（會一直保留）
-  dress:   { questions: 9, hangers: 3, unlockEvery: 3 },                         // Y 換裝秀：一局幾題、每輪幾個衣架、連對幾題把身上那件「永久收進衣櫃」
+  dress:   { questions: 9, hangers: 4, unlockEvery: 3 },                         // Y 換裝秀：一局幾題、每輪幾個衣架、連對幾題把身上那件「永久收進衣櫃」
   cards:   { deckSize: 6, hand: 3, enemyHp: 7, playerHp: 100, enemyAtk: 8, teachAtkMul: 0.6, intents: [[1, '⚔️ 攻擊'], [1.6, '💥 重擊'], [0, '🛡️ 防禦']],
              pool: [['slash', '⚔️', '斬擊', '造成 1 倍傷害', 1], ['heavy', '🔨', '重擊', '造成 1.8 倍傷害，但這回合被打會多痛 50%', 1.8], ['guard', '🛡️', '鐵壁', '擋下這回合的攻擊', 0],
                     ['heal', '💚', '治療', '回復 30% 體力', 0], ['focus', '🔆', '蓄力', '下一張攻擊牌 2 倍', 0], ['pierce', '🗡️', '穿刺', '1.3 倍傷害、無視防禦', 1.3],

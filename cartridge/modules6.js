@@ -249,15 +249,20 @@
         <span class="ghost" id="gh"><span class="gt"><svg class="gf" viewBox="0 0 100 110"><path d="M8 102V46a42 42 0 0 1 84 0v56l-14-10-14 10-14-10-14 10-14-10z" fill="#fff" stroke="#c9c9e6" stroke-width="3"/><ellipse cx="35" cy="48" rx="7" ry="11" fill="#222"/><ellipse cx="65" cy="48" rx="7" ry="11" fill="#222"/><ellipse cx="50" cy="75" rx="8" ry="10" fill="#222"/><circle cx="35" cy="44" r="2.5" fill="#ff4040"/><circle cx="65" cy="44" r="2.5" fill="#ff4040"/></svg><svg class="gb" viewBox="0 0 100 110"><path d="M8 102V46a42 42 0 0 1 84 0v56l-14-10-14 10-14-10-14 10-14-10z" fill="#d6d6ee" stroke="#9a9ac4" stroke-width="3"/><path d="M50 12V92" stroke="#9a9ac4" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M42 8q8-10 16 0" fill="none" stroke="#9a9ac4" stroke-width="4" stroke-linecap="round"/><path d="M26 66q12 8 24 0M50 66q12 8 24 0" fill="none" stroke="#b5b5da" stroke-width="2.5"/></svg></span></span><span class="say" id="say"></span><span class="light" id="lt"></span>
         <div class="sign" id="sign"></div><span class="me" id="me">${window.CART_AVATAR ? window.CART_AVATAR.html(130) : '🧒'}</span><div class="rank9k" id="rk"></div><div class="dist"><i id="dbar"></i></div></div>
         <div id="hint"></div><div class="choices" id="ch" style="max-width:520px;margin:6px auto"></div>
-        <div class="ctrl"><button class="walk" id="walk" style="max-width:260px">🚶 按住往前走</button></div><small class="sub" style="display:block;text-align:center">電腦：按住空白鍵或 ↑ 走；路牌題目按 1～3 或點選項</small>`;
+        <div class="ctrl"><button class="walk" id="walk" style="max-width:260px">🚶 按住往前走</button></div><small class="sub" style="display:block;text-align:center">電腦：按住空白鍵或 ↑ 走；路牌題目按 1～4 或點選項</small>`;
       const rl = root.querySelector('#rl'), me = root.querySelector('#me'), wb = root.querySelector('#walk'), gh = root.querySelector('#gh'), gd = root.querySelector('#gd');
       const setWalk = on => { walking = on && !S.locked && !S.paused && !q; wb.classList.toggle('on', walking); };
       K.hold(wb, setWalk);
-      KEY.pad = e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); setWalk(true); } const n = +e.key; if (n >= 1 && n <= 3) pick(n - 1); };
+      KEY.pad = e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); setWalk(true); } const n = +e.key; if (n >= 1 && n <= 4) pick(n - 1); };
       const up = e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') setWalk(false); };
       document.addEventListener('keyup', up);
       const rankOf = () => 1 + AIS.filter(a => a.done || a.p > p).length;
-      AIS.forEach(a => { a.el = document.createElement('div'); a.el.className = 'ai'; a.el.innerHTML = `<span>${a.e}</span><small>${a.n}</small>`; rl.appendChild(a.el); });
+      /* 電腦玩家也是水彩小人：隨機搭配髮型、髮色、衣服、種族，畫成「背面」（因為牠們在你前面跑向鬼） */
+      const rndProf = i => { const O = K.HERO_OPT, pk = k => O[k][R(0, O[k].length - 1)][0]; return { gender: i === 1 ? 'f' : i === 0 ? 'm' : (Math.random() < .5 ? 'f' : 'm'), hair: pk('hair'), hairColor: pk('hairColor'), face: pk('face'), skin: pk('skin'), body: pk('body'), outfit: pk('outfit'), outfitColor: pk('outfitColor'), species: ['human', 'human', 'elf', 'cat', 'bunny'][R(0, 4)], accColor: pk('accColor') }; };
+      AIS.forEach((a, i) => {
+        a.el = document.createElement('div'); a.el.className = 'ai'; a.el.innerHTML = `<img alt="" style="height:4rem;width:auto;display:block;margin:0 auto" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><small>${a.n}</small>`; rl.appendChild(a.el);
+        const prof = rndProf(i); K.heroPartsReady(() => { try { a.img = K.hero2D(prof, {}, 160, 'back').toDataURL('image/png'); a.el.firstChild.src = a.img; } catch (e) {} });
+      });
       function aiLight(l) {                     // 燈號變了，電腦玩家各自決定要不要停（有時候會來不及停，被鬼抓到）
         AIS.forEach(a => {
           if (a.done) return;
@@ -273,22 +278,22 @@
           if (!a.go || light === 'r') return;
           a.p += C.walk * a.spd * dt;
           if (a.qi < C.questions && a.p >= STOP[a.qi]) { a.p = STOP[a.qi]; a.pend = true; a.wait = 2.5 + Math.random() * 4 * (S.mode === 'teach' ? 1.4 : 1); }
-          if (a.p >= 100) { a.p = 100; a.done = true; a.rank = ++fin; S.pop(rl, `${a.e} ${a.n} 先拍到鬼了（第 ${a.rank} 名）`, '#c0504d', '60%', '12%'); }
+          if (a.p >= 100) { a.p = 100; a.done = true; a.rank = ++fin; S.pop(rl, `${a.n} 先拍到鬼了（第 ${a.rank} 名）`, '#c0504d', '60%', '12%'); }
         });
       }
       let rkT = 0;
       function showRank(dt) {
         rkT -= dt; if (rkT > 0) return; rkT = .25;
         { const r = rankOf(); if (r !== myRank) { myRank = r; S.hud(); } }
-        const rows = [{ n: '你', e: '🧒', v: p, me: true }].concat(AIS.map(a => ({ n: a.n, e: a.e, v: a.done ? 100 : a.p }))).sort((x, y) => y.v - x.v);
-        root.querySelector('#rk').innerHTML = rows.map((r, i) => `<div class="${r.me ? 'you' : ''}"><b>${['🥇', '🥈', '🥉', '4'][i]}</b><span>${r.me ? '🧒' : r.e}${r.n}</span><i><em style="width:${Math.min(100, r.v)}%"></em></i></div>`).join('');
+        const rows = [{ n: '你', e: '🧒', v: p, me: true }].concat(AIS.map(a => ({ n: a.n, e: a.e, img: a.img, v: a.done ? 100 : a.p }))).sort((x, y) => y.v - x.v);
+        root.querySelector('#rk').innerHTML = rows.map((r, i) => `<div class="${r.me ? 'you' : ''}"><b>${['🥇', '🥈', '🥉', '4'][i]}</b><span>${r.img ? `<img src="${r.img}" style="height:1.4em;vertical-align:middle" alt="">` : (r.me ? '🧒' : r.e)}${r.n}</span><i><em style="width:${Math.min(100, r.v)}%"></em></i></div>`).join('');
       }
       function drawAI() {
         const HZ = 33, yz = z => HZ + (100 - HZ) / z, hw = y => 1.2 + (y - HZ) / (100 - HZ) * 22;
         AIS.forEach(a => {
           const d = a.p - p; if (d <= 0.5 || d > 95) { a.el.style.display = 'none'; return; }
           const z = 1 + d * 0.16, y = yz(z) - 4, sc = 1 / z; a.el.style.display = ''; a.el.style.left = (50 + a.ln * hw(y) * .85) + '%'; a.el.style.top = y + '%';
-          a.el.firstChild.style.fontSize = (4 * Math.max(.35, sc)) + 'rem'; a.el.style.opacity = a.done ? .5 : 1; a.el.style.zIndex = 3;
+          a.el.firstChild.style.height = (8 * Math.max(.4, sc)) + 'rem'; a.el.style.opacity = a.done ? .5 : 1; a.el.style.zIndex = 3;
         });
       }
       function ui() {
@@ -297,7 +302,7 @@
         gh.classList.toggle('look', light === 'r'); gh.classList.toggle('turn', light === 'w'); gh.classList.toggle('away', light === 'g');   // 綠燈背對、預告時慢慢轉、紅燈才回頭
       }
       function ask() {
-        q = S.gen(); qAge = 0; vals = shuffle([q.ans, q.wrong[0], q.wrong[1]]); setWalk(false);
+        q = S.gen(); qAge = 0; vals = K.opts(q).slice(0, 4); setWalk(false);
         { const sg = root.querySelector('#sign'), tx = window.CART_KIT.ask(q); sg.innerHTML = `🪧 ${esc(tx)}`; sg.classList.toggle('long', tx.length > 18); sg.classList.toggle('xlong', tx.length > 40); sg.classList.add('on'); }   // 題目越長字越小
         const ch = root.querySelector('#ch'); ch.innerHTML = vals.map((v, k) => `<button data-k="${k}"><small style="color:#aaa;font-size:.75rem">${k + 1}</small> ${lb(v)}</button>`).join('');
         ch.querySelectorAll('button').forEach(b => b.onclick = () => pick(+b.dataset.k));

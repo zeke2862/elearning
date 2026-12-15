@@ -198,7 +198,7 @@
       function next() {
         if (S.ended) return;
         q = S.gen(); lotus = [];
-        shuffle([q.ans, q.wrong[0], q.wrong[1]]).forEach(v => { const [r, c] = free(); lotus.push({ r, c, v }); });
+        window.CART_KIT.opts(q).slice(0, 4).forEach(v => { const [r, c] = free(); lotus.push({ r, c, v }); });
         root.querySelector('#qt').textContent = window.CART_KIT.ask(q); root.querySelector('#hint').innerHTML = hint(S, q);
         draw(); S.startQ(() => eat(null), '#tbar');
       }

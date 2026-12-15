@@ -710,7 +710,16 @@ function Session(mod) {
       if (q && !q._rv) { const v = window.CART_VARY.vary(q, S.accept); if (v && v.wrong && v.wrong.length === 3 && QT.itemOk(v.type || 'number', S.accept)) q = v; else if (v && v !== q && v.wrong === null) { /* 誘答不夠，維持原題 */ } }
       const key = q ? q.q + '|' + q.ans : ''; if (!q || !S.seen.has(key) || i === 7) { if (key) S.seen.add(key); break; }
     }
-    S.showFig(q && q.fig); return q;
+    q = S.pad4(q); S.showFig(q && q.fig); return q;
+  };
+  /* 選擇題一律四個選項：誘答不到 3 個時，用答案裡第一個數字的鄰近值補（±1、±2、±10、×2…），補不出來就維持原樣 */
+  S.pad4 = q => {
+    if (!q || !Array.isArray(q.wrong) || q.wrong.length >= 3 || !['choice', 'number', 'fill'].includes(q.type)) return q;
+    const as = String(q.ans), m = as.match(/-?\d+(\.\d+)?/); if (!m) return q;
+    const n = parseFloat(m[0]), dec = (m[1] || '').length - 1, fmt = v => as.replace(m[0], dec > 0 ? v.toFixed(dec) : String(Math.round(v)));
+    const have = new Set([as].concat(q.wrong.map(String))), cands = [n + 1, n - 1, n + 2, n - 2, n + 10, n - 10, n * 2, n + 5, n - 5, n + 3].map(fmt);
+    const wrong = q.wrong.slice(); for (const c of cands) { if (wrong.length >= 3) break; if (!have.has(c) && !/^-/.test(c.replace(as.replace(m[0], ''), '')) || (n < 0 && !have.has(c))) { have.add(c); wrong.push(c); } }
+    return wrong.length > q.wrong.length ? Object.assign({}, q, { wrong }) : q;
   };
   /* 看圖題：這一題帶的圖（fig）顯示在遊戲畫面上方；沒有圖就收起來。同時出好幾題的玩法不收「看圖題」（accepts 沒寫 figure） */
   S.showFig = f => { const e = $('#qfig'); if (!e) return; e.innerHTML = f || ''; e.classList.toggle('on', !!f); e.classList.toggle('right', !!(S.mod && S.mod.id === 'I')); };   // 圖浮在遊戲視窗裡面（賽車因為左邊有題目，圖放在右邊一點）
