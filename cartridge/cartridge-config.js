@@ -137,6 +137,7 @@ window.CART_CFG = {
   },
 
   avatar: {
+    render: '2d',                         // 角色畫法：'2d'＝Canvas 2D 繪製（省記憶體、預設）｜'3d'＝原本的 three.js 3D 模型（不滿意改回這個）
     // 這裡賣的每一樣，都會真的穿／拿在角色身上（3D 模型和 2D 圖都一樣）；id 的後半段就是 3D 造型的名字（見 modules8.js 的 mkHero）
     slots: { outfit: '👕 衣服', hat: '🎩 帽子', glasses: '👓 眼鏡', pack: '🎒 背包', hand: '🗡️ 手上拿的', pet: '🐾 夥伴', aura: '✨ 光環' },
     items: [
