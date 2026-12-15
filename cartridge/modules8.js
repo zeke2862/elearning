@@ -192,6 +192,9 @@
   .river .pad{position:absolute;width:74px;height:52px;margin:-26px 0 0 -37px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#8fd16a,#3e9a3a);box-shadow:0 3px 0 #2a6a28;display:grid;place-items:center;cursor:pointer;z-index:2}
   .river .pad b{background:#fffdf8;border-radius:10px;padding:1px 7px;font-size:1.05rem;color:#3b3a4a}
   .river .pad.far{opacity:.55}.river .pad.near{box-shadow:0 0 0 4px #ffde59,0 3px 0 #2a6a28}
+  .river .frog svg{display:block;width:clamp(48px,13vw,66px);height:auto;filter:drop-shadow(0 4px 2px #0004)}
+  .river .frog.fly .fl1{transform:translate(-8px,-4px) rotate(18deg)}.river .frog.fly .fl2{transform:translate(8px,-4px) rotate(-18deg)}
+  .river .pad.aim{box-shadow:0 0 0 4px #fff,0 0 12px 6px #ffde59,0 3px 0 #2a6a28}
   .river .frog{position:absolute;font-size:2.3rem;transform:translate(-50%,-60%);z-index:4;transition:top .25s}
   .river .frog.edge::after{content:'⚠️ 快漂走了！';position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:.8rem;white-space:nowrap;background:#c0504d;color:#fff;border-radius:8px;padding:0 6px}
   .river .card3{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,440px);background:#fffdf8;border-radius:16px;padding:12px;z-index:8;box-shadow:0 10px 30px #0008;text-align:center}
@@ -459,14 +462,14 @@
       const L = C.lanes.length, mul = (S.mode === 'teach' ? C.teachSlow : 1) / S.m.timeMul * (1 + C.stageGrow * S.idx);
       const Y = k => 91 - (k) * (84 / (L + 1));          // k＝0 起點岸，1..L 河道，L+1 對岸
       const lanes = C.lanes.map(([sp, dir], k) => ({ sp: sp * mul, dir, pads: Array.from({ length: C.pads }, (_, j) => ({ x: j * 116 / C.pads - 8 + R(0, 8), v: null, el: null })) }));
-      let li = 0, fx = 50, on = null, lives = C.lives, q = null, qAge = 0, picking = null, fl = null;
+      let li = 0, fx = 50, on = null, lives = C.lives, q = null, qAge = 0, picking = null, fl = null, off = 0;
       S.hudExtra = () => `<span class="pill">🪷 ${li} / ${L}</span><span class="pill">🐸 機會 ${'❤️'.repeat(lives)}${'🤍'.repeat(Math.max(0, C.lives - lives))}</span>`;
       root.innerHTML = `<div class="qtext" id="qt" style="font-size:1.5rem;margin:0 0 6px;text-align:center"></div>
         <div class="river" id="rv"><span class="bank" style="top:1%">🏁 對岸</span><span class="bank" style="bottom:1%">起點岸</span>
-        ${lanes.map((ln, k) => `<div class="ln" style="top:${Y(k + 1)}%"></div>`).join('')}<span class="frog" id="fg">🐸</span></div>
+        ${lanes.map((ln, k) => `<div class="ln" style="top:${Y(k + 1)}%"></div>`).join('')}<span class="frog" id="fg"><svg viewBox="0 0 120 100" width="64" height="53" aria-hidden="true"><defs><radialGradient id="fgb" cx="45%" cy="35%" r="75%"><stop offset="0" stop-color="#9be05a"/><stop offset=".55" stop-color="#4fa83a"/><stop offset="1" stop-color="#2d6f2a"/></radialGradient><radialGradient id="fge" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#d98a1a"/></radialGradient></defs><g class="fl fl1"><ellipse cx="28" cy="78" rx="20" ry="11" fill="#3f8f33" transform="rotate(-18 28 78)"/><path d="M8 88 l-6 6 M14 91 l-3 8 M22 92 l0 8" stroke="#3f8f33" stroke-width="4" stroke-linecap="round"/></g><g class="fl fl2"><ellipse cx="92" cy="78" rx="20" ry="11" fill="#3f8f33" transform="rotate(18 92 78)"/><path d="M112 88 l6 6 M106 91 l3 8 M98 92 l0 8" stroke="#3f8f33" stroke-width="4" stroke-linecap="round"/></g><ellipse cx="60" cy="62" rx="38" ry="27" fill="url(#fgb)"/><ellipse cx="60" cy="72" rx="24" ry="14" fill="#d9f2a6" opacity=".9"/><circle cx="42" cy="52" r="4" fill="#2a6a28" opacity=".7"/><circle cx="76" cy="50" r="5" fill="#2a6a28" opacity=".7"/><circle cx="60" cy="46" r="3" fill="#2a6a28" opacity=".7"/><ellipse cx="60" cy="42" rx="30" ry="20" fill="url(#fgb)"/><path d="M36 48 Q60 62 84 48" stroke="#1f4d1e" stroke-width="2.4" fill="none" stroke-linecap="round"/><g><circle cx="42" cy="26" r="13" fill="#5fb845"/><circle cx="42" cy="25" r="9.5" fill="url(#fge)"/><ellipse cx="42" cy="25" rx="3" ry="6.5" fill="#111"/><circle cx="39" cy="21" r="2.4" fill="#fff"/></g><g><circle cx="78" cy="26" r="13" fill="#5fb845"/><circle cx="78" cy="25" r="9.5" fill="url(#fge)"/><ellipse cx="78" cy="25" rx="3" ry="6.5" fill="#111"/><circle cx="75" cy="21" r="2.4" fill="#fff"/></g><circle cx="54" cy="40" r="1.4" fill="#1f4d1e"/><circle cx="66" cy="40" r="1.4" fill="#1f4d1e"/><g class="fa"><path d="M34 70 l-10 12 M30 82 l-5 5 M34 83 l0 6 M38 83 l4 5" stroke="#4fa83a" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M86 70 l10 12 M90 82 l5 5 M86 83 l0 6 M82 83 l-4 5" stroke="#4fa83a" stroke-width="6" stroke-linecap="round" fill="none"/></g></svg></span></div>
         <div id="soft"></div><div id="hint"></div>
-        <div class="ctrl"><button id="bl">◀</button><button id="bb" style="white-space:nowrap">⬇ 退一排</button><button id="br">▶</button></div>
-        <small class="sub" style="display:block;text-align:center">${blind ? '點一片靠近的荷葉，再回答題目：算對才跳得上去，算錯就掉進水裡' : '點發黃光的荷葉跳過去（鍵盤按 1～3，從左數）'}｜荷葉快漂出畫面時按「退一排」（↓ 鍵）躲開；在岸上可以用 ← → 走動</small>`;
+        <div class="ctrl"><button id="bl">◀</button><button id="bf" style="white-space:nowrap;font-size:.95rem;padding:0 4px">⬆ 往前跳</button><button id="bb" style="white-space:nowrap;font-size:.95rem;padding:0 4px">⬇ 退一排</button><button id="br">▶</button></div>
+        <small class="sub" style="display:block;text-align:center">${blind ? '◀ ▶ 移動青蛙，▲ 往前跳（或直接點荷葉），再回答題目：算對才跳得上去，算錯荷葉會沉' : '◀ ▶ 移動青蛙、▲ 往前跳到白框的荷葉（也可以直接點荷葉；鍵盤：← → ↑ ↓）'}｜荷葉快漂出畫面時按「退一排」（↓ 鍵）躲開；在岸上可以用 ← → 走動</small>`;
       const rv = root.querySelector('#rv'), fg = root.querySelector('#fg'), soft = K.soft(root.querySelector('#soft'));
       lanes.forEach((ln, k) => ln.pads.forEach(p => { p.el = document.createElement('div'); p.el.className = 'pad'; p.el.style.top = Y(k + 1) + '%'; p.el.addEventListener('pointerdown', e => { e.preventDefault(); tap(k, p); }); rv.appendChild(p.el); }));
       const reach = p => Math.abs(p.x - fx) <= C.reach;
@@ -480,7 +483,7 @@
       function hop() { fg.classList.remove('hop'); void fg.offsetWidth; fg.classList.add('hop'); }
       /* 看得見的跳躍：青蛙沿弧線跳向荷葉（荷葉還在漂，所以追著它跳）。成功＝穩穩落在荷葉上；失敗＝落上去太重，荷葉連青蛙一起沉下去 */
       function fly(p, ok, done) {
-        const k = li, y0 = Y(li), x0 = on ? on.x : fx;
+        const k = li, y0 = Y(li), x0 = on ? on.x + off : fx;
         fl = { p, y1: Y(k + 1), x0, y0, t: 0, dur: 0.62, ok, done, ph: 'jump', st: 0 };
         fg.classList.remove('hop', 'edge'); fg.classList.add('fly');
       }
@@ -504,7 +507,7 @@
         fly(p, true, () => landDone(p));
       }
       function landDone(p) {
-        on = p; li++; hop(); S.hud(); S.afterAnswer(true, () => {});
+        on = p; off = 0; li++; hop(); S.hud(); S.afterAnswer(true, () => {});
         if (li >= L) { setTimeout(() => { on = null; li = L + 1; fx = 50; hop(); S.note = `🐸 安全到達對岸！剩下 ${lives} 次機會`; setTimeout(() => S.finish(true), 600); }, 500); return; }
         ask();
       }
@@ -552,11 +555,14 @@
         li--; if (li === 0) on = null; else { const ln = lanes[li - 1]; on = ln.pads.reduce((a, b) => Math.abs(b.x - fx) < Math.abs(a.x - fx) ? b : a); }
         hop(); S.hud(); S.pop(rv, '↩ 退回上一排', '#fff', '50%', '50%'); ask();
       }
-      const walk = d => { if (li === 0 && !S.locked && !picking && !fl) fx = Math.max(5, Math.min(95, fx + d * 6)); };
-      root.querySelector('#bl').onclick = () => walk(-1); root.querySelector('#br').onclick = () => walk(1); root.querySelector('#bb').onclick = back;
+      const walk = d => { if (S.locked || S.paused || S.ended || picking || fl) return; if (li === 0) fx = Math.max(5, Math.min(95, fx + d * 6)); else if (on) off = Math.max(-13, Math.min(13, off + d * 5)); };
+      /* 往前跳：跳向前面「離青蛙最近、構得到」的荷葉（會亮白框） */
+      const nearest = () => { if (li >= L) return null; let best = null; lanes[li].pads.forEach(p => { if (reach(p) && (!best || Math.abs(p.x - fx) < Math.abs(best.x - fx))) best = p; }); return best; };
+      const forward = () => { if (!q || S.locked || S.paused || S.ended || picking || fl || li >= L) return; const p = nearest(); if (!p) return S.pop(rv, '前面沒有荷葉構得到：左右移動，或等荷葉漂過來', '#fff', '50%', Y(li + 1) + '%'); tap(li, p); };
+      root.querySelector('#bl').onclick = () => walk(-1); root.querySelector('#br').onclick = () => walk(1); root.querySelector('#bb').onclick = back; root.querySelector('#bf').onclick = forward;
       const keyH = KEY.pad = e => {
         if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); walk(-1); } else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); walk(1); }
-        else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); back(); }
+        else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); back(); } else if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); forward(); }
         const n = +e.key; if (!blind && n >= 1 && n <= C.pads && li < L) { const ps = lanes[li].pads.slice().sort((a, b) => a.x - b.x); tap(li, ps[n - 1]); }
       };
       S.cleanup = K.Loop(S, dt => {
@@ -567,7 +573,8 @@
           p.el.style.left = p.x + '%'; const nx = k === li && li < L; p.el.classList.toggle('near', nx && reach(p)); p.el.classList.toggle('far', nx && !reach(p));
         }));
         if (fl) { flyStep(dt); return; }
-        if (on) { fx = on.x; fg.classList.toggle('edge', fx < 16 || fx > 84); if (fx < 3 || fx > 97) fall(); } else fg.classList.remove('edge');
+        if (on) { fx = on.x + off; fg.classList.toggle('edge', fx < 16 || fx > 84); if (fx < 3 || fx > 97) fall(); } else fg.classList.remove('edge');
+        { const nb = (!picking && q) ? nearest() : null; lanes.forEach((l, k) => l.pads.forEach(p => p.el.classList.toggle('aim', p === nb))); }
         fg.style.left = fx + '%'; fg.style.top = Y(li) + '%';
       });
       ask();

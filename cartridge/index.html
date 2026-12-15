@@ -356,7 +356,7 @@ h1,h2,h3{margin:.3em 0}
 <script src="vary-geo.js"></script>
 <script src="quad.js"></script>
 <script src="catalog.js"></script>
-<!-- catalog-math7.js（中一數學每一關各一個連結）已停用：Eric 12-13 說原本的 JB1、JB2 玩法要放進章節裡，改由各章「🎮 原本的遊戲」進入 -->
+<!-- catalog-math7.js（中一數學每一關各一個連結）已停用：Eric 12-13 說原本的 JB1、JB2 玩法要放進章節裡，改由各章的遊戲卡進入 -->
 <!-- ===== 教材包（規格見 PACK-SPEC.md）：新增一包＝在這裡加一行 ===== -->
 <script src="content-hero-math.js"></script>
 <script src="content-sample-chinese.js"></script>
@@ -843,7 +843,7 @@ const UI = {
     $('#mod-note').textContent = hid ? `「${isl ? SEL.chapter.name : SEL.pack.series}」的題型有 ${hid} 個玩法用不了，已經先藏起來。` : '';
     const list = (groups.find(g => g[0] === SEL.cat) || [0, 0, 0, []])[3];
     // 章節有原本的遊戲（例如中一數學 JB1、JB2）：放在玩法最前面，當成一種玩法
-    const G = isl && SEL.chapter.game ? `<a class="card mcard" style="text-decoration:none;color:inherit" href="${SEL.chapter.game}"><span class="ribbon ok">原版</span><div class="pv em">🎮</div><h3>🎮 原本的遊戲：${esc(SEL.chapter.gameName || '')}</h3></a>` : '';
+    const G = isl && SEL.chapter.game ? `<a class="card mcard" style="text-decoration:none;color:inherit" href="${SEL.chapter.game}"><span class="ribbon ok">互動遊戲</span><img class="pv" src="previews/g-${/JB2/.test(SEL.chapter.game) ? 'jb2' : 'jb1'}.jpg" alt="${esc(SEL.chapter.gameName || '')}畫面" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pv em',textContent:'🎮'}))"><h3>🎮 ${esc(SEL.chapter.gameName || '')}</h3></a>` : '';
     $('#module-grid').innerHTML = G + list.map(M => `
       <button class="card mcard ${M.off ? 'off' : ''} ${SEL.module === M.id ? 'sel' : ''}" ${M.off ? 'disabled' : ''} onclick="UI.pickModule('${M.id}')">
         ${M.off ? '<span class="ribbon">下一版</span>' : info(M).grade ? `<span class="ribbon ok">${info(M).grade}・新</span>` : ''}

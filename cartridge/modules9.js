@@ -1030,4 +1030,157 @@
       $r('#go').onclick = go0; KEY.pad = e => { if (e.key === 'Enter' || e.key === ' ') go0(); };
     }
   });
+
+  /* =========================================================
+   * Q 探索撿書頁 v2（2D 冒險地圖）：勇者在大森林裡自由走動，樹、湖會擋路，爛泥巴拖慢，花叢與石板路走起來順；
+   * 走到散落的書頁旁邊就答一題，答對才收進背包。執念魔會在地圖上追你（牠也會被樹和湖擋住），被抓到扣血還搶走一頁。
+   * ========================================================= */
+  put({
+    id: 'Q', code: 'Q', name: '探索撿書頁', emoji: '📜', src: '問道劍塚（12-15 改成 2D 自由走動地圖）',
+    desc: '在大森林裡自己走路找書頁！樹和湖會擋路，爛泥巴會拖慢腳步，走到書頁旁邊就答一題，答對才能收進背包。小心！執念魔會繞過樹木追著你跑，被抓到會扣血、還會搶走一頁書頁。',
+    fits: ['探索型', '自己決定路線', '有冒險感'],
+    start(S, root) {
+      const C = CFG.explore, MW = C.mapW || 20, MH = C.mapH || 16, TS = 48, VW = 9, VH = 11;
+      let got = 0, q = null, asking = null, inv = 0, mode = 'walk';
+      // ---- 隨機地形：外圍是樹，裡面有樹叢、湖、爛泥巴、花、石板路；保證每個空地都走得到 ----
+      let G;
+      for (let tries = 0; tries < 50; tries++) {
+        G = Array.from({ length: MH }, (_, y) => Array.from({ length: MW }, (_, x) => (x === 0 || y === 0 || x === MW - 1 || y === MH - 1) ? 'T' : '.'));
+        const blob = (ch, n, rmin, rmax) => { for (let i = 0; i < n; i++) { const cx = R(2, MW - 3), cy = R(2, MH - 3), r = R(rmin, rmax); for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) if (x > 0 && y > 0 && x < MW - 1 && y < MH - 1 && Math.hypot(x - cx, y - cy) <= r + Math.random() * .6) G[y][x] = ch; } };
+        blob('~', 3, 1, 2); blob('T', 7, 1, 2); blob('m', 4, 1, 2); blob('f', 5, 1, 1);
+        for (let x = 1; x < MW - 1; x++) if (G[2][x] !== '~') G[2][x] = ',';     // 一條石板路（起點出發）
+        for (let y = 1; y < 6; y++) for (let x = 1; x < 6; x++) if (G[y][x] === '~' || G[y][x] === 'T') G[y][x] = '.';   // 起點附近淨空
+        for (let i = 0; i < 18; i++) { const x = R(1, MW - 2), y = R(1, MH - 2); if (G[y][x] === '.') G[y][x] = 'T'; }   // 零星小樹
+        // 連通性
+        const seen = new Set(['1,1']), st = [[1, 1]];
+        while (st.length) { const [x, y] = st.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const nx = x + a, ny = y + b; if (nx > 0 && ny > 0 && nx < MW - 1 && ny < MH - 1 && !'T~'.includes(G[ny][nx]) && !seen.has(nx + ',' + ny)) { seen.add(nx + ',' + ny); st.push([nx, ny]); } }); }
+        for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (!'T~'.includes(G[y][x]) && !seen.has(x + ',' + y)) G[y][x] = 'T';
+        if (seen.size > MW * MH * .55) break;
+      }
+      const tile = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? 'T' : G[y][x];
+      const solid = (x, y) => 'T~'.includes(tile(x, y));
+      const spots = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (!solid(x, y) && Math.hypot(x - 1, y - 1) > 5) spots.push([x, y]);
+      const takeSpot = far => { for (let t = 0; t < 200; t++) { const [x, y] = spots[R(0, spots.length - 1)]; if (pages.some(p => p.x === x && p.y === y) || mons.some(m => Math.hypot(m.x - x - .5, m.y - y - .5) < 2)) continue; if (far && Math.hypot(x + .5 - hx, y + .5 - hy) < far) continue; return [x, y]; } return spots[0]; };
+      let hx = 1.5, hy = 1.5, face = 1, tt = 0, hurtCd = 0, tstep = 0;
+      const pages = [], mons = [];
+      for (let i = 0; i < C.pages; i++) { const [x, y] = takeSpot(0); pages.push({ x, y }); }
+      for (let i = 0; i < C.monsters; i++) { const [x, y] = takeSpot(10); mons.push({ x: x + .5, y: y + .5, path: null, rep: 0 }); }
+      S.hudExtra = () => `<span class="pill">📜 書頁 ${got} / ${C.pages}</span>`;
+      root.innerHTML = `<div class="sbwrap"><canvas id="qc" width="${VW * TS}" height="${VH * TS}"></canvas><div class="sbgoal" id="goal">🧭 找出所有 📜 書頁！小心 👻 執念魔</div></div>
+        <div class="ctrl sbpad" id="qpad"><button data-d="L">◀</button><button data-d="U">▲</button><button data-d="D">▼</button><button data-d="R">▶</button></div>
+        <div class="qbox" id="ask" style="display:none">${K.timeBar(S)}<div class="qtext" id="qt"></div><div id="hint"></div><div class="ansdisp" id="ad"></div><div id="padh"></div></div>`;
+      const $r = s => root.querySelector(s), cv = $r('#qc'), g = cv.getContext('2d');
+      setTimeout(() => { const e = $r('#goal'); if (e) e.style.display = 'none'; }, 5000);
+      const img = src => { const i = new Image(); i.src = src; return i; };
+      const heroImg = Save.get('avatarImg', null) ? img(Save.get('avatarImg', null)) : null;
+      // ---- 預先畫好整張地形 ----
+      const bg = document.createElement('canvas'); bg.width = MW * TS; bg.height = MH * TS; const bx = bg.getContext('2d');
+      const deco = (x, y, ch, sz) => { bx.font = `${sz}px serif`; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillStyle = '#000'; bx.fillText(ch, x * TS + TS / 2, y * TS + TS / 2); };
+      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+        const t = G[y][x], px = x * TS, py = y * TS, ck = (x + y) % 2;
+        if (t === '~') { bx.fillStyle = ck ? '#3f8fc0' : '#4a9bcb'; bx.fillRect(px, py, TS, TS); bx.strokeStyle = '#ffffff66'; bx.beginPath(); bx.moveTo(px + 8, py + 20); bx.quadraticCurveTo(px + 20, py + 12, px + 32, py + 20); bx.stroke(); continue; }
+        bx.fillStyle = t === ',' ? (ck ? '#d9c08a' : '#d2b87f') : t === 'm' ? '#7a6a45' : t === 'T' ? '#5fae52' : (ck ? '#7cc36a' : '#72ba60'); bx.fillRect(px, py, TS, TS);
+        if (t === 'T') deco(x, y, Math.random() < .25 ? '🌳' : '🌲', TS * .98);
+        else if (t === 'm') { bx.fillStyle = '#5e5033'; bx.beginPath(); bx.ellipse(px + 24, py + 28, 15, 8, 0, 0, 7); bx.fill(); }
+        else if (t === 'f') deco(x, y, '🌼', TS * .6);
+        else if (t === '.' && Math.random() < .06) deco(x, y, Math.random() < .5 ? '🍄' : '🌿', TS * .5);
+      }
+      // ---- 操作 ----
+      const keys = new Set(); let pdir = null;
+      const KMAP = { ArrowLeft: 'L', a: 'L', A: 'L', ArrowRight: 'R', d: 'R', D: 'R', ArrowUp: 'U', w: 'U', W: 'U', ArrowDown: 'D', s: 'D', S: 'D' };
+      const kd = e => { const k = KMAP[e.key]; if (k && mode === 'walk') { e.preventDefault(); keys.add(k); } };
+      const ku = e => { const k = KMAP[e.key]; if (k) keys.delete(k); };
+      document.addEventListener('keydown', kd); document.addEventListener('keyup', ku);
+      root.querySelectorAll('#qpad button').forEach(b => K.hold(b, on => { const k = b.dataset.d; if (on && mode === 'walk') keys.add(k); else keys.delete(k); }));
+      const camX = () => Math.max(0, Math.min(MW * TS - VW * TS, hx * TS - VW * TS / 2)), camY = () => Math.max(0, Math.min(MH * TS - VH * TS, hy * TS - VH * TS / 2));
+      const ptr = e => { const r = cv.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * VW * TS, sy = (e.clientY - r.top) / r.height * VH * TS; const dx = sx - (hx * TS - camX()), dy = sy - (hy * TS - camY()); pdir = Math.hypot(dx, dy) > 14 ? { x: dx, y: dy } : null; };
+      cv.addEventListener('pointerdown', e => { if (mode !== 'walk') return; e.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); ptr(e); });
+      cv.addEventListener('pointermove', e => { if (pdir) ptr(e); });
+      const pend = () => { pdir = null; }; cv.addEventListener('pointerup', pend); cv.addEventListener('pointercancel', pend);
+      const walkable = (x, y) => { const r = .28; return ![[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]].some(([a, b]) => solid(Math.floor(a), Math.floor(b))); };
+      const dirv = () => { let dx = 0, dy = 0; if (keys.has('L')) dx--; if (keys.has('R')) dx++; if (keys.has('U')) dy--; if (keys.has('D')) dy++; if (!dx && !dy && pdir) { dx = pdir.x; dy = pdir.y; } const l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+      // ---- 執念魔：沿格子找最短路追玩家（被樹和湖擋住會繞路），偶爾亂晃 ----
+      function chase(m) {
+        const sx = Math.floor(m.x), sy = Math.floor(m.y), tx = Math.floor(hx), ty = Math.floor(hy), prev = new Map([[sx + ',' + sy, null]]), qu = [[sx, sy]];
+        while (qu.length) { const [x, y] = qu.shift(); if (x === tx && y === ty) break; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b, k = nx + ',' + ny; if (!solid(nx, ny) && !prev.has(k)) { prev.set(k, x + ',' + y); qu.push([nx, ny]); } } }
+        let k = tx + ',' + ty; if (!prev.has(k)) return null; let nxt = k; while (prev.get(k) && prev.get(k) !== sx + ',' + sy) { k = prev.get(k); nxt = k; } if (prev.get(nxt) === null) return null;
+        const [a, b] = nxt.split(',').map(Number); return [a + .5, b + .5];
+      }
+      const monSpd = () => (S.mode === 'teach' ? (C.monSpdTeach || 1.0) : (C.monSpd || 1.7)) / S.m.timeMul;
+      function caught(m) {
+        const d = S.hurt(); inv = C.inv; let lost = '';
+        if (got > 0) { got--; const [x, y] = takeSpot(0); pages.push({ x, y }); lost = '，被搶走一頁書頁！'; }
+        S.hud(); S.pop($r('.sbwrap'), `👻 抓到你了 −${d}${lost}`, '#c0504d', '20%', '40%');
+        const [x, y] = takeSpot(12); m.x = x + .5; m.y = y + .5; m.path = null;
+        if (S.hp <= 0) S.finish(false);
+      }
+      // ---- 書頁作答（數字鍵盤） ----
+      let val = '';
+      const disp = () => { $r('#ad').textContent = val.replace(/-/g, '−') || ' '; };
+      const padKeys = '1234567890'.split('').concat(S.ch.id === 'neg' || S.ch.neg ? ['-'] : [], S.st.remRate ? ['…'] : []);
+      $r('#padh').innerHTML = '<div class="pad">' + padKeys.map(k => `<button data-k="${k}">${k === '-' ? '−' : k === '…' ? '餘' : k}</button>`).join('') + '<button data-k="del">⌫</button><button class="go" data-k="ok">確定 ✔</button></div>';
+      const press = k => {
+        if (!asking || S.locked || S.paused) return;
+        if (k === 'ok') { if (val && val !== '-') answer(val.replace(/-/g, '−')); return; }
+        if (k === 'del') val = val.slice(0, -1); else if (k === '-') { if (!val) val = '-'; } else if (k === '…') { if (val && !val.includes('…')) val += '…'; } else if (val.length < 9) val += k;
+        disp();
+      };
+      root.querySelectorAll('#padh button').forEach(b => b.onclick = () => press(b.dataset.k));
+      const askKeys = e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); else if (e.key === 'Enter') press('ok'); else if (e.key === '-') press('-'); else if (e.key === '.' || e.key === 'r') press('…'); };
+      function ask(pi) {
+        asking = { pi }; mode = 'ask'; keys.clear(); pdir = null; q = S.gen(); val = ''; disp();
+        $r('#ask').style.display = ''; $r('#qpad').style.display = 'none';
+        $r('#qt').textContent = '📜 ' + window.CART_KIT.ask(q); $r('#hint').innerHTML = K.hint(S, q);
+        KEY.pad = askKeys; S.startQ(() => answer(null), '#tbar');
+        $r('#ask').scrollIntoView({ block: 'nearest' });
+      }
+      function close() { asking = null; mode = 'walk'; $r('#ask').style.display = 'none'; $r('#qpad').style.display = ''; KEY.pad = null; }
+      function answer(v) {
+        if (!asking || S.locked || S.ended || S.paused) return;
+        const secs = S.secs(); S.stopQ(); const ok = v != null && S.same(v, q.ans); S.record(q, ok, v, secs);
+        if (ok) {
+          pages.splice(asking.pi, 1); got++; S.hud(); close();
+          if (got >= C.pages) return S.finish(S.hp > 0);
+          S.afterAnswer(true, () => {});
+        } else {
+          const [x, y] = takeSpot(0); pages[asking.pi] = { x, y };           // 答錯：書頁被風吹到別的地方
+          S.hud(); S.explain(q, v, () => { close(); S.afterAnswer(false, () => {}); }, v == null ? '⏰ 時間到，書頁被風吹走了' : '🍃 書頁被風吹到別的地方了');
+          hx += 0; mode = 'ask';
+        }
+      }
+      // ---- 畫面 ----
+      const draw = () => {
+        const cx = Math.round(camX()), cy = Math.round(camY());
+        g.clearRect(0, 0, cv.width, cv.height); g.drawImage(bg, cx, cy, VW * TS, VH * TS, 0, 0, VW * TS, VH * TS);
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+        pages.forEach(p => { const x = (p.x + .5) * TS - cx, y = (p.y + .5) * TS - cy; if (x < -TS || x > cv.width + TS || y < -TS || y > cv.height + TS) return; g.fillStyle = '#ffde5977'; g.beginPath(); g.arc(x, y + 4, TS * .5 + Math.sin(tt * 4 + p.x) * 3, 0, 7); g.fill(); g.fillStyle = '#000'; g.font = `${TS * .85}px serif`; g.fillText('📜', x, y + Math.sin(tt * 3 + p.y) * 3); });
+        let danger = false;
+        mons.forEach(m => { const x = m.x * TS - cx, y = m.y * TS - cy; if (Math.hypot(m.x - hx, m.y - hy) < 3.5) danger = true; if (x < -TS || x > cv.width + TS || y < -TS || y > cv.height + TS) return; g.fillStyle = '#000'; g.font = `${TS * .95}px serif`; g.globalAlpha = .85; g.fillText('👻', x, y + Math.sin(tt * 3 + m.x) * 4); g.globalAlpha = 1; });
+        const hxp = hx * TS - cx, hyp = hy * TS - cy + (tstep ? Math.abs(Math.sin(tt * 12)) * -4 : 0);
+        g.fillStyle = '#0003'; g.beginPath(); g.ellipse(hxp, hy * TS - cy + TS * .32, TS * .3, TS * .1, 0, 0, 7); g.fill();
+        g.save(); g.translate(hxp, hyp); g.scale(face, 1); if (inv > 0 && Math.floor(tt * 10) % 2) g.globalAlpha = .45;
+        if (heroImg && heroImg.complete && heroImg.naturalWidth) g.drawImage(heroImg, -TS * .6, -TS * .85, TS * 1.2, TS * 1.2); else { g.fillStyle = '#000'; g.font = `${TS}px serif`; g.fillText(inv > 0 ? '😵' : '🧑‍🎓', 0, 0); }
+        g.restore(); g.globalAlpha = 1;
+        if (danger) { const gr = g.createRadialGradient(cv.width / 2, cv.height / 2, cv.height * .25, cv.width / 2, cv.height / 2, cv.height * .65); gr.addColorStop(0, '#ff000000'); gr.addColorStop(1, '#ff000044'); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height); }
+      };
+      window.__Q = { tp: (x, y) => { hx = x; hy = y; }, pos: () => [hx, hy, mode, got], pages, mons };   // 自動測試用
+      S.cleanup = (() => { const stop = K.Loop(S, dt => {
+        tt += dt; inv = Math.max(0, inv - dt);
+        if (mode === 'walk') {
+          const [dx, dy] = dirv(), moving = dx || dy, tc = tile(Math.floor(hx), Math.floor(hy)), spd = 3.4 * (tc === 'm' ? .42 : tc === ',' ? 1.2 : tc === 'f' ? .9 : 1);
+          tstep = moving ? 1 : 0;
+          if (moving) { if (dx) face = dx > 0 ? 1 : -1; const nx = hx + dx * spd * dt, ny = hy + dy * spd * dt; if (walkable(nx, hy)) hx = nx; if (walkable(hx, ny)) hy = ny; }
+          const pi = pages.findIndex(p => Math.abs(hx - p.x - .5) < .75 && Math.abs(hy - p.y - .5) < .75);
+          if (pi >= 0) { ask(pi); draw(); return; }
+          mons.forEach(m => {
+            m.rep -= dt; if (m.rep <= 0 || !m.path) { m.rep = .35; m.path = Math.random() < (C.wander || .2) ? [m.x + R(-1, 1), m.y + R(-1, 1)] : chase(m); }
+            if (m.path) { const ddx = m.path[0] - m.x, ddy = m.path[1] - m.y, d = Math.hypot(ddx, ddy); if (d > .02) { const st = Math.min(d, monSpd() * dt), nx = m.x + ddx / d * st, ny = m.y + ddy / d * st; if (!solid(Math.floor(nx), Math.floor(ny))) { m.x = nx; m.y = ny; } else m.path = null; } }
+            if (inv <= 0 && Math.hypot(m.x - hx, m.y - hy) < .65) caught(m);
+          });
+          if (S.ended) return;
+        }
+        draw();
+      }); draw(); return () => { stop(); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); }; })();
+    }
+  });
 })();

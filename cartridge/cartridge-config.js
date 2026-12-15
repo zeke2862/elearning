@@ -37,7 +37,7 @@ window.CART_CFG = {
   escape:   { rooms: 3 },                                             // N 密室：幾個房間（每間 3 張紙條）
   koi:      { size: 8, goal: 10, maxLen: 8, tick: 0.38, tickTeach: 0.6 },  // O 錦鯉：池子格數、吃幾朵過關、最長幾節、每格秒數
   islands:  { count: 4, perIsle: 3, need: 2, bossQ: 4, bossNeed: 3, speed: 14, whirl: 3, pirates: 2, chests: 4 }, // P 群島（3D 海盜航行）：幾座知識島、每島幾題、答對幾題拿地圖碎片、寶藏島題數與門檻、船速、漩渦數、海盜船數、漂流寶箱數
-  explore:  { w: 11, h: 9, pages: 7, monsters: 2, monStep: 1.1, monStepTeach: 1.8, wander: 0.25, inv: 2 },  // Q 撿書頁：地圖寬高、書頁數、執念魔數量、走一步秒數（牠會慢慢追你）、亂走機率、被抓後無敵秒數（被抓：扣血＋搶走一頁）
+  explore:  { w: 11, h: 9, mapW: 20, mapH: 16, monSpd: 1.7, monSpdTeach: 1.0, pages: 7, monsters: 2, monStep: 1.1, monStepTeach: 1.8, wander: 0.25, inv: 2 },  // Q 撿書頁：地圖寬高、書頁數、執念魔數量、走一步秒數（牠會慢慢追你）、亂走機率、被抓後無敵秒數（被抓：扣血＋搶走一頁）
   multi:    { boards: 6, cards: 6, minRight: 2, maxRight: 4, timeMul: 0.5 },   // R 多選：幾盤、每盤幾張卡、算對的卡幾張、限時倍率（× 每題秒數 × 卡數）
   maze:     { size: 7, minQ: 6, maxQ: 10 },                             // S 答案迷宮：迷宮邊長（格）、岔路題數下限／上限
   cultivate:{ realms: ['練氣', '築基', '金丹', '元嬰', '化神', '合體', '大乘', '飛升'], need: 30, perOk: 6, perCombo: 2, perWrong: 4, trialLen: 3, trialTime: 0.7, failKeep: 0.6, goal: 2, spin: 0.5 },  // T 修仙：境界名、修為上限、答對＋修為、連對加成、答錯扣、雷劫題數、雷劫限時倍率、失敗保留比例、本關要突破幾次
