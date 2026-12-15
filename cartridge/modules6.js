@@ -33,7 +33,13 @@
   .gw .gt .gb{transform:rotateY(180deg)}
   .gw .ghost.away .gt{transform:rotateY(180deg)}.gw .ghost.turn .gt{transform:rotateY(145deg)}.gw .ghost.look .gt{transform:rotateY(0)}
   .gw .ghost.away::after{content:'背對你';position:absolute;left:50%;bottom:-1.2em;transform:translateX(-50%);font-size:12px;color:#fff;white-space:nowrap}
-  .gw .me{position:absolute;left:50%;top:86%;font-size:2.6rem;z-index:4}
+  .gw .me{position:absolute;left:50%;top:80%;font-size:2.6rem;z-index:4}
+  .gw .ai{position:absolute;transform:translate(-50%,-100%);z-index:3;text-align:center;line-height:1;pointer-events:none}
+  .gw .ai small{display:block;font-size:11px;background:#0007;color:#fff;border-radius:6px;padding:0 4px;white-space:nowrap;margin-top:1px}
+  .gw .rank9k{position:absolute;right:6px;top:6px;z-index:6;background:#fffdf8ee;border-radius:12px;padding:4px 8px;font-size:.78rem;font-weight:800;box-shadow:0 3px 10px #0004;min-width:150px}
+  .gw .rank9k div{display:flex;align-items:center;gap:4px;margin:2px 0}.gw .rank9k b{width:1.3em;text-align:center}
+  .gw .rank9k i{flex:1;height:6px;background:#ddd;border-radius:4px;overflow:hidden;position:relative;display:block}.gw .rank9k i em{position:absolute;left:0;top:0;bottom:0;background:#e0a100;border-radius:4px}
+  .gw .rank9k .you{color:#c0504d}
   .gw .light{position:absolute;top:8px;left:8px;font-weight:900;padding:4px 12px;border-radius:99px;color:#fff;z-index:5}
   .gw .say:empty{display:none}
   .gw .say{position:absolute;top:8px;right:8px;font-weight:900;background:#fff;border-radius:12px;padding:4px 10px;z-index:5}
@@ -234,12 +240,14 @@
     start(S, root) {
       const C = CFG.redlight; S.noHp = true;
       const seg = 88 / C.questions, STOP = Array.from({ length: C.questions }, (_, i) => 4 + seg * i + seg * (0.25 + Math.random() * 0.65));
+      const AIS = [['🤖', '小藍', -.55], ['🦊', '小狐', .55], ['🐱', '小橘', 0]].map(([e, n, ln], i) => ({ e, n, ln, p: 0, safe: 0, qi: 0, wait: 0, pend: false, go: true, done: false, spd: (S.mode === 'teach' ? [.62, .7, .78] : S.mode === 'extreme' ? [.98, 1.06, 1.14] : [.84, .92, 1.0])[i], acc: (S.mode === 'teach' ? [.55, .65, .75] : S.mode === 'extreme' ? [.8, .88, .94] : [.65, .75, .85])[i], el: null }));
+      let fin = 0, myRank = 0;
       let p = 0, walking = false, light = 'g', tl = R(C.greenMin, C.greenMax), si = 0, q = null, vals = [], caught = 0, qAge = 0, safe = 0, t = 0;
       const warn = S.mode === 'teach' ? C.teachWarn : C.warn;
-      S.hudExtra = () => `<span class="pill">🪧 路牌 ${si} / ${C.questions}</span><span class="pill">👀 被抓 ${caught}</span>`;
+      S.hudExtra = () => `<span class="pill">🏁 第 ${rankOf()} 名</span><span class="pill">🪧 路牌 ${si} / ${C.questions}</span><span class="pill">👀 被抓 ${caught}</span>`;
       root.innerHTML = `<div class="gw" id="rl"><div class="sky"></div><svg class="ground" id="gd" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
         <span class="ghost" id="gh"><span class="gt"><svg class="gf" viewBox="0 0 100 110"><path d="M8 102V46a42 42 0 0 1 84 0v56l-14-10-14 10-14-10-14 10-14-10z" fill="#fff" stroke="#c9c9e6" stroke-width="3"/><ellipse cx="35" cy="48" rx="7" ry="11" fill="#222"/><ellipse cx="65" cy="48" rx="7" ry="11" fill="#222"/><ellipse cx="50" cy="75" rx="8" ry="10" fill="#222"/><circle cx="35" cy="44" r="2.5" fill="#ff4040"/><circle cx="65" cy="44" r="2.5" fill="#ff4040"/></svg><svg class="gb" viewBox="0 0 100 110"><path d="M8 102V46a42 42 0 0 1 84 0v56l-14-10-14 10-14-10-14 10-14-10z" fill="#d6d6ee" stroke="#9a9ac4" stroke-width="3"/><path d="M50 12V92" stroke="#9a9ac4" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M42 8q8-10 16 0" fill="none" stroke="#9a9ac4" stroke-width="4" stroke-linecap="round"/><path d="M26 66q12 8 24 0M50 66q12 8 24 0" fill="none" stroke="#b5b5da" stroke-width="2.5"/></svg></span></span><span class="say" id="say"></span><span class="light" id="lt"></span>
-        <div class="sign" id="sign"></div><span class="me" id="me">${window.CART_AVATAR ? window.CART_AVATAR.html(64) : '🧒'}</span><div class="dist"><i id="dbar"></i></div></div>
+        <div class="sign" id="sign"></div><span class="me" id="me">${window.CART_AVATAR ? window.CART_AVATAR.html(130) : '🧒'}</span><div class="rank9k" id="rk"></div><div class="dist"><i id="dbar"></i></div></div>
         <div id="hint"></div><div class="choices" id="ch" style="max-width:520px;margin:6px auto"></div>
         <div class="ctrl"><button class="walk" id="walk" style="max-width:260px">🚶 按住往前走</button></div><small class="sub" style="display:block;text-align:center">電腦：按住空白鍵或 ↑ 走；路牌題目按 1～3 或點選項</small>`;
       const rl = root.querySelector('#rl'), me = root.querySelector('#me'), wb = root.querySelector('#walk'), gh = root.querySelector('#gh'), gd = root.querySelector('#gd');
@@ -248,6 +256,41 @@
       KEY.pad = e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); setWalk(true); } const n = +e.key; if (n >= 1 && n <= 3) pick(n - 1); };
       const up = e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') setWalk(false); };
       document.addEventListener('keyup', up);
+      const rankOf = () => 1 + AIS.filter(a => a.done || a.p > p).length;
+      AIS.forEach(a => { a.el = document.createElement('div'); a.el.className = 'ai'; a.el.innerHTML = `<span>${a.e}</span><small>${a.n}</small>`; rl.appendChild(a.el); });
+      function aiLight(l) {                     // 燈號變了，電腦玩家各自決定要不要停（有時候會來不及停，被鬼抓到）
+        AIS.forEach(a => {
+          if (a.done) return;
+          if (l === 'w') a.go = Math.random() > (S.mode === 'teach' ? .9 : .78);
+          else if (l === 'r') { if (a.go && a.wait <= 0 && !a.pend) { a.p = a.safe; a.wait = 1.6; a.go = false; } }
+          else a.go = true;
+        });
+      }
+      function aiStep(dt) {
+        AIS.forEach(a => {
+          if (a.done) return;
+          if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0 && a.pend) { if (Math.random() < a.acc) { a.pend = false; a.safe = a.p; a.qi++; } else a.wait = 2 + Math.random() * 3; } return; }
+          if (!a.go || light === 'r') return;
+          a.p += C.walk * a.spd * dt;
+          if (a.qi < C.questions && a.p >= STOP[a.qi]) { a.p = STOP[a.qi]; a.pend = true; a.wait = 2.5 + Math.random() * 4 * (S.mode === 'teach' ? 1.4 : 1); }
+          if (a.p >= 100) { a.p = 100; a.done = true; a.rank = ++fin; S.pop(rl, `${a.e} ${a.n} 先拍到鬼了（第 ${a.rank} 名）`, '#c0504d', '60%', '12%'); }
+        });
+      }
+      let rkT = 0;
+      function showRank(dt) {
+        rkT -= dt; if (rkT > 0) return; rkT = .25;
+        { const r = rankOf(); if (r !== myRank) { myRank = r; S.hud(); } }
+        const rows = [{ n: '你', e: '🧒', v: p, me: true }].concat(AIS.map(a => ({ n: a.n, e: a.e, v: a.done ? 100 : a.p }))).sort((x, y) => y.v - x.v);
+        root.querySelector('#rk').innerHTML = rows.map((r, i) => `<div class="${r.me ? 'you' : ''}"><b>${['🥇', '🥈', '🥉', '4'][i]}</b><span>${r.me ? '🧒' : r.e}${r.n}</span><i><em style="width:${Math.min(100, r.v)}%"></em></i></div>`).join('');
+      }
+      function drawAI() {
+        const HZ = 33, yz = z => HZ + (100 - HZ) / z, hw = y => 1.2 + (y - HZ) / (100 - HZ) * 22;
+        AIS.forEach(a => {
+          const d = a.p - p; if (d <= 0.5 || d > 95) { a.el.style.display = 'none'; return; }
+          const z = 1 + d * 0.16, y = yz(z) - 4, sc = 1 / z; a.el.style.display = ''; a.el.style.left = (50 + a.ln * hw(y) * .85) + '%'; a.el.style.top = y + '%';
+          a.el.firstChild.style.fontSize = (4 * Math.max(.35, sc)) + 'rem'; a.el.style.opacity = a.done ? .5 : 1; a.el.style.zIndex = 3;
+        });
+      }
       function ui() {
         const lt = root.querySelector('#lt'); lt.textContent = light === 'r' ? '🔴 鬼回頭了！不要動' : light === 'w' ? '🟡 一、二、三……' : '🟢 鬼沒在看 快走'; lt.style.background = light === 'r' ? '#c0504d' : light === 'w' ? '#e0a100' : '#2e8b57';
         root.querySelector('#say').textContent = light === 'w' ? '一二三～木頭人！' : light === 'r' ? '👀 我看到你囉～' : '';
@@ -273,12 +316,13 @@
       }
       const doCleanup = K.Loop(S, dt => {
         t += dt; if (q) qAge += dt;
-        if (!q) { tl -= dt; if (tl <= 0) { light = light === 'g' ? 'w' : light === 'w' ? 'r' : 'g'; tl = light === 'w' ? warn : light === 'r' ? C.red : R(C.greenMin, C.greenMax); ui(); } }
+        if (!q) { tl -= dt; if (tl <= 0) { light = light === 'g' ? 'w' : light === 'w' ? 'r' : 'g'; tl = light === 'w' ? warn : light === 'r' ? C.red : R(C.greenMin, C.greenMax); ui(); aiLight(light); } }
+        aiStep(dt); drawAI(); showRank(dt);
         if (walking && light === 'r') back();
         if (walking && !q) {
           p += C.walk * dt;
           if (si < C.questions && p >= STOP[si]) { p = STOP[si]; ask(); }
-          if (p >= 100) { S.note = `👻 拍到鬼了！被抓到 ${caught} 次`; return S.finish(true); }
+          if (p >= 100) { const rk = rankOf(); S.note = `👻 拍到鬼了！你是第 ${rk} 名（共 4 位），被抓到 ${caught} 次`; return S.finish(true); }
         }
         const k = p / 100;
         gh.style.fontSize = (3.4 + k * k * 6) + 'rem'; gh.style.top = (30 + k * 6) + '%';
@@ -310,7 +354,7 @@
       root.innerHTML = `<div class="silk2" id="sk"><div class="stmt" id="qt"></div><div class="gapw" id="gw"></div>
 <svg class="web" id="web" preserveAspectRatio="none" viewBox="0 0 100 90"></svg>
         <span class="lbl" style="left:22%">↖ ⭕ 對</span><span class="lbl" style="left:78%">❌ 錯 ↗</span>
-        <span class="lotus" id="lo">🪷</span><span class="spd" id="sp">🕷️</span><span class="who" id="who">${window.CART_AVATAR ? window.CART_AVATAR.html(58) : '🧗'}</span></div>
+        <span class="lotus" id="lo">🪷</span><span class="spd" id="sp">🕷️</span><span class="who" id="who">${window.CART_AVATAR ? window.CART_AVATAR.html(100) : '🧗'}</span></div>
         <div id="soft"></div><div id="hint"></div>
         <div class="tf"><button id="t1">⭕ 對（←）</button><button id="t2">❌ 錯（→）</button></div>`;
       const sk = root.querySelector('#sk'), soft = K.soft(root.querySelector('#soft'));

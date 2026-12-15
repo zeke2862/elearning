@@ -383,7 +383,7 @@
         });
         const goal = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 10, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x66ffcc, transparent: true, opacity: .35, side: THREE.DoubleSide }));
         goal.position.set((N - 1) * CS, 5, (N - 1) * CS); scene.add(goal);
-        const hero = mkHero(); hero.scale.setScalar(.8); scene.add(hero);
+        const hero = mkHero(); hero.scale.setScalar(.9); scene.add(hero);
         const cellOf = (x, z) => Math.round(z / CS) * N + Math.round(x / CS);
         // 撞牆檢查：回傳 true（牆）或擋路的門
         function block(x, z) {

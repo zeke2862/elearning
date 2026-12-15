@@ -80,7 +80,7 @@
           g.sail = sail; return g;
         }
         const GS = window.CART_GARAGE && window.CART_GARAGE.style('boat'), ship = mkShip(false, GS); scene.add(ship);   // 穿上在「船塢」買的外觀
-        const cap = K.mkHero(); cap.scale.setScalar(.5); cap.position.set(0, 1.15, 1.3); cap.rotation.y = 0; ship.add(cap);
+        const cap = K.mkHero(); cap.scale.setScalar(1.0); cap.position.set(0, 1.0, 1.3); cap.rotation.y = 0; ship.add(cap);
 
         // ---------- 島 ----------
         function mkIsle(done, boss, grow) {
