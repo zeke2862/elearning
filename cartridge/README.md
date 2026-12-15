@@ -268,3 +268,4 @@ p＝教材包代號（可省略，會依 c 自動找），例如 `index.html?m=S
 - `K.heroSnap`（選單、角色圖、各 2D 玩法）：不再開 WebGL，直接畫完存成 PNG。
 - `K.mkHero`（跑酷、迷宮、群島用的 3D 角色）：改成一張永遠面向鏡頭的角色圖（Sprite，背面圖），不再建立整個 3D 模型，記憶體和 GPU 負擔比較小。
 - **換回原本 3D 版**：`cartridge-config.js` 的 `avatar.render` 改成 `'3d'` 即可（原本的 `mkHero`／`heroSnap` 都保留，分別是 `K.mkHero3D`／`K.heroSnap3D`）。
+- **角色風格（12-15）**：Canvas 2D 角色改成和修仙人物圖同一個味道：Q 版大頭、暖棕色細墨線、粉嫩水彩色調、水彩紙紋、柔和腮紅與眼神、外圍一圈白色貼紙邊（`hero2d.js` 的 `finish()`）。
