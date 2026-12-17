@@ -608,8 +608,10 @@ const Avatar = window.CART_AVATAR = {
   /* 角色的 2D 圖：衣服、帽子、眼鏡、背包、手上拿的、夥伴、光環都已經畫在 3D 模型上，再整個拍成這張圖（Avatar.rebake） */
   html(size) { return `<span class="ava" style="width:${size}px;height:${size}px"><img src="${Avatar.img()}" alt="我的勇者"></span>`; },
   refresh() {
+    const u = Avatar.img(); document.querySelectorAll('.ava img').forEach(im => { if (im.getAttribute('src') !== u) im.src = u; });   // 所有地方的角色圖（換裝店預覽、遊戲上方血條、店長、客人…）一起更新
     document.querySelectorAll('.ava-slot').forEach(e => { e.innerHTML = Avatar.html(+e.dataset.size || 60); });
     const b = $('#ava-btn'); if (b) b.innerHTML = Avatar.html(30) + '<span>換裝</span>';
+    window.dispatchEvent(new Event('avatar-changed'));   // 遊戲裡自己畫的角色（地圖、3D）聽到就重畫
   },
   has: i => !!i && (i.price === 0 || Avatar.d().own.includes(i.id)),
   own(id) { const a = Avatar.d(); if (!a.own.includes(id)) { a.own.push(id); Save.set('avatar', a); } },
