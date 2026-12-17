@@ -360,19 +360,19 @@ h1,h2,h3{margin:.3em 0}
   <section id="s-grade" class="screen">
     <div class="step"><b class="n" style="background:var(--c)">1</b><h2 id="grade-title">選年級</h2></div>
     <div class="big-pick" id="grade-grid"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('island')">◀ 換學部</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('island')">◀ 返回上一頁</button></div>
   </section>
   <section id="s-subject" class="screen">
     <div id="subject-go"></div>
     <div class="step"><b class="n" style="background:var(--b)">2</b><h2 id="subject-title">選科目</h2></div>
     <div class="big-pick" id="subject-grid"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('grade')">◀ 換年級</button><button class="btn ghost" onclick="UI.go('island')">◀ 換學部</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('grade')">◀ 返回上一頁</button></div>
   </section>
   <section id="s-range" class="screen">
     <div class="step"><b class="n" style="background:var(--d)">3</b><h2 id="range-title">選練習範圍</h2></div>
     <p class="sub">一張卡＝一課（或一個單元）。標籤是這一課會出的題型。</p>
     <div id="range-list"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('subject')">◀ 換科目</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('subject')">◀ 返回上一頁</button></div>
   </section>
 
   <!-- 1 選模組 -->
@@ -380,7 +380,7 @@ h1,h2,h3{margin:.3em 0}
     <div class="step"><b class="n">1</b><h2>選一個遊戲模組</h2></div>
     <p class="sub">同一份題目，可以用不同玩法來練。看圖挑一個喜歡的玩法！</p>
     <div class="row" style="gap:6px" id="mat-row"><b>📚 要練的教材：</b><div class="tabs" id="mat-tabs" style="margin:0"></div></div>
-    <div class="row" style="gap:6px;display:none" id="range-row"><b>📚 練習範圍：</b><span id="range-now"></span><button class="tab" onclick="UI.go('range')">換範圍</button></div>
+    <div class="row" style="gap:6px;display:none" id="range-row"><b>📚 練習範圍：</b><span id="range-now"></span></div>
     <div class="cattabs" id="cat-tabs"></div>
     <p class="sub" id="mod-note" style="margin:-4px 0 8px"></p>
     <div class="grid" id="module-grid"></div>
@@ -394,7 +394,7 @@ h1,h2,h3{margin:.3em 0}
     <div class="step"><b class="n" style="background:var(--b)">2</b><h2>選教材</h2></div>
     <div class="tabs" id="series-tabs"></div>
     <div class="grid" id="chapter-grid"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('module')">◀ 換模組</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('module')">◀ 返回上一頁</button></div>
   </section>
 
   <!-- 3 選關卡 -->
@@ -404,7 +404,7 @@ h1,h2,h3{margin:.3em 0}
     <h3>難度模式</h3>
     <div class="modes" id="mode-row"></div>
     <div class="grid" id="stage-grid"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" id="stage-back" onclick="UI.back()">◀ 換教材</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" id="stage-back" onclick="UI.back()">◀ 返回上一頁</button></div>
   </section>
 
   <!-- 4 遊戲 -->
@@ -1002,7 +1002,7 @@ const UI = {
     const chapterClears = C.stages.filter(s => starBest(SEL.pack.id, C.id, s.id)).length;
     const chapterPct = Math.round(chapterClears / Math.max(1, C.stages.length) * 100);
     $('#stage-overview').innerHTML = `<div class="adv-stage-overview-copy"><b>⚔️ 冒險地圖</b><span>${esc(SEL.pack.series)}・${esc(C.name)}・${esc(M.name)}</span></div><div class="adv-stage-overview-progress"><div class="adv-chapter-track"><i style="width:${chapterPct}%"></i></div><small>已通過 ${chapterClears} / ${C.stages.length} 關（${chapterPct}%）</small></div>`;
-    $('#stage-back').textContent = SEL.flow === 'island' ? '◀ 換玩法' : '◀ 換教材';
+    $('#stage-back').textContent = '◀ 返回上一頁';
     $('#mode-row').innerHTML = Object.entries(CFG.modes).map(([k, m]) =>
       `<button class="mode ${SEL.mode === k ? 'sel' : ''}" onclick="UI.pickMode('${k}')"><b>${m.emoji} ${m.name}</b><small>${m.desc}</small><div class="stars">最高 ${'★'.repeat(m.starCap)}</div></button>`).join('');
     const stars = Save.get('stars', {});
@@ -1075,9 +1075,7 @@ const UI = {
       ${S.log.length ? `<div class="log"><h3>📒 錯題日誌（${S.log.length}）</h3>${S.log.map(w => `<details><summary>${esc(w.q)} = ${esc(w.ans)}　<small style="color:var(--bad)">你答 ${esc(w.given)}</small></summary><div class="why" style="margin-top:6px">🐱 ${esc(w.explain)}</div></details>`).join('')}</div>` : ''}
       <div class="row" style="justify-content:center;margin-top:14px">
         <button class="btn" onclick="UI.again()">🔁 再玩一次</button>
-        <button class="btn ghost" onclick="UI.go('stage')">換模式／關卡</button>
-        <button class="btn ghost" onclick="UI.go('module')">換玩法</button>
-        <button class="btn ghost" onclick="UI.toMaterial()">${SEL.flow === 'island' ? '換練習範圍' : '換教材'}</button>
+        <button class="btn ghost" onclick="UI.go('stage')">◀ 返回上一頁</button>
       </div>`;
     Capture.ctx = { ch: S.ch, st: S.st }; LASTPASS = pass;
     UI.go('result');
