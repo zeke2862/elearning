@@ -544,10 +544,15 @@ try {
 const Save = {
   d: initialSave,
   put() {
+    if (saveLoadError) {
+      const message = '原有遊戲存檔無法解析，為避免覆蓋資料，已暫停寫入。請先匯出備份。';
+      if (window.CART_STATUS) CART_STATUS.notify(message, 'error');
+      return { ok: false, error: message };
+    }
     try {
       const serialized = JSON.stringify(this.d);
       localStorage.setItem(CFG.storageKey, serialized);
-      lastSavedJSON = serialized; saveLoadError = null; return { ok: true };
+      lastSavedJSON = serialized; return { ok: true };
     } catch (e) {
       const message = e && e.name === 'QuotaExceededError' ? '裝置儲存空間不足。請先匯出進度備份，再清理瀏覽器空間。' : '遊戲進度儲存失敗：' + (e.message || '未知錯誤');
       try { this.d = JSON.parse(lastSavedJSON) || {}; } catch (_) {}
@@ -557,9 +562,11 @@ const Save = {
   },
   get(k, def) { return this.d[k] == null ? def : this.d[k]; },
   set(k, v) {
+    const previous = this.d[k];
     this.d[k] = v;
     const result = this.put();
-    if (result.ok) scheduleLobbyRefresh();
+    if (!result.ok) this.d[k] = previous;
+    else scheduleLobbyRefresh();
     return result;
   }
 };
