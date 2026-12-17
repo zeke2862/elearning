@@ -1,0 +1,423 @@
+/* 勇者綜合卡帶 2.0｜Adventure screens theme
+   Visual-only layer for island, grade, subject, range, module, content, stage,
+   battle and result screens. Never changes gameplay or scoring logic. */
+body:not(.cc2-lobby-active){
+  --adv-ink:#293953;
+  --adv-muted:#6f7c91;
+  --adv-gold:#e6bd70;
+  --adv-border:#dfc38c;
+  --adv-paper:#fff9ed;
+  --adv-blue:#284b70;
+  color:var(--adv-ink);
+  background:
+    radial-gradient(ellipse at 8% 2%,#d5e8eeaa 0,transparent 34%),
+    radial-gradient(ellipse at 94% 12%,#f5dfbb99 0,transparent 32%),
+    linear-gradient(145deg,#e8f1e9,#f6efdf 58%,#e6edf4);
+}
+body:not(.cc2-lobby-active) .wrap{max-width:1480px;padding:22px 22px 44px}
+body:not(.cc2-lobby-active) #topbar{
+  min-height:64px;padding:8px 20px;background:linear-gradient(105deg,#172c49,#254969 62%,#3b6376);
+  border-bottom:3px solid #d9ad5d;box-shadow:0 5px 16px #162b4633;color:#fff
+}
+body:not(.cc2-lobby-active) #topbar .logo{color:#fff;font-size:1.1rem;text-shadow:0 2px 3px #10223a}
+body:not(.cc2-lobby-active) #crumb{color:#f5e5c7}
+body:not(.cc2-lobby-active) #crumb span{background:#ffffff18;border:1px solid #f6d99a55;color:#fff}
+body:not(.cc2-lobby-active) #crumb span.on{background:#ffe5a5;color:#3f3526;border-color:#ffe5a5}
+body:not(.cc2-lobby-active) #crumb span.lk{cursor:pointer}
+body:not(.cc2-lobby-active) #coins{padding:7px 12px;border:1px solid #f5d68b88;border-radius:99px;background:#ffffff18;color:#ffe2a0}
+body:not(.cc2-lobby-active) .tbtn{border:1px solid #f7d99988;border-radius:12px;background:#ffffff18;color:#fff;box-shadow:inset 0 1px #ffffff22}
+body:not(.cc2-lobby-active) .tbtn:hover{background:#ffffff32}
+body:not(.cc2-lobby-active) .screen:not(#s-cover){animation:adv-screen-in .3s ease-out}
+@keyframes adv-screen-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* 頁面標題／步驟條 */
+body:not(.cc2-lobby-active) #s-island>h1,
+body:not(.cc2-lobby-active) #s-grade .step,
+body:not(.cc2-lobby-active) #s-subject .step,
+body:not(.cc2-lobby-active) #s-range .step,
+body:not(.cc2-lobby-active) #s-module .step,
+body:not(.cc2-lobby-active) #s-content .step,
+body:not(.cc2-lobby-active) #s-stage .step{
+  position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;
+  min-height:78px;margin:4px 0 10px;padding:15px 20px;overflow:hidden;
+  border:2px solid #d7b979;border-radius:19px;
+  background:linear-gradient(110deg,#1d385b,#345e7b 58%,#7596a0);
+  box-shadow:0 5px 0 #8d704333,0 10px 20px #22395315;color:#fff4d8
+}
+body:not(.cc2-lobby-active) #s-island>h1::after,
+body:not(.cc2-lobby-active) #s-grade .step::after,
+body:not(.cc2-lobby-active) #s-subject .step::after,
+body:not(.cc2-lobby-active) #s-range .step::after,
+body:not(.cc2-lobby-active) #s-module .step::after,
+body:not(.cc2-lobby-active) #s-content .step::after,
+body:not(.cc2-lobby-active) #s-stage .step::after{
+  content:"✦  ✧  ✦";position:absolute;right:22px;top:50%;transform:translateY(-50%);
+  color:#ffe1a3;font-size:1.6rem;letter-spacing:.3em;opacity:.65;pointer-events:none
+}
+body:not(.cc2-lobby-active) #s-island>h1{justify-content:center;font-size:1.8rem}
+body:not(.cc2-lobby-active) #s-grade .step h2,
+body:not(.cc2-lobby-active) #s-subject .step h2,
+body:not(.cc2-lobby-active) #s-range .step h2,
+body:not(.cc2-lobby-active) #s-module .step h2,
+body:not(.cc2-lobby-active) #s-content .step h2,
+body:not(.cc2-lobby-active) #s-stage .step h2{position:relative;z-index:1;color:#fff4d8;font-weight:1000;font-size:1.3rem}
+body:not(.cc2-lobby-active) .step b.n{
+  position:relative;z-index:1;flex:none;width:42px;height:42px;border:2px solid #ffebbd;
+  background:linear-gradient(145deg,#f5d894,#bc843b)!important;color:#4b371d;
+  box-shadow:inset 0 1px #fff,0 3px 6px #12233c55;font-weight:1000
+}
+body:not(.cc2-lobby-active) .sub{color:var(--adv-muted);line-height:1.6}
+body:not(.cc2-lobby-active) h3{color:#304762}
+
+/* 學習島：把學部選擇變成世界地圖入口 */
+body:not(.cc2-lobby-active) #s-island{
+  position:relative;padding:0 0 8px
+}
+body:not(.cc2-lobby-active) #s-island>p{
+  max-width:850px;margin:0 auto 14px;padding:10px 16px;border:1px solid #dec58e;
+  border-radius:0 0 16px 16px;background:#fff9e9;color:#596c83;text-align:center;font-weight:700
+}
+body:not(.cc2-lobby-active) #island-go .go-on{
+  margin:12px 0 16px;padding:13px 16px;border:2px solid #d7b56e;border-radius:18px;
+  background:linear-gradient(100deg,#fff4d2,#f6e8c8 55%,#e5f0ec);box-shadow:0 4px 0 #9c794c25
+}
+body:not(.cc2-lobby-active) #island-go .go-on>span{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#294d70;color:#ffe5aa}
+body:not(.cc2-lobby-active) #island-go .go-on .t b{font-size:1.02rem;color:#2d4764}
+body:not(.cc2-lobby-active) #island-go .go-on .t small{color:#63758a;line-height:1.5}
+body:not(.cc2-lobby-active) #island-go .go-on .btn{background:linear-gradient(#ffe7a2,#e4b45d);color:#543b1d;box-shadow:0 4px 0 #9e7138}
+body:not(.cc2-lobby-active) .isles{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:10px}
+body:not(.cc2-lobby-active) .isle-card{
+  min-height:300px;border:3px solid #e7c77e;border-radius:27px;
+  box-shadow:0 7px 0 #8b6b3d35,0 14px 24px #22395320;transform:translateZ(0)
+}
+body:not(.cc2-lobby-active) .isle-card .isle-sea{
+  background:
+    radial-gradient(ellipse at 50% 83%,#72bb89 0 13%,transparent 14%),
+    radial-gradient(ellipse at 32% 65%,#8bc58e 0 16%,transparent 17%),
+    radial-gradient(ellipse at 71% 58%,#5c9d77 0 20%,transparent 21%),
+    linear-gradient(180deg,#b9e1ef 0%,#78c1dc 58%,#3b9bb9 100%)
+}
+body:not(.cc2-lobby-active) #isle-grid .isle-card:nth-child(1) .isle-sea{
+  background:
+    linear-gradient(180deg,#9dcbe1aa,#52a8c4aa),
+    url('xian/b0.webp') center/cover,
+    linear-gradient(#acd9e7,#5bb4cc)
+}
+body:not(.cc2-lobby-active) #isle-grid .isle-card:nth-child(2) .isle-sea{
+  background:
+    linear-gradient(180deg,#86c9d599,#3e8ba9aa),
+    url('xian/b1.webp') center/cover,
+    linear-gradient(#9bd2e3,#5799b3)
+}
+body:not(.cc2-lobby-active) #isle-grid .isle-card:nth-child(3) .isle-sea{
+  background:
+    linear-gradient(180deg,#9abce2aa,#4c6799aa),
+    url('xian/b5.webp') center/cover,
+    linear-gradient(#a6c9e9,#6677a7)
+}
+body:not(.cc2-lobby-active) .isle-card .pic{display:none}
+body:not(.cc2-lobby-active) .isle-card .em{
+  height:225px;align-content:center;font-size:5.4rem;
+  text-shadow:0 4px 12px #19375499;filter:drop-shadow(0 6px 5px #152d4633)
+}
+body:not(.cc2-lobby-active) .isle-card .nm{
+  min-height:76px;padding:10px 12px 12px;background:linear-gradient(90deg,#1c385beF,#2e5e7ceF)!important;
+  border-top:2px solid #f6d58a;color:#fff1c9;text-shadow:0 2px 4px #13243b
+}
+body:not(.cc2-lobby-active) .isle-card .nm small{margin-top:3px;color:#f9e7c2}
+body:not(.cc2-lobby-active) .isle-card:not(.off)::after{
+  content:"✦";position:absolute;top:13px;right:17px;color:#fff4be;font-size:1.5rem;text-shadow:0 2px 8px #183b56
+}
+body:not(.cc2-lobby-active) .isle-card.off{filter:grayscale(.65);opacity:.7}
+
+/* 年級／科目／課程範圍：地圖上的冒險據點 */
+body:not(.cc2-lobby-active) .big-pick{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+body:not(.cc2-lobby-active) #grade-grid .card,
+body:not(.cc2-lobby-active) #subject-grid .card,
+body:not(.cc2-lobby-active) #range-list .grid>.card,
+body:not(.cc2-lobby-active) #range-list .grid>a.card{
+  min-height:150px;border:2px solid #dfc38c;border-radius:19px;
+  background:linear-gradient(155deg,#fffdf7,#f3e6c9);
+  box-shadow:0 5px 0 #9b7b4b30,0 10px 18px #243b5615;
+  transition:transform .16s,box-shadow .16s,border-color .16s
+}
+body:not(.cc2-lobby-active) #grade-grid .card:hover,
+body:not(.cc2-lobby-active) #subject-grid .card:hover,
+body:not(.cc2-lobby-active) #range-list .card:hover{
+  transform:translateY(-4px);border-color:#c9994e;box-shadow:0 8px 0 #9b7b4b30,0 14px 22px #243b5620
+}
+body:not(.cc2-lobby-active) #grade-grid .card .em,
+body:not(.cc2-lobby-active) #subject-grid .card .em{
+  display:grid;place-items:center;width:58px;height:58px;margin:0 auto 8px;border:2px solid #f4d995;
+  border-radius:18px;background:linear-gradient(145deg,#d9edf0,#fff0c7);font-size:2rem
+}
+body:not(.cc2-lobby-active) #grade-grid .card h3,
+body:not(.cc2-lobby-active) #subject-grid .card h3{font-size:1.08rem;color:#2c4663}
+body:not(.cc2-lobby-active) #range-list .book-h{
+  margin:18px 0 9px;padding:10px 14px;border-left:5px solid #d0a151;border-radius:0 13px 13px 0;
+  background:linear-gradient(90deg,#f7e8c6,#fff9ec);color:#344e6c
+}
+body:not(.cc2-lobby-active) #range-list .book-h h3{color:#2c4562}
+body:not(.cc2-lobby-active) #range-list .chap .ic{
+  border:2px solid #f8dda2;border-radius:17px;box-shadow:0 4px 8px #263b5522
+}
+body:not(.cc2-lobby-active) #range-list .chap h3{color:#2b4663}
+body:not(.cc2-lobby-active) #range-list .chap p{color:#6c7a8c;line-height:1.5}
+
+/* 卡帶冒險：每一款玩法是一張收藏卡帶 */
+body:not(.cc2-lobby-active) #s-module .step{margin-bottom:8px}
+body:not(.cc2-lobby-active) #mat-row,
+body:not(.cc2-lobby-active) #range-row{
+  padding:10px 12px;border:1px solid #dec795;border-radius:14px;background:#fff9eb;
+  color:#465b73;font-size:.88rem;font-weight:800
+}
+body:not(.cc2-lobby-active) #mat-tabs{gap:6px}
+body:not(.cc2-lobby-active) .tab{
+  border:1px solid #dbc38f;border-radius:12px;background:linear-gradient(#fffdf8,#f0e3c7);
+  color:#4a5d74;font-weight:800;box-shadow:0 2px 0 #a98a5930
+}
+body:not(.cc2-lobby-active) .tab.on{
+  border-color:#3e6280;background:linear-gradient(#3a6685,#234463);
+  color:#fff1cc;box-shadow:0 3px 0 #162f4a
+}
+body:not(.cc2-lobby-active) .tab.off{opacity:.45}
+body:not(.cc2-lobby-active) #cat-tabs{gap:7px;padding:10px 0 8px}
+body:not(.cc2-lobby-active) #module-grid{
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px
+}
+body:not(.cc2-lobby-active) #module-grid .mcard{
+  min-height:205px;padding:10px;border:2px solid #dfc28a;border-radius:19px;
+  background:linear-gradient(155deg,#fffdf7,#f0e2c3);
+  box-shadow:0 6px 0 #99774732,0 10px 18px #213a5616;
+  transition:transform .16s,box-shadow .16s,border-color .16s
+}
+body:not(.cc2-lobby-active) #module-grid .mcard:hover:not(.off){
+  transform:translateY(-5px) rotate(-.4deg);border-color:#c4964e;
+  box-shadow:0 10px 0 #99774732,0 16px 22px #213a5622
+}
+body:not(.cc2-lobby-active) #module-grid .mcard .pv{
+  aspect-ratio:16/9;object-fit:cover;object-position:center top;border:2px solid #e6cd9a;
+  border-radius:13px;background:linear-gradient(145deg,#d9e8e8,#f4e5bd);
+  box-shadow:inset 0 0 0 2px #fff8,0 3px 6px #263b5520
+}
+body:not(.cc2-lobby-active) #module-grid .mcard h3{padding:3px 5px;color:#2b4563;font-size:1rem;font-weight:1000}
+body:not(.cc2-lobby-active) #module-grid .mcard .ribbon{top:15px;right:15px;padding:4px 9px;background:#234866;color:#fff1c6}
+body:not(.cc2-lobby-active) #module-grid .mcard .ribbon.ok{background:#d8eddf;color:#236b4b}
+body:not(.cc2-lobby-active) #s-module>h3{margin-top:22px;padding:9px 12px;border-left:5px solid #d7a54f;background:#fff3d5;border-radius:0 13px 13px 0;color:#3b536e}
+body:not(.cc2-lobby-active) #s-module .layer{
+  border:1px solid #dfc48e;background:linear-gradient(100deg,#fffaf0,#f3e6c9);
+  box-shadow:0 3px 0 #9b794533
+}
+body:not(.cc2-lobby-active) #s-module .layer b{color:#2f4b69}
+body:not(.cc2-lobby-active) #s-module .layer .ribbon.ok{position:static;border-radius:99px}
+
+/* 教材章節：一本一本的冒險典籍 */
+body:not(.cc2-lobby-active) #series-tabs{gap:8px;padding:8px 0 12px}
+body:not(.cc2-lobby-active) #chapter-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+body:not(.cc2-lobby-active) #chapter-grid .card{
+  min-height:154px;border:2px solid #dec38e;border-radius:19px;
+  background:linear-gradient(145deg,#fffdf7,#f1e5cc);
+  box-shadow:0 5px 0 #9b794433,0 10px 18px #263d5615;
+  transition:transform .16s,box-shadow .16s
+}
+body:not(.cc2-lobby-active) #chapter-grid .card:hover:not(.off){transform:translateY(-4px);box-shadow:0 9px 0 #9b794433,0 15px 22px #263d5620}
+body:not(.cc2-lobby-active) #chapter-grid .chap .ic{width:68px;height:68px;border:2px solid #f3d89d;border-radius:19px;box-shadow:0 4px 8px #253b5420}
+body:not(.cc2-lobby-active) #chapter-grid .chap h3{font-size:1rem;color:#2d4765}
+body:not(.cc2-lobby-active) #chapter-grid .chap p{color:#6e7b8d;line-height:1.5}
+body:not(.cc2-lobby-active) .tag{border:1px solid #e2d0a9;background:#fff3d5;color:#755d37;font-weight:800}
+body:not(.cc2-lobby-active) .tag.hot{background:#ffe4c5;color:#9b4d25;border-color:#f1c28a}
+
+/* 關卡地圖：魔王肖像、星級與解鎖狀態 */
+body:not(.cc2-lobby-active) #s-stage>h3{
+  margin:14px 0 8px;padding:8px 12px;border-left:5px solid #d3a04e;
+  background:linear-gradient(90deg,#f7e8c8,#fff9ed);border-radius:0 12px 12px 0;color:#344d68
+}
+body:not(.cc2-lobby-active) #mode-row{gap:12px}
+body:not(.cc2-lobby-active) #mode-row .mode{
+  min-height:105px;border:2px solid #d8bd86;border-radius:17px;
+  background:linear-gradient(150deg,#fffdf7,#f0e4c8);
+  box-shadow:0 4px 0 #9d7b4b30;text-align:left;padding:12px 14px
+}
+body:not(.cc2-lobby-active) #mode-row .mode.sel{
+  border-color:#ba8137;background:linear-gradient(150deg,#fff2c9,#e9c77d);
+  box-shadow:0 0 0 3px #d9ad5b35,0 5px 0 #9d7b4b45
+}
+body:not(.cc2-lobby-active) #mode-row .mode b{color:#2c4663;font-weight:1000}
+body:not(.cc2-lobby-active) #mode-row .mode small{display:block;color:#718095;line-height:1.4;margin-top:3px}
+body:not(.cc2-lobby-active) #mode-row .mode .stars{margin-top:5px;color:#bd842a}
+body:not(.cc2-lobby-active) #stage-grid{
+  grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px
+}
+body:not(.cc2-lobby-active) #stage-grid .stage{
+  min-height:150px;padding:12px;border:2px solid #d8be8c;border-radius:19px;
+  background:linear-gradient(145deg,#fffdf8,#f0e4c8);
+  box-shadow:0 5px 0 #9c7a4b35,0 10px 18px #263c5615;
+  transition:transform .16s,box-shadow .16s,border-color .16s
+}
+body:not(.cc2-lobby-active) #stage-grid .stage:not(.off):hover{
+  transform:translateY(-4px);border-color:#c29147;box-shadow:0 9px 0 #9c7a4b35,0 15px 22px #263c5622
+}
+body:not(.cc2-lobby-active) #stage-grid .stage img{
+  width:104px;height:112px;object-fit:contain;padding:5px;border:2px solid #e8d29f;
+  border-radius:16px;background:radial-gradient(circle,#fff9e5,#e6d8b8);
+  filter:drop-shadow(0 5px 5px #1f304022)
+}
+body:not(.cc2-lobby-active) #stage-grid .stage>div{min-width:0}
+body:not(.cc2-lobby-active) #stage-grid .stage b{display:block;color:#2b4562;font-size:1rem;font-weight:1000}
+body:not(.cc2-lobby-active) #stage-grid .stage p{color:#6d7b8d;font-size:.82rem;line-height:1.5}
+body:not(.cc2-lobby-active) #stage-grid .stage .stars{font-size:1.05rem;color:#c38d30;letter-spacing:2px}
+body:not(.cc2-lobby-active) #stage-grid .stage.off{filter:grayscale(.48);opacity:.63}
+body:not(.cc2-lobby-active) #stage-grid .stage.off img{filter:grayscale(.7) opacity(.7)}
+
+/* 戰鬥場景：只包裝原有 DOM，不改題目、輸入、判分或動畫時序 */
+body:not(.cc2-lobby-active) #s-play{padding:4px 0 16px}
+body:not(.cc2-lobby-active) #hud{gap:9px;margin-bottom:12px}
+body:not(.cc2-lobby-active) #hud .hpbox{
+  border:2px solid #d9bf8c;border-radius:15px;
+  background:linear-gradient(145deg,#fffdf7,#eee2c4);
+  box-shadow:0 4px 0 #92764c30;padding:7px 11px
+}
+body:not(.cc2-lobby-active) #hud .hpbox b,
+body:not(.cc2-lobby-active) #hud .hpbox strong{color:#304967}
+body:not(.cc2-lobby-active) #hud .pill{
+  border:1px solid #d8bc83;background:linear-gradient(#fff8e8,#ecd9ad);
+  color:#4c4537;box-shadow:0 3px 0 #9a784738
+}
+body:not(.cc2-lobby-active) #hud .bar{height:18px;border:1px solid #c9b997;background:#d9d2c3}
+body:not(.cc2-lobby-active) #hud .bar em{line-height:16px;font-size:.72rem}
+body:not(.cc2-lobby-active) #arenawrap{
+  padding:7px;border:3px solid #d7b775;border-radius:23px;
+  background:linear-gradient(145deg,#fff7e2,#ddc28b);
+  box-shadow:0 7px 0 #8c6d3f44,0 16px 30px #1c31491f
+}
+body:not(.cc2-lobby-active) #arena{
+  border:2px solid #f6e4b9;border-radius:16px;background:#f9f2df;
+  box-shadow:inset 0 0 0 2px #795f3433
+}
+body:not(.cc2-lobby-active) #arena .scene{
+  min-height:230px;border-bottom:2px solid #d5bd8e
+}
+body:not(.cc2-lobby-active) #arena .scene::after{
+  background:linear-gradient(180deg,#142b4200 44%,#fff8e3dc 100%)
+}
+body:not(.cc2-lobby-active) #arena .qbox{
+  position:relative;padding:15px 16px 18px;
+  background:linear-gradient(180deg,#fffaf0,#f2e6c9);
+  border-top:1px solid #dfc996
+}
+body:not(.cc2-lobby-active) #arena .qtext{
+  color:#243e5f;text-shadow:0 1px #fff;font-weight:1000
+}
+body:not(.cc2-lobby-active) #arena .hintline{
+  border:1px dashed #c89b4b;background:#fff2ca;color:#70552c
+}
+body:not(.cc2-lobby-active) #arena .ansdisp{
+  border-bottom-color:#314b6a;color:#243c5a
+}
+body:not(.cc2-lobby-active) #arena .pad button,
+body:not(.cc2-lobby-active) #arena .choices button,
+body:not(.cc2-lobby-active) #arena .match button{
+  border:2px solid #d8bf8e;border-radius:14px;
+  background:linear-gradient(180deg,#fffef9,#f0e3c5);
+  color:#2b4562;box-shadow:0 4px 0 #9c7a4a42;font-weight:1000
+}
+body:not(.cc2-lobby-active) #arena .pad button:hover,
+body:not(.cc2-lobby-active) #arena .choices button:hover,
+body:not(.cc2-lobby-active) #arena .match button:hover{
+  border-color:#bd8e4b;background:linear-gradient(#fff5d9,#ead09a)
+}
+body:not(.cc2-lobby-active) #arena .pad .go{
+  border-color:#2c7758;background:linear-gradient(#76c18a,#2c865e);color:#fff;box-shadow:0 4px 0 #1d533d
+}
+body:not(.cc2-lobby-active) #arena .choices button.right,
+body:not(.cc2-lobby-active) #arena .match button.done{
+  border-color:#4e9a6a;background:linear-gradient(#e8f8e9,#c9e9ce);color:#21613f
+}
+body:not(.cc2-lobby-active) #arena .choices button.wrong{border-color:#c56a5d;background:#f8ded8;color:#914137}
+body:not(.cc2-lobby-active) #arena .field{border-radius:12px 12px 0 0}
+body:not(.cc2-lobby-active) #explain .box{
+  border:3px solid #d5ad65;background:linear-gradient(145deg,#fffdf5,#f0e2c2);
+  box-shadow:0 12px 34px #1e314b55
+}
+body:not(.cc2-lobby-active) #explain .box h3{color:#2d4968}
+body:not(.cc2-lobby-active) #explain .why{background:#edf5f3;border:1px solid #c4dcd3;color:#38566b;line-height:1.8}
+body:not(.cc2-lobby-active) #s-play>.row .btn.ghost{
+  border:1px solid #d7bd88;background:linear-gradient(#fffaf0,#f0e2c1);color:#41566f;box-shadow:0 3px 0 #9b784635
+}
+
+/* 勝利結算：冒險戰報 */
+body:not(.cc2-lobby-active) #s-result .result{
+  max-width:820px;padding:24px;border:3px solid #dab970;border-radius:25px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#fff4d2,transparent 55%),
+    linear-gradient(145deg,#fffdf6,#efe1c0);
+  box-shadow:0 8px 0 #90704335,0 16px 28px #253b551a
+}
+body:not(.cc2-lobby-active) #s-result .result h2{color:#294665;font-size:1.5rem}
+body:not(.cc2-lobby-active) #s-result .result .big{filter:drop-shadow(0 5px 8px #ae843e44)}
+body:not(.cc2-lobby-active) #s-result .bigstars{color:#c38b28;text-shadow:0 2px #fff}
+body:not(.cc2-lobby-active) #s-result .stat>div{
+  border:1px solid #e0c894;border-radius:15px;background:#fffaf0;color:#54657a
+}
+body:not(.cc2-lobby-active) #s-result .stat b{color:#294665}
+body:not(.cc2-lobby-active) #s-result .log details{
+  border:1px solid #dfcc9f;background:#fffaf0;color:#3d5169
+}
+body:not(.cc2-lobby-active) #s-result .gentle{
+  border-color:#d5b16b;background:#fff3d2;color:#685431
+}
+body:not(.cc2-lobby-active) #modal .box{
+  border:2px solid #d9bd82;background:linear-gradient(145deg,#fffdf7,#f1e4c6);
+  box-shadow:0 12px 34px #1c304b55
+}
+body:not(.cc2-lobby-active) #modal .box h2,
+body:not(.cc2-lobby-active) #modal .box h3{color:#2b4562}
+
+/* 小螢幕仍保留原有操作區可點擊 */
+@media(max-width:760px){
+  body:not(.cc2-lobby-active) .wrap{padding:14px 12px 30px}
+  body:not(.cc2-lobby-active) #module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  body:not(.cc2-lobby-active) #stage-grid{grid-template-columns:1fr}
+  body:not(.cc2-lobby-active) #stage-grid .stage img{width:82px;height:92px}
+  body:not(.cc2-lobby-active) #chapter-grid{grid-template-columns:1fr}
+  body:not(.cc2-lobby-active) #mode-row{grid-template-columns:1fr 1fr}
+  body:not(.cc2-lobby-active) #hud .hpbox{min-width:0;flex-basis:100%}
+}
+@media(max-width:520px){
+  body:not(.cc2-lobby-active) #topbar{padding:7px 9px;gap:5px}
+  body:not(.cc2-lobby-active) #crumb{font-size:.68rem}
+  body:not(.cc2-lobby-active) #coins{font-size:.78rem;padding:6px 8px}
+  body:not(.cc2-lobby-active) .tbtn{min-height:36px;padding:4px 7px;font-size:.88rem}
+  body:not(.cc2-lobby-active) #s-island>h1,
+  body:not(.cc2-lobby-active) #s-grade .step,
+  body:not(.cc2-lobby-active) #s-subject .step,
+  body:not(.cc2-lobby-active) #s-range .step,
+  body:not(.cc2-lobby-active) #s-module .step,
+  body:not(.cc2-lobby-active) #s-content .step,
+  body:not(.cc2-lobby-active) #s-stage .step{min-height:66px;padding:12px}
+  body:not(.cc2-lobby-active) #s-island>h1::after,
+  body:not(.cc2-lobby-active) #s-grade .step::after,
+  body:not(.cc2-lobby-active) #s-subject .step::after,
+  body:not(.cc2-lobby-active) #s-range .step::after,
+  body:not(.cc2-lobby-active) #s-module .step::after,
+  body:not(.cc2-lobby-active) #s-content .step::after,
+  body:not(.cc2-lobby-active) #s-stage .step::after{display:none}
+  body:not(.cc2-lobby-active) #isle-grid{grid-template-columns:1fr}
+  body:not(.cc2-lobby-active) .isle-card{min-height:250px}
+  body:not(.cc2-lobby-active) .isle-card .em{height:185px}
+  body:not(.cc2-lobby-active) #module-grid .mcard{min-height:155px;padding:7px}
+  body:not(.cc2-lobby-active) #module-grid .mcard .pv{aspect-ratio:16/10}
+  body:not(.cc2-lobby-active) #module-grid .mcard h3{font-size:.82rem}
+  body:not(.cc2-lobby-active) #mode-row{grid-template-columns:1fr}
+  body:not(.cc2-lobby-active) #stage-grid .stage{gap:9px;padding:9px}
+  body:not(.cc2-lobby-active) #stage-grid .stage img{width:68px;height:78px}
+  body:not(.cc2-lobby-active) #arena .qbox{padding:10px}
+  body:not(.cc2-lobby-active) #arena .pad{gap:5px}
+  body:not(.cc2-lobby-active) #arena .pad button{min-height:48px;font-size:1.15rem}
+  body:not(.cc2-lobby-active) #arena .choices button{min-height:54px;font-size:1.2rem}
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.cc2-lobby-active) .screen:not(#s-cover){animation:none}
+  body:not(.cc2-lobby-active) #module-grid .mcard,
+  body:not(.cc2-lobby-active) #stage-grid .stage{transition:none}
+}
