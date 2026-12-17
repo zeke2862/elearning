@@ -519,7 +519,7 @@ const Save = {
   d: (() => { try { return JSON.parse(localStorage.getItem(CFG.storageKey)) || {}; } catch (e) { return {}; } })(),
   put() { try { localStorage.setItem(CFG.storageKey, JSON.stringify(this.d)); } catch (e) {} },
   get(k, def) { return this.d[k] == null ? def : this.d[k]; },
-  set(k, v) { this.d[k] = v; this.put(); if (document.body.classList.contains('cc2-lobby-active') && typeof refreshLobby === 'function') refreshLobby(); }
+  set(k, v) { this.d[k] = v; this.put(); scheduleLobbyRefresh(); }
 };
 const SEL = { module: null, pack: PACKS.find(p => p.id === Save.get('pack')) || PACKS[0], cat: null, chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
 const starKey = (m, p, c, s) => [m, p, c, s].join('|');
@@ -890,6 +890,17 @@ document.addEventListener('keydown', e => {
   if (KEY.ex) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); KEY.ex(); } return; }
   if (KEY.pad) KEY.pad(e);
 });
+
+/* 大廳狀態刷新：合併同一事件迴圈的多次存檔更新，避免初始化期過早讀取資料 */
+let lobbyRefreshQueued = false;
+function scheduleLobbyRefresh() {
+  if (lobbyRefreshQueued || !document.body.classList.contains('cc2-lobby-active')) return;
+  lobbyRefreshQueued = true;
+  Promise.resolve().then(() => {
+    lobbyRefreshQueued = false;
+    if (document.body.classList.contains('cc2-lobby-active')) refreshLobby();
+  });
+}
 
 /* =========================================================
  * 畫面
