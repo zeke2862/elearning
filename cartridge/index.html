@@ -284,6 +284,8 @@ h1,h2,h3{margin:.3em 0}
           <button class="cc2-head-btn" type="button" onclick="Avatar.shop()" title="角色與換裝" aria-label="角色與換裝">🧑</button>
           <button class="cc2-head-btn" type="button" onclick="Garage.shop()" title="船塢與車庫" aria-label="船塢與車庫">🚢</button>
           <button class="cc2-head-btn" type="button" onclick="UI.dex()" title="收服圖鑑" aria-label="收服圖鑑">📖</button>
+          <button class="cc2-head-btn" type="button" onclick="UI.learningReport()" title="學習報告" aria-label="學習報告">📊</button>
+          <button class="cc2-head-btn" type="button" onclick="CART_BACKUP.open()" title="進度備份與還原" aria-label="進度備份與還原">💾</button>
         </div>
       </header>
       <div class="cc2-layout">
@@ -304,7 +306,6 @@ h1,h2,h3{margin:.3em 0}
               <p>每一次練習，都是變強的一步。探索課本世界、挑戰不同卡帶，讓知識慢慢成為你的本能。</p>
               <div class="cc2-hero-buttons">
                 <button class="cc2-button cc2-button-gold" type="button" onclick="UI.island()">探索學習島 <span>➜</span></button>
-                <button class="cc2-button cc2-button-glass" type="button" onclick="SEL.flow=null;UI.go('module')">插入卡帶 ⚔️</button>
               </div>
             </div>
             <div class="cc2-hero-character"><span class="ava-slot" data-size="160" id="cc2-avatar-slot"></span></div>
@@ -1167,6 +1168,13 @@ const UI = {
     $('#modal .box').innerHTML = html + '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="UI.closeModal()">關閉</button></div>';
     $('#modal').classList.add('on');
   },
+  learningReport() {
+    if (!window.LEARN_REPORT) return UI.modal('<h2>📊 學習報告</h2><p class="sub">學習資料尚未載入。</p>');
+    const r = LEARN_REPORT.summary();
+    const pct = Math.round(r.accuracy * 100);
+    const rows = r.concepts.slice(0, 20).map(x => '<div class="cc2-mission"><span class="cc2-mission-icon">🧠</span><span class="cc2-mission-copy"><strong>' + esc(x.concept) + '</strong><small>' + esc(x.status) + '・證據 ' + (x.evidence.attempts || 0) + ' 次</small></span><b class="cc2-mission-count">' + x.score + '%</b></div>').join('');
+    UI.modal('<h2>📊 我的學習報告</h2><p class="sub">依本機實際答題紀錄計算；通關星星不會直接換算成知識掌握。</p><div class="cc2-stats"><div class="cc2-stat"><b>' + r.attempts + '</b><small>答題次數</small></div><div class="cc2-stat"><b>' + pct + '%</b><small>整體正確率</small></div><div class="cc2-stat"><b>' + r.mastered + '</b><small>已掌握知識點</small></div><div class="cc2-stat"><b>' + r.dueReviews + '</b><small>到期複習</small></div></div><h3 style="margin-top:14px">知識點狀態</h3>' + (rows || '<p class="gentle">目前還沒有足夠的逐題學習紀錄。完成練習後，這裡會逐步形成報告。</p>'));
+  },
   closeModal() { $('#modal').classList.remove('on'); }
 };
 
@@ -1372,6 +1380,11 @@ function refreshLobby() {
   const reviewCount = document.getElementById('cc2-review-count');
   if (reviewTop) reviewTop.textContent = String(dueCount);
   if (reviewCount) reviewCount.textContent = String(dueCount);
+  const questHost = document.getElementById('cc2-recommend-desc');
+  if (questHost && window.LEARN_QUEST) {
+    const q = LEARN_QUEST.get();
+    questHost.textContent = q.map(x => x.title + ' ' + x.current + '/' + x.target).join('・');
+  }
   const ver = document.getElementById('cover-ver');
   if (ver) ver.textContent = '版本 ' + CFG.version + '｜已載入 ' + PACKS.length + ' 份教材包・' + MODS.length + ' 種玩法';
 }
