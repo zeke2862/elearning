@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跳棋 Chinese Checkers</title>
+<style>
+  body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;background:#f4ead5;color:#4a3520;display:flex;flex-direction:column;align-items:center}
+  h1{margin:10px 0 4px;font-size:26px}
+  .panel{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:6px 10px;background:#fff8e6;border-radius:12px;margin:4px;box-shadow:0 2px 6px #0002}
+  .panel label{font-size:15px}
+  select,button{font-size:15px;padding:5px 10px;border-radius:8px;border:1px solid #b99a63;background:#fff;color:#4a3520;cursor:pointer}
+  button.primary{background:#e0912f;color:#fff;border:none;font-weight:bold}
+  #status{font-size:19px;font-weight:bold;margin:6px;min-height:28px}
+  #dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:6px;border:2px solid #0004}
+  canvas{background:#deb887;border-radius:18px;box-shadow:0 4px 14px #0004;max-width:96vw;touch-action:manipulation}
+  #msg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+  #msg div{background:#fff8e6;padding:30px 44px;border-radius:20px;text-align:center;font-size:26px}
+html.rb h1,html.rb .panel{display:none!important}
+html.rb canvas{width:min(96vw,calc(100vh - 56px));height:auto}
+html.rb #status{margin:4px}
+</style>
+</head>
+<body>
+<h1>🎯 跳棋 Chinese Checkers</h1>
+<div class="panel">
+  <label>每人棋子：
+    <select id="selPieces"><option value="6">6 顆</option><option value="10" selected>10 顆</option></select></label>
+  <label>人數：
+    <select id="selPlayers"><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="6">6 人</option></select></label>
+  <label>對手：
+    <select id="selMode"><option value="ai">我 vs 電腦</option><option value="hot">多人輪流（同一台）</option></select></label>
+  <label><input type="checkbox" id="chkHint" checked> 顯示可走位置</label>
+  <button class="primary" id="btnStart">開始新遊戲</button>
+</div>
+<div id="status"></div>
+<canvas id="cv" width="760" height="760"></canvas>
+<div class="panel" style="font-size:14px">玩法：點自己的棋子 → 點亮起來的空格。可以走相鄰一格，或是跳過旁邊的棋子（可連續跳）。最先把所有棋子搬到對面三角形的人獲勝！</div>
+<div id="msg"><div id="msgText"></div></div>
+
+<script>
+/* ===== 休息小遊戲「嵌入模式」（relax-break 協定 v1）=====
+   由 relax-break.js 以 iframe 載入，設定放在 iframe 的 name（RB:xxx）或網址 ?embed=1&v=&lv=&err=&id=。
+   embed=1：略過選單、直接開一局、結束時 postMessage({source:'relax',type:'result',result:'win|lose|draw'})
+   v=玩法代號  lv=easy|normal|hard  err=0~1（電腦隨機亂走的機率，連續平手時由外面調高）   */
+var RB=(function(){var q;try{if(location.search.indexOf('embed=1')>=0)q=new URLSearchParams(location.search);else if(String(window.name).indexOf('RB:')===0)q=new URLSearchParams(String(window.name).slice(3));}catch(e){}
+if(!q)q=new URLSearchParams('');var on=q.get('embed')==='1';if(on)document.documentElement.classList.add('rb');var sent=false;
+return{embed:on,v:q.get('v')||'',lv:q.get('lv')||'normal',err:Math.max(0,Math.min(1,parseFloat(q.get('err'))||0)),id:q.get('id')||'',
+done:function(r,info){if(!on||sent)return;sent=true;try{parent.postMessage({source:'relax',type:'result',id:q.get('id')||'',result:r,info:info||''},'*')}catch(e){}}};})();
+const SQ3 = Math.sqrt(3);
+const COLORS = ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00'];
+const NAMES  = ['紅','藍','綠','黃','紫','橘'];
+const DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+
+// ---------- 棋盤（N=4 標準版 121 格；N=3 縮小版 73 格） ----------
+let cells={}, tips=[], minX,maxX,minY,maxY,U,R,BN=4;
+const key = (x,z)=>x+','+z;
+function buildBoard(N){
+  BN=N; cells={}; tips=[];
+  for(let x=-2*N;x<=2*N;x++) for(let z=-2*N;z<=2*N;z++){
+    const y=-x-z;
+    const t1 = x>=-N&&y>=-N&&z>=-N, t2 = x<=N&&y<=N&&z<=N;
+    if(t1||t2) cells[key(x,z)]={x,y,z,px:SQ3*(x+z/2),py:1.5*z};
+  }
+  for(const axis of [0,1,2]) for(const sg of [1,-1]){
+    const c=[0,0,0]; c[axis]=2*N*sg; for(let i=0;i<3;i++) if(i!==axis) c[i]=-N*sg;
+    const ap=cells[key(c[0],c[2])];
+    let ang=Math.atan2(ap.py,ap.px)-Math.PI/2; ang=((ang%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+    tips.push({axis,sg,apex:ap,ang});
+  }
+  tips.sort((a,b)=>a.ang-b.ang);
+  minX=1e9;maxX=-1e9;minY=1e9;maxY=-1e9;
+  for(const k in cells){const c=cells[k];minX=Math.min(minX,c.px);maxX=Math.max(maxX,c.px);minY=Math.min(minY,c.py);maxY=Math.max(maxY,c.py);}
+  U = Math.min((cv.width-90)/(maxX-minX),(cv.height-90)/(maxY-minY));
+  R = U*0.42;
+}
+function tipCells(tip,rows){ // 回傳該角落前 rows 排的格子
+  const out=[];
+  for(const k in cells){
+    const c=cells[k]; const v=[c.x,c.y,c.z][tip.axis]*tip.sg;
+    if(v>=2*BN+1-rows && v<=2*BN) out.push(k);
+  }
+  return out;
+}
+const sx=k=>cv.width/2+(cells[k].px-(minX+maxX)/2)*U;
+const sy=k=>cv.height/2+(cells[k].py-(minY+maxY)/2)*U;
+
+// ---------- 遊戲狀態 ----------
+let G=null;
+function hexDist(a,b){return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.z-b.z));}
+
+function startGame(){
+  const n=+selPlayers.value, per=+selPieces.value, mode=selMode.value;
+  const rows = per===10?4:3;
+  buildBoard(rows);
+  const tipIdx = {2:[0,3],3:[0,2,4],4:[0,1,3,4],6:[0,1,2,3,4,5]}[n];
+  G={per,rows,players:[],board:{},turn:0,sel:null,moves:null,busy:false,over:false,mode};
+  tipIdx.forEach((ti,i)=>{
+    const home=tipCells(tips[ti],rows), goalTip=tips[(ti+3)%6], goal=tipCells(goalTip,rows);
+    G.players.push({color:COLORS[ti],name:NAMES[ti],home,goal,target:goalTip.apex,ai:(mode==='ai'&&i>0)});
+    home.forEach(k=>G.board[k]=i);
+  });
+  msg.style.display='none';
+  updateStatus(); draw(); maybeAI();
+}
+
+function getMoves(from){ // BFS：回傳 {目標key: 路徑[]}
+  const res={};
+  // 單步
+  const [fx,fz]=from.split(',').map(Number);
+  for(const [dx,dz] of DIRS){
+    const k=key(fx+dx,fz+dz);
+    if(cells[k]&&G.board[k]===undefined) res[k]=[from,k];
+  }
+  // 連跳
+  const seen={[from]:[from]}, q=[from];
+  while(q.length){
+    const cur=q.shift(); const [cx,cz]=cur.split(',').map(Number);
+    for(const [dx,dz] of DIRS){
+      const mid=key(cx+dx,cz+dz), land=key(cx+2*dx,cz+2*dz);
+      if(cells[mid]&&cells[land]&&G.board[mid]!==undefined&&G.board[land]===undefined&&!seen[land]){
+        seen[land]=seen[cur].concat(land); q.push(land);
+        if(!res[land]) res[land]=seen[land];
+      }
+    }
+  }
+  return res;
+}
+
+function updateStatus(){
+  const p=G.players[G.turn];
+  status.innerHTML=`<span id="dot" style="background:${p.color}"></span>輪到 ${p.name} 色${p.ai?'（電腦思考中…）':''}`;
+}
+
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // 目標區底色
+  G.players.forEach(p=>{
+    ctx.fillStyle=p.color+'44';
+    p.goal.forEach(k=>{ctx.beginPath();ctx.arc(sx(k),sy(k),R*1.35,0,7);ctx.fill();});
+  });
+  for(const k in cells){
+    ctx.beginPath();ctx.arc(sx(k),sy(k),R*0.72,0,7);
+    ctx.fillStyle='#8a5a2b';ctx.fill();
+    ctx.beginPath();ctx.arc(sx(k),sy(k),R*0.6,0,7);
+    ctx.fillStyle='#6b4220';ctx.fill();
+  }
+  // 可走位置
+  if(G.moves && chkHint.checked){
+    for(const k in G.moves){
+      ctx.beginPath();ctx.arc(sx(k),sy(k),R*0.55,0,7);
+      ctx.fillStyle='#fff7';ctx.fill();
+      ctx.lineWidth=3;ctx.strokeStyle=G.players[G.turn].color;ctx.stroke();
+    }
+  }
+  // 棋子
+  for(const k in G.board){
+    const p=G.players[G.board[k]], x=sx(k), y=sy(k);
+    const g=ctx.createRadialGradient(x-R*0.3,y-R*0.3,R*0.1,x,y,R);
+    g.addColorStop(0,'#fff');g.addColorStop(0.25,p.color);g.addColorStop(1,'#000a');
+    ctx.beginPath();ctx.arc(x,y,R*0.95,0,7);ctx.fillStyle=g;ctx.fill();
+    if(G.sel===k){ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.stroke();}
+  }
+  if(G.moves&&!chkHint.checked){/* 不顯示提示 */}
+}
+
+function movePiece(path,cb){
+  G.busy=true; const pi=G.board[path[0]]; let i=0;
+  delete G.board[path[0]];
+  const from=path[0];
+  const iv=setInterval(()=>{
+    i++;
+    if(i>=path.length){
+      clearInterval(iv);
+      G.board[path[path.length-1]]=pi; G.busy=false; cb(); return;
+    }
+    // 暫時畫在中間點
+    const k=path[i]; G.board[k]=pi; draw(); delete G.board[k];
+  },200);
+  draw();
+}
+
+function checkWin(i){
+  const p=G.players[i];
+  return p.goal.every(k=>G.board[k]===i);
+}
+
+function afterMove(){
+  G.sel=null;G.moves=null;
+  if(checkWin(G.turn)){
+    G.over=true; const p=G.players[G.turn];
+    msgText.innerHTML=`🎉 <span style="color:${p.color}">${p.name}色</span> 獲勝！<br><br><button class="primary" onclick="startGame()">再玩一次</button>`;
+    if(RB.embed){ draw(); setTimeout(()=>RB.done(G.turn===0?'win':'lose'),1300); return; }
+    msg.style.display='flex'; draw(); return;
+  }
+  G.turn=(G.turn+1)%G.players.length;
+  G.rounds=(G.rounds||0)+(G.turn===0?1:0);
+  if(RB.embed && G.rounds>=(G.per===10?110:80)){
+    const tot=i=>{const p=G.players[i];let s=0;for(const k in G.board)if(G.board[k]===i)s+=hexDist(cells[k],p.target);return s;};
+    const a=tot(0),b=tot(1);G.over=true;status.textContent='回合太多了，比誰離終點比較近！';draw();
+    setTimeout(()=>RB.done(a<b?'win':(a>b?'lose':'draw')),1600);return;
+  }
+  updateStatus(); draw(); maybeAI();
+}
+
+cv.addEventListener('click',e=>{
+  if(!G||G.over||G.busy||G.players[G.turn].ai) return;
+  const r=cv.getBoundingClientRect();
+  const mx=(e.clientX-r.left)*cv.width/r.width, my=(e.clientY-r.top)*cv.height/r.height;
+  let hit=null;
+  for(const k in cells){ if(Math.hypot(sx(k)-mx,sy(k)-my)<R*0.9){hit=k;break;} }
+  if(!hit) return;
+  if(G.board[hit]===G.turn){ G.sel=hit; G.moves=getMoves(hit); draw(); return; }
+  if(G.moves&&G.moves[hit]){ movePiece(G.moves[hit],afterMove); }
+});
+
+// ---------- 電腦 ----------
+function maybeAI(){
+  if(G.over) return;
+  const p=G.players[G.turn]; if(!p.ai) return;
+  setTimeout(()=>{
+    let best=null,bs=-1e9;
+    const noise=RB.embed?({easy:3,normal:0.3,hard:0.05})[RB.lv]:0.3;
+    if(RB.embed && RB.err>0 && Math.random()<RB.err){ const all=[]; for(const k in G.board){ if(G.board[k]!==G.turn) continue; const mv=getMoves(k); for(const t in mv) all.push(mv[t]); } if(all.length){ movePiece(all[Math.floor(Math.random()*all.length)],afterMove); return; } }
+    for(const k in G.board){
+      if(G.board[k]!==G.turn) continue;
+      const mv=getMoves(k), a=cells[k];
+      const inGoal=p.goal.includes(k);
+      for(const t in mv){
+        const b=cells[t];
+        let s=hexDist(a,cells[key(p.target.x,p.target.z)])-hexDist(b,cells[key(p.target.x,p.target.z)]);
+        s+=0.15*hexDist(a,p.target);          // 優先帶動落後的棋子
+        if(p.goal.includes(t)&&!inGoal) s+=1.5; // 進目標區加分
+        if(inGoal&&!p.goal.includes(t)) s-=8;   // 別離開目標區
+        s+=Math.random()*noise;
+        if(s>bs){bs=s;best=mv[t];}
+      }
+    }
+    if(best) movePiece(best,afterMove); else afterMove();
+  },500);
+}
+
+btnStart.onclick=startGame;
+if(RB.embed){ selPieces.value=(RB.v==='10')?'10':'6'; selPlayers.value='2'; selMode.value='ai'; }
+chkHint.onchange=()=>G&&draw();
+startGame();
+</script>
+</body>
+</html>

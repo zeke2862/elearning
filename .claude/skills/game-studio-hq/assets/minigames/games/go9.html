@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>九路圍棋・三戰兩勝</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2b3a2f;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;color:#fff}
+#app{max-width:620px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:100%}
+h1{font-size:20px;margin:2px 0;text-align:center;letter-spacing:2px}
+#board-score{display:flex;gap:8px;align-items:stretch}
+.chip{flex:1;background:#3d5244;border:3px solid transparent;border-radius:14px;padding:6px 10px;text-align:center;transition:.2s}
+.chip.active{border-color:#ffd54a;background:#4b6a55}
+.chip .name{font-size:16px;font-weight:bold}
+.chip .stone{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid #888}
+.stone.b{background:#111}.stone.w{background:#fff}
+.chip .dots{margin-top:3px;font-size:22px;letter-spacing:4px}
+.chip .sub{font-size:12px;opacity:.8}
+#mid{width:90px;text-align:center;background:#3d5244;border-radius:14px;padding:6px;font-size:13px;display:flex;flex-direction:column;justify-content:center}
+#mid b{font-size:20px;color:#ffd54a}
+#status{text-align:center;font-size:16px;min-height:24px;background:#1f2b23;border-radius:10px;padding:6px 8px}
+#wrap{position:relative;width:100%}
+canvas{width:100%;display:block;border-radius:12px;touch-action:manipulation;box-shadow:0 4px 14px #0008}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font-size:16px;font-family:inherit;border:none;border-radius:12px;padding:10px 18px;background:#ffd54a;color:#3b2a00;font-weight:bold;cursor:pointer}
+button.gray{background:#6d7f72;color:#fff}
+button.red{background:#e0644f;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;background:#000a;border-radius:12px;display:none;align-items:center;justify-content:center;padding:14px}
+#card{background:#fff8e1;color:#3b2a00;border-radius:16px;padding:18px;max-width:92%;width:360px;text-align:center;line-height:1.7}
+#card h2{margin:0 0 6px;font-size:22px}
+#card p{margin:4px 0;font-size:15px}
+#card .btns{margin-top:10px}
+#card .menubtn{display:block;width:100%;margin:7px 0}
+#lbox{background:#1f2b23;border-radius:12px;padding:10px 12px;line-height:1.75;font-size:16px;display:none}
+#lmsg{margin-top:6px;color:#ffd54a;min-height:22px;font-weight:bold}
+#rule{font-size:12px;opacity:.75;text-align:center;line-height:1.5}
+html.rb h1,html.rb #rule,html.rb #mid,html.rb #board-score,html.rb #b-restart,html.rb #b-menu{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>⚫ 九路圍棋 · 三戰兩勝 ⚪</h1>
+  <div id="board-score">
+    <div class="chip" id="chip-p1"></div>
+    <div id="mid"></div>
+    <div class="chip" id="chip-p2"></div>
+  </div>
+  <div id="status"></div>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="overlay"><div id="card"></div></div>
+  </div>
+  <div id="lbox"><div id="ltext"></div><div id="lmsg"></div></div>
+  <div class="btns" id="btns-lesson" style="display:none">
+    <button id="l-prev" class="gray">◀ 上一步</button>
+    <button id="l-demo">▶ 播放示範</button>
+    <button id="l-hint" class="gray">💡 提示</button>
+    <button id="l-reset" class="gray">↺ 重做</button>
+    <button id="l-next">下一頁 ▶</button>
+    <button id="l-skip" class="gray">跳過教學</button>
+    <button id="l-menu" class="gray">🏠 主選單</button>
+  </div>
+  <div class="btns" id="btns-play" style="display:none">
+    <button id="b-pass" class="gray">虛手 (Pass)</button>
+    <button id="b-resign" class="red">認輸</button>
+    <button id="b-restart" class="gray">重新開始整場</button>
+    <button id="b-menu" class="gray">🏠 主選單</button>
+  </div>
+  <div class="btns" id="btns-mark" style="display:none">
+    <button id="b-confirm">確認結果，算分</button>
+    <button id="b-resume">繼續下棋</button>
+    <button id="b-force" class="gray" style="display:none">⚖️ 分不出來時：用推演多數決</button>
+  </div>
+  <div id="rule">規則：三戰兩勝；第1局玩家一執黑先下、第2局換玩家二執黑先下；<br>若 1:1 進入第3局，由前兩局累計得分較少（較弱）的一方執黑先下。<br>數子法計分（子＋地），白棋貼 7 子。<br>雙方虛手後，電腦自動判定：有兩個確定的眼＝活棋；還沒定型的就繼續下清楚。</div>
+</div>
+
+<script>
+/* ===== 休息小遊戲「嵌入模式」（relax-break 協定 v1）=====
+   由 relax-break.js 以 iframe 載入，設定放在 iframe 的 name（RB:xxx）或網址 ?embed=1&v=&lv=&err=&id=。
+   embed=1：略過選單、直接開一局、結束時 postMessage({source:'relax',type:'result',result:'win|lose|draw'})
+   v=玩法代號  lv=easy|normal|hard  err=0~1（電腦隨機亂走的機率，連續平手時由外面調高）   */
+var RB=(function(){var q;try{if(location.search.indexOf('embed=1')>=0)q=new URLSearchParams(location.search);else if(String(window.name).indexOf('RB:')===0)q=new URLSearchParams(String(window.name).slice(3));}catch(e){}
+if(!q)q=new URLSearchParams('');var on=q.get('embed')==='1';if(on)document.documentElement.classList.add('rb');var sent=false;
+return{embed:on,v:q.get('v')||'',lv:q.get('lv')||'normal',err:Math.max(0,Math.min(1,parseFloat(q.get('err'))||0)),id:q.get('id')||'',
+done:function(r,info){if(!on||sent)return;sent=true;try{parent.postMessage({source:'relax',type:'result',id:q.get('id')||'',result:r,info:info||''},'*')}catch(e){}}};})();
+/* ============ 設定（可用網址參數或 postMessage 覆蓋） ============
+   ?mode=ai | pvp    ai=玩家一 對 電腦(玩家二)；pvp=兩人輪流
+   ?p1=名稱&p2=名稱
+   ?ai=1|2|3         電腦強度：1 簡單 2 普通 3 較強（預設 2）
+   ?menu=0           不顯示主選單，直接開始三戰兩勝（嵌入大遊戲用）
+   ?intro=0          不要求先學新手教學
+   嵌入大遊戲：整場結束會 parent.postMessage({source:'go9',type:'finish',winner:'p1'|'p2',...},'*')
+   大遊戲也可傳入 {type:'go9-start', config:{mode,p1,p2,ai,menu,intro}} 重新開始
+=============================================================== */
+
+//<<ENGINE  （純資料與規則；與畫面無關）
+const N = 9, KOMI = 7;
+const ix = (x, y) => y * N + x;
+const NB = [];
+for (let i = 0; i < N * N; i++) {
+  const x = i % N, y = (i / N) | 0, a = [];
+  if (x > 0) a.push(i - 1);
+  if (x < N - 1) a.push(i + 1);
+  if (y > 0) a.push(i - N);
+  if (y < N - 1) a.push(i + N);
+  NB.push(a);
+}
+function group(b, i) {
+  const c = b[i], stones = [i], seen = new Set([i]), libs = new Set();
+  for (let k = 0; k < stones.length; k++) {
+    for (const n of NB[stones[k]]) {
+      if (b[n] === 0) libs.add(n);
+      else if (b[n] === c && !seen.has(n)) { seen.add(n); stones.push(n); }
+    }
+  }
+  return { stones, libs };
+}
+function tryMove(b, i, c, ko) {
+  if (b[i] !== 0 || i === ko) return null;
+  const nb = b.slice(); nb[i] = c;
+  const o = 3 - c, cap = [];
+  for (const n of NB[i]) {
+    if (nb[n] === o) {
+      const g = group(nb, n);
+      if (g.libs.size === 0) for (const s of g.stones) if (nb[s] !== 0) { nb[s] = 0; cap.push(s); }
+    }
+  }
+  const mg = group(nb, i);
+  if (mg.libs.size === 0) return null; // 禁入點（自殺）
+  let newKo = -1;
+  if (cap.length === 1 && mg.stones.length === 1 && mg.libs.size === 1) newKo = cap[0]; // 劫
+  return { board: nb, cap, ko: newKo, libs: mg.libs.size, size: mg.stones.length };
+}
+// 數子法：回傳各自分數與地盤歸屬
+function scoreBoard(board, dead) {
+  const b = board.slice();
+  if (dead) for (const i of dead) b[i] = 0;
+  const owner = new Array(N * N).fill(0);
+  let bs = 0, ws = 0;
+  for (let i = 0; i < N * N; i++) {
+    if (b[i] === 1) { bs++; owner[i] = 1; }
+    else if (b[i] === 2) { ws++; owner[i] = 2; }
+  }
+  const seen = new Set();
+  for (let i = 0; i < N * N; i++) {
+    if (b[i] !== 0 || seen.has(i)) continue;
+    const reg = [i]; seen.add(i);
+    let touchB = false, touchW = false;
+    for (let k = 0; k < reg.length; k++) {
+      for (const n of NB[reg[k]]) {
+        if (b[n] === 0) { if (!seen.has(n)) { seen.add(n); reg.push(n); } }
+        else if (b[n] === 1) touchB = true; else touchW = true;
+      }
+    }
+    if (touchB && !touchW) { bs += reg.length; reg.forEach(r => owner[r] = 1); }
+    else if (touchW && !touchB) { ws += reg.length; reg.forEach(r => owner[r] = 2); }
+  }
+  return { black: bs, white: ws, whiteTotal: ws + KOMI, owner };
+}
+
+/* ---- 新手教學內容（stones 格式：[x, y, 顏色 1黑 2白]） ---- */
+const WALL = (x, c) => Array.from({ length: 9 }, (_, y) => [x, y, c]);
+const LESSONS = [
+  { title: '① 棋盤和棋子', type: 'free',
+    text: '圍棋的棋子下在線和線「交叉的點」上喔！黑白兩個人<b>輪流</b>下一顆，<b>黑棋先下</b>。棋子下好以後就不能移動囉。',
+    msg: '👉 試試看：點一下棋盤，黑白會輪流出現！', stones: [] },
+  { title: '② 什麼是「氣」', type: 'read', autoLibs: 3,
+    text: '棋子的上、下、左、右，<b>空著的點</b>叫做「氣」（圖上的紅點就是氣），就像棋子在呼吸。<br>在中間的棋子有 4 口氣，在邊上有 3 口，在角落只有 2 口。氣越多越安全！',
+    stones: [[3, 3, 1], [0, 6, 1], [8, 8, 2]] },
+  { title: '③ 吃子', type: 'demo', autoLibs: 2,
+    text: '把對手棋子的氣一口一口堵住，等到<b>最後一口氣也被堵住</b>，這顆棋子就被吃掉了！請按「播放示範」看看。',
+    stones: [[4, 4, 2]], demo: [[1, 4, 3], [1, 3, 4], [1, 5, 4], [1, 4, 5]],
+    demoEnd: '白子的氣被堵光，被吃掉了！被吃的棋子要拿出棋盤。' },
+  { title: '④ 不能下的地方', type: 'free', fixedTurn: 1,
+    text: '如果下了以後，自己的棋子<b>一口氣也沒有</b>、又吃不到對方，這裡就是「禁入點」，不能下。（但如果下了可以吃掉對方，就可以下！）<br>還有「打劫」規則：不能馬上把對方剛吃掉你的那一顆又吃回去，要先下別的地方。',
+    msg: '👉 輪到黑棋，點點看紅色 ✕ 的地方，再隨便下別處。',
+    stones: [[1, 0, 2], [0, 1, 2]], marks: [[0, 0, 'x']] },
+  { title: '⑤ 怎麼算輸贏', type: 'read', showTerritory: true,
+    text: '下完棋後，數一數誰的「棋子＋圍住的空地」比較多，誰就贏！<br>圖中：黑 = 9 子 + 36 格空地 = <b>45</b>；白 = 9 子 + 18 格空地 = 27，再加<b>貼目 7</b>（因為黑棋先下比較佔便宜）= <b>34</b>。黑棋贏！<br>沒地方好下時按「虛手」；雙方連續虛手，棋局就結束，再一起標出「死子」來算分。',
+    stones: [...WALL(4, 1), ...WALL(6, 2)] },
+  { title: '⑥ 吃子練習（一）', type: 'capture', need: 1, answer: [2, 6],
+    text: '輪到<b>黑棋</b>下。哪一顆白子快被吃掉了？找出它<b>最後一口氣</b>，把它吃掉！',
+    stones: [[2, 5, 2], [1, 5, 1], [3, 5, 1], [2, 4, 1], [6, 2, 2], [6, 1, 1], [6, 6, 2], [5, 6, 1], [7, 6, 1]],
+    ok: '🎉 答對了！白子最後一口氣被堵住，被吃掉了！' },
+  { title: '⑦ 吃子練習（二）', type: 'capture', need: 2, answer: [0, 6],
+    text: '兩顆連在一起的白子，要把它們<b>所有的氣</b>都堵住才能吃掉。輪到黑棋，吃掉它們吧！',
+    stones: [[0, 4, 2], [0, 5, 2], [0, 3, 1], [1, 4, 1], [1, 5, 1], [5, 5, 2], [5, 6, 2], [5, 4, 1], [4, 5, 1], [6, 5, 1]],
+    ok: '🎉 太厲害了！一次吃掉兩顆白子！' },
+  { title: '🎉 學會了！', type: 'read',
+    text: '你已經學會基本玩法啦！接下來就跟對手下一場「三戰兩勝」吧。<br>想練習更多，可以從主選單進入「死活練習」。',
+    stones: [] }
+];
+
+/* ---- 死活題（黑先；defender=被圍住的一方） ---- */
+const BASES = {
+  A: { straight: true, ans: [4, 0],
+    w: [[2, 0], [6, 0], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1]],
+    b: [[1, 0], [1, 1], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 1], [7, 0]],
+    seqKill: [[2, [3, 0]], [1, [5, 0]]] },
+  B: { straight: false, ans: [0, 0],
+    w: [[2, 0], [2, 1], [1, 1], [1, 2], [0, 2]],
+    b: [[3, 0], [3, 1], [2, 2], [1, 3], [0, 3]],
+    seqKill: [[2, [1, 0]], [1, [0, 1]]] },
+  C: { straight: false, ans: [4, 0],
+    w: [[2, 0], [2, 1], [3, 1], [3, 2], [4, 2], [5, 2], [5, 1], [5, 0]],
+    b: [[1, 0], [1, 1], [2, 2], [3, 3], [4, 3], [5, 3], [6, 2], [6, 1], [6, 0]],
+    seqKill: [[2, [3, 0]], [1, [4, 1]]] }
+};
+function buildPuzzles() {
+  const id = (x, y) => [x, y], fy = (x, y) => [x, 8 - y], fxy = (x, y) => [8 - x, 8 - y], tr = (x, y) => [y, x];
+  const defs = [
+    ['A', 'kill', id, '死活 1：直三（黑先殺）'],
+    ['A', 'live', fy, '死活 2：直三（黑先活）'],
+    ['B', 'kill', id, '死活 3：彎三（黑先殺）'],
+    ['B', 'live', fxy, '死活 4：彎三（黑先活）'],
+    ['C', 'kill', tr, '死活 5：邊上的彎三（黑先殺）'],
+    ['C', 'live', fxy, '死活 6：邊上的彎三（黑先活）']
+  ];
+  return defs.map(([k, kind, tf, title]) => {
+    const B = BASES[k];
+    const inC = kind === 'kill' ? 2 : 1, outC = kind === 'kill' ? 1 : 2;
+    const stones = [
+      ...B.w.map(([x, y]) => { const [a, b] = tf(x, y); return [a, b, inC]; }),
+      ...B.b.map(([x, y]) => { const [a, b] = tf(x, y); return [a, b, outC]; })
+    ];
+    const [ax, ay] = tf(B.ans[0], B.ans[1]);
+    const seq = kind === 'kill' ? B.seqKill.map(([c, [x, y]]) => { const [a, b] = tf(x, y); return [c, ix(a, b)]; }) : [];
+    const goal = kind === 'kill'
+      ? '白棋被黑棋團團圍住，只剩裡面三個空點。<b>輪到黑棋，請殺死白棋</b>（讓白棋做不出兩個眼）。'
+      : '黑棋被白棋團團圍住，只剩裡面三個空點。<b>輪到黑棋，請做活</b>（做出兩個眼）。';
+    const where = B.straight ? '<b>正中間</b>' : '<b>彎角的中間點</b>';
+    const explain = kind === 'kill'
+      ? `黑下${where}是要害！白不管下哪一邊，黑就下另一邊，把白全部吃掉。（若黑下在旁邊，白就會下中間，變成兩個眼活起來。）`
+      : `黑自己占住${where}，空地被分成兩個眼，白棋誰也下不進去，黑棋活了！`;
+    return { title, kind, stones, answers: [ix(ax, ay)], seq, goal, explain };
+  });
+}
+const PUZZLES = buildPuzzles();
+
+/* ---- 終局自動判定死活（隨機推演法：把剩下的棋隨機下完很多次，看每塊棋最後多半歸誰） ---- */
+function playout(board, turn, maxMoves) {
+  let b = board.slice(), ko = -1, passes = 0;
+  for (let m = 0; m < maxMoves && passes < 2; m++) {
+    const empties = [];
+    for (let i = 0; i < N * N; i++) if (b[i] === 0) empties.push(i);
+    let played = false;
+    while (empties.length) {
+      const k = (Math.random() * empties.length) | 0;
+      const i = empties[k]; empties[k] = empties[empties.length - 1]; empties.pop();
+      if (NB[i].every(n => b[n] === turn)) continue;          // 不填自己的眼
+      const r = tryMove(b, i, turn, ko);
+      if (!r) continue;
+      if (r.libs === 1 && r.cap.length === 0) continue;        // 不自己送吃
+      b = r.board; ko = r.ko; played = true; break;
+    }
+    if (played) passes = 0; else { passes++; ko = -1; }
+    turn = 3 - turn;
+  }
+  return scoreBoard(b).owner;
+}
+function newOwnerAcc() { return { n: 0, own: [new Array(N * N).fill(0), new Array(N * N).fill(0)] }; }
+function runPlayouts(acc, board, turn, count) {
+  for (let k = 0; k < count; k++) {
+    const o = playout(board, turn, 200); acc.n++;
+    for (let i = 0; i < N * N; i++) { if (o[i] === 1) acc.own[0][i]++; else if (o[i] === 2) acc.own[1][i]++; }
+  }
+}
+// 確定活棋（Benson 演算法）：已經有「兩個確定的眼」，對手怎麼下都吃不掉
+function bensonAlive(board, c) {
+  const chainOf = new Array(N * N).fill(-1), chains = [];
+  for (let i = 0; i < N * N; i++) {
+    if (board[i] === c && chainOf[i] < 0) {
+      const g = group(board, i), idx = chains.length;
+      chains.push({ stones: g.stones, libs: g.libs });
+      g.stones.forEach(s => chainOf[s] = idx);
+    }
+  }
+  const regionOf = new Array(N * N).fill(-1), regions = [];
+  for (let i = 0; i < N * N; i++) {
+    if (board[i] === c || regionOf[i] >= 0) continue;
+    const pts = [i]; regionOf[i] = regions.length;
+    for (let k = 0; k < pts.length; k++) for (const n of NB[pts[k]])
+      if (board[n] !== c && regionOf[n] < 0) { regionOf[n] = regions.length; pts.push(n); }
+    const adj = new Set();
+    pts.forEach(p => NB[p].forEach(n => { if (board[n] === c) adj.add(chainOf[n]); }));
+    regions.push({ pts, empties: pts.filter(p => board[p] === 0), adj });
+  }
+  const aliveC = new Set(chains.map((_, i) => i)), aliveR = new Set(regions.map((_, i) => i));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const ci of [...aliveC]) {
+      let cnt = 0;
+      for (const ri of aliveR) {
+        const R = regions[ri];
+        if (R.adj.has(ci) && R.empties.length > 0 && R.empties.every(p => chains[ci].libs.has(p))) cnt++;
+      }
+      if (cnt < 2) { aliveC.delete(ci); changed = true; }
+    }
+    for (const ri of [...aliveR]) {
+      for (const ci of regions[ri].adj) if (!aliveC.has(ci)) { aliveR.delete(ri); changed = true; break; }
+    }
+  }
+  const out = new Set();
+  aliveC.forEach(ci => chains[ci].stones.forEach(s => out.add(s)));
+  return out;
+}
+// 這塊棋「自己圍住」的空間（裡面沒有敵子）共有幾格、幾塊
+function enclosedEyes(board, stones, c) {
+  const seen = new Set(); let count = 0, empties = 0;
+  for (const st of stones) for (const n0 of NB[st]) {
+    if (board[n0] === c || seen.has(n0)) continue;
+    const pts = [n0]; seen.add(n0); let enemy = false, emp = 0;
+    for (let k = 0; k < pts.length; k++) {
+      if (board[pts[k]] === 3 - c) enemy = true; else emp++;
+      for (const n of NB[pts[k]]) if (board[n] !== c && !seen.has(n)) { seen.add(n); pts.push(n); }
+    }
+    if (!enemy) { count++; empties += emp; }
+  }
+  return { count, empties };
+}
+// 每一塊棋：'A'=確定活（兩個真眼）、'a'=推演判活、'd'=推演判死、'u'=還沒定型
+function classifyFromAcc(board, acc) {
+  const sure = new Set([...bensonAlive(board, 1), ...bensonAlive(board, 2)]);
+  const verdict = new Array(N * N).fill(0), frac = new Array(N * N).fill(0), dead = new Set(), seen = new Set();
+  let unsettled = 0;
+  for (let i = 0; i < N * N; i++) {
+    if (!board[i] || seen.has(i)) continue;
+    const g = group(board, i), c = board[i];
+    g.stones.forEach(s => seen.add(s));
+    let sum = 0; for (const s of g.stones) sum += acc.own[c - 1][s] / acc.n;
+    const a = sum / g.stones.length;
+    let st = a >= 0.75 ? 'a' : a <= 0.25 ? 'd' : 'u';
+    if (st === 'a' && !sure.has(i)) {            // 眼位太小又沒有「確定兩眼」：不能算定型
+      const e = enclosedEyes(board, g.stones, c);
+      if (e.count >= 1 && e.empties <= 6) st = 'u';
+    }
+    if (sure.has(i)) st = 'A';
+    for (const s of g.stones) { verdict[s] = st; frac[s] = a; if (st === 'd') dead.add(s); }
+    if (st === 'u') unsettled++;
+  }
+  return { verdict, dead, frac, unsettled };
+}
+//>>ENGINE
+
+const qs = new URLSearchParams(location.search);
+const cfg = {
+  mode: qs.get('mode') === 'pvp' ? 'pvp' : 'ai',
+  p1: qs.get('p1') || '',
+  p2: qs.get('p2') || '',
+  ai: parseInt(qs.get('ai')) || 2,
+  menu: qs.get('menu') === '0' ? false : true,
+  intro: qs.get('intro') === '0' ? false : true
+};
+if (RB.embed) { cfg.menu = false; cfg.intro = false; cfg.mode = 'ai'; cfg.ai = ({easy:1, normal:2, hard:3})[RB.lv] || 2; }   // 休息模式：直接單局，玩家執黑對電腦
+function names() {
+  return {
+    p1: cfg.p1 || (cfg.mode === 'ai' ? '你' : '玩家一'),
+    p2: cfg.p2 || (cfg.mode === 'ai' ? '電腦' : '玩家二')
+  };
+}
+
+/* ============ 畫面狀態 ============ */
+let view = 'menu';            // menu | learn | puzzle | game
+let timers = [];
+function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+const L = { board: new Array(N * N).fill(0), turn: 1, fixedTurn: 0, ko: -1, last: -1, dead: new Set(),
+  flash: -1, marks: [], autoLibs: 0, showTerritory: false, interactive: false };
+let lessonIdx = 0, puzzleIdx = 0, taskSolved = false, learnThen = 'menu';
+const puzzleDone = PUZZLES.map(() => false);
+
+let learnedMem = false;
+function isLearned() { try { return localStorage.getItem('go9_learned') === '1' || learnedMem; } catch (e) { return learnedMem; } }
+function setLearned() { learnedMem = true; try { localStorage.setItem('go9_learned', '1'); } catch (e) {} }
+
+/* ============ 對局狀態 ============ */
+let S, G;
+function newSeries() {
+  S = { wins: { p1: 0, p2: 0 }, gameNo: 1, cum: 0, games: [], over: false };
+  startGame();
+}
+function blackSideFor(no) {
+  if (no === 1) return 'p1';
+  if (no === 2) return 'p2';
+  if (S.cum < 0) return 'p1';   // p1 累計較少 → p1 先
+  if (S.cum > 0) return 'p2';
+  return 'p1';
+}
+function startGame() {
+  G = {
+    board: new Array(N * N).fill(0), turn: 1, ko: -1, passes: 0, last: -1,
+    caps: { 1: 0, 2: 0 }, phase: 'play', dead: new Set(), moves: 0,
+    black: blackSideFor(S.gameNo), thinking: false, flash: -1, verdict: null, frac: null, unsettled: 0, judging: false
+  };
+  hideOverlay();
+  refresh();
+  maybeAI();
+}
+const other = s => s === 'p1' ? 'p2' : 'p1';
+const sideOf = c => c === 1 ? G.black : other(G.black);
+const colorOf = s => s === G.black ? 1 : 2;
+const isAITurn = () => view === 'game' && cfg.mode === 'ai' && G.phase === 'play' && sideOf(G.turn) === 'p2';
+
+function place(i) {
+  if (G.phase !== 'play') return;
+  const r = tryMove(G.board, i, G.turn, G.ko);
+  if (!r) { G.flash = i; draw(); setTimeout(() => { G.flash = -1; draw(); }, 250); return; }
+  G.board = r.board; G.ko = r.ko; G.passes = 0; G.last = i; G.moves++;
+  G.caps[G.turn] += r.cap.length;
+  G.turn = 3 - G.turn;
+  refresh(); maybeAI();
+}
+function doPass() {
+  if (G.phase !== 'play') return;
+  G.passes++; G.last = -1; G.ko = -1; G.turn = 3 - G.turn;
+  if (G.passes >= 2) { G.phase = 'mark'; G.dead = new Set(); G.verdict = null; refresh(); judgeDeadStones(); return; }
+  refresh(); maybeAI();
+}
+// 還沒定型又分不出來（例如雙活）：用推演多數決決定死活
+function forceResolve() {
+  if (!G.verdict || G.judging) return;
+  const seen = new Set();
+  for (let i = 0; i < N * N; i++) {
+    if (!G.board[i] || seen.has(i) || G.verdict[i] !== 'u') continue;
+    const gp = group(G.board, i).stones; gp.forEach(x => seen.add(x));
+    const alive = G.frac[i] >= 0.5;
+    gp.forEach(x => { G.verdict[x] = alive ? 'a' : 'd'; if (!alive) G.dead.add(x); });
+  }
+  G.unsettled = 0; refresh();
+}
+// 雙方虛手後：電腦自動判定死活（分批計算，畫面不會卡住）
+function judgeDeadStones() {
+  const gref = G, total = 400, chunk = 40, acc = newOwnerAcc(), startTurn = G.turn;
+  if (!G.board.some(v => v)) { G.judging = false; G.verdict = new Array(N * N).fill(0); G.unsettled = 0; refresh(); return; }
+  G.judging = true; let done = 0;
+  function step() {
+    if (G !== gref || view !== 'game' || G.phase !== 'mark' || !G.judging) return;
+    runPlayouts(acc, G.board, startTurn, chunk); done += chunk;
+    if (done < total) { setStatus('🤖 電腦正在判斷死活… ' + Math.round(done / total * 100) + '%'); setTimeout(step, 0); }
+    else { const res = classifyFromAcc(G.board, acc); G.verdict = res.verdict; G.dead = res.dead; G.frac = res.frac; G.unsettled = res.unsettled; G.judging = false; refresh(); }
+  }
+  refresh(); setTimeout(step, 30);
+}
+function resign(side) {
+  if (G.phase === 'done') return;
+  finishGame(other(side), 'resign');
+}
+function confirmScore() {
+  if (G.judging || G.unsettled > 0) return;
+  const sc = scoreBoard(G.board, G.dead);
+  const bSide = G.black, wSide = other(G.black);
+  const win = sc.black > sc.whiteTotal ? bSide : wSide;
+  finishGame(win, 'score', sc);
+}
+function finishGame(winner, how, sc) {
+  G.phase = 'done';
+  let m1; // p1 的得分差
+  let detail;
+  if (how === 'resign') {
+    m1 = winner === 'p1' ? 81 : -81;
+    detail = names()[other(winner)] + ' 認輸';
+  } else {
+    const sBlack = sc.black, sWhite = sc.whiteTotal;
+    const s1 = G.black === 'p1' ? sBlack : sWhite;
+    const s2 = G.black === 'p1' ? sWhite : sBlack;
+    m1 = s1 - s2;
+    detail = `黑 ${sc.black} 子　白 ${sc.white} 子 + 貼目 ${KOMI} = ${sc.whiteTotal}　（勝 ${Math.abs(sBlack - sWhite)} 子）`;
+  }
+  S.cum += m1; S.wins[winner]++;
+  S.games.push({ no: S.gameNo, black: G.black, winner, margin: m1, how, detail });
+  refresh();
+  if (RB.embed) { setStatus((winner === 'p1' ? '🏆 你贏了！　' : '這局電腦贏了　') + detail); setTimeout(() => RB.done(winner === 'p1' ? 'win' : 'lose'), 2200); return; }
+  const N_ = names();
+  if (S.wins[winner] >= 2) { S.over = true; showSeriesEnd(winner, detail); notifyParent(winner); }
+  else {
+    S.gameNo++;
+    const nb = blackSideFor(S.gameNo);
+    let why = S.gameNo === 2 ? `第 2 局換 <b>${N_[nb]}</b> 執黑先下。`
+      : (S.cum === 0 ? `累計得分相同，第 3 局由 <b>${N_[nb]}</b> 執黑先下。`
+        : `第 3 局決勝！因為 <b>${N_[nb]}</b> 前兩局累計得分較少（較弱），由他執黑先下。`);
+    showOverlay(`<h2>🎉 ${N_[winner]} 贏了第 ${S.gameNo - 1} 局</h2><p>${detail}</p><p>目前 ${S.wins.p1} : ${S.wins.p2}</p><p>${why}</p><div class="btns"><button id="b-next">開始第 ${S.gameNo} 局</button></div>`);
+    document.getElementById('b-next').onclick = startGame;
+  }
+}
+function showSeriesEnd(winner, detail) {
+  const N_ = names();
+  showOverlay(`<h2>🏆 ${N_[winner]} 獲得最後勝利！</h2><p>${detail}</p><p>總比數 ${S.wins.p1} : ${S.wins.p2}</p><div class="btns"><button id="b-again">再來一場</button><button id="b-tomenu" class="gray">主選單</button></div>`);
+  document.getElementById('b-again').onclick = newSeries;
+  document.getElementById('b-tomenu').onclick = showMenu;
+}
+function notifyParent(winner) {
+  const msg = {
+    source: 'go9', type: 'finish', winner,
+    winnerName: names()[winner],
+    wins: { p1: S.wins.p1, p2: S.wins.p2 },
+    games: S.games.map(g => ({ no: g.no, black: g.black, winner: g.winner, margin: g.margin, how: g.how }))
+  };
+  try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*'); } catch (e) {}
+  if (typeof window.Go9.onFinish === 'function') window.Go9.onFinish(msg);
+}
+
+/* ============ 電腦 AI（簡單啟發式） ============ */
+function aiChoose(board, color, ko, moves, lastPassed) {
+  const o = 3 - color, level = cfg.ai;
+  const cands = [];
+  for (let i = 0; i < N * N; i++) {
+    const r = tryMove(board, i, color, ko);
+    if (!r) continue;
+    const nbs = NB[i];
+    const ownAround = nbs.filter(n => board[n] === color).length;
+    // 不要填自己的眼
+    if (ownAround === nbs.length && r.cap.length === 0) continue;
+    let s = Math.random() * (level === 1 ? 14 : level === 2 ? 3 : 1);
+    s += r.cap.length * 12;
+    if (r.libs === 1 && r.cap.length === 0) s -= 30;       // 自己送吃
+    else if (r.libs === 2) s -= 3;
+    const seenA = new Set(), seenS = new Set();
+    for (const n of nbs) {
+      if (board[n] === o) {
+        const g0 = group(board, n);
+        const key = g0.stones[0];
+        if (!seenA.has(key)) {
+          seenA.add(key);
+          if (r.board[n] === o) {
+            const g1 = group(r.board, n);
+            if (g1.libs.size === 1) s += 5 + g1.stones.length * 2;   // 叫吃
+            else if (g1.libs.size === 2) s += 1;
+          }
+        }
+      } else if (board[n] === color) {
+        const g0 = group(board, n);
+        const key = g0.stones[0];
+        if (!seenS.has(key)) {
+          seenS.add(key);
+          if (g0.libs.size === 1 && r.libs > 1) s += 10 + g0.stones.length * 3; // 救自己被叫吃的子
+        }
+      }
+    }
+    if (level >= 2) {
+      const x = i % N, y = (i / N) | 0;
+      const edge = Math.min(x, y, N - 1 - x, N - 1 - y);
+      if (moves < 14) s += (edge === 2 ? 3 : edge === 3 || edge === 4 ? 2.5 : edge === 1 ? 0.5 : -2);
+      else s += edge === 0 ? -1.5 : 0;
+      // 靠近棋子
+      let near = 0;
+      for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+        if (board[yy * N + xx] !== 0) near++;
+      }
+      s += Math.min(near, 4) * 0.6;
+    }
+    if (level >= 3) {
+      // 簡單領地估計：放完後我方分數提升
+      const sc = scoreBoard(r.board);
+      s += (color === 1 ? sc.black - sc.white : sc.white - sc.black) * 0.15;
+    }
+    cands.push({ i, s });
+  }
+  if (!cands.length) return -1;
+  cands.sort((a, b) => b.s - a.s);
+  const best = cands[0];
+  if (lastPassed) {
+    const sc = scoreBoard(board);
+    const mine = color === 1 ? sc.black : sc.whiteTotal, theirs = color === 1 ? sc.whiteTotal : sc.black;
+    if (mine > theirs) return -1; // 領先就接受結束
+  }
+  if (best.s < -20 || moves > 90) return -1;
+  if (moves > 40 && best.s < 2) return -1;
+  return best.i;
+}
+function maybeAI() {
+  if (!isAITurn() || G.thinking) return;
+  G.thinking = true;
+  const gref = G;
+  setTimeout(() => {
+    if (G !== gref || view !== 'game' || G.phase !== 'play') { gref.thinking = false; return; }
+    const mv = aiChoose(G.board, G.turn, G.ko, G.moves, G.passes === 1);
+    G.thinking = false;
+    if (mv < 0) doPass(); else place(mv);
+  }, 550);
+}
+
+/* ============ 畫面 ============ */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let hover = -1, cssSize = 0, dpr = 1;
+function resize() {
+  cssSize = cv.clientWidth; dpr = window.devicePixelRatio || 1;
+  cv.width = cv.height = Math.round(cssSize * dpr);
+  cv.style.height = cssSize + 'px';
+  draw();
+}
+function pos(i) {
+  const cell = cssSize / (N + 1);
+  return { x: ((i % N) + 1) * cell, y: (((i / N) | 0) + 1) * cell, cell };
+}
+function drawX(p, r, w) {
+  ctx.strokeStyle = '#e22'; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(p.x - r * .5, p.y - r * .5); ctx.lineTo(p.x + r * .5, p.y + r * .5);
+  ctx.moveTo(p.x + r * .5, p.y - r * .5); ctx.lineTo(p.x - r * .5, p.y + r * .5); ctx.stroke();
+}
+function draw() {
+  const inGame = view === 'game';
+  const V = inGame ? G : L;
+  if (!V || !V.board) return;
+  const W = cssSize;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, W);
+  const g = ctx.createLinearGradient(0, 0, W, W);
+  g.addColorStop(0, '#e8bf75'); g.addColorStop(1, '#d4a251');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+  const cell = W / (N + 1);
+  ctx.strokeStyle = '#4a3410'; ctx.lineWidth = 1.2;
+  for (let k = 0; k < N; k++) {
+    const p = (k + 1) * cell;
+    ctx.beginPath(); ctx.moveTo(cell, p); ctx.lineTo(N * cell, p); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p, cell); ctx.lineTo(p, N * cell); ctx.stroke();
+  }
+  ctx.fillStyle = '#4a3410';
+  for (const [sx, sy] of [[2, 2], [2, 6], [6, 2], [6, 6], [4, 4]]) {
+    const p = pos(sy * N + sx); ctx.beginPath(); ctx.arc(p.x, p.y, cell * 0.09, 0, 7); ctx.fill();
+  }
+  // 地盤預覽
+  const showT = inGame ? (G.phase === 'mark' || G.phase === 'done') : L.showTerritory;
+  if (showT) {
+    const sc = scoreBoard(V.board, V.dead);
+    for (let i = 0; i < N * N; i++) {
+      const isEmpty = V.board[i] === 0 || V.dead.has(i);
+      if (isEmpty && sc.owner[i]) {
+        const p = pos(i);
+        ctx.fillStyle = sc.owner[i] === 1 ? '#000c' : '#fffd';
+        ctx.fillRect(p.x - cell * .13, p.y - cell * .13, cell * .26, cell * .26);
+      }
+    }
+  }
+  // 棋子
+  const r = cell * 0.46;
+  for (let i = 0; i < N * N; i++) {
+    const c = V.board[i]; if (!c) continue;
+    const p = pos(i), dead = V.dead.has(i);
+    ctx.globalAlpha = dead ? 0.35 : 1;
+    const rg = ctx.createRadialGradient(p.x - r * .35, p.y - r * .35, r * .1, p.x, p.y, r);
+    if (c === 1) { rg.addColorStop(0, '#666'); rg.addColorStop(1, '#000'); }
+    else { rg.addColorStop(0, '#fff'); rg.addColorStop(1, '#c9c9c9'); }
+    ctx.shadowColor = '#0006'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.globalAlpha = 1;
+    if (dead) drawX(p, r, 3);
+  }
+  // 終局：電腦不確定的棋塊標黃點
+  if (inGame && G.phase === 'mark' && G.verdict && !G.judging) {
+    for (let i = 0; i < N * N; i++) {
+      const v = G.board[i] ? G.verdict[i] : 0;
+      if (v === 'u' || v === 'A') {
+        const p = pos(i); ctx.fillStyle = v === 'u' ? '#ffc107' : '#43a047'; ctx.beginPath(); ctx.arc(p.x, p.y, cell * 0.11, 0, 7); ctx.fill();
+        ctx.strokeStyle = v === 'u' ? '#6b4a00' : '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    }
+  }
+  // 教學：自動標示「氣」
+  if (!inGame && L.autoLibs) {
+    const seen = new Set();
+    for (let i = 0; i < N * N; i++) {
+      const c = L.board[i]; if (!c || seen.has(i)) continue;
+      const gp = group(L.board, i); gp.stones.forEach(s => seen.add(s));
+      if (L.autoLibs === 3 || L.autoLibs === c) {
+        gp.libs.forEach(l => {
+          const p = pos(l);
+          ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(p.x, p.y, cell * 0.13, 0, 7); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+      }
+    }
+  }
+  // 教學／題目標記
+  if (!inGame) {
+    for (const m of L.marks) {
+      const p = pos(m.i);
+      if (m.t === 'x') drawX(p, r, 4);
+      else {
+        ctx.fillStyle = '#ffeb3b55'; ctx.beginPath(); ctx.arc(p.x, p.y, r * .9, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#ff9800'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, r * .8, 0, 7); ctx.stroke();
+      }
+    }
+  }
+  // 最後一手
+  if (V.last >= 0 && (!inGame || G.phase === 'play') && V.board[V.last]) {
+    const p = pos(V.last);
+    ctx.strokeStyle = V.board[V.last] === 1 ? '#fff' : '#d32'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r * .4, 0, 7); ctx.stroke();
+  }
+  // 劫
+  if (inGame && G.ko >= 0 && G.phase === 'play') {
+    const p = pos(G.ko); ctx.strokeStyle = '#d32'; ctx.lineWidth = 2;
+    ctx.strokeRect(p.x - r * .35, p.y - r * .35, r * .7, r * .7);
+  }
+  // 無效落點提示
+  if (V.flash >= 0) drawX(pos(V.flash), r, 4);
+  // 幽靈子
+  let ghost = 0;
+  if (hover >= 0) {
+    if (inGame && G.phase === 'play' && !isAITurn() && G.board[hover] === 0) ghost = G.turn;
+    else if (!inGame && L.interactive && L.board[hover] === 0) ghost = L.fixedTurn || L.turn;
+  }
+  if (ghost) {
+    const p = pos(hover);
+    ctx.globalAlpha = .45; ctx.fillStyle = ghost === 1 ? '#000' : '#fff';
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  }
+}
+function setStatus(t) { document.getElementById('status').textContent = t; }
+function refresh() {
+  if (view !== 'game') return;
+  const N_ = names();
+  for (const s of ['p1', 'p2']) {
+    const el = document.getElementById('chip-' + s);
+    const col = G.black === s ? 'b' : 'w';
+    const active = G.phase === 'play' && sideOf(G.turn) === s;
+    el.className = 'chip' + (active ? ' active' : '');
+    let dots = ''; for (let k = 0; k < 2; k++) dots += k < S.wins[s] ? '★' : '☆';
+    el.innerHTML = `<div class="name"><span class="stone ${col}"></span>${N_[s]}</div><div class="dots">${dots}</div><div class="sub">本局${col === 'b' ? '執黑（先手）' : '執白'}　提子 ${G.caps[colorOf(s)]}</div>`;
+  }
+  const gn = Math.min(S.gameNo, 3);
+  document.getElementById('mid').innerHTML = `第 <b>${gn}</b> 局<br>共三局<br>${S.wins.p1} : ${S.wins.p2}`;
+  if (G.phase === 'play') {
+    const s = sideOf(G.turn);
+    let t = `輪到 ${N_[s]}（${G.turn === 1 ? '黑●' : '白○'}）`;
+    if (G.passes === 1) t += '　對方虛手了，你也虛手＝結束對局';
+    if (isAITurn()) t = `${N_[s]} 思考中…`;
+    setStatus(t);
+  } else if (G.phase === 'mark') setStatus(G.judging ? '🤖 電腦正在判斷死活…' : (G.unsettled > 0 ? '🟡 還有 ' + G.unsettled + ' 塊棋沒有定型（黃點）：請按「繼續下棋」，把它下清楚（做出兩個眼，或把死子提掉）' : '✅ 棋局已定型：綠點＝確定活棋（有兩個眼），✕＝死子。確認後算分'));
+  else setStatus('本局結束');
+  document.getElementById('btns-play').style.display = (G.phase === 'play' || G.phase === 'done') ? 'flex' : 'none';
+  document.getElementById('btns-mark').style.display = G.phase === 'mark' ? 'flex' : 'none';
+  const humanTurn = G.phase === 'play' && !isAITurn();
+  document.getElementById('b-pass').disabled = !humanTurn;
+  document.getElementById('b-resign').disabled = !humanTurn;
+  $('b-confirm').disabled = !!G.judging || G.unsettled > 0;
+  $('b-force').style.display = (!G.judging && G.unsettled > 0) ? '' : 'none';
+  draw();
+}
+function showOverlay(html) { document.getElementById('card').innerHTML = html; document.getElementById('overlay').style.display = 'flex'; }
+function hideOverlay() { document.getElementById('overlay').style.display = 'none'; }
+const $ = id => document.getElementById(id);
+function show(id, on) { $(id).style.display = on ? '' : 'none'; }
+
+function setViewUI() {
+  const g = view === 'game', lp = view === 'learn' || view === 'puzzle';
+  show('board-score', g); show('rule', g);
+  show('lbox', lp); $('lbox').style.display = lp ? 'block' : 'none';
+  $('btns-lesson').style.display = lp ? 'flex' : 'none';
+  if (!g) { $('btns-play').style.display = 'none'; $('btns-mark').style.display = 'none'; }
+}
+
+/* ============ 主選單 ============ */
+const OPPS = [
+  { mode: 'ai', ai: 1, label: '電腦（簡單）' }, { mode: 'ai', ai: 2, label: '電腦（普通）' },
+  { mode: 'ai', ai: 3, label: '電腦（較強）' }, { mode: 'pvp', ai: 2, label: '真人對戰（兩人輪流）' }
+];
+function oppIndex() { return cfg.mode === 'pvp' ? 3 : Math.max(0, Math.min(2, cfg.ai - 1)); }
+function setBoard(stones) {
+  L.board = new Array(N * N).fill(0);
+  stones.forEach(([x, y, c]) => L.board[ix(x, y)] = c);
+  L.last = -1; L.ko = -1; L.dead = new Set(); L.marks = []; L.flash = -1; L.turn = 1;
+  L.fixedTurn = 0; L.autoLibs = 0; L.showTerritory = false; L.interactive = false;
+}
+function showMenu() {
+  clearTimers(); view = 'menu'; setViewUI(); setBoard([]);
+  if (G) G.thinking = false;
+  const done = puzzleDone.filter(Boolean).length;
+  setStatus('歡迎來到九路圍棋！');
+  showOverlay(`<h2>⚫ 九路圍棋 ⚪</h2><p>選一個玩法吧！</p>
+    <button class="menubtn" id="m-play">⚔️ 開始對弈（三戰兩勝）${isLearned() ? '' : '<br><small>第一次玩會先學基本玩法</small>'}</button>
+    <button class="menubtn gray" id="m-learn">📖 新手教學（玩法示範＋吃子練習）</button>
+    <button class="menubtn gray" id="m-puzzle">🧩 死活練習（已完成 ${done} / ${PUZZLES.length}）</button>
+    <button class="menubtn gray" id="m-opp">對手：${OPPS[oppIndex()].label}（點一下切換）</button>`);
+  $('m-play').onclick = startPlayFlow;
+  $('m-learn').onclick = () => { learnThen = 'menu'; loadLesson(0); };
+  $('m-puzzle').onclick = () => loadPuzzle(0);
+  $('m-opp').onclick = () => { const o = OPPS[(oppIndex() + 1) % OPPS.length]; cfg.mode = o.mode; cfg.ai = o.ai; showMenu(); };
+  draw();
+}
+function startPlayFlow() {
+  if (!isLearned() && cfg.intro !== false) { learnThen = 'game'; loadLesson(0); }
+  else startMatch();
+}
+function startMatch() {
+  clearTimers(); view = 'game'; setViewUI(); newSeries();
+}
+function finishLearn() {
+  setLearned();
+  if (learnThen === 'game') startMatch(); else showMenu();
+}
+
+/* ============ 教學／死活共用 ============ */
+function setMsg(t) { $('lmsg').innerHTML = t || ''; }
+function flashL(i) { L.flash = i; draw(); later(() => { L.flash = -1; draw(); }, 350); }
+function updateLBtns() {
+  const learn = view === 'learn';
+  const idx = learn ? lessonIdx : puzzleIdx;
+  const total = learn ? LESSONS.length : PUZZLES.length;
+  const p = learn ? LESSONS[idx] : PUZZLES[idx];
+  show('l-prev', idx > 0);
+  show('l-demo', learn && p.type === 'demo');
+  show('l-hint', learn ? p.type === 'capture' : true);
+  show('l-reset', learn ? (p.type === 'free' || p.type === 'capture') : true);
+  show('l-skip', learn);
+  $('l-next').textContent = learn ? (idx === total - 1 ? (learnThen === 'game' ? '開始對弈 ▶' : '完成，回主選單') : '下一頁 ▶')
+    : (idx === total - 1 ? '完成，回主選單' : '下一題 ▶');
+  $('l-next').disabled = learn && p.type === 'capture' && !taskSolved;
+}
+function loadLesson(n) {
+  clearTimers(); hideOverlay(); view = 'learn'; lessonIdx = n; taskSolved = false;
+  const p = LESSONS[n];
+  setViewUI(); setBoard(p.stones);
+  L.fixedTurn = p.fixedTurn || 0; L.autoLibs = p.autoLibs || 0; L.showTerritory = !!p.showTerritory;
+  L.marks = (p.marks || []).map(([x, y, t]) => ({ i: ix(x, y), t }));
+  L.interactive = p.type === 'free' || p.type === 'capture';
+  $('ltext').innerHTML = `<b>${p.title}</b><br>${p.text}`;
+  setMsg(p.msg || (p.type === 'demo' ? '👉 按下面的「播放示範」' : ''));
+  $('l-demo').textContent = '▶ 播放示範';
+  setStatus(`📖 新手教學　${n + 1} / ${LESSONS.length}`);
+  updateLBtns(); draw();
+}
+function runDemo() {
+  const p = LESSONS[lessonIdx]; clearTimers();
+  setBoard(p.stones); L.autoLibs = p.autoLibs || 0; setMsg('');
+  $('l-demo').textContent = '🔁 再看一次'; draw();
+  let t = 600;
+  p.demo.forEach(([c, x, y], k) => {
+    later(() => {
+      const r = tryMove(L.board, ix(x, y), c, -1);
+      if (r) { L.board = r.board; L.last = ix(x, y); }
+      draw();
+      if (k === p.demo.length - 1) setMsg(p.demoEnd);
+    }, t);
+    t += 1000;
+  });
+}
+function learnClick(i) {
+  const p = LESSONS[lessonIdx];
+  if (!L.interactive) return;
+  if (L.board[i] !== 0) { setMsg('這裡已經有棋子了喔！'); return; }
+  if (p.type === 'free') {
+    const c = L.fixedTurn || L.turn;
+    const r = tryMove(L.board, i, c, L.ko);
+    if (!r) { flashL(i); setMsg('❌ 這裡不能下！下了以後自己就沒有氣了。'); return; }
+    L.board = r.board; L.ko = r.ko; L.last = i;
+    if (!L.fixedTurn) L.turn = 3 - L.turn;
+    setMsg(r.cap.length ? `🎉 吃掉了 ${r.cap.length} 顆子！` : '下好了！');
+    draw();
+  } else if (p.type === 'capture') {
+    const r = tryMove(L.board, i, 1, -1);
+    if (!r) { flashL(i); setMsg('❌ 這裡不能下喔！'); return; }
+    if (r.cap.length >= p.need) {
+      L.board = r.board; L.last = i; L.interactive = false; L.marks = []; taskSolved = true;
+      setMsg(p.ok + ' 👉 按「下一頁」繼續');
+      updateLBtns(); draw();
+    } else {
+      flashL(i);
+      setMsg('這步沒有吃到子，再想想看！哪一組白棋只剩<b>最後一口氣</b>？（可以按「提示」）');
+    }
+  }
+}
+function loadPuzzle(n) {
+  clearTimers(); hideOverlay(); view = 'puzzle'; puzzleIdx = n; taskSolved = false;
+  const p = PUZZLES[n];
+  setViewUI(); setBoard(p.stones);
+  L.interactive = true;
+  let extra = n === 0 ? '<br><small>📌「眼」就是被自己棋子圍住、對手不能下進去的空點。有<b>兩個眼</b>的棋就吃不掉，叫「活棋」；只有一個眼就會被吃，叫「死棋」。</small>' : '';
+  $('ltext').innerHTML = `<b>${p.title}</b><br>${p.goal}${extra}`;
+  setMsg('👉 點棋盤上的空點下棋');
+  setStatus(`🧩 死活練習　${n + 1} / ${PUZZLES.length}`);
+  updateLBtns(); draw();
+}
+function puzzleClick(i) {
+  if (!L.interactive) return;
+  const p = PUZZLES[puzzleIdx];
+  if (L.board[i] !== 0) { setMsg('這裡已經有棋子囉，要下在空的交叉點。'); return; }
+  const r = tryMove(L.board, i, 1, -1);
+  if (!r) { flashL(i); setMsg('❌ 這裡不能下（下了會沒有氣）。'); return; }
+  if (p.answers.includes(i)) {
+    L.board = r.board; L.last = i; L.interactive = false; L.marks = []; taskSolved = true; puzzleDone[puzzleIdx] = true;
+    setMsg('✅ 答對了！' + p.explain);
+    p.seq.forEach(([c, idx], k) => later(() => {
+      const rr = tryMove(L.board, idx, c, -1);
+      if (rr) { L.board = rr.board; L.last = idx; }
+      draw();
+    }, 900 * (k + 1)));
+    updateLBtns(); draw();
+  } else {
+    flashL(i);
+    setMsg(p.kind === 'kill'
+      ? '❌ 不是這裡！這樣白棋還有辦法做出兩個眼活起來。想想看：三個空點裡，哪一個點最關鍵？'
+      : '❌ 不是這裡！這樣只會做出一個眼，會被白棋殺掉。想想看：怎麼把空地分成兩個眼？');
+  }
+}
+function hintHere() {
+  if (view === 'learn') {
+    const p = LESSONS[lessonIdx]; if (p.type !== 'capture' || taskSolved) return;
+    L.marks = [{ i: ix(p.answer[0], p.answer[1]), t: 'star' }];
+    setMsg('💡 發亮的地方就是白子最後一口氣！');
+  } else {
+    if (taskSolved) return;
+    L.marks = [{ i: PUZZLES[puzzleIdx].answers[0], t: 'star' }];
+    setMsg('💡 發亮的地方就是要害！下下看，再想想為什麼。');
+  }
+  draw();
+}
+
+/* ============ 操作 ============ */
+function idxFromEvent(e) {
+  const rect = cv.getBoundingClientRect();
+  const t = e.touches && e.touches[0] ? e.touches[0] : e;
+  const px = (t.clientX - rect.left) * (cssSize / rect.width), py = (t.clientY - rect.top) * (cssSize / rect.height);
+  const cell = cssSize / (N + 1);
+  const x = Math.round(px / cell) - 1, y = Math.round(py / cell) - 1;
+  if (x < 0 || y < 0 || x >= N || y >= N) return -1;
+  return y * N + x;
+}
+cv.addEventListener('mousemove', e => { hover = idxFromEvent(e); draw(); });
+cv.addEventListener('mouseleave', () => { hover = -1; draw(); });
+cv.addEventListener('click', e => {
+  const i = idxFromEvent(e); if (i < 0) return;
+  if (view === 'learn') { learnClick(i); return; }
+  if (view === 'puzzle') { puzzleClick(i); return; }
+  if (view !== 'game' || !G) return;
+  if (G.phase === 'play') { if (!isAITurn()) place(i); }
+  else if (G.phase === 'mark' && G.board[i]) {
+    if (G.judging || !G.verdict) return;
+    const v = G.verdict[i];
+    if (v === 'A') noticeMark('🟢 確定活棋：已經有兩個確定的眼，吃不掉！');
+    else if (v === 'a') noticeMark('🛡️ 這塊棋電腦判斷是活棋，不能標成死子。');
+    else if (v === 'd') noticeMark('✕ 這塊是死子，算分時會拿掉。（不同意請按「繼續下棋」）');
+    else noticeMark('🟡 這塊還沒定型（還沒有兩個確定的眼），請繼續下棋把它下清楚。');
+    return;
+  }
+});
+function noticeMark(t) {
+  setStatus(t);
+  const gref = G;
+  setTimeout(() => { if (G === gref && view === 'game' && G.phase === 'mark') refresh(); }, 3000);
+}
+$('b-pass').onclick = () => { if (!isAITurn()) doPass(); };
+$('b-resign').onclick = () => {
+  if (isAITurn() || G.phase !== 'play') return;
+  const s = sideOf(G.turn);
+  if (confirm(names()[s] + ' 確定要認輸嗎？')) resign(s);
+};
+$('b-restart').onclick = () => { if (confirm('要重新開始整場三戰兩勝嗎？')) newSeries(); };
+$('b-menu').onclick = () => { if (confirm('要回到主選單嗎？目前這場會結束。')) showMenu(); };
+$('b-confirm').onclick = confirmScore;
+$('b-force').onclick = forceResolve;
+$('b-resume').onclick = () => {
+  G.phase = 'play'; G.passes = 0; G.dead = new Set(); G.judging = false; G.verdict = null; G.frac = null; G.unsettled = 0; refresh(); maybeAI();
+};
+$('l-prev').onclick = () => { view === 'learn' ? loadLesson(lessonIdx - 1) : loadPuzzle(puzzleIdx - 1); };
+$('l-next').onclick = () => {
+  if (view === 'learn') { lessonIdx === LESSONS.length - 1 ? finishLearn() : loadLesson(lessonIdx + 1); }
+  else { puzzleIdx === PUZZLES.length - 1 ? showMenu() : loadPuzzle(puzzleIdx + 1); }
+};
+$('l-demo').onclick = runDemo;
+$('l-hint').onclick = hintHere;
+$('l-reset').onclick = () => { view === 'learn' ? loadLesson(lessonIdx) : loadPuzzle(puzzleIdx); };
+$('l-skip').onclick = finishLearn;
+$('l-menu').onclick = showMenu;
+window.addEventListener('resize', resize);
+
+/* ============ 給大遊戲用的介面 ============ */
+window.Go9 = {
+  onFinish: null,
+  start(c) {
+    if (c) Object.assign(cfg, c);
+    if (cfg.menu === false) startMatch(); else showMenu();
+  },
+  getState() { return S ? { wins: S.wins, gameNo: S.gameNo, games: S.games, over: S.over } : null; }
+};
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (d && d.type === 'go9-start') { window.Go9.start(d.config); }
+});
+
+if (cfg.menu === false) startMatch(); else showMenu();
+resize();
+</script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>倉庫番（推箱子）</title>
+<style>
+:root{
+  --bg:#fff6e5; --ink:#4a3426; --floor:#f7e8c9; --floor2:#f1dfba;
+  --wall1:#c0603f; --wall2:#9c4430; --accent:#2f8f6b; --accent2:#e8913a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{display:flex;flex-direction:column;align-items:center;padding:8px 10px 14px;gap:8px;min-height:100vh}
+h1{margin:2px 0 0;font-size:clamp(18px,4.5vw,26px);letter-spacing:2px}
+.sub{margin:0;font-size:13px;opacity:.75;text-align:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.pill{background:#fff;border:2px solid #e7d3a8;border-radius:999px;padding:4px 14px;font-size:15px;font-weight:700}
+.pill b{color:var(--accent2)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px;font-weight:700;color:#fff;
+  background:var(--accent);box-shadow:0 3px 0 #1f6b4f;transition:transform .05s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #1f6b4f}
+button.alt{background:var(--accent2);box-shadow:0 3px 0 #b86d20}
+button.gray{background:#8b7a6b;box-shadow:0 3px 0 #62554a}
+button:disabled{opacity:.45;cursor:default}
+select{font:inherit;font-weight:700;padding:8px 10px;border-radius:12px;border:2px solid #d9bf8a;background:#fff;color:var(--ink);max-width:100%}
+#stage{flex:none;display:flex;align-items:center;justify-content:center;width:100%;overflow-x:auto}
+#board{display:grid;gap:0;padding:8px;background:#e9d3a4;border-radius:16px;box-shadow:0 6px 0 #cdb27b,0 10px 24px rgba(0,0,0,.18);touch-action:none;margin:auto}
+.c{display:flex;align-items:center;justify-content:center;line-height:1;position:relative;overflow:hidden}
+.c.empty{background:transparent}
+
+/* 樣式一：圖書室（表情符號） */
+.skin-lib .c.floor{background:var(--floor);box-shadow:inset 0 0 0 1px rgba(160,120,60,.12)}
+.skin-lib .c.floor.alt2{background:var(--floor2)}
+.skin-lib .c.wall{background:linear-gradient(180deg,var(--wall1),var(--wall2));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.18)}
+.skin-lib .c.goal{background:#d8f0dd;box-shadow:inset 0 0 0 2px #7cc9a0}
+.skin-lib .c.goal::before{content:"";position:absolute;inset:22%;border:3px dashed #3fa876;border-radius:6px;opacity:.9}
+.skin-lib .c.goal.has-box::before{display:none}
+.skin-lib .c.goal.has-box{background:#b9ebc6;box-shadow:inset 0 0 0 3px #2f8f6b}
+.em{position:relative;z-index:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+.skin-lib .c.player .em{animation:bob .5s ease-out}
+@keyframes bob{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* 圖片樣式 */
+.skin-img{padding:0;background:#000}
+.skin-img .c{background-size:100% 100%;background-repeat:no-repeat}
+.skin-img .c.t-wall{background-image:var(--t-wall)}
+.skin-img .c.t-floor{background-image:var(--t-floor)}
+.skin-img .c.t-goal{background-image:var(--t-goal)}
+.skin-img .c.t-box{background-image:var(--t-box)}
+.skin-img .c.t-boxgoal{background-image:var(--t-boxgoal)}
+.skin-img .c.t-player{background-image:var(--t-player)}
+.skin-img .c.t-player.ongoal{box-shadow:inset 0 0 0 2px rgba(255,80,80,.85)}
+
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px}
+.dpad button{font-size:24px;padding:0;border-radius:14px}
+.dpad .u{grid-column:2;grid-row:1}.dpad .l{grid-column:1;grid-row:2}
+.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+@media(max-width:430px){.bar button{padding:8px 10px;font-size:14px}}
+.hint{font-size:12px;opacity:.6;text-align:center;margin:0}
+.overlay{position:fixed;inset:0;background:rgba(60,40,25,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:14px}
+.overlay.show{display:flex}
+.card{background:#fffaf0;border-radius:20px;padding:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;
+  box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
+.card h2{margin:0 0 8px}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:12px 0}
+.lvgrid button{padding:10px 0;font-size:16px;line-height:1.2;background:#c9a96a;box-shadow:0 3px 0 #a0844d}
+.lvgrid button.done{background:var(--accent);box-shadow:0 3px 0 #1f6b4f}
+.lvgrid button.cur{outline:4px solid var(--accent2)}
+.skins{display:grid;gap:10px;margin:12px 0}
+.skin{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;border:3px solid #e7d3a8;background:#fff;cursor:pointer;text-align:left}
+.skin.on{border-color:var(--accent2);background:#fff1dc}
+.skin .nm{font-weight:700;font-size:16px;flex:0 0 auto;min-width:96px}
+.skin .pv{display:flex;gap:2px;flex-wrap:wrap}
+.skin .pv i{display:block;width:32px;height:32px;background-size:100% 100%;font-style:normal;font-size:24px;line-height:32px;text-align:center;border-radius:3px;background-color:#f7e8c9}
+textarea{width:100%;height:150px;border-radius:12px;border:2px solid #e0cba0;padding:8px;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre;-webkit-user-select:text;user-select:text}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#msg{font-size:14px;min-height:20px;margin-top:6px}
+.small{font-size:13px;text-align:left;opacity:.8;line-height:1.6}
+.credit{font-size:11px;opacity:.6;line-height:1.5;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>📦 倉庫番</h1>
+<p class="sub">把所有箱子推到目標位置就過關！只能推、不能拉，一次只能推一個。</p>
+
+<div class="bar">
+  <span class="pill" id="pLevel">第 1 關</span>
+  <span class="pill">步數 <b id="pMoves">0</b></span>
+  <span class="pill">推箱 <b id="pPush">0</b></span>
+</div>
+<div class="sub" id="pInfo"></div>
+
+<div id="stage"><div id="board"></div></div>
+
+<div class="bar">
+  <button class="gray" id="bPrev">◀ 上一關</button>
+  <button class="gray" id="bUndo">↩️ 復原</button>
+  <button class="gray" id="bReset">🔄 重來</button>
+  <button class="gray" id="bNext">下一關 ▶</button>
+</div>
+<div class="bar">
+  <button id="bMenu">📋 選關</button>
+  <button class="alt" id="bSkin">🎨 樣式</button>
+</div>
+<div class="dpad" id="dpad">
+  <button class="u" data-d="u">⬆️</button>
+  <button class="l" data-d="l">⬅️</button>
+  <button class="d" data-d="d">⬇️</button>
+  <button class="r" data-d="r">➡️</button>
+</div>
+<p class="hint">電腦：方向鍵 / WASD 移動，Z 復原，R 重來　手機：滑動螢幕或按方向鈕</p>
+
+<!-- 過關 -->
+<div class="overlay" id="ovWin"><div class="card">
+  <h2>🎉 過關了！</h2>
+  <p id="winText"></p>
+  <div class="row">
+    <button class="gray" id="wRetry">再玩一次</button>
+    <button id="wNext">下一關 ➡️</button>
+  </div>
+</div></div>
+
+<!-- 選關 -->
+<div class="overlay" id="ovMenu"><div class="card">
+  <h2>選擇關卡</h2>
+  <select id="packSel"></select>
+  <div class="small" id="packInfo" style="margin-top:8px"></div>
+  <div class="lvgrid" id="lvgrid"></div>
+  <div class="row">
+    <button class="alt" id="bImport">📥 匯入關卡檔</button>
+    <button class="gray" id="bClear" style="display:none">🗑️ 清除匯入</button>
+    <button class="gray" id="mClose">關閉</button>
+  </div>
+  <div class="credit">關卡來源：sokoban.dk 提供的關卡集，作者為 Thinking Rabbit、DrFogh、Howard Abed 等，僅供學校教學使用，請保留作者名稱，不得販售。</div>
+</div></div>
+
+<!-- 樣式 -->
+<div class="overlay" id="ovSkin"><div class="card">
+  <h2>選擇遊戲樣式</h2>
+  <div class="skins" id="skins"></div>
+  <div class="row"><button class="gray" id="sClose">關閉</button></div>
+</div></div>
+
+<!-- 匯入 -->
+<div class="overlay" id="ovImport"><div class="card">
+  <h2>匯入關卡</h2>
+  <p class="small">支援標準倉庫番文字格式（<b>#</b> 牆、<b>@</b> 工人、<b>$</b> 箱子、<b>.</b> 目標、<b>*</b> 箱子在目標上、<b>+</b> 工人在目標上，空格或 <b>-</b> 是地板）。
+  可以直接貼上，或選擇 .txt / .xsb 檔，多關之間用空白行隔開。</p>
+  <textarea id="impText" placeholder="#####&#10;#.@ #&#10;# $ #&#10;#####"></textarea>
+  <div class="row"><input type="file" id="impFile" accept=".txt,.xsb,.sok,text/plain"></div>
+  <div id="msg"></div>
+  <div class="row">
+    <button id="iGo">匯入並開始</button>
+    <button class="gray" id="iClose">取消</button>
+  </div>
+</div></div>
+
+<script>
+const DATA = __DATA__;
+const PACKS = DATA.packs;
+const SKINS = [
+  {id:'lib',    name:'📚 圖書室（表情符號）', img:null},
+  {id:'blager', name:'🧱 紅磚木箱',           img:DATA.skins.blager},
+  {id:'poco',   name:'💎 寶石探險',           img:DATA.skins.poco},
+  {id:'java',   name:'🏯 灰石黃箱',           img:DATA.skins.java}
+];
+/* ENGINE-START */
+const DIRS = {u:[0,-1], d:[0,1], l:[-1,0], r:[1,0]};
+
+function parseXSB(text){
+  const rows = text.replace(/\r/g,'').split('\n');
+  while(rows.length && !rows[rows.length-1].trim()) rows.pop();
+  while(rows.length && !rows[0].trim()) rows.shift();
+  const h = rows.length;
+  const w = Math.max(1, ...rows.map(r=>r.length));
+  const walls = new Uint8Array(w*h), goal = new Uint8Array(w*h);
+  const boxes = []; let player = -1, players = 0;
+  rows.forEach((row,y)=>{
+    for(let x=0;x<w;x++){
+      const ch = row[x] || ' ', i = y*w+x;
+      if(ch==='#') walls[i]=1;
+      if(ch==='.'||ch==='*'||ch==='+') goal[i]=1;
+      if(ch==='$'||ch==='*') boxes.push(i);
+      if(ch==='@'||ch==='+'){ player=i; players++; }
+    }
+  });
+  let goalCount = 0; for(let i=0;i<goal.length;i++) goalCount += goal[i];
+  const ok = players===1 && boxes.length>0 && boxes.length===goalCount;
+  const inside = new Uint8Array(w*h);
+  if(player>=0){
+    const st=[player]; inside[player]=1;
+    while(st.length){
+      const p=st.pop(), px=p%w, py=(p/w)|0;
+      for(const k in DIRS){
+        const nx=px+DIRS[k][0], ny=py+DIRS[k][1];
+        if(nx<0||ny<0||nx>=w||ny>=h) continue;
+        const n=ny*w+nx;
+        if(!walls[n] && !inside[n]){ inside[n]=1; st.push(n); }
+      }
+    }
+  }
+  return {w,h,walls,goal,boxes,player,inside,ok};
+}
+
+function step(lvl, s, d){
+  const w=lvl.w, h=lvl.h, dx=DIRS[d][0], dy=DIRS[d][1];
+  const px=s.player%w, py=(s.player/w)|0, nx=px+dx, ny=py+dy;
+  if(nx<0||ny<0||nx>=w||ny>=h) return null;
+  const ni=ny*w+nx;
+  if(lvl.walls[ni]) return null;
+  const bi=s.boxes.indexOf(ni);
+  let boxes=s.boxes, pushed=false;
+  if(bi>=0){
+    const mx=nx+dx, my=ny+dy;
+    if(mx<0||my<0||mx>=w||my>=h) return null;
+    const mi=my*w+mx;
+    if(lvl.walls[mi] || s.boxes.indexOf(mi)>=0) return null;
+    boxes=s.boxes.slice(); boxes[bi]=mi; pushed=true;
+  }
+  return {player:ni, boxes, pushed};
+}
+function isWin(lvl, boxes){ return boxes.every(b=>lvl.goal[b]); }
+
+function parseCollection(text){
+  const out=[]; let block=[]; let last=null;
+  const flush=()=>{ if(block.length){ last={x:block.join('|'), t:''}; out.push(last); block=[]; } };
+  text.replace(/\r/g,'').split('\n').forEach(line=>{
+    if(/^[ #@$.*+_-]*$/.test(line) && line.indexOf('#')>=0){ block.push(line.replace(/[_-]/g,' ').replace(/\s+$/,'')); }
+    else {
+      flush();
+      const m = line.match(/^\s*Title:\s*(.*)/);
+      if(m && last && !last.t) last.t = m[1].trim();
+    }
+  });
+  flush();
+  return out;
+}
+/* ENGINE-END */
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+
+/* 匯入的關卡放在最後一個「我匯入的關卡」 */
+const custom = {id:'custom', name:'我匯入的關卡', author:'', levels: store.get('sk_custom2', [])};
+PACKS.push(custom);
+let done = store.get('sk_done2', {});     // {packId:{idx:bestMoves}}
+let pi = 0, idx = 0, skinId = store.get('sk_skin', 'lib');
+let lvl, cur, hist = [], moves = 0, pushes = 0, won = false;
+
+const pack = () => PACKS[pi];
+const toXSB = s => s.replace(/\|/g,'\n');
+
+function loadLevel(i){
+  if(!pack().levels.length){ pi = 0; i = 0; }
+  idx = Math.max(0, Math.min(i, pack().levels.length-1));
+  const d = pack().levels[idx];
+  lvl = parseXSB(toXSB(d.x));
+  cur = {player:lvl.player, boxes:lvl.boxes.slice()};
+  hist = []; moves = 0; pushes = 0; won = false;
+  $('pLevel').textContent = '第 ' + (idx+1) + ' / ' + pack().levels.length + ' 關';
+  $('pInfo').textContent = pack().name + (d.t ? '　' + d.t : '');
+  $('bPrev').disabled = idx<=0;
+  $('bNext').disabled = idx>=pack().levels.length-1;
+  store.set('sk_last2', {pack:pack().id, idx});
+  render(true);
+}
+
+let cellSize = 48;
+function applySkin(){
+  const board = $('board');
+  const sk = SKINS.find(s=>s.id===skinId) || SKINS[0];
+  if(sk.img){
+    board.className = 'skin-img';
+    for(const k in sk.img) board.style.setProperty('--t-'+k, 'url('+sk.img[k]+')');
+  } else {
+    board.className = 'skin-lib';
+  }
+}
+function render(resize){
+  const board = $('board');
+  if(resize){
+    const aw = Math.min(window.innerWidth-40, 1000);
+    const ah = Math.max(160, window.innerHeight - 400);
+    cellSize = Math.max(16, Math.min(64, Math.floor(Math.min(aw/lvl.w, ah/lvl.h))));
+    board.style.gridTemplateColumns = `repeat(${lvl.w}, ${cellSize}px)`;
+    board.style.gridTemplateRows = `repeat(${lvl.h}, ${cellSize}px)`;
+  }
+  const img = (SKINS.find(s=>s.id===skinId)||SKINS[0]).img;
+  const w=lvl.w, h=lvl.h;
+  const boxSet = new Set(cur.boxes);
+  let html='';
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i=y*w+x;
+    let cls='c', inner='';
+    if(lvl.walls[i]){
+      let near=false;
+      for(let dy=-1;dy<=1&&!near;dy++) for(let dx=-1;dx<=1;dx++){
+        const nx=x+dx, ny=y+dy;
+        if(nx>=0&&ny>=0&&nx<w&&ny<h&&lvl.inside[ny*w+nx]){ near=true; break; }
+      }
+      if(!near) cls += ' empty';
+      else if(img) cls += ' t-wall';
+      else { cls += ' wall'; inner = '<span class="em" style="font-size:'+Math.round(cellSize*.62)+'px;opacity:.55">🧱</span>'; }
+    } else if(lvl.inside[i] || boxSet.has(i) || lvl.goal[i]){
+      const hasBox = boxSet.has(i), isGoal = !!lvl.goal[i], isP = i===cur.player;
+      if(img){
+        if(isP) cls += ' t-player' + (isGoal?' ongoal':'');
+        else if(hasBox) cls += isGoal ? ' t-boxgoal' : ' t-box';
+        else cls += isGoal ? ' t-goal' : ' t-floor';
+      } else {
+        cls += ' floor' + (((x+y)&1)?' alt2':'');
+        if(isGoal) cls += ' goal' + (hasBox?' has-box':'');
+        const fs = Math.round(cellSize*.72);
+        if(isP){ cls+=' player'; inner='<span class="em" style="font-size:'+fs+'px">🧑‍🎓</span>'; }
+        else if(hasBox){ inner='<span class="em" style="font-size:'+fs+'px">'+(isGoal?'📗':'📚')+'</span>'; }
+      }
+    } else cls += ' empty';
+    html += '<div class="'+cls+'">'+inner+'</div>';
+  }
+  board.innerHTML = html;
+  $('pMoves').textContent = moves;
+  $('pPush').textContent = pushes;
+  $('bUndo').disabled = hist.length===0;
+}
+
+function doMove(d){
+  if(won) return false;
+  const r = step(lvl, cur, d);
+  if(!r) return false;
+  hist.push({player:cur.player, boxes:cur.boxes, moves, pushes});
+  cur = {player:r.player, boxes:r.boxes};
+  moves++; if(r.pushed) pushes++;
+  render(false);
+  if(isWin(lvl, cur.boxes)) win();
+  return true;
+}
+function undo(){
+  if(won || !hist.length) return;
+  const h = hist.pop();
+  cur = {player:h.player, boxes:h.boxes}; moves=h.moves; pushes=h.pushes;
+  render(false);
+}
+function win(){
+  won = true;
+  const pd = done[pack().id] || (done[pack().id] = {});
+  if(!pd[idx] || moves < pd[idx]) pd[idx] = moves;
+  store.set('sk_done2', done);
+  $('winText').textContent = '走了 '+moves+' 步，推了 '+pushes+' 次箱子。';
+  $('wNext').disabled = idx >= pack().levels.length-1;
+  setTimeout(()=>$('ovWin').classList.add('show'), 350);
+}
+
+/* 選關 */
+function openMenu(){
+  const sel = $('packSel');
+  sel.innerHTML = PACKS.map((p,i)=>'<option value="'+i+'"'+(i===pi?' selected':'')+'>'+p.name+'（'+p.levels.length+' 關）</option>').join('');
+  fillGrid();
+  $('ovMenu').classList.add('show');
+}
+function fillGrid(){
+  const p = pack(), g = $('lvgrid'), pd = done[p.id] || {};
+  $('packInfo').textContent = p.author ? '作者：'+p.author : (p.levels.length ? '' : '');
+  $('bClear').style.display = p.id==='custom' && p.levels.length ? '' : 'none';
+  if(!p.levels.length) g.innerHTML = '<p class="small" style="grid-column:1/-1">還沒有匯入關卡，按下方「匯入關卡檔」試試！</p>';
+  else g.innerHTML = p.levels.map((_,i)=>
+    '<button data-i="'+i+'" class="'+(pd[i]?'done ':'')+(i===idx?'cur':'')+'">'+(i+1)+(pd[i]?' ✓':'')+'</button>').join('');
+}
+$('packSel').onchange = e=>{ pi = +e.target.value; idx = 0; fillGrid(); };
+$('lvgrid').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-i]'); if(!b) return;
+  $('ovMenu').classList.remove('show'); loadLevel(+b.dataset.i);
+});
+$('bMenu').onclick = openMenu;
+$('mClose').onclick = ()=>{ $('ovMenu').classList.remove('show'); loadLevel(idx); };
+$('bClear').onclick = ()=>{
+  if(!confirm('確定要清除所有匯入的關卡嗎？')) return;
+  custom.levels = []; store.set('sk_custom2', []); delete done.custom; store.set('sk_done2', done);
+  pi = 0; idx = 0; $('ovMenu').classList.remove('show'); loadLevel(0);
+};
+
+/* 樣式 */
+function openSkins(){
+  $('skins').innerHTML = SKINS.map(s=>{
+    const pv = s.img
+      ? ['wall','floor','goal','box','boxgoal','player'].map(k=>'<i style="background-image:url('+s.img[k]+')"></i>').join('')
+      : '<i>🧱</i><i>·</i><i>📍</i><i>📚</i><i>📗</i><i>🧑‍🎓</i>';
+    return '<div class="skin'+(s.id===skinId?' on':'')+'" data-s="'+s.id+'"><span class="nm">'+s.name+'</span><span class="pv">'+pv+'</span></div>';
+  }).join('');
+  $('ovSkin').classList.add('show');
+}
+$('skins').addEventListener('click', e=>{
+  const el = e.target.closest('.skin'); if(!el) return;
+  skinId = el.dataset.s; store.set('sk_skin', skinId); applySkin(); render(false); openSkins();
+});
+$('bSkin').onclick = openSkins;
+$('sClose').onclick = ()=>$('ovSkin').classList.remove('show');
+
+/* 匯入 */
+$('bImport').onclick = ()=>{ $('msg').textContent=''; $('ovImport').classList.add('show'); };
+$('iClose').onclick = ()=>$('ovImport').classList.remove('show');
+$('impFile').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{ $('impText').value = rd.result; };
+  rd.readAsText(f);
+};
+$('iGo').onclick = ()=>{
+  const blocks = parseCollection($('impText').value);
+  const good = blocks.filter(b=>parseXSB(toXSB(b.x)).ok);
+  if(!good.length){ $('msg').textContent = '找不到可用的關卡，請確認格式（箱子數量要等於目標數量，且只有一位工人）。'; return; }
+  const first = custom.levels.length;
+  custom.levels = custom.levels.concat(good); store.set('sk_custom2', custom.levels);
+  $('msg').textContent = '成功匯入 '+good.length+' 關'+(blocks.length>good.length?'（略過 '+(blocks.length-good.length)+' 個無效區塊）':'')+'！';
+  setTimeout(()=>{
+    $('ovImport').classList.remove('show'); $('ovMenu').classList.remove('show');
+    pi = PACKS.indexOf(custom); loadLevel(first);
+  }, 600);
+};
+
+/* 控制 */
+$('bUndo').onclick = undo;
+$('bReset').onclick = ()=>loadLevel(idx);
+$('bPrev').onclick = ()=>loadLevel(idx-1);
+$('bNext').onclick = ()=>loadLevel(idx+1);
+$('wRetry').onclick = ()=>{ $('ovWin').classList.remove('show'); loadLevel(idx); };
+$('wNext').onclick = ()=>{ $('ovWin').classList.remove('show'); loadLevel(idx+1); };
+$('dpad').addEventListener('click', e=>{ const b=e.target.closest('button[data-d]'); if(b) doMove(b.dataset.d); });
+
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='TEXTAREA' || e.target.tagName==='SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(document.querySelector('.overlay.show')) return;
+  const k = e.key.toLowerCase();
+  const map = {arrowup:'u',w:'u',arrowdown:'d',s:'d',arrowleft:'l',a:'l',arrowright:'r',d:'r'};
+  if(map[k]){ e.preventDefault(); doMove(map[k]); }
+  else if(k==='z'||k==='u'||k==='backspace'){ e.preventDefault(); undo(); }
+  else if(k==='r'){ loadLevel(idx); }
+});
+
+/* 滑動 */
+let tx=0, ty=0, tracking=false;
+const boardEl = $('board');
+boardEl.addEventListener('touchstart', e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; tracking=true; }, {passive:true});
+boardEl.addEventListener('touchend', e=>{
+  if(!tracking) return; tracking=false;
+  const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24) return;
+  doMove(Math.abs(dx)>Math.abs(dy) ? (dx>0?'r':'l') : (dy>0?'d':'u'));
+}, {passive:true});
+
+window.addEventListener('resize', ()=>{ if(lvl) render(true); });
+
+(function init(){
+  applySkin();
+  const last = store.get('sk_last2', null);
+  if(last){
+    const k = PACKS.findIndex(p=>p.id===last.pack);
+    if(k>=0 && PACKS[k].levels.length){ pi = k; loadLevel(last.idx); return; }
+  }
+  loadLevel(0);
+})();
+</script>
+</body>
+</html>
