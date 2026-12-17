@@ -250,8 +250,9 @@ h1,h2,h3{margin:.3em 0}
   .stat{grid-template-columns:1fr 1fr 1fr}
 }
 </style>
+<link rel="stylesheet" href="lobby-v2.css">
 </head>
-<body>
+<body class="cc2-lobby-active">
 <div id="topbar">
   <div class="logo" onclick="UI.home()">🎮 <span>勇者綜合卡帶</span></div>
   <div id="crumb"></div>
@@ -263,22 +264,88 @@ h1,h2,h3{margin:.3em 0}
 </div>
 
 <div class="wrap">
-  <!-- 0 封面 -->
+  <!-- 0 遊戲大廳：RPG 視覺層，保留原本所有學習與遊戲流程 -->
   <section id="s-cover" class="screen on">
-    <div class="cart">
-      <div class="label">
-        <span class="ava-slot" data-size="120"></span>
-        <h1>勇者綜合卡帶</h1>
-        <div>一張卡帶，多種玩法 × 多種教材</div>
+    <div class="cc2-shell" id="cc2-lobby">
+      <header class="cc2-header">
+        <div class="cc2-brand"><span class="cc2-brand-mark" aria-hidden="true">🎮</span><span class="cc2-brand-copy"><strong>勇者綜合卡帶 <em>2.0</em></strong><small>國中自學冒險 RPG</small></span></div>
+        <div class="cc2-tagline">把課本知識變成本能，迎戰每一次考試！</div>
+        <div class="cc2-resources" aria-label="勇者資源">
+          <div class="cc2-resource"><span class="cc2-resource-icon">🪙</span><span><small>勇者幣</small><b id="cc2-coin-count">0</b></span></div>
+          <div class="cc2-resource"><span class="cc2-resource-icon">📚</span><span><small>待複習</small><b id="cc2-review-top">0</b></span></div>
+        </div>
+        <div class="cc2-header-actions">
+          <button class="cc2-head-btn" type="button" onclick="Avatar.shop()" title="角色與換裝" aria-label="角色與換裝">🧑</button>
+          <button class="cc2-head-btn" type="button" onclick="Garage.shop()" title="船塢與車庫" aria-label="船塢與車庫">🚢</button>
+          <button class="cc2-head-btn" type="button" onclick="UI.dex()" title="收服圖鑑" aria-label="收服圖鑑">📖</button>
+        </div>
+      </header>
+      <div class="cc2-layout">
+        <nav class="cc2-rail" aria-label="大廳導覽">
+          <button class="cc2-rail-link is-active" type="button" onclick="UI.go('cover')"><span>🏠</span><small>大廳</small></button>
+          <button class="cc2-rail-link" type="button" onclick="UI.island()"><span>🗺️</span><small>世界地圖</small></button>
+          <button class="cc2-rail-link" type="button" onclick="SEL.flow=null;UI.go('module')"><span>🎮</span><small>卡帶冒險</small></button>
+          <button class="cc2-rail-link" type="button" onclick="Avatar.shop()"><span>🧑</span><small>勇者角色</small></button>
+          <button class="cc2-rail-link" type="button" onclick="Garage.shop()"><span>🚢</span><small>船塢車庫</small></button>
+          <button class="cc2-rail-link" type="button" onclick="UI.dex()"><span>📖</span><small>收服圖鑑</small></button>
+          <button class="cc2-rail-link" type="button" onclick="UI.zone()"><span>🎲</span><small>休息遊戲</small></button>
+        </nav>
+        <main class="cc2-main">
+          <section class="cc2-hero" aria-labelledby="cc2-hero-title">
+            <div class="cc2-hero-copy">
+              <span class="cc2-eyebrow">WELCOME BACK, HERO</span>
+              <h1 id="cc2-hero-title">今天也來挑戰<br>知識的冒險！</h1>
+              <p>每一次練習，都是變強的一步。探索課本世界、挑戰不同卡帶，讓知識慢慢成為你的本能。</p>
+              <div class="cc2-hero-buttons">
+                <button class="cc2-button cc2-button-gold" type="button" onclick="UI.island()">探索學習島 <span>➜</span></button>
+                <button class="cc2-button cc2-button-glass" type="button" onclick="SEL.flow=null;UI.go('module')">插入卡帶 ⚔️</button>
+              </div>
+            </div>
+            <div class="cc2-hero-character"><span class="ava-slot" data-size="160" id="cc2-avatar-slot"></span></div>
+            <div class="cc2-hero-speech">嗨，<b id="cc2-player-name">新手勇者</b>！<br>今天想挑戰哪一個知識關卡？</div>
+          </section>
+          <div class="cc2-section-head"><div><span class="cc2-kicker">CHOOSE YOUR ADVENTURE</span><h2>選擇今天的冒險</h2></div><span class="cc2-note">喜歡哪種方式，就用哪種方式練習</span></div>
+          <section class="cc2-mode-grid" aria-label="主要冒險入口">
+            <button class="cc2-mode-card cc2-mode-world" type="button" onclick="UI.island()"><span class="cc2-mode-icon">🗺️</span><span class="cc2-mode-tag">EXPLORE</span><strong>探索學習島</strong><small>選擇年級・科目・課程範圍</small></button>
+            <button class="cc2-mode-card cc2-mode-cartridge" type="button" onclick="SEL.flow=null;UI.go('module')"><span class="cc2-mode-icon">⚔️</span><span class="cc2-mode-tag">GAME CARTRIDGE</span><strong>卡帶冒險</strong><small>挑選不同玩法，挑戰知識魔王</small></button>
+            <button class="cc2-mode-card cc2-mode-review" type="button" onclick="UI.reviewHub()"><span class="cc2-mode-icon">📚</span><span class="cc2-mode-tag">REVIEW QUEST</span><strong>錯題補給站</strong><small>找回曾經答錯的觀念，再挑戰一次</small></button>
+            <button class="cc2-mode-card cc2-mode-exam" type="button" onclick="UI.island()"><span class="cc2-mode-icon">📝</span><span class="cc2-mode-tag">EXAM PREP</span><strong>考前範圍練習</strong><small>從課本範圍開始，逐課累積實力</small></button>
+          </section>
+          <section class="cc2-lower-grid">
+            <article class="cc2-panel">
+              <div class="cc2-panel-heading"><div><span class="cc2-kicker">CONTINUE YOUR JOURNEY</span><h2>繼續上次的冒險</h2></div><span class="cc2-status-pill" id="cc2-resume-status">冒險基地</span></div>
+              <div class="cc2-resume">
+                <div class="cc2-resume-art" aria-hidden="true">🏝️</div>
+                <div class="cc2-resume-info"><small id="cc2-resume-meta">從世界地圖開始你的旅程</small><strong id="cc2-resume-name">尚未有上次的冒險紀錄</strong><div class="cc2-progress"><i id="cc2-global-progress"></i></div><small id="cc2-progress-label">通關紀錄會顯示在這裡</small></div>
+                <button class="cc2-button cc2-button-purple" type="button" onclick="CartridgeLobby.resume()">繼續冒險 ➜</button>
+              </div>
+            </article>
+            <article class="cc2-panel">
+              <div class="cc2-panel-heading"><div><span class="cc2-kicker">YOUR NEXT STEP</span><h2>下一步推薦</h2></div><span aria-hidden="true">✦</span></div>
+              <div class="cc2-recommend"><span class="cc2-recommend-icon">🧠</span><span><strong id="cc2-recommend-title">從一個熟悉的單元開始</strong><small id="cc2-recommend-desc">系統會依照現有紀錄提醒你複習</small></span></div>
+              <button class="cc2-text-link" type="button" onclick="UI.reviewHub()">查看錯題與複習紀錄 →</button>
+            </article>
+          </section>
+        </main>
+        <aside class="cc2-rightbar" aria-label="學習紀錄與任務">
+          <section class="cc2-panel">
+            <div class="cc2-panel-heading"><div><span class="cc2-kicker">ADVENTURE RECORD</span><h2>我的冒險紀錄</h2></div><span class="cc2-status-pill">即時存檔</span></div>
+            <div class="cc2-mission-list">
+              <div class="cc2-mission"><span class="cc2-mission-icon">🔁</span><span class="cc2-mission-copy"><strong>待複習觀念</strong><small>曾答錯、之後會再出現的知識點</small></span><b class="cc2-mission-count" id="cc2-review-count">0</b></div>
+              <div class="cc2-mission"><span class="cc2-mission-icon">🏆</span><span class="cc2-mission-copy"><strong>已通關關卡</strong><small>跨玩法合併計算，不重複灌水</small></span><b class="cc2-mission-count" id="cc2-clear-count">0</b></div>
+              <div class="cc2-mission"><span class="cc2-mission-icon">🎮</span><span class="cc2-mission-copy"><strong>可選遊戲玩法</strong><small>目前載入的卡帶模組</small></span><b class="cc2-mission-count" id="cc2-module-count">0</b></div>
+            </div>
+          </section>
+          <section class="cc2-panel">
+            <div class="cc2-panel-heading"><div><span class="cc2-kicker">LEARNING SNAPSHOT</span><h2>學習狀態</h2></div></div>
+            <div class="cc2-stats"><div class="cc2-stat"><b id="cc2-coin-stat">0</b><small>勇者幣</small></div><div class="cc2-stat"><b id="cc2-pack-count">0</b><small>已載入教材包</small></div></div>
+            <p style="margin:9px 0 0;color:#718096;font-size:.68rem;line-height:1.5">這裡顯示目前存檔中的實際紀錄，不會用示意分數代替你的學習成果。</p>
+          </section>
+          <section class="cc2-exam-card"><span class="cc2-kicker">EXAM JOURNEY</span><h3>把每個單元練熟，迎戰期中與期末考！</h3><p>目前可從學習島選擇考試範圍所屬課程，再用現有卡帶玩法練習。完整模擬考中心將於後續階段開發。</p><button type="button" onclick="UI.island()">前往選擇課程 →</button></section>
+        </aside>
       </div>
-      <div class="pins"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <footer class="cc2-footer"><span>© 勇者綜合卡帶 2.0</span><span>學習・冒險・成長</span><span id="cover-ver"></span></footer>
     </div>
-    <div class="flow"><div>① 選遊戲模組</div><span>➜</span><div>② 選教材</div><span>➜</span><div>③ 選關卡＋模式</div><span>➜</span><div>⚔️ 開始</div></div>
-    <div class="center row" style="justify-content:center">
-      <button class="btn green" style="font-size:1.25rem;padding:14px 30px" onclick="UI.island()">🏝️ 自學島：依年級找教材</button>
-      <button class="btn" style="font-size:1.25rem;padding:14px 30px" onclick="SEL.flow=null;UI.go('module')">插入卡帶・先選玩法 ▶</button>
-    </div>
-    <p class="center sub" style="margin-top:14px" id="cover-ver"></p>
   </section>
 
   <!-- 自學島：首頁 → 學部 → 年級 → 科目 → 練習範圍 → 玩法（Eric 12-12）-->
@@ -473,7 +540,11 @@ RelaxBreak.init(Object.assign({}, CFG.relax, {
   }
 }));
 
-function addCoins(n) { Save.set('coins', Math.max(0, Save.get('coins', 0) + Math.round(n))); $('#coins').textContent = '🪙 ' + Save.get('coins', 0); }
+function addCoins(n) {
+  Save.set('coins', Math.max(0, Save.get('coins', 0) + Math.round(n)));
+  $('#coins').textContent = '🪙 ' + Save.get('coins', 0);
+  if (typeof refreshLobby === 'function') refreshLobby();
+}
 
 /* =========================================================
  * 題型標籤（Eric 12-11 第四輪）
@@ -612,6 +683,7 @@ const Avatar = window.CART_AVATAR = {
     document.querySelectorAll('.ava-slot').forEach(e => { e.innerHTML = Avatar.html(+e.dataset.size || 60); });
     const b = $('#ava-btn'); if (b) b.innerHTML = Avatar.html(30) + '<span>換裝</span>';
     window.dispatchEvent(new Event('avatar-changed'));   // 遊戲裡自己畫的角色（地圖、3D）聽到就重畫
+    if (typeof refreshLobby === 'function') refreshLobby();
   },
   has: i => !!i && (i.price === 0 || Avatar.d().own.includes(i.id)),
   own(id) { const a = Avatar.d(); if (!a.own.includes(id)) { a.own.push(id); Save.set('avatar', a); } },
@@ -824,13 +896,15 @@ const UI = {
   go(name) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
     $('#s-' + name).classList.add('on');
+    document.body.classList.toggle('cc2-lobby-active', name === 'cover');
     window.scrollTo(0, 0);
     if (UI['r_' + name]) UI['r_' + name]();
     UI.crumb(name);
   },
-  home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); UI.go(SEL.flow === 'island' ? 'island' : 'cover'); },
+  home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); UI.go('cover'); },
   stop() { try { CUR && CUR.showFig(null); } catch (e) {} if (CUR) { CUR.ended = true; CUR.stopQ(); CUR.cleanup && CUR.cleanup(); } CUR = null; KEY.pad = null; KEY.ex = null; $('#explain').classList.remove('on'); },
   crumb(name) {
+    if (name === 'cover' && typeof refreshLobby === 'function') refreshLobby();
     const M = SEL.module ? MODS.find(x => x.id === SEL.module) : null;
     if (SEL.flow === 'island' && name !== 'cover') return Island.crumb(name, M);
     const parts = [['module', M ? M.emoji + ' ' + M.name : '① 模組'], ['content', SEL.chapter ? SEL.chapter.emoji + ' ' + SEL.chapter.name : '② 教材'], ['stage', SEL.stage ? '關卡 ' + SEL.stage.id : '③ 關卡']];
@@ -874,6 +948,19 @@ const UI = {
   back() { UI.go(SEL.flow === 'island' ? 'module' : 'content'); },
   toMaterial() { UI.go(SEL.flow === 'island' ? 'range' : 'content'); },
   toggleCapture() { SEL.capture = !SEL.capture; Save.set('capture', SEL.capture); $('#sw-capture').classList.toggle('on', SEL.capture); },
+  reviewHub() {
+    const list = Review.list().slice().reverse();
+    const rows = list.slice(0, 12).map(e => {
+      const p = PACKS.find(x => x.id === e.p), ch = p && p.chapters.find(x => x.id === e.c), st = ch && ch.stages.find(x => x.id === e.s);
+      return '<div class="cc2-mission" style="margin:6px 0"><span class="cc2-mission-icon">📘</span><span class="cc2-mission-copy"><strong>' +
+        esc((p && p.series) || e.p) + '・' + esc((ch && ch.name) || e.c) + '</strong><small>' +
+        esc((st && st.boss) || e.s) + '・曾答錯 ' + (e.n || 1) + ' 次' +
+        (e.concept ? '・觀念：' + esc(e.concept) : '') + '</small></span></div>';
+    }).join('');
+    UI.modal('<h2>🔁 錯題補給站</h2><p class="sub">這些觀念曾經答錯；進入對應教材的相容玩法時，原有系統會依複習規則換一題再出現。</p>' +
+      (rows || '<p class="gentle">目前沒有待複習的錯題觀念，太棒了！繼續保持。</p>') +
+      '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn green" onclick="UI.closeModal();UI.island()">前往自學島練習</button></div>');
+  },
 
   /* ② 教材 */
   r_content() {
@@ -1141,6 +1228,60 @@ Object.assign(UI, {
     SEL.flow = 'island'; SEL.pack = p; Save.set('pack', p.id); SEL.chapter = p.chapters[ci]; SEL.stage = null; SEL.cat = null;
     const M = SEL.module && MODS.find(x => x.id === SEL.module); if (M && !QT.fits(M, SEL.chapter, p)) SEL.module = null;
     Avatar.refresh(); UI.go('module');
+  }
+});
+
+
+function refreshLobby() {
+  if (!document.getElementById('cc2-lobby')) return;
+  const avatar = window.CART_AVATAR;
+  const profile = avatar && avatar.profile ? avatar.profile() : null;
+  const avatarSlot = document.getElementById('cc2-avatar-slot');
+  if (avatarSlot && avatar && avatar.html) avatarSlot.innerHTML = avatar.html(160);
+  const name = document.getElementById('cc2-player-name');
+  if (name) name.textContent = profile && profile.name ? profile.name : '新手勇者';
+  const coins = Number(Save.get('coins', 0)) || 0;
+  ['cc2-coin-count','cc2-coin-stat'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = coins.toLocaleString('zh-Hant');
+  });
+  const reviewCount = Review.list().length;
+  ['cc2-review-count','cc2-review-top'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = reviewCount.toLocaleString('zh-Hant');
+  });
+  const stars = Save.get('stars', {});
+  const clearedKeys = new Set(Object.keys(stars).map(k => k.split('|').slice(1).join('|')));
+  const cleared = clearedKeys.size;
+  const totalStages = PACKS.reduce((sum, p) => sum + p.chapters.reduce((n, c) => n + (c.stages || []).length, 0), 0);
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+  set('cc2-clear-count', cleared);
+  set('cc2-module-count', MODS.length);
+  set('cc2-pack-count', PACKS.length);
+  const progress = document.getElementById('cc2-global-progress');
+  if (progress) progress.style.width = (totalStages ? Math.min(100, cleared / totalStages * 100) : 0) + '%';
+  set('cc2-progress-label', '已通關 ' + cleared + ' / ' + totalStages + ' 個關卡（依目前存檔計算）');
+  const last = window.CART_ISLAND && window.CART_ISLAND.last ? window.CART_ISLAND.last() : null;
+  set('cc2-resume-name', last ? last.ch.name : '尚未有上次的冒險紀錄');
+  set('cc2-resume-meta', last
+    ? window.CART_ISLAND.gradeName(last.g) + '・' + window.CART_ISLAND.subj(last.sub).name + '・' + (last.M.emoji || '') + ' ' + last.M.name
+    : '從世界地圖開始你的旅程');
+  set('cc2-resume-status', last ? '冒險進行中' : '冒險基地');
+  const recommendation = document.getElementById('cc2-recommend-title');
+  const recommendationDesc = document.getElementById('cc2-recommend-desc');
+  if (recommendation) recommendation.textContent = reviewCount ? '先補強 ' + reviewCount + ' 個待複習觀念' : '從一個熟悉的單元開始';
+  if (recommendationDesc) recommendationDesc.textContent = reviewCount
+    ? '進入對應教材與玩法，系統會安排舊錯題'
+    : '選擇課程，再挑一種喜歡的卡帶玩法';
+  const ver = document.getElementById('cover-ver');
+  if (ver) ver.textContent = '版本 ' + CFG.version + '｜已載入 ' + PACKS.length + ' 份教材包・' + MODS.length + ' 種玩法';
+}
+window.CartridgeLobby = Object.freeze({
+  refresh: refreshLobby,
+  resume() {
+    const last = window.CART_ISLAND && window.CART_ISLAND.last ? window.CART_ISLAND.last() : null;
+    if (last && UI.goOn) UI.goOn();
+    else UI.island();
   }
 });
 
