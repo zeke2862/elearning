@@ -206,3 +206,53 @@ body.cc2-lobby-active #cover-ver{margin:10px 0 0;color:#7d8797;font-size:.7rem}
   .cc2-hero-character,.cc2-hero-speech{animation:none}
   .cc2-mission{transition:none}
 }
+
+
+/* Shared design system integration: lobby refinement */
+body.cc2-lobby-active {
+  font-family: var(--ui-font);
+  color: var(--ui-ink);
+  background:
+    radial-gradient(ellipse at 12% 8%,#d8ebf0 0,transparent 38%),
+    radial-gradient(ellipse at 88% 15%,#f7e7c6 0,transparent 36%),
+    linear-gradient(145deg,#e6f1ec,#f8f0df 56%,#e4edf4);
+}
+.cc2-shell { padding-bottom: 34px; }
+.cc2-header {
+  min-height: 82px; padding: 12px 20px;
+  background: linear-gradient(105deg,var(--ui-navy-950),var(--ui-navy-800) 62%,#477184);
+  border-bottom: 4px solid var(--ui-gold-500);
+}
+.cc2-brand-mark { border-radius: 17px; box-shadow: inset 0 0 0 3px #fff7,0 5px 12px #08172a55; }
+.cc2-hero {
+  min-height: 340px; border-width: 3px; border-color: var(--ui-gold-400);
+  box-shadow: 0 8px 0 #9c794c30,0 18px 34px #20344b22;
+}
+.cc2-hero::before { background: linear-gradient(90deg,#142a4be8 0%,#1e3c5ac0 50%,#23445a20 100%); }
+.cc2-hero-character { animation: ui-float 4.2s ease-in-out infinite; }
+.cc2-hero-speech { box-shadow: 0 5px 0 #916b3c44,0 12px 22px #172b4522; }
+.cc2-button {
+  min-height: 48px; border-radius: 14px;
+  transition: transform var(--ui-fast) var(--ui-ease),filter var(--ui-fast),box-shadow var(--ui-fast);
+}
+.cc2-button:focus-visible,.cc2-mode-card:focus-visible,.cc2-rail-link:focus-visible {
+  outline: 3px solid #4a9bc4; outline-offset: 3px;
+}
+.cc2-mode-card {
+  min-height: 174px; border-radius: 21px; border-color:#dfc38c;
+  box-shadow: var(--ui-shadow-card);
+}
+.cc2-mode-card:hover { transform: translateY(-5px); box-shadow: var(--ui-shadow-card-hover); }
+.cc2-panel { border-radius: 20px; box-shadow: var(--ui-shadow-card); }
+.cc2-progress { height: 12px; }
+.cc2-progress i { background: linear-gradient(90deg,#8bcf93,#31845e); }
+.cc2-rail { box-shadow: var(--ui-shadow-raised); }
+.cc2-rail-link { min-height: 70px; }
+.cc2-footer { padding-top: 22px; }
+@media(max-width:620px) {
+  .cc2-hero { min-height: 285px; }
+  .cc2-mode-card { min-height: 150px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .cc2-hero-character { animation:none; }
+}
