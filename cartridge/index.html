@@ -266,6 +266,7 @@ h1,h2,h3{margin:.3em 0}
   <button class="tbtn" id="gar-btn" onclick="Garage.shop()" title="船塢與車庫">🚢</button>
   <button class="tbtn" onclick="UI.dex()" title="收服圖鑑">📖</button>
   <button class="tbtn" onclick="UI.zone()" title="小遊戲區">🎲</button>
+  <button class="tbtn" onclick="CART_BACKUP.open()" title="進度備份與還原">💾</button>
 </div>
 
 <div class="wrap">
@@ -314,7 +315,7 @@ h1,h2,h3{margin:.3em 0}
             <button class="cc2-mode-card cc2-mode-world" type="button" onclick="UI.island()"><span class="cc2-mode-icon">🗺️</span><span class="cc2-mode-tag">EXPLORE</span><strong>探索學習島</strong><small>選擇年級・科目・課程範圍</small></button>
             <button class="cc2-mode-card cc2-mode-cartridge" type="button" onclick="SEL.flow=null;UI.go('module')"><span class="cc2-mode-icon">⚔️</span><span class="cc2-mode-tag">GAME CARTRIDGE</span><strong>卡帶冒險</strong><small>挑選不同玩法，挑戰知識魔王</small></button>
             <button class="cc2-mode-card cc2-mode-review" type="button" onclick="UI.reviewHub()"><span class="cc2-mode-icon">📚</span><span class="cc2-mode-tag">REVIEW QUEST</span><strong>錯題補給站</strong><small>找回曾經答錯的觀念，再挑戰一次</small></button>
-            <button class="cc2-mode-card cc2-mode-exam" type="button" onclick="UI.island()"><span class="cc2-mode-icon">📝</span><span class="cc2-mode-tag">EXAM PREP</span><strong>考前範圍練習</strong><small>從課本範圍開始，逐課累積實力</small></button>
+            <button class="cc2-mode-card cc2-mode-exam" type="button" onclick="UI.island()"><span class="cc2-mode-icon">📝</span><span class="cc2-mode-tag">EXAM PREP</span><strong>考前範圍練習</strong><small>先選擇課本範圍；完整模擬考中心開發中</small></button>
           </section>
           <section class="cc2-lower-grid">
             <article class="cc2-panel">
@@ -505,6 +506,17 @@ h1,h2,h3{margin:.3em 0}
 <script src="hero2d.js"></script>
 <script src="modules9.js"></script>
 <script src="modules10.js"></script>
+<script src="learn/learn-config.js"></script>
+<script src="learn/learn-store.js"></script>
+<script src="learn/learn-mastery.js"></script>
+<script src="learn/learn-review.js"></script>
+<script src="learn/learn-recorder.js"></script>
+<script src="learn/learn-quest.js"></script>
+<script src="learn/learn-exam.js"></script>
+<script src="learn/learn-report.js"></script>
+<script src="learn/learn-cloud.js"></script>
+<script src="learn/learn-teacher.js"></script>
+<script src="ui/backup.js"></script>
 <script>
 /* =========================================================
  * 卡帶外殼：選模組 → 選教材 → 選關卡＋模式 → 交給模組
@@ -519,12 +531,29 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const starHTML = (n, cap) => { let s = ''; for (let i = 0; i < cap; i++) s += i < n ? '★' : '<span class="e">☆</span>'; return s; };
 
 /* ---------- 存檔（學生裝置 localStorage）---------- */
+let saveLoadError = null;
+let initialSave = {};
+try { initialSave = JSON.parse(localStorage.getItem(CFG.storageKey) || '{}') || {}; }
+catch (e) { saveLoadError = e; initialSave = {}; }
 const Save = {
-  d: (() => { try { return JSON.parse(localStorage.getItem(CFG.storageKey)) || {}; } catch (e) { return {}; } })(),
-  put() { try { localStorage.setItem(CFG.storageKey, JSON.stringify(this.d)); } catch (e) {} },
+  d: initialSave,
+  put() {
+    try { localStorage.setItem(CFG.storageKey, JSON.stringify(this.d)); saveLoadError = null; return { ok: true }; }
+    catch (e) {
+      const message = e && e.name === 'QuotaExceededError' ? '裝置儲存空間不足。請先匯出進度備份，再清理瀏覽器空間。' : '遊戲進度儲存失敗：' + (e.message || '未知錯誤');
+      if (window.CART_STATUS) CART_STATUS.notify(message, 'error');
+      return { ok: false, error: message };
+    }
+  },
   get(k, def) { return this.d[k] == null ? def : this.d[k]; },
-  set(k, v) { this.d[k] = v; this.put(); scheduleLobbyRefresh(); }
+  set(k, v) {
+    const previous = this.d[k]; this.d[k] = v;
+    const result = this.put();
+    if (!result.ok) this.d[k] = previous; else scheduleLobbyRefresh();
+    return result;
+  }
 };
+if (saveLoadError && window.CART_STATUS) CART_STATUS.notify('舊存檔無法解析；原始資料未覆蓋。請先匯出備份並檢查存檔。', 'error');
 const SEL = { module: null, pack: PACKS.find(p => p.id === Save.get('pack')) || PACKS[0], cat: null, chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
 const starKey = (m, p, c, s) => [m, p, c, s].join('|');
 /* 進度互通：星星記在「哪個玩法打的」，但看進度時不分玩法——在任何玩法通關過的關卡，換別的玩法也算過 */
@@ -815,6 +844,16 @@ function Session(mod) {
     if (ok) { S.correct++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.wrongStreak = 0; }
     else { S.combo = 0; S.wrongStreak++; S.log.push({ q: q.q, ans: FMT(q.ans), given: given == null ? '（時間到）' : FMT(given), explain: q.explain }); }
     Review.note(S, q, ok);
+    // Additive learning telemetry: does not alter game scoring, combat or rewards.
+    try {
+      if (window.LEARN_RECORDER) {
+        const saved = LEARN_RECORDER.record(S, q, ok, given, secs);
+        if (saved && !saved.ok && !saved.skipped && window.CART_STATUS) CART_STATUS.notify(saved.error || '學習紀錄暫時無法儲存。', 'error');
+      }
+    } catch (error) {
+      console.error('[LEARN] answer event failed:', error);
+      if (window.CART_STATUS) CART_STATUS.notify('學習紀錄發生錯誤；本局遊戲仍會繼續。', 'error');
+    }
   };
   /* 答錯：怪物攻擊勇者（血量制） */
   S.hurt = () => {
@@ -910,7 +949,14 @@ function scheduleLobbyRefresh() {
  * 畫面
  * ========================================================= */
 const UI = {
-  go(name) {
+  _screenHistory: [],
+  _currentScreen: 'cover',
+  go(name, options) {
+    if (!document.getElementById('s-' + name)) return;
+    const opts = options || {};
+    if (!opts.replace && this._currentScreen !== name) this._screenHistory.push(this._currentScreen);
+    if (opts.replace) this._screenHistory.pop();
+    this._currentScreen = name;
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
     $('#s-' + name).classList.add('on');
     document.body.classList.toggle('cc2-lobby-active', name === 'cover');
@@ -918,7 +964,17 @@ const UI = {
     if (UI['r_' + name]) UI['r_' + name]();
     UI.crumb(name);
   },
-  home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); UI.go('cover'); },
+  back() {
+    const current = this._currentScreen;
+    if (current === 'play') return this.quit();
+    if (current === 'result') return this.go('stage', { replace: true });
+    const fallback = { island:'cover', grade:'island', subject:'grade', range:'subject', module:SEL.flow === 'island'?'range':'cover', content:'module', stage:'module' };
+    let previous = this._screenHistory.pop();
+    while (previous && previous === current) previous = this._screenHistory.pop();
+    if (!previous || !document.getElementById('s-' + previous)) previous = fallback[current] || 'cover';
+    this.go(previous, { replace: true });
+  },
+  home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); this._screenHistory = []; UI.go('cover', { replace: true }); },
   stop() { try { CUR && CUR.showFig(null); } catch (e) {} if (CUR) { CUR.ended = true; CUR.stopQ(); CUR.cleanup && CUR.cleanup(); } CUR = null; KEY.pad = null; KEY.ex = null; $('#explain').classList.remove('on'); },
   crumb(name) {
     if (name === 'cover' && typeof refreshLobby === 'function') refreshLobby();
@@ -964,7 +1020,7 @@ const UI = {
     Avatar.refresh(); UI['r_' + from]();
   },
   pickModule(id) { SEL.module = id; UI.go(SEL.flow === 'island' && SEL.chapter ? 'stage' : 'content'); },
-  back() { UI.go(SEL.flow === 'island' ? 'module' : 'content'); },
+  backToPrevious() { UI.back(); },
   toMaterial() { UI.go(SEL.flow === 'island' ? 'range' : 'content'); },
   toggleCapture() { SEL.capture = !SEL.capture; Save.set('capture', SEL.capture); $('#sw-capture').classList.toggle('on', SEL.capture); },
   reviewHub() {
@@ -1302,6 +1358,11 @@ function refreshLobby() {
   if (recommendationDesc) recommendationDesc.textContent = reviewCount
     ? '進入對應教材與玩法，系統會安排舊錯題'
     : '選擇課程，再挑一種喜歡的卡帶玩法';
+  const dueCount = window.LEARN_REVIEW ? LEARN_REVIEW.due().length : 0;
+  const reviewTop = document.getElementById('cc2-review-top');
+  const reviewCount = document.getElementById('cc2-review-count');
+  if (reviewTop) reviewTop.textContent = String(dueCount);
+  if (reviewCount) reviewCount.textContent = String(dueCount);
   const ver = document.getElementById('cover-ver');
   if (ver) ver.textContent = '版本 ' + CFG.version + '｜已載入 ' + PACKS.length + ' 份教材包・' + MODS.length + ' 種玩法';
 }
