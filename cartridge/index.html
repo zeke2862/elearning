@@ -675,11 +675,26 @@ const Review = {
   entries() {
     const merged = new Map();
     Review.list().forEach(e => { if (e && e.k) merged.set(e.k, Object.assign({}, e)); });
-    const learningReviews = window.LEARN_STORE ? (window.LEARN_STORE.get().reviews || {}) : {};
+    const learningData = window.LEARN_STORE ? window.LEARN_STORE.get() : { reviews: {}, events: [] };
+    const learningReviews = learningData.reviews || {};
+    const latestEvents = new Map();
+    (learningData.events || []).forEach(event => { if (event && event.conceptId) latestEvents.set(event.conceptId, event); });
     Object.entries(learningReviews).forEach(([id, e]) => {
       if (!e) return;
-      const base = { k: id, p: e.packId, c: e.chapterId, s: e.stageId, concept: e.concept || '', n: e.lapses || 1, at: e.lastAt || 0, dueAt: e.dueAt || '' };
-      merged.set(id, Object.assign(base, merged.get(id) || {}, { dueAt: e.dueAt || (merged.get(id) || {}).dueAt || '' }));
+      const event = latestEvents.get(id) || {};
+      const existing = merged.get(id) || {};
+      const base = {
+        k: id, p: e.packId || event.packId || existing.p,
+        c: e.chapterId || event.chapterId || existing.c,
+        s: e.stageId || event.stageId || existing.s,
+        concept: e.concept || event.concept || existing.concept || '',
+        n: e.lapses || existing.n || 1, at: e.lastAt || event.at || existing.at || 0,
+        last: event.questionText || existing.last || '', dueAt: e.dueAt || existing.dueAt || ''
+      };
+      merged.set(id, Object.assign(base, existing, {
+        p: base.p, c: base.c, s: base.s, concept: base.concept,
+        last: base.last, dueAt: base.dueAt
+      }));
     });
     return Array.from(merged.values()).filter(e => e.p && e.c && e.s)
       .sort((a, b) => new Date(a.dueAt || a.at || 0) - new Date(b.dueAt || b.at || 0));
