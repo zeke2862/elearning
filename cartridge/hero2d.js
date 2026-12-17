@@ -209,6 +209,8 @@
     if (mode() === 'parts') K.heroPartsReady(() => { tex.image = draw(prof, wear, 256, 'back'); tex.needsUpdate = true; });
     const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true })); sp.scale.set(3.3, 3.3, 1); sp.position.y = 1.55;
     const g = new T.Group(); g.add(sp);
+    const onAv = () => { if (g.parent) { g.__att = true; tex.image = draw(prof, wear, 256, 'back'); tex.needsUpdate = true; } else if (g.__att) window.removeEventListener('avatar-changed', onAv); };
+    if (!prof && !wear) window.addEventListener('avatar-changed', onAv);   // 沒指定造型＝用目前的角色：換裝後跟著更新
     g.u = { aL: new T.Object3D(), aR: new T.Object3D(), lL: new T.Object3D(), lR: new T.Object3D(), cape: new T.Object3D() };
     g.anim = (t, run) => { const w = Math.sin(t * 14), s = Math.abs(w) * run; sp.position.y = 1.55 + s * .42; sp.scale.set(3.3 * (1 - s * .05 + (w > 0 ? .03 : 0) * run), 3.3 * (1 + s * .06), 1); sp.material.rotation = w * .09 * run; };
     return g;

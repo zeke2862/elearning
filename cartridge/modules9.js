@@ -863,7 +863,7 @@
       const objAt = (x, y) => objs.find(o => o.solid && !o.done && o.x === x && o.y === y);
       const blocked = (x, y) => '^T~#'.includes(tile(x, y)) || !!objAt(x, y);
       const img = src => { const i = new Image(); i.src = src; return i; };
-      const heroImg = Save.get('avatarImg', null) ? img(Save.get('avatarImg', null)) : null, bossImg = img(S.st.img);
+      let heroImg = Save.get('avatarImg', null) ? img(Save.get('avatarImg', null)) : null; const onAv = () => { if (S.ended) return window.removeEventListener('avatar-changed', onAv); const u = Save.get('avatarImg', null); if (u) heroImg = img(u); }; window.addEventListener('avatar-changed', onAv); const bossImg = img(S.st.img);
       // 先在記憶體裡把整張地形畫好（比每格即時畫快），之後只要剪出畫面範圍
       const bg = document.createElement('canvas'); bg.width = MW * TS; bg.height = MH * TS; const bx = bg.getContext('2d');
       const deco = (x, y, ch, sz, dy) => { bx.font = `${sz}px serif`; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillText(ch, x * TS + TS / 2, y * TS + TS / 2 + (dy || 0)); };
@@ -1072,7 +1072,7 @@
       const $r = s => root.querySelector(s), cv = $r('#qc'), g = cv.getContext('2d');
       setTimeout(() => { const e = $r('#goal'); if (e) e.style.display = 'none'; }, 5000);
       const img = src => { const i = new Image(); i.src = src; return i; };
-      const heroImg = Save.get('avatarImg', null) ? img(Save.get('avatarImg', null)) : null;
+      let heroImg = Save.get('avatarImg', null) ? img(Save.get('avatarImg', null)) : null; const onAv = () => { if (S.ended) return window.removeEventListener('avatar-changed', onAv); const u = Save.get('avatarImg', null); if (u) heroImg = img(u); }; window.addEventListener('avatar-changed', onAv);
       // ---- 預先畫好整張地形 ----
       const bg = document.createElement('canvas'); bg.width = MW * TS; bg.height = MH * TS; const bx = bg.getContext('2d');
       const deco = (x, y, ch, sz) => { bx.font = `${sz}px serif`; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillStyle = '#000'; bx.fillText(ch, x * TS + TS / 2, y * TS + TS / 2); };
