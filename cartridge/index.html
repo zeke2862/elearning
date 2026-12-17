@@ -980,8 +980,8 @@ const UI = {
   go(name, options) {
     if (!document.getElementById('s-' + name)) return;
     const opts = options || {};
-    if (!opts.replace && this._currentScreen !== name) this._screenHistory.push(this._currentScreen);
-    if (opts.replace) this._screenHistory.pop();
+    if (!opts.fromBack && !opts.replace && this._currentScreen !== name) this._screenHistory.push(this._currentScreen);
+    if (opts.replace && this._screenHistory.length) this._screenHistory.pop();
     this._currentScreen = name;
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
     $('#s-' + name).classList.add('on');
@@ -998,7 +998,7 @@ const UI = {
     let previous = this._screenHistory.pop();
     while (previous && previous === current) previous = this._screenHistory.pop();
     if (!previous || !document.getElementById('s-' + previous)) previous = fallback[current] || 'cover';
-    this.go(previous, { replace: true });
+    this.go(previous, { fromBack: true });
   },
   home() { if (CUR && !CUR.ended && !confirm('要離開這一關嗎？這一局不會記錄。')) return; UI.stop(); this._screenHistory = []; UI.go('cover', { replace: true }); },
   stop() { try { CUR && CUR.showFig(null); } catch (e) {} if (CUR) { CUR.ended = true; CUR.stopQ(); CUR.cleanup && CUR.cleanup(); } CUR = null; KEY.pad = null; KEY.ex = null; $('#explain').classList.remove('on'); },
