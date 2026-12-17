@@ -185,3 +185,24 @@ body.cc2-lobby-active #cover-ver{margin:10px 0 0;color:#7d8797;font-size:.7rem}
 @media(prefers-reduced-motion:reduce){
   .cc2-mode-card,.cc2-button,.cc2-mode-card::before{transition:none}
 }
+
+
+/* 2.0 lobby polish: subtle idle character animation and live quest board */
+@keyframes cc2-hero-idle{
+  0%,100%{transform:translateY(0) rotate(-1deg)}
+  50%{transform:translateY(-8px) rotate(1deg)}
+}
+@keyframes cc2-speech-idle{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+.cc2-hero-character{animation:cc2-hero-idle 4.2s ease-in-out infinite;transform-origin:50% 100%}
+.cc2-hero-character .ava img{filter:drop-shadow(0 7px 7px #14233c55)}
+.cc2-hero-speech{animation:cc2-speech-idle 4.2s ease-in-out infinite}
+.cc2-mission{transition:transform .16s,border-color .16s,background .16s}
+.cc2-mission:hover{transform:translateX(3px);border-color:#d6b16c;background:#fff8e5}
+.cc2-panel .cc2-text-link{display:inline-flex;align-items:center;min-height:34px}
+@media(prefers-reduced-motion:reduce){
+  .cc2-hero-character,.cc2-hero-speech{animation:none}
+  .cc2-mission{transition:none}
+}

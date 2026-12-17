@@ -251,6 +251,7 @@ h1,h2,h3{margin:.3em 0}
 }
 </style>
 <link rel="stylesheet" href="lobby-v2.css">
+<link rel="stylesheet" href="adventure-ui-v2.css">
 </head>
 <body class="cc2-lobby-active">
 <div id="topbar">
@@ -329,12 +330,13 @@ h1,h2,h3{margin:.3em 0}
         </main>
         <aside class="cc2-rightbar" aria-label="學習紀錄與任務">
           <section class="cc2-panel">
-            <div class="cc2-panel-heading"><div><span class="cc2-kicker">ADVENTURE RECORD</span><h2>我的冒險紀錄</h2></div><span class="cc2-status-pill">即時存檔</span></div>
+            <div class="cc2-panel-heading"><div><span class="cc2-kicker">DAILY QUEST BOARD</span><h2>今日冒險委託</h2></div><span class="cc2-status-pill">依存檔更新</span></div>
             <div class="cc2-mission-list">
-              <div class="cc2-mission"><span class="cc2-mission-icon">🔁</span><span class="cc2-mission-copy"><strong>待複習觀念</strong><small>曾答錯、之後會再出現的知識點</small></span><b class="cc2-mission-count" id="cc2-review-count">0</b></div>
-              <div class="cc2-mission"><span class="cc2-mission-icon">🏆</span><span class="cc2-mission-copy"><strong>已通關關卡</strong><small>跨玩法合併計算，不重複灌水</small></span><b class="cc2-mission-count" id="cc2-clear-count">0</b></div>
-              <div class="cc2-mission"><span class="cc2-mission-icon">🎮</span><span class="cc2-mission-copy"><strong>可選遊戲玩法</strong><small>目前載入的卡帶模組</small></span><b class="cc2-mission-count" id="cc2-module-count">0</b></div>
+              <button class="cc2-mission cc2-mission-action" type="button" onclick="UI.reviewHub()"><span class="cc2-mission-icon">🔁</span><span class="cc2-mission-copy"><strong>待複習任務</strong><small>找回曾答錯的觀念，再挑戰一次</small></span><b class="cc2-mission-count" id="cc2-review-count">0</b><span class="cc2-mission-arrow">›</span></button>
+              <button class="cc2-mission cc2-mission-action" type="button" onclick="UI.island()"><span class="cc2-mission-icon">🏆</span><span class="cc2-mission-copy"><strong>通關勳章</strong><small>查看地圖與已完成的關卡</small></span><b class="cc2-mission-count" id="cc2-clear-count">0</b><span class="cc2-mission-arrow">›</span></button>
+              <button class="cc2-mission cc2-mission-action" type="button" onclick="SEL.flow=null;UI.go('module')"><span class="cc2-mission-icon">🎮</span><span class="cc2-mission-copy"><strong>可用冒險卡帶</strong><small>挑選喜歡的遊戲玩法開始挑戰</small></span><b class="cc2-mission-count" id="cc2-module-count">0</b><span class="cc2-mission-arrow">›</span></button>
             </div>
+            <button class="cc2-text-link" type="button" onclick="UI.reviewHub()">前往錯題補給站 →</button>
           </section>
           <section class="cc2-panel">
             <div class="cc2-panel-heading"><div><span class="cc2-kicker">LEARNING SNAPSHOT</span><h2>學習狀態</h2></div></div>
@@ -398,6 +400,7 @@ h1,h2,h3{margin:.3em 0}
   <!-- 3 選關卡 -->
   <section id="s-stage" class="screen">
     <div class="step"><b class="n" style="background:var(--c)">3</b><h2 id="stage-title">選關卡</h2></div>
+    <div id="stage-overview" class="adv-stage-overview"></div>
     <h3>難度模式</h3>
     <div class="modes" id="mode-row"></div>
     <div class="grid" id="stage-grid"></div>
@@ -516,7 +519,7 @@ const Save = {
   d: (() => { try { return JSON.parse(localStorage.getItem(CFG.storageKey)) || {}; } catch (e) { return {}; } })(),
   put() { try { localStorage.setItem(CFG.storageKey, JSON.stringify(this.d)); } catch (e) {} },
   get(k, def) { return this.d[k] == null ? def : this.d[k]; },
-  set(k, v) { this.d[k] = v; this.put(); }
+  set(k, v) { this.d[k] = v; this.put(); scheduleLobbyRefresh(); }
 };
 const SEL = { module: null, pack: PACKS.find(p => p.id === Save.get('pack')) || PACKS[0], cat: null, chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
 const starKey = (m, p, c, s) => [m, p, c, s].join('|');
@@ -543,7 +546,6 @@ RelaxBreak.init(Object.assign({}, CFG.relax, {
 function addCoins(n) {
   Save.set('coins', Math.max(0, Save.get('coins', 0) + Math.round(n)));
   $('#coins').textContent = '🪙 ' + Save.get('coins', 0);
-  if (typeof refreshLobby === 'function') refreshLobby();
 }
 
 /* =========================================================
@@ -889,6 +891,17 @@ document.addEventListener('keydown', e => {
   if (KEY.pad) KEY.pad(e);
 });
 
+/* 大廳狀態刷新：合併同一事件迴圈的多次存檔更新，避免初始化期過早讀取資料 */
+let lobbyRefreshQueued = false;
+function scheduleLobbyRefresh() {
+  if (lobbyRefreshQueued || !document.body.classList.contains('cc2-lobby-active')) return;
+  lobbyRefreshQueued = true;
+  Promise.resolve().then(() => {
+    lobbyRefreshQueued = false;
+    if (document.body.classList.contains('cc2-lobby-active')) refreshLobby();
+  });
+}
+
 /* =========================================================
  * 畫面
  * ========================================================= */
@@ -935,6 +948,8 @@ const UI = {
         ${M.off ? '<span class="ribbon">下一版</span>' : info(M).grade ? `<span class="ribbon ok">${info(M).grade}・新</span>` : ''}
         <img class="pv" src="previews/${M.id}.jpg" alt="${M.name}畫面預覽" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pv em',textContent:'${M.emoji}'}))">
         <h3>${M.emoji} ${M.name}</h3>
+        ${M.desc ? `<p class="mcard-desc">${esc(M.desc)}</p>` : ''}
+        <span class="mcard-category">${esc((CFG.moduleCats || []).find(c => c[0] === info(M).cat)?.[2] || '冒險玩法')}</span>
       </button>`).join('');
   },
   pickCat(k) { SEL.cat = k; UI.r_module(); },
@@ -975,7 +990,7 @@ const UI = {
       const fit = !M || QT.fits(M, c, SEL.pack), use = M ? QT.usable(M, c, SEL.pack) : QT.chTypes(c, SEL.pack);
       return `<button class="card ${SEL.chapter === c ? 'sel' : ''} ${fit ? '' : 'off'}" ${fit ? `onclick="UI.pickChapter(${i})"` : 'disabled'}>
         <div class="chap"><div class="ic" style="background:${c.color}">${c.emoji}</div><div><h3>${c.name}</h3>
-        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p>${fit ? `<p>已通過 ${got} 關</p><div>${QT.tags(use)}</div>` : `<p>🚫 這個玩法用不了「${QT.chTypes(c, SEL.pack).map(t => CFG.qtypes[t] || t).join('、')}」題</p>`}</div></div></button>`;
+        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p>${fit ? `<p class="adv-chapter-progress">🏅 已通過 ${got} / ${c.stages.length} 關</p><div class="adv-chapter-track"><i style="width:${Math.round(got / Math.max(1, c.stages.length) * 100)}%"></i></div><div>${QT.tags(use)}</div>` : `<p>🚫 這個玩法用不了「${QT.chTypes(c, SEL.pack).map(t => CFG.qtypes[t] || t).join('、')}」題</p>`}</div></div></button>`;
     }).join('');
   },
   pickChapter(i) { SEL.chapter = SEL.pack.chapters[i]; SEL.stage = null; UI.go('stage'); },
@@ -984,6 +999,9 @@ const UI = {
   r_stage() {
     const M = MODS.find(x => x.id === SEL.module), C = SEL.chapter;
     $('#stage-title').textContent = `${C.emoji} ${C.name} × ${M.emoji} ${M.name}`;
+    const chapterClears = C.stages.filter(s => starBest(SEL.pack.id, C.id, s.id)).length;
+    const chapterPct = Math.round(chapterClears / Math.max(1, C.stages.length) * 100);
+    $('#stage-overview').innerHTML = `<div class="adv-stage-overview-copy"><b>⚔️ 冒險地圖</b><span>${esc(SEL.pack.series)}・${esc(C.name)}・${esc(M.name)}</span></div><div class="adv-stage-overview-progress"><div class="adv-chapter-track"><i style="width:${chapterPct}%"></i></div><small>已通過 ${chapterClears} / ${C.stages.length} 關（${chapterPct}%）</small></div>`;
     $('#stage-back').textContent = SEL.flow === 'island' ? '◀ 換玩法' : '◀ 換教材';
     $('#mode-row').innerHTML = Object.entries(CFG.modes).map(([k, m]) =>
       `<button class="mode ${SEL.mode === k ? 'sel' : ''}" onclick="UI.pickMode('${k}')"><b>${m.emoji} ${m.name}</b><small>${m.desc}</small><div class="stars">最高 ${'★'.repeat(m.starCap)}</div></button>`).join('');
@@ -996,9 +1014,12 @@ const UI = {
       const lock = !can || (C.seq ? prev >= 0 && !starBest(SEL.pack.id, C.id, C.stages[prev].id) : CFG.trialFirstStageOnly && i > 0);
       const why = !lock ? '' : !can ? '🚫 這個玩法出不了這一節的題目，換個玩法試試' : C.seq ? `🔒 先通過 ${C.stages[prev].id} 才能玩` : '🔒 試玩版先開放第一關';
       return `<button class="card stage ${lock ? 'off' : ''}" ${lock ? 'disabled' : ''} onclick="UI.start(${i})">
-        <img src="${s.img}" alt="" onerror="this.style.visibility='hidden'">
-        <div><b>${s.id}　${esc(s.boss)}</b><p>${esc(s.desc)}</p>
-        ${lock ? `<span class="tag">${why}</span>` : `<div class="stars">${starHTML(n, 5)}</div><span class="tag hot">▶ 開始</span>`}</div></button>`;
+        <img src="${s.img}" alt="${esc(s.boss)}" onerror="this.style.visibility='hidden'">
+        <div class="adv-stage-copy">
+          <div class="adv-stage-top"><span class="adv-stage-no">第 ${i + 1} 站・${esc(s.id)}</span><span class="adv-stage-status">${n ? '已留下星章' : lock ? '尚未解鎖' : '可挑戰'}</span></div>
+          <b>${esc(s.boss)}</b><p>${esc(s.desc)}</p>
+          ${lock ? `<span class="tag">${why}</span>` : `<div class="adv-stage-footer"><div class="stars">${starHTML(n, 5)}</div><span class="tag hot">▶ 開始挑戰</span></div>`}
+        </div></button>`;
     }).join('');
   },
   pickMode(k) { SEL.mode = k; Save.set('mode', k); UI.r_stage(); },
@@ -1180,24 +1201,31 @@ Object.assign(UI, {
       const n = Island.count(l.id, null);
       return `<button class="isle-card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickLevel('${l.id}')"` : 'disabled'} style="background:${l.color}">
         <span class="isle-sea"></span>
-        <img class="pic" src="${CAT.islandImg ? CAT.islandImg(l.id) : ''}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'em',textContent:'${l.emoji}'}))">
-        <div class="nm" style="background:${l.color}">${esc(l.name)}・${esc(l.island || '')}<small>${n ? `${n} 個練習範圍` : '教材準備中'}</small></div></button>`;
+        <span class="em" aria-hidden="true">${l.emoji}</span>
+        <div class="nm" style="background:${l.color}">${esc(l.name)}・${esc(l.island || '')}<small>${n ? `${n} 個練習範圍・點擊探索` : '教材準備中'}</small></div></button>`;
     }).join('');
   },
   pickLevel(id) { Island.put({ level: id, grade: null }); SEL.subject = null; UI.go('grade'); },
   r_grade() {
     const l = Island.level(Island.get().level); if (!l) return UI.go('island');
     $('#grade-title').textContent = `${l.emoji} ${l.name}：選你的年級`;
-    $('#grade-grid').innerHTML = l.grades.map(g => { const n = Island.count(l.id, g);
-      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickGrade(${g})"` : 'disabled'}><span class="em">🎒</span><h3>${esc(Island.gradeName(g))}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p></button>`; }).join('');
+    $('#grade-grid').innerHTML = l.grades.map(g => {
+      const R = Island.ranges(l.id, g), L = Island.links(l.id, g), n = R.length + L.length;
+      const total = R.reduce((sum, x) => sum + x.ch.stages.length, 0);
+      const done = R.reduce((sum, x) => sum + x.ch.stages.filter(st => starBest(x.p.id, x.ch.id, st.id)).length, 0);
+      const badge = ['🌱','🌿','🌳','🧭','🏕️','🏰'][Math.max(0, l.grades.indexOf(g)) % 6];
+      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickGrade(${g})"` : 'disabled'}><span class="em">${badge}</span><h3>${esc(Island.gradeName(g))}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p>${total ? `<small class="adv-grade-progress">🏅 已通過 ${done} / ${total} 關</small><div class="adv-chapter-track"><i style="width:${Math.round(done / total * 100)}%"></i></div>` : ''}</button>`; }).join('');
   },
   pickGrade(g) { Island.put({ grade: g }); SEL.subject = null; UI.go('subject'); },
   r_subject() {
     const s = Island.get(), l = Island.level(s.level); if (!l || !s.grade) return UI.go('island');
     $('#subject-go').innerHTML = Island.goOnHTML();
     $('#subject-title').textContent = `${l.emoji} ${l.name}・${Island.gradeName(s.grade)}：選科目`;
-    $('#subject-grid').innerHTML = CAT.subjects.map(sb => { const n = Island.count(l.id, s.grade, sb.id);
-      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickSubject('${sb.id}')"` : 'disabled'}><span class="em">${sb.emoji}</span><h3>${esc(sb.name)}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p></button>`; }).join('');
+    $('#subject-grid').innerHTML = CAT.subjects.map(sb => {
+      const R = Island.ranges(l.id, s.grade, sb.id), n = R.length + Island.links(l.id, s.grade, sb.id).length;
+      const total = R.reduce((sum, x) => sum + x.ch.stages.length, 0);
+      const done = R.reduce((sum, x) => sum + x.ch.stages.filter(st => starBest(x.p.id, x.ch.id, st.id)).length, 0);
+      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickSubject('${sb.id}')"` : 'disabled'}><span class="em">${sb.emoji}</span><h3>${esc(sb.name)}</h3><p>${n ? n + ' 個練習範圍・可開始探索' : '教材準備中'}</p>${total ? `<small class="adv-grade-progress">🏅 已通過 ${done} / ${total} 關</small><div class="adv-chapter-track"><i style="width:${Math.round(done / total * 100)}%"></i></div>` : ''}</button>`; }).join('');
   },
   pickSubject(id) { SEL.subject = id; UI.go('range'); },
   r_range() {
