@@ -546,7 +546,6 @@ RelaxBreak.init(Object.assign({}, CFG.relax, {
 function addCoins(n) {
   Save.set('coins', Math.max(0, Save.get('coins', 0) + Math.round(n)));
   $('#coins').textContent = '🪙 ' + Save.get('coins', 0);
-  if (typeof refreshLobby === 'function') refreshLobby();
 }
 
 /* =========================================================
