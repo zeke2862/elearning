@@ -421,3 +421,42 @@ body:not(.cc2-lobby-active) #modal .box h3{color:#2b4562}
   body:not(.cc2-lobby-active) #module-grid .mcard,
   body:not(.cc2-lobby-active) #stage-grid .stage{transition:none}
 }
+
+/* 卡帶卡片資訊與學習進度標記 */
+body:not(.cc2-lobby-active) #module-grid .mcard .mcard-desc{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:2.7em;margin:3px 4px 6px;color:#6c7a8d;font-size:.76rem;line-height:1.4;text-align:left
+}
+body:not(.cc2-lobby-active) #module-grid .mcard .mcard-category{
+  align-self:flex-start;display:inline-flex;align-items:center;margin:0 4px;padding:3px 9px;
+  border:1px solid #dfca9d;border-radius:99px;background:#fff4d9;color:#785a2d;font-size:.68rem;font-weight:900
+}
+body:not(.cc2-lobby-active) #chapter-grid .adv-chapter-progress{
+  display:inline-flex;align-items:center;margin:2px 0 6px;padding:3px 8px;border:1px solid #c8ddcc;
+  border-radius:99px;background:#e8f4e8;color:#36704c;font-size:.72rem;font-weight:900
+}
+body:not(.cc2-lobby-active) #stage-grid .adv-stage-copy{flex:1;min-width:0}
+body:not(.cc2-lobby-active) #stage-grid .adv-stage-top{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px
+}
+body:not(.cc2-lobby-active) #stage-grid .adv-stage-no{
+  color:#9a713a;font-size:.68rem;font-weight:1000;letter-spacing:.04em
+}
+body:not(.cc2-lobby-active) #stage-grid .adv-stage-status{
+  padding:2px 7px;border:1px solid #e0c895;border-radius:99px;background:#fff5d9;color:#82643a;font-size:.63rem;font-weight:900
+}
+body:not(.cc2-lobby-active) #stage-grid .adv-stage-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+body:not(.cc2-lobby-active) #stage-grid .adv-stage-footer .tag{margin:0}
+body:not(.cc2-lobby-active) #grade-grid .card.off,
+body:not(.cc2-lobby-active) #subject-grid .card.off{filter:grayscale(.42);opacity:.67}
+body:not(.cc2-lobby-active) #grade-grid .card:not(.off)::after,
+body:not(.cc2-lobby-active) #subject-grid .card:not(.off)::after{
+  content:"探索據點  ➜";display:inline-block;margin-top:10px;padding:4px 9px;
+  border-radius:99px;background:#294b6c;color:#fff1c9;font-size:.68rem;font-weight:900
+}
+@media(max-width:520px){
+  body:not(.cc2-lobby-active) #module-grid .mcard .mcard-desc{font-size:.68rem}
+  body:not(.cc2-lobby-active) #stage-grid .adv-stage-footer{align-items:flex-start}
+}
