@@ -400,6 +400,7 @@ h1,h2,h3{margin:.3em 0}
   <!-- 3 選關卡 -->
   <section id="s-stage" class="screen">
     <div class="step"><b class="n" style="background:var(--c)">3</b><h2 id="stage-title">選關卡</h2></div>
+    <div id="stage-overview" class="adv-stage-overview"></div>
     <h3>難度模式</h3>
     <div class="modes" id="mode-row"></div>
     <div class="grid" id="stage-grid"></div>
@@ -979,7 +980,7 @@ const UI = {
       const fit = !M || QT.fits(M, c, SEL.pack), use = M ? QT.usable(M, c, SEL.pack) : QT.chTypes(c, SEL.pack);
       return `<button class="card ${SEL.chapter === c ? 'sel' : ''} ${fit ? '' : 'off'}" ${fit ? `onclick="UI.pickChapter(${i})"` : 'disabled'}>
         <div class="chap"><div class="ic" style="background:${c.color}">${c.emoji}</div><div><h3>${c.name}</h3>
-        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p>${fit ? `<p class="adv-chapter-progress">🏅 已通過 ${got} / ${c.stages.length} 關</p><div>${QT.tags(use)}</div>` : `<p>🚫 這個玩法用不了「${QT.chTypes(c, SEL.pack).map(t => CFG.qtypes[t] || t).join('、')}」題</p>`}</div></div></button>`;
+        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p>${fit ? `<p class="adv-chapter-progress">🏅 已通過 ${got} / ${c.stages.length} 關</p><div class="adv-chapter-track"><i style="width:${Math.round(got / Math.max(1, c.stages.length) * 100)}%"></i></div><div>${QT.tags(use)}</div>` : `<p>🚫 這個玩法用不了「${QT.chTypes(c, SEL.pack).map(t => CFG.qtypes[t] || t).join('、')}」題</p>`}</div></div></button>`;
     }).join('');
   },
   pickChapter(i) { SEL.chapter = SEL.pack.chapters[i]; SEL.stage = null; UI.go('stage'); },
@@ -988,6 +989,9 @@ const UI = {
   r_stage() {
     const M = MODS.find(x => x.id === SEL.module), C = SEL.chapter;
     $('#stage-title').textContent = `${C.emoji} ${C.name} × ${M.emoji} ${M.name}`;
+    const chapterClears = C.stages.filter(s => starBest(SEL.pack.id, C.id, s.id)).length;
+    const chapterPct = Math.round(chapterClears / Math.max(1, C.stages.length) * 100);
+    $('#stage-overview').innerHTML = `<div class="adv-stage-overview-copy"><b>⚔️ 冒險地圖</b><span>${esc(SEL.pack.series)}・${esc(C.name)}・${esc(M.name)}</span></div><div class="adv-stage-overview-progress"><div class="adv-chapter-track"><i style="width:${chapterPct}%"></i></div><small>已通過 ${chapterClears} / ${C.stages.length} 關（${chapterPct}%）</small></div>`;
     $('#stage-back').textContent = SEL.flow === 'island' ? '◀ 換玩法' : '◀ 換教材';
     $('#mode-row').innerHTML = Object.entries(CFG.modes).map(([k, m]) =>
       `<button class="mode ${SEL.mode === k ? 'sel' : ''}" onclick="UI.pickMode('${k}')"><b>${m.emoji} ${m.name}</b><small>${m.desc}</small><div class="stars">最高 ${'★'.repeat(m.starCap)}</div></button>`).join('');
@@ -1196,7 +1200,8 @@ Object.assign(UI, {
     const l = Island.level(Island.get().level); if (!l) return UI.go('island');
     $('#grade-title').textContent = `${l.emoji} ${l.name}：選你的年級`;
     $('#grade-grid').innerHTML = l.grades.map(g => { const n = Island.count(l.id, g);
-      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickGrade(${g})"` : 'disabled'}><span class="em">🎒</span><h3>${esc(Island.gradeName(g))}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p></button>`; }).join('');
+      const badge = ['🌱','🌿','🌳','🧭','🏕️','🏰'][Math.max(0, l.grades.indexOf(g)) % 6];
+      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickGrade(${g})"` : 'disabled'}><span class="em">${badge}</span><h3>${esc(Island.gradeName(g))}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p></button>`; }).join('');
   },
   pickGrade(g) { Island.put({ grade: g }); SEL.subject = null; UI.go('subject'); },
   r_subject() {
@@ -1204,7 +1209,7 @@ Object.assign(UI, {
     $('#subject-go').innerHTML = Island.goOnHTML();
     $('#subject-title').textContent = `${l.emoji} ${l.name}・${Island.gradeName(s.grade)}：選科目`;
     $('#subject-grid').innerHTML = CAT.subjects.map(sb => { const n = Island.count(l.id, s.grade, sb.id);
-      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickSubject('${sb.id}')"` : 'disabled'}><span class="em">${sb.emoji}</span><h3>${esc(sb.name)}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p></button>`; }).join('');
+      return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickSubject('${sb.id}')"` : 'disabled'}><span class="em">${sb.emoji}</span><h3>${esc(sb.name)}</h3><p>${n ? n + ' 個練習範圍・可開始探索' : '教材準備中'}</p></button>`; }).join('');
   },
   pickSubject(id) { SEL.subject = id; UI.go('range'); },
   r_range() {
