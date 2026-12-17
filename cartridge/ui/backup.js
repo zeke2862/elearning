@@ -12,8 +12,9 @@
     const payload = { format: 'cartridge-backup', version: 1, exportedAt: new Date().toISOString(), saves: {} };
     try {
       const legacy = localStorage.getItem(legacyKey), learn = localStorage.getItem(learningKey);
-      if (legacy) payload.saves[legacyKey] = JSON.parse(legacy);
-      if (learn) payload.saves[learningKey] = JSON.parse(learn);
+      payload.rawSaves = {};
+      if (legacy != null) { payload.rawSaves[legacyKey] = legacy; try { payload.saves[legacyKey] = JSON.parse(legacy); } catch (_) { payload.rawSaves[legacyKey + ':unparsed'] = legacy; } }
+      if (learn != null) { payload.rawSaves[learningKey] = learn; try { payload.saves[learningKey] = JSON.parse(learn); } catch (_) { payload.rawSaves[learningKey + ':unparsed'] = learn; } }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = 'cartridge-backup-' + new Date().toISOString().slice(0,10) + '.json';
