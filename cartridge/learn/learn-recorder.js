@@ -8,7 +8,9 @@
     const chapterId = clean(q._ch || (session.ch && session.ch.id)), stageId = clean(q._st || (session.st && session.st.id));
     const packId = clean(session.pack && session.pack.id), questionText = clean(q.q);
     const conceptId = [packId, chapterId, stageId, concept].join('|');
+    const priorReview = w.LEARN_STORE.get().reviews[conceptId];
     const event = {
+      isReview: !!(priorReview && new Date(priorReview.dueAt).getTime() <= Date.now()),
       id: 'a_' + hash([session.sid, questionText, Date.now(), Math.random()].join('|')),
       at: new Date().toISOString(), profileId: w.LEARN_STORE.get().profileId || 'local-default',
       sessionId: String(session.sid || ''), packId, chapterId, stageId,
