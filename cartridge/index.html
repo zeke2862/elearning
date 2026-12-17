@@ -316,7 +316,7 @@ h1,h2,h3{margin:.3em 0}
             <button class="cc2-mode-card cc2-mode-world" type="button" onclick="UI.island()"><span class="cc2-mode-icon">🗺️</span><span class="cc2-mode-tag">EXPLORE</span><strong>探索學習島</strong><small>選擇年級・科目・課程範圍</small></button>
             <button class="cc2-mode-card cc2-mode-cartridge" type="button" onclick="SEL.flow=null;UI.go('module')"><span class="cc2-mode-icon">⚔️</span><span class="cc2-mode-tag">GAME CARTRIDGE</span><strong>卡帶冒險</strong><small>挑選不同玩法，挑戰知識魔王</small></button>
             <button class="cc2-mode-card cc2-mode-review" type="button" onclick="UI.reviewHub()"><span class="cc2-mode-icon">📚</span><span class="cc2-mode-tag">REVIEW QUEST</span><strong>錯題補給站</strong><small>找回曾經答錯的觀念，再挑戰一次</small></button>
-            <button class="cc2-mode-card cc2-mode-exam" type="button" onclick="UI.go('exam')"><span class="cc2-mode-icon">📝</span><span class="cc2-mode-tag">EXAM PREP</span><strong>考前範圍練習</strong><small>先選擇課本範圍；完整模擬考中心開發中</small></button>
+            <button class="cc2-mode-card cc2-mode-exam" type="button" onclick="UI.go('exam')"><span class="cc2-mode-icon">📝</span><span class="cc2-mode-tag">EXAM PREP</span><strong>考前範圍練習</strong><small>選課本範圍，進行章節模擬考（試行版）</small></button>
           </section>
           <section class="cc2-lower-grid">
             <article class="cc2-panel">
@@ -337,8 +337,9 @@ h1,h2,h3{margin:.3em 0}
         <aside class="cc2-rightbar" aria-label="學習紀錄與任務">
           <section class="cc2-panel">
             <div class="cc2-panel-heading"><div><span class="cc2-kicker">DAILY QUEST BOARD</span><h2>今日冒險委託</h2></div><span class="cc2-status-pill">依存檔更新</span></div>
+            <div class="cc2-quest-list" id="cc2-quest-list" aria-live="polite"></div>
             <div class="cc2-mission-list">
-              <button class="cc2-mission cc2-mission-action" type="button" onclick="UI.reviewHub()"><span class="cc2-mission-icon">🔁</span><span class="cc2-mission-copy"><strong>待複習任務</strong><small>找回曾答錯的觀念，再挑戰一次</small></span><b class="cc2-mission-count" id="cc2-review-count">0</b><span class="cc2-mission-arrow">›</span></button>
+              <button class="cc2-mission cc2-mission-action" type="button" onclick="UI.reviewHub()"><span class="cc2-mission-icon">🔁</span><span class="cc2-mission-copy"><strong>到期複習</strong><small id="cc2-review-note">找回該複習的觀念，再挑戰一次</small></span><b class="cc2-mission-count" id="cc2-review-count">0</b><span class="cc2-mission-arrow">›</span></button>
               <button class="cc2-mission cc2-mission-action" type="button" onclick="UI.island()"><span class="cc2-mission-icon">🏆</span><span class="cc2-mission-copy"><strong>通關勳章</strong><small>查看地圖與已完成的關卡</small></span><b class="cc2-mission-count" id="cc2-clear-count">0</b><span class="cc2-mission-arrow">›</span></button>
               <button class="cc2-mission cc2-mission-action" type="button" onclick="SEL.flow=null;UI.go('module')"><span class="cc2-mission-icon">🎮</span><span class="cc2-mission-copy"><strong>可用冒險卡帶</strong><small>挑選喜歡的遊戲玩法開始挑戰</small></span><b class="cc2-mission-count" id="cc2-module-count">0</b><span class="cc2-mission-arrow">›</span></button>
             </div>
@@ -349,7 +350,7 @@ h1,h2,h3{margin:.3em 0}
             <div class="cc2-stats"><div class="cc2-stat"><b id="cc2-coin-stat">0</b><small>勇者幣</small></div><div class="cc2-stat"><b id="cc2-pack-count">0</b><small>已載入教材包</small></div></div>
             <p style="margin:9px 0 0;color:#718096;font-size:.68rem;line-height:1.5">這裡顯示目前存檔中的實際紀錄，不會用示意分數代替你的學習成果。</p>
           </section>
-          <section class="cc2-exam-card"><span class="cc2-kicker">EXAM JOURNEY</span><h3>把每個單元練熟，迎戰期中與期末考！</h3><p>目前可從學習島選擇考試範圍所屬課程，再用現有卡帶玩法練習。完整模擬考中心將於後續階段開發。</p><button type="button" onclick="UI.island()">前往選擇課程 →</button></section>
+          <section class="cc2-exam-card"><span class="cc2-kicker">EXAM JOURNEY</span><h3>把每個單元練熟，迎戰期中與期末考！</h3><p>可以先從學習島選課程練習；也可以用「章節模擬考（試行版）」混合多個章節、無提示作答，交卷後才看解析。模擬考成績另外記錄，不會直接算進掌握度。</p><button type="button" onclick="UI.island()">前往選擇課程 →</button><button type="button" onclick="UI.go('exam')" style="margin-left:8px">章節模擬考（試行版）→</button></section>
         </aside>
       </div>
       <footer class="cc2-footer"><span>© 勇者綜合卡帶 2.0</span><span>學習・冒險・成長</span><span id="cover-ver"></span></footer>
@@ -580,6 +581,7 @@ const Save = {
   }
 };
 if (saveLoadError && window.CART_STATUS) CART_STATUS.notify('舊存檔無法解析；原始資料未覆蓋。請先匯出備份並檢查存檔。', 'error');
+if (window.LEARN_STORE && LEARN_STORE.get().loadError && window.CART_STATUS) setTimeout(() => CART_STATUS.notify('學習紀錄讀不出來（' + LEARN_STORE.get().loadError + '）。原始資料已另存' + (LEARN_STORE.get().preservedAs ? '（' + LEARN_STORE.get().preservedAs + '）' : '') + '，目前從空白紀錄開始；請先匯出備份再繼續。', 'error'), 800);
 const SEL = { module: null, pack: PACKS.find(p => p.id === Save.get('pack')) || PACKS[0], cat: null, chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
 const starKey = (m, p, c, s) => [m, p, c, s].join('|');
 /* 進度互通：星星記在「哪個玩法打的」，但看進度時不分玩法——在任何玩法通關過的關卡，換別的玩法也算過 */
@@ -712,6 +714,9 @@ const Review = {
     Review.toast();
     return q;
   },
+  /* 到期：沒有排程日期的舊錯題（從沒複習過）視為今天到期；有日期的要到那一天才算 */
+  isDue(e, now) { return !e.dueAt || new Date(e.dueAt).getTime() <= (now || Date.now()); },
+  dueEntries(now) { return Review.entries().filter(e => Review.isDue(e, now)); },
   count: p => Review.list().filter(e => e.p === p).length,
   toast() {
     let t = $('#rv-toast'); if (!t) { t = document.createElement('div'); t.id = 'rv-toast'; document.body.appendChild(t); }
@@ -1034,6 +1039,7 @@ const UI = {
   },
   back() {
     const current = this._currentScreen;
+    if (current === 'exam' && this.examPaper && !this.examPaper.submitted) { if (!confirm('考卷還沒交，現在離開這次作答會消失。確定離開嗎？')) return; clearInterval(this._examTimer); this.examPaper = null; }
     if (current === 'play') return this.quit();
     if (current === 'result') return this.go('stage', { replace: true });
     const fallback = { island:'cover', grade:'island', subject:'grade', range:'subject', module:SEL.flow === 'island'?'range':'cover', content:'module', stage:'module' };
@@ -1097,7 +1103,7 @@ const UI = {
     if (!host || !window.LEARN_EXAM) return;
     if (this.examPaper && !this.examPaper.submitted) return this.renderExamPaper();
     const packOptions = PACKS.map((p,i) => '<option value="' + i + '">' + esc(p.series + '・' + p.subject) + '</option>').join('');
-    host.innerHTML = '<h3>① 選擇教材包</h3><select id="exam-pack" class="field" style="width:100%;padding:10px">' + packOptions + '</select><h3>② 選擇考試章節</h3><div id="exam-chapters" class="ui-stack"></div><h3>③ 題數</h3><input id="exam-count" type="number" min="10" max="60" value="20" class="field" style="padding:10px;width:120px"><p class="sub">題庫至少需要 10 題才會建立考卷。題目不足時會明確提示，不會用重複題目補數量。</p><button class="ui-btn" type="button" onclick="UI.createExam()">建立模擬考</button>';
+    host.innerHTML = '<h3>① 選擇教材包</h3><select id="exam-pack" class="field" style="width:100%;padding:10px">' + packOptions + '</select><h3>② 選擇考試章節</h3><div id="exam-chapters" class="ui-stack"></div><h3>③ 題數</h3><input id="exam-count" type="number" min="10" max="60" value="20" class="field" style="padding:10px;width:120px"><p class="sub">題庫至少需要 10 題才會建立考卷。題目不足時會明確提示，不會用重複題目補數量。</p><h3>④ 計時（可選）</h3><label class="ui-notice"><input type="checkbox" id="exam-timer-on"> 啟用倒數計時　<input id="exam-minutes" type="number" min="5" max="120" value="40" class="field" style="padding:6px;width:80px"> 分鐘（時間到會自動交卷）</label><p class="sub">模擬考成績會另外記錄，不會直接算進一般練習的掌握度，也不會發遊戲通關獎勵。</p><button class="ui-btn" type="button" onclick="UI.createExam()">建立模擬考</button>';
     const select = document.getElementById('exam-pack');
     select.value = String(Math.max(0, PACKS.indexOf(SEL.pack)));
     select.onchange = () => UI.renderExamChapterChoices();
@@ -1116,6 +1122,9 @@ const UI = {
     const result = LEARN_EXAM.makePaper(p, ids, Number(document.getElementById('exam-count').value));
     if (!result.ok) { CART_STATUS.notify(result.error, 'error'); return; }
     this.examPaper = result;
+    const on = document.getElementById('exam-timer-on'), mins = Math.max(5, Math.min(120, Number(document.getElementById('exam-minutes').value) || 40));
+    result.limitSec = on && on.checked ? mins * 60 : 0; result.startedAt = Date.now();
+    this.startExamTimer();
     document.getElementById('exam-setup').style.display = 'none';
     this.renderExamPaper();
   },
@@ -1123,39 +1132,66 @@ const UI = {
     const paper = this.examPaper, host = document.getElementById('exam-paper');
     if (!paper || !host) return;
     host.style.display = '';
-    host.innerHTML = '<h3>模擬考進行中</h3><p class="sub">' + esc(PACKS.find(p=>p.id===paper.packId)?.series || paper.packId) + '・共 ' + paper.questions.length + ' 題。請完成後再交卷。</p>' +
+    host.innerHTML = '<h3>模擬考進行中</h3><div class="ui-notice" style="position:sticky;top:0;z-index:3"><b id="exam-progress"></b>　<b id="exam-clock"></b></div><p class="sub">' + esc(PACKS.find(p=>p.id===paper.packId)?.series || paper.packId) + '・共 ' + paper.questions.length + ' 題。請完成後再交卷；交卷前不會顯示答案與解析。</p>' +
       paper.questions.map(q => '<article class="ui-card" style="margin:10px 0"><b>' + (q.index+1) + '. ' + esc(q.question) + '</b><small class="ui-muted" style="display:block;margin:5px 0">' + esc(q.chapterName) + '</small>' +
       (q.choices ? q.choices.map((v,i) => '<label style="display:block;padding:6px"><input type="radio" name="exam-q-' + q.index + '" value="' + esc(String(v)) + '" ' + (String(paper.answers[q.index] ?? '')===String(v)?'checked':'') + '> ' + esc(String(v)) + '</label>').join('') :
       '<input class="field" data-exam-answer="' + q.index + '" value="' + esc(paper.answers[q.index] ?? '') + '" placeholder="輸入答案" style="width:100%;padding:10px">') + '</article>').join('') +
       '<button class="ui-btn ui-btn--green" type="button" onclick="UI.submitExam()">交卷並查看解析</button>';
-    host.querySelectorAll('input[type=radio]').forEach(x=>x.addEventListener('change',()=>LEARN_EXAM.answer(paper,Number(x.name.replace('exam-q-','')),x.value)));
-    host.querySelectorAll('[data-exam-answer]').forEach(x=>x.addEventListener('input',()=>LEARN_EXAM.answer(paper,Number(x.dataset.examAnswer),x.value)));
+    host.querySelectorAll('input[type=radio]').forEach(x=>x.addEventListener('change',()=>{ LEARN_EXAM.answer(paper,Number(x.name.replace('exam-q-','')),x.value); UI.examTick(); }));
+    host.querySelectorAll('[data-exam-answer]').forEach(x=>x.addEventListener('input',()=>{ LEARN_EXAM.answer(paper,Number(x.dataset.examAnswer),x.value); UI.examTick(); }));
+    this.examTick();
   },
-  submitExam() {
-    const result = LEARN_EXAM.submit(this.examPaper); if (!result) return;
+  unansweredCount() { const p = this.examPaper; return p ? p.questions.filter(q => p.answers[q.index] == null || String(p.answers[q.index]).trim() === '').length : 0; },
+  examTick() {
+    const p = this.examPaper; if (!p) return;
+    const pr = document.getElementById('exam-progress'), ck = document.getElementById('exam-clock');
+    if (pr) pr.textContent = '已作答 ' + (p.questions.length - this.unansweredCount()) + ' / ' + p.questions.length + ' 題（未作答 ' + this.unansweredCount() + ' 題）';
+    if (ck) { if (p.limitSec) { const left = Math.max(0, p.limitSec - Math.round((Date.now() - p.startedAt) / 1000)); ck.textContent = '⏱ 剩 ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); } else ck.textContent = '不計時'; }
+  },
+  startExamTimer() {
+    clearInterval(this._examTimer);
+    this._examTimer = setInterval(() => {
+      const p = this.examPaper; if (!p || p.submitted) return clearInterval(this._examTimer);
+      this.examTick();
+      if (p.limitSec && Date.now() - p.startedAt >= p.limitSec * 1000) { CART_STATUS.notify('時間到，已自動交卷。', 'info'); this.submitExam(true); }
+    }, 1000);
+  },
+  submitExam(auto) {
+    const un = this.unansweredCount();
+    if (!auto && un > 0 && !confirm('還有 ' + un + ' 題沒有作答，交卷後不能再改。要現在交卷嗎？')) return;
+    clearInterval(this._examTimer);
+    const paper = this.examPaper, result = LEARN_EXAM.submit(paper); if (!result) return;
+    // 章節表現＋寫入學習紀錄（獨立的 exams，不混進逐題練習事件，也不影響掌握度）
+    const byCh = {}; result.details.forEach(d => { const q = paper.questions[d.index], k = q.chapterName || q.chapterId; (byCh[k] = byCh[k] || { n: 0, ok: 0 }).n++; if (d.correct) byCh[k].ok++; });
+    const saved = window.LEARN_STORE && LEARN_STORE.appendExam({ id: paper.id, packId: paper.packId, at: new Date().toISOString(), total: result.total, correct: result.correct, unanswered: un, durationSec: Math.round((Date.now() - (paper.startedAt || Date.now())) / 1000), timed: !!paper.limitSec, chapters: byCh });
+    if (saved && !saved.ok) CART_STATUS.notify(saved.error || '模擬考紀錄暫時無法儲存。', 'error');
+    const chapterHtml = '<h4>各章表現</h4>' + Object.keys(byCh).map(k => '<p>' + esc(k) + '：' + byCh[k].ok + ' / ' + byCh[k].n + ' 題（' + Math.round(byCh[k].ok / byCh[k].n * 100) + '%）</p>').join('');
     const host = document.getElementById('exam-report');
     host.style.display = '';
-    host.innerHTML = '<h3>考試結果：' + result.correct + ' / ' + result.total + ' 題</h3><p class="sub">正確率 ' + Math.round(result.accuracy*100) + '%</p>' +
+    host.innerHTML = '<h3>考試結果：' + result.correct + ' / ' + result.total + ' 題</h3><p class="sub">正確率 ' + Math.round(result.accuracy*100) + '%・未作答 ' + un + ' 題。這是模擬考成績，另外記錄，不算進一般練習的掌握度。</p>' + chapterHtml +
       result.details.map((d,i)=>'<article class="ui-card" style="margin:8px 0"><b>' + (i+1) + '. ' + (d.correct?'✔':'✘') + '</b><p>你的答案：' + esc(String(d.given ?? '未作答')) + '；正確答案：' + esc(String(d.answer)) + '</p><p class="ui-muted">' + esc(d.explain || '本題尚未提供解析。') + '</p></article>').join('') +
       '<button class="ui-btn" type="button" onclick="UI.examPaper=null;UI.r_exam()">重新設定模擬考</button>';
     document.getElementById('exam-paper').style.display = 'none';
     host.scrollIntoView({behavior:'smooth',block:'start'});
   },
   reviewHub() {
-    const list = Review.entries().slice().reverse();
-    const rows = list.map((e, i) => {
+    const all = Review.entries(), due = all.filter(e => Review.isDue(e)), later = all.filter(e => !Review.isDue(e));
+    UI._reviewList = due.concat(later);                                   // 按鈕用編號找回這筆紀錄（先列到期的）
+    const row = (e, i, isDue) => {
       const p = PACKS.find(x => x.id === e.p), ch = p && p.chapters.find(x => x.id === e.c), st = ch && ch.stages.find(x => x.id === e.s);
-      const due = e.dueAt ? new Date(e.dueAt).toLocaleDateString('zh-Hant') : '待安排';
-      return '<button type="button" class="cc2-mission cc2-mission-action" style="width:100%;margin:6px 0;text-align:left" onclick="UI.startReview(' + i + ')"><span class="cc2-mission-icon">📘</span><span class="cc2-mission-copy"><strong>' +
+      const dt = e.dueAt ? new Date(e.dueAt) : null, today = new Date(); today.setHours(23, 59, 59, 999);
+      const when = !dt ? '尚未安排（今天可以複習）' : isDue ? (dt.toDateString() === new Date().toDateString() ? '今天到期' : '已到期（' + dt.toLocaleDateString('zh-Hant') + '）') : '下次複習：' + dt.toLocaleDateString('zh-Hant');
+      return '<button type="button" class="cc2-mission cc2-mission-action" style="width:100%;margin:6px 0;text-align:left" onclick="UI.startReview(' + i + ')"><span class="cc2-mission-icon">' + (isDue ? '📘' : '🕓') + '</span><span class="cc2-mission-copy"><strong>' +
         esc((p && p.series) || e.p) + '・' + esc((ch && ch.name) || e.c) + '</strong><small>' +
-        esc((st && st.boss) || e.s) + '・曾答錯 ' + (e.n || 1) + ' 次' +
-        (e.concept ? '・觀念：' + esc(e.concept) : '') + '・下次複習：' + due + '</small></span><span class="cc2-mission-arrow">▶</span></button>';
-    }).join('');
-    UI.modal('<h2>🔁 錯題補給站</h2><p class="sub">點選任一筆錯題，立即進入對應關卡；系統會優先出這個觀念的新題目，並自動選擇相容玩法。</p>' +
-      (rows || '<p class="gentle">目前沒有待複習的錯題觀念，太棒了！繼續保持。</p>'));
+        esc((st && st.boss) || e.s) + '・曾答錯 ' + (e.n || 1) + ' 次' + (e.concept ? '・觀念：' + esc(e.concept) : '') + '・' + when + '</small></span><span class="cc2-mission-arrow">▶</span></button>';
+    };
+    const dueRows = due.map((e, i) => row(e, i, true)).join(''), laterRows = later.map((e, i) => row(e, due.length + i, false)).join('');
+    UI.modal('<h2>🔁 錯題補給站</h2><p class="sub">全部錯題 ' + all.length + ' 個：<b>已到期 ' + due.length + ' 個</b>、尚未到期 ' + later.length + ' 個。點選任一筆就能進入對應關卡，系統會優先出這個觀念的新題目。</p>' +
+      '<h3>已到期（今天該複習）</h3>' + (dueRows || '<p class="gentle">目前沒有到期的複習，太棒了！</p>') +
+      (later.length ? '<h3>尚未到期</h3>' + laterRows : ''));
   },
   startReview(index) {
-    const e = Review.entries().slice().reverse()[index];
+    const e = (UI._reviewList || Review.entries())[index];
     if (!e) return CART_STATUS.notify('找不到這筆複習紀錄，請重新開啟錯題補給站。', 'error');
     const p = PACKS.find(x => x.id === e.p), ch = p && p.chapters.find(x => x.id === e.c), st = ch && ch.stages.find(x => x.id === e.s);
     if (!p || !ch || !st) return CART_STATUS.notify('這筆錯題對應的教材關卡目前不存在，原紀錄仍保留。', 'error');
@@ -1470,7 +1506,7 @@ function refreshLobby() {
     const el = document.getElementById(id);
     if (el) el.textContent = coins.toLocaleString('zh-Hant');
   });
-  const wrongReviewCount = Review.entries().length;
+  const allWrong = Review.entries(), dueList = allWrong.filter(e => Review.isDue(e)), wrongReviewCount = dueList.length;
   const stars = Save.get('stars', {});
   const clearedKeys = new Set(Object.keys(stars).map(k => k.split('|').slice(1).join('|')));
   const cleared = clearedKeys.size;
@@ -1490,19 +1526,21 @@ function refreshLobby() {
   set('cc2-resume-status', last ? '冒險進行中' : '冒險基地');
   const recommendation = document.getElementById('cc2-recommend-title');
   const recommendationDesc = document.getElementById('cc2-recommend-desc');
-  if (recommendation) recommendation.textContent = wrongReviewCount ? '先補強 ' + wrongReviewCount + ' 個待複習觀念' : '從一個熟悉的單元開始';
+  // 下一步推薦：只放「下一個建議行動」；每日任務在右邊自己的區塊（不再互相覆蓋）
+  if (recommendation) recommendation.textContent = wrongReviewCount ? '先複習 ' + wrongReviewCount + ' 個到期觀念' : (last ? '回到上次的課程' : '從一個熟悉的單元開始');
   if (recommendationDesc) recommendationDesc.textContent = wrongReviewCount
-    ? '進入對應教材與玩法，系統會安排舊錯題'
-    : '選擇課程，再挑一種喜歡的卡帶玩法';
+    ? '到期的觀念最容易忘，先複習再學新的。'
+    : (last ? last.ch.name + '・按左邊「繼續冒險」就能接著練習' : '選擇課程，再挑一種喜歡的卡帶玩法');
   const dueCount = wrongReviewCount;
   const reviewTop = document.getElementById('cc2-review-top');
   const dueReviewCount = document.getElementById('cc2-review-count');
   if (reviewTop) reviewTop.textContent = String(dueCount);
   if (dueReviewCount) dueReviewCount.textContent = String(dueCount);
-  const questHost = document.getElementById('cc2-recommend-desc');
+  const reviewNote = document.getElementById('cc2-review-note');
+  if (reviewNote) reviewNote.textContent = '到期 ' + dueCount + ' 個・累積錯題 ' + allWrong.length + ' 個';
+  const questHost = document.getElementById('cc2-quest-list');
   if (questHost && window.LEARN_QUEST) {
-    const q = LEARN_QUEST.get();
-    questHost.textContent = q.map(x => x.title + ' ' + x.current + '/' + x.target).join('・');
+    questHost.innerHTML = LEARN_QUEST.get().map(x => '<div class="cc2-quest' + (x.done ? ' done' : '') + '"><span aria-hidden="true">' + (x.done ? '✅' : '⬜') + '</span><b>' + esc(x.title) + '</b><small>' + (x.id === 'review' && !x.due ? '目前沒有到期複習' : x.current + ' / ' + x.target) + (x.done ? '（已完成）' : '') + '</small></div>').join('');
   }
   const ver = document.getElementById('cover-ver');
   if (ver) ver.textContent = '版本 ' + CFG.version + '｜已載入 ' + PACKS.length + ' 份教材包・' + MODS.length + ' 種玩法';

@@ -18,12 +18,14 @@
     if (questions.length < w.LEARN_CFG.exam.minimumQuestions) return { ok: false, error: '所選範圍目前只能產生 ' + questions.length + ' 題，尚不足以組成模擬考。請增加章節或先補足題庫。', available: questions.length };
     return { ok: true, id: 'exam_' + Date.now(), packId: pack.id, createdAt: new Date().toISOString(), questions, answers: {}, submitted: false };
   }
+  /* 答案比較：忽略空白與全形、統一負號、陣列接起來、是非題轉成 ○／✕ 文字 */
+  const norm = v => (Array.isArray(v) ? v.join('') : (v === true || v === 'true') ? '對' : (v === false || v === 'false') ? '錯' : String(v == null ? '' : v)).replace(/\s+/g, '').replace(/[−–—－]/g, '-').replace(/[＋]/g, '+').replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/[（）]/g, m => m === '（' ? '(' : ')');
   function answer(paper, index, value) { if (!paper || paper.submitted) return false; paper.answers[index] = value; return true; }
   function submit(paper) {
     if (!paper || paper.submitted) return null;
     paper.submitted = true;
-    const details = paper.questions.map(q => ({ index: q.index, correct: String(paper.answers[q.index] ?? '').trim() === String(q.answer).trim(), given: paper.answers[q.index] ?? null, answer: q.answer, explain: q.explain, concept: q.concept, chapterId: q.chapterId }));
+    const details = paper.questions.map(q => ({ index: q.index, correct: paper.answers[q.index] != null && String(paper.answers[q.index]).trim() !== '' && norm(paper.answers[q.index]) === norm(q.answer), given: paper.answers[q.index] ?? null, answer: q.answer, explain: q.explain, concept: q.concept, chapterId: q.chapterId }));
     return { total: details.length, correct: details.filter(x => x.correct).length, accuracy: details.length ? details.filter(x => x.correct).length / details.length : 0, details };
   }
-  w.LEARN_EXAM = Object.freeze({ makePaper, answer, submit });
+  w.LEARN_EXAM = Object.freeze({ makePaper, answer, submit, norm });
 })(window);

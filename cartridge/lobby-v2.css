@@ -256,3 +256,9 @@ body.cc2-lobby-active {
 @media(prefers-reduced-motion:reduce) {
   .cc2-hero-character { animation:none; }
 }
+
+/* 今日冒險委託（每日任務）清單：和「下一步推薦」分開顯示 */
+.cc2-quest-list{display:grid;gap:6px;margin:8px 0}
+.cc2-quest{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#f6f1ff;font-size:.82rem}
+.cc2-quest.done{background:#e8f7ee}
+.cc2-quest small{color:#5b6475;font-weight:700}

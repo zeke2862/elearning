@@ -1,7 +1,7 @@
 (function (w) {
   'use strict';
   const C = w.LEARN_CFG;
-  const empty = () => ({ schema: C.schema, profileId: 'local-default', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), events: [], reviews: {}, notes: {} });
+  const empty = () => ({ schema: C.schema, profileId: 'local-default', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), events: [], reviews: {}, notes: {}, exams: [] });
   function read() {
     try {
       const raw = localStorage.getItem(C.storageKey);
@@ -9,7 +9,12 @@
       const value = JSON.parse(raw);
       if (!value || value.schema !== C.schema || !Array.isArray(value.events) || !value.reviews || typeof value.reviews !== 'object') throw new Error('學習紀錄格式不正確');
       return value;
-    } catch (error) { return Object.assign(empty(), { loadError: error && error.message ? error.message : '讀取失敗' }); }
+    } catch (error) {
+      // 讀不懂的舊資料：先原封不動另存一份，再用空白資料繼續，不會把它蓋掉
+      let kept = '';
+      try { const raw = localStorage.getItem(C.storageKey); if (raw) { kept = C.storageKey + '_unreadable_' + Date.now(); localStorage.setItem(kept, raw); } } catch (_) {}
+      return Object.assign(empty(), { loadError: error && error.message ? error.message : '讀取失敗', preservedAs: kept });
+    }
   }
   let data = read();
   function persist(next) {
@@ -24,6 +29,7 @@
       return persist(next);
     },
     setReview(id, item) { const next = JSON.parse(JSON.stringify(data)); if (item) next.reviews[id] = item; else delete next.reviews[id]; return persist(next); },
+    appendExam(record) { const next = JSON.parse(JSON.stringify(data)); next.exams = (next.exams || []).concat([record]).slice(-50); return persist(next); },   // 模擬考成績另外存，不算進一般練習的掌握度
     setNote(id, note) { const next = JSON.parse(JSON.stringify(data)); next.notes[id] = note; return persist(next); },
     replace(next) {
       if (!next || next.schema !== C.schema || !Array.isArray(next.events) || !next.reviews || typeof next.reviews !== 'object') return { ok: false, error: '學習紀錄格式不符，沒有匯入任何資料。' };
