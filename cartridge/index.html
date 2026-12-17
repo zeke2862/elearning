@@ -1413,11 +1413,7 @@ function refreshLobby() {
     const el = document.getElementById(id);
     if (el) el.textContent = coins.toLocaleString('zh-Hant');
   });
-  const reviewCount = Review.list().length;
-  ['cc2-review-count','cc2-review-top'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = reviewCount.toLocaleString('zh-Hant');
-  });
+  const wrongReviewCount = Review.list().length;
   const stars = Save.get('stars', {});
   const clearedKeys = new Set(Object.keys(stars).map(k => k.split('|').slice(1).join('|')));
   const cleared = clearedKeys.size;
@@ -1437,15 +1433,15 @@ function refreshLobby() {
   set('cc2-resume-status', last ? '冒險進行中' : '冒險基地');
   const recommendation = document.getElementById('cc2-recommend-title');
   const recommendationDesc = document.getElementById('cc2-recommend-desc');
-  if (recommendation) recommendation.textContent = reviewCount ? '先補強 ' + reviewCount + ' 個待複習觀念' : '從一個熟悉的單元開始';
+  if (recommendation) recommendation.textContent = wrongReviewCount ? '先補強 ' + wrongReviewCount + ' 個待複習觀念' : '從一個熟悉的單元開始';
   if (recommendationDesc) recommendationDesc.textContent = reviewCount
     ? '進入對應教材與玩法，系統會安排舊錯題'
     : '選擇課程，再挑一種喜歡的卡帶玩法';
   const dueCount = window.LEARN_REVIEW ? LEARN_REVIEW.due().length : 0;
   const reviewTop = document.getElementById('cc2-review-top');
-  const reviewCount = document.getElementById('cc2-review-count');
+  const dueReviewCount = document.getElementById('cc2-review-count');
   if (reviewTop) reviewTop.textContent = String(dueCount);
-  if (reviewCount) reviewCount.textContent = String(dueCount);
+  if (dueReviewCount) dueReviewCount.textContent = String(dueCount);
   const questHost = document.getElementById('cc2-recommend-desc');
   if (questHost && window.LEARN_QUEST) {
     const q = LEARN_QUEST.get();
