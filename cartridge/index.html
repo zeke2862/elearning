@@ -518,7 +518,7 @@ const Save = {
   d: (() => { try { return JSON.parse(localStorage.getItem(CFG.storageKey)) || {}; } catch (e) { return {}; } })(),
   put() { try { localStorage.setItem(CFG.storageKey, JSON.stringify(this.d)); } catch (e) {} },
   get(k, def) { return this.d[k] == null ? def : this.d[k]; },
-  set(k, v) { this.d[k] = v; this.put(); }
+  set(k, v) { this.d[k] = v; this.put(); if (document.body.classList.contains('cc2-lobby-active') && typeof refreshLobby === 'function') refreshLobby(); }
 };
 const SEL = { module: null, pack: PACKS.find(p => p.id === Save.get('pack')) || PACKS[0], cat: null, chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
 const starKey = (m, p, c, s) => [m, p, c, s].join('|');
