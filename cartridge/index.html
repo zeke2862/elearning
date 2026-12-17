@@ -582,11 +582,11 @@ const Avatar = window.CART_AVATAR = {
       <div class="cr-row"><b>配件色</b><div>${O.accColor.map(([c, n]) => sw('accColor', c, c, n, P.accColor === c)).join('')}</div></div>`;
     UI.modal(`<div class="center"><h2 style="margin:0">🌟 建立你的角色</h2><p class="sub">選好樣子，所有遊戲都會用他（她）出場！可以存成「我的角色」，之後隨時切換。</p>
       <div class="mine-row" id="cr-mine">${Avatar.mineHtml('Avatar._load')}</div>
-      <style>.cr-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.cr-row>b{min-width:42px;text-align:left}.cr-row>div{display:flex;gap:6px;flex-wrap:wrap}.cr-opt.sel:not([style*="border-radius"]){background:#3d8fb0!important;color:#fff!important}</style>
-      <div class="row" style="gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap;max-height:62vh;overflow:auto">
-        <div style="min-width:190px"><img id="cr-pv" alt="" style="width:190px;height:190px;object-fit:contain;background:#f3ecdc;border-radius:16px;visibility:hidden">
+      <style>.cr-wrap{display:flex;gap:16px;align-items:flex-start;justify-content:center}.cr-pvcol{flex:0 0 200px;text-align:center}.cr-rows{flex:1;min-width:0;text-align:left;max-height:min(52vh,430px);overflow:auto;padding-right:6px}@media(max-width:620px){.cr-wrap{flex-direction:column;align-items:center}.cr-pvcol{flex:none}.cr-pvcol img{width:132px!important;height:132px!important}.cr-rows{width:100%;max-height:34vh}}.cr-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.cr-row>b{min-width:42px;text-align:left}.cr-row>div{display:flex;gap:6px;flex-wrap:wrap}.cr-opt.sel:not([style*="border-radius"]){background:#3d8fb0!important;color:#fff!important}</style>
+      <div class="cr-wrap">
+        <div class="cr-pvcol"><img id="cr-pv" alt="" style="width:190px;height:190px;object-fit:contain;background:#f3ecdc;border-radius:16px;visibility:hidden">
           <div class="row" style="justify-content:center;margin-top:6px"><button class="btn ghost" id="cr-m">👦 男生</button><button class="btn ghost" id="cr-f">👧 女生</button></div></div>
-        <div style="flex:1;min-width:260px;text-align:left" id="cr-rows">${rows()}
+        <div class="cr-rows" id="cr-rows">${rows()}
           <div class="cr-row"><b>名字</b><input id="cr-name" maxlength="8" placeholder="最多 8 個字" value="${esc(cur.name || '')}" style="font-size:1.05rem;padding:6px 10px;border-radius:12px;border:2px solid var(--line);width:180px"></div></div></div>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" id="cr-save" disabled>💾 存成我的角色</button><button class="btn green" id="cr-go" disabled>🚀 開始冒險</button></div><div class="sub" id="cr-msg" style="min-height:1.3em"></div></div>`);
     let tick = 0; const full = () => Object.assign({ gender: g || 'm' }, P);
