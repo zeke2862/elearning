@@ -316,7 +316,7 @@ h1,h2,h3{margin:.3em 0}
             <button class="cc2-mode-card cc2-mode-world" type="button" onclick="UI.island()"><span class="cc2-mode-icon">🗺️</span><span class="cc2-mode-tag">EXPLORE</span><strong>探索學習島</strong><small>選擇年級・科目・課程範圍</small></button>
             <button class="cc2-mode-card cc2-mode-cartridge" type="button" onclick="SEL.flow=null;UI.go('module')"><span class="cc2-mode-icon">⚔️</span><span class="cc2-mode-tag">GAME CARTRIDGE</span><strong>卡帶冒險</strong><small>挑選不同玩法，挑戰知識魔王</small></button>
             <button class="cc2-mode-card cc2-mode-review" type="button" onclick="UI.reviewHub()"><span class="cc2-mode-icon">📚</span><span class="cc2-mode-tag">REVIEW QUEST</span><strong>錯題補給站</strong><small>找回曾經答錯的觀念，再挑戰一次</small></button>
-            <button class="cc2-mode-card cc2-mode-exam" type="button" onclick="UI.island()"><span class="cc2-mode-icon">📝</span><span class="cc2-mode-tag">EXAM PREP</span><strong>考前範圍練習</strong><small>先選擇課本範圍；完整模擬考中心開發中</small></button>
+            <button class="cc2-mode-card cc2-mode-exam" type="button" onclick="UI.go('exam')"><span class="cc2-mode-icon">📝</span><span class="cc2-mode-tag">EXAM PREP</span><strong>考前範圍練習</strong><small>先選擇課本範圍；完整模擬考中心開發中</small></button>
           </section>
           <section class="cc2-lower-grid">
             <article class="cc2-panel">
@@ -423,6 +423,15 @@ h1,h2,h3{margin:.3em 0}
     <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn ghost" onclick="UI.quit()">🏳️ 離開這一關</button></div>
   </section>
 
+  <!-- 考前模擬考：獨立流程，不使用戰鬥獎勵 -->
+  <section id="s-exam" class="screen">
+    <div class="step"><b class="n">✎</b><h2>期中／期末模擬考</h2></div>
+    <p class="sub">選擇同一教材包中的多個章節，進行無提示混合測驗。交卷前不顯示答案與解析。</p>
+    <div id="exam-setup" class="ui-panel" style="padding:16px"></div>
+    <div id="exam-paper" class="ui-panel" style="display:none;padding:16px"></div>
+    <div id="exam-report" class="ui-panel" style="display:none;padding:16px"></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.back()">◀ 返回上一頁</button></div>
+  </section>
   <!-- 5 結果 -->
   <section id="s-result" class="screen"><div class="result" id="result"></div></section>
 </div>
@@ -1040,6 +1049,56 @@ const UI = {
   backToPrevious() { UI.back(); },
   toMaterial() { UI.go(SEL.flow === 'island' ? 'range' : 'content'); },
   toggleCapture() { SEL.capture = !SEL.capture; Save.set('capture', SEL.capture); $('#sw-capture').classList.toggle('on', SEL.capture); },
+  examPaper: null,
+  r_exam() {
+    const host = document.getElementById('exam-setup');
+    if (!host || !window.LEARN_EXAM) return;
+    if (this.examPaper && !this.examPaper.submitted) return this.renderExamPaper();
+    const packOptions = PACKS.map((p,i) => '<option value="' + i + '">' + esc(p.series + '・' + p.subject) + '</option>').join('');
+    host.innerHTML = '<h3>① 選擇教材包</h3><select id="exam-pack" class="field" style="width:100%;padding:10px">' + packOptions + '</select><h3>② 選擇考試章節</h3><div id="exam-chapters" class="ui-stack"></div><h3>③ 題數</h3><input id="exam-count" type="number" min="10" max="60" value="20" class="field" style="padding:10px;width:120px"><p class="sub">題庫至少需要 10 題才會建立考卷。題目不足時會明確提示，不會用重複題目補數量。</p><button class="ui-btn" type="button" onclick="UI.createExam()">建立模擬考</button>';
+    const select = document.getElementById('exam-pack');
+    select.value = String(Math.max(0, PACKS.indexOf(SEL.pack)));
+    select.onchange = () => UI.renderExamChapterChoices();
+    this.renderExamChapterChoices();
+    document.getElementById('exam-paper').style.display = 'none';
+    document.getElementById('exam-report').style.display = 'none';
+    host.style.display = '';
+  },
+  renderExamChapterChoices() {
+    const p = PACKS[Number(document.getElementById('exam-pack').value)] || PACKS[0];
+    document.getElementById('exam-chapters').innerHTML = p.chapters.map((c,i) => '<label class="ui-notice"><input type="checkbox" class="exam-chapter" value="' + esc(c.id) + '" ' + (i===0?'checked':'') + '> ' + esc(c.name) + '（' + (c.stages||[]).length + ' 關）</label>').join('');
+  },
+  createExam() {
+    const p = PACKS[Number(document.getElementById('exam-pack').value)] || PACKS[0];
+    const ids = Array.from(document.querySelectorAll('.exam-chapter:checked')).map(x => x.value);
+    const result = LEARN_EXAM.makePaper(p, ids, Number(document.getElementById('exam-count').value));
+    if (!result.ok) { CART_STATUS.notify(result.error, 'error'); return; }
+    this.examPaper = result;
+    document.getElementById('exam-setup').style.display = 'none';
+    this.renderExamPaper();
+  },
+  renderExamPaper() {
+    const paper = this.examPaper, host = document.getElementById('exam-paper');
+    if (!paper || !host) return;
+    host.style.display = '';
+    host.innerHTML = '<h3>模擬考進行中</h3><p class="sub">' + esc(PACKS.find(p=>p.id===paper.packId)?.series || paper.packId) + '・共 ' + paper.questions.length + ' 題。請完成後再交卷。</p>' +
+      paper.questions.map(q => '<article class="ui-card" style="margin:10px 0"><b>' + (q.index+1) + '. ' + esc(q.question) + '</b><small class="ui-muted" style="display:block;margin:5px 0">' + esc(q.chapterName) + '</small>' +
+      (q.choices ? q.choices.map((v,i) => '<label style="display:block;padding:6px"><input type="radio" name="exam-q-' + q.index + '" value="' + esc(String(v)) + '" ' + (String(paper.answers[q.index] ?? '')===String(v)?'checked':'') + '> ' + esc(String(v)) + '</label>').join('') :
+      '<input class="field" data-exam-answer="' + q.index + '" value="' + esc(paper.answers[q.index] ?? '') + '" placeholder="輸入答案" style="width:100%;padding:10px">') + '</article>').join('') +
+      '<button class="ui-btn ui-btn--green" type="button" onclick="UI.submitExam()">交卷並查看解析</button>';
+    host.querySelectorAll('input[type=radio]').forEach(x=>x.addEventListener('change',()=>LEARN_EXAM.answer(paper,Number(x.name.replace('exam-q-','')),x.value)));
+    host.querySelectorAll('[data-exam-answer]').forEach(x=>x.addEventListener('input',()=>LEARN_EXAM.answer(paper,Number(x.dataset.examAnswer),x.value)));
+  },
+  submitExam() {
+    const result = LEARN_EXAM.submit(this.examPaper); if (!result) return;
+    const host = document.getElementById('exam-report');
+    host.style.display = '';
+    host.innerHTML = '<h3>考試結果：' + result.correct + ' / ' + result.total + ' 題</h3><p class="sub">正確率 ' + Math.round(result.accuracy*100) + '%</p>' +
+      result.details.map((d,i)=>'<article class="ui-card" style="margin:8px 0"><b>' + (i+1) + '. ' + (d.correct?'✔':'✘') + '</b><p>你的答案：' + esc(String(d.given ?? '未作答')) + '；正確答案：' + esc(String(d.answer)) + '</p><p class="ui-muted">' + esc(d.explain || '本題尚未提供解析。') + '</p></article>').join('') +
+      '<button class="ui-btn" type="button" onclick="UI.examPaper=null;UI.r_exam()">重新設定模擬考</button>';
+    document.getElementById('exam-paper').style.display = 'none';
+    host.scrollIntoView({behavior:'smooth',block:'start'});
+  },
   reviewHub() {
     const list = Review.list().slice().reverse();
     const rows = list.slice(0, 12).map(e => {
