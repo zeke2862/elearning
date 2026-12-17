@@ -937,6 +937,8 @@ const UI = {
         ${M.off ? '<span class="ribbon">下一版</span>' : info(M).grade ? `<span class="ribbon ok">${info(M).grade}・新</span>` : ''}
         <img class="pv" src="previews/${M.id}.jpg" alt="${M.name}畫面預覽" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'pv em',textContent:'${M.emoji}'}))">
         <h3>${M.emoji} ${M.name}</h3>
+        ${M.desc ? `<p class="mcard-desc">${esc(M.desc)}</p>` : ''}
+        <span class="mcard-category">${esc((CFG.moduleCats || []).find(c => c[0] === info(M).cat)?.[2] || '冒險玩法')}</span>
       </button>`).join('');
   },
   pickCat(k) { SEL.cat = k; UI.r_module(); },
@@ -977,7 +979,7 @@ const UI = {
       const fit = !M || QT.fits(M, c, SEL.pack), use = M ? QT.usable(M, c, SEL.pack) : QT.chTypes(c, SEL.pack);
       return `<button class="card ${SEL.chapter === c ? 'sel' : ''} ${fit ? '' : 'off'}" ${fit ? `onclick="UI.pickChapter(${i})"` : 'disabled'}>
         <div class="chap"><div class="ic" style="background:${c.color}">${c.emoji}</div><div><h3>${c.name}</h3>
-        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p>${fit ? `<p>已通過 ${got} 關</p><div>${QT.tags(use)}</div>` : `<p>🚫 這個玩法用不了「${QT.chTypes(c, SEL.pack).map(t => CFG.qtypes[t] || t).join('、')}」題</p>`}</div></div></button>`;
+        <p>${c.stages.length} 關・${esc(c.stages[0].desc)} 起</p>${fit ? `<p class="adv-chapter-progress">🏅 已通過 ${got} / ${c.stages.length} 關</p><div>${QT.tags(use)}</div>` : `<p>🚫 這個玩法用不了「${QT.chTypes(c, SEL.pack).map(t => CFG.qtypes[t] || t).join('、')}」題</p>`}</div></div></button>`;
     }).join('');
   },
   pickChapter(i) { SEL.chapter = SEL.pack.chapters[i]; SEL.stage = null; UI.go('stage'); },
@@ -998,9 +1000,12 @@ const UI = {
       const lock = !can || (C.seq ? prev >= 0 && !starBest(SEL.pack.id, C.id, C.stages[prev].id) : CFG.trialFirstStageOnly && i > 0);
       const why = !lock ? '' : !can ? '🚫 這個玩法出不了這一節的題目，換個玩法試試' : C.seq ? `🔒 先通過 ${C.stages[prev].id} 才能玩` : '🔒 試玩版先開放第一關';
       return `<button class="card stage ${lock ? 'off' : ''}" ${lock ? 'disabled' : ''} onclick="UI.start(${i})">
-        <img src="${s.img}" alt="" onerror="this.style.visibility='hidden'">
-        <div><b>${s.id}　${esc(s.boss)}</b><p>${esc(s.desc)}</p>
-        ${lock ? `<span class="tag">${why}</span>` : `<div class="stars">${starHTML(n, 5)}</div><span class="tag hot">▶ 開始</span>`}</div></button>`;
+        <img src="${s.img}" alt="${esc(s.boss)}" onerror="this.style.visibility='hidden'">
+        <div class="adv-stage-copy">
+          <div class="adv-stage-top"><span class="adv-stage-no">第 ${i + 1} 站・${esc(s.id)}</span><span class="adv-stage-status">${n ? '已留下星章' : lock ? '尚未解鎖' : '可挑戰'}</span></div>
+          <b>${esc(s.boss)}</b><p>${esc(s.desc)}</p>
+          ${lock ? `<span class="tag">${why}</span>` : `<div class="adv-stage-footer"><div class="stars">${starHTML(n, 5)}</div><span class="tag hot">▶ 開始挑戰</span></div>`}
+        </div></button>`;
     }).join('');
   },
   pickMode(k) { SEL.mode = k; Save.set('mode', k); UI.r_stage(); },
