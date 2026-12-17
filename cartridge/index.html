@@ -365,19 +365,19 @@ h1,h2,h3{margin:.3em 0}
   <section id="s-grade" class="screen">
     <div class="step"><b class="n" style="background:var(--c)">1</b><h2 id="grade-title">選年級</h2></div>
     <div class="big-pick" id="grade-grid"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('island')">◀ 返回上一頁</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.back()">◀ 返回上一頁</button></div>
   </section>
   <section id="s-subject" class="screen">
     <div id="subject-go"></div>
     <div class="step"><b class="n" style="background:var(--b)">2</b><h2 id="subject-title">選科目</h2></div>
     <div class="big-pick" id="subject-grid"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('grade')">◀ 返回上一頁</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.back()">◀ 返回上一頁</button></div>
   </section>
   <section id="s-range" class="screen">
     <div class="step"><b class="n" style="background:var(--d)">3</b><h2 id="range-title">選練習範圍</h2></div>
     <p class="sub">一張卡＝一課（或一個單元）。標籤是這一課會出的題型。</p>
     <div id="range-list"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('subject')">◀ 返回上一頁</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.back()">◀ 返回上一頁</button></div>
   </section>
 
   <!-- 1 選模組 -->
@@ -399,7 +399,7 @@ h1,h2,h3{margin:.3em 0}
     <div class="step"><b class="n" style="background:var(--b)">2</b><h2>選教材</h2></div>
     <div class="tabs" id="series-tabs"></div>
     <div class="grid" id="chapter-grid"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.go('module')">◀ 返回上一頁</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="UI.back()">◀ 返回上一頁</button></div>
   </section>
 
   <!-- 3 選關卡 -->
@@ -531,25 +531,32 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const starHTML = (n, cap) => { let s = ''; for (let i = 0; i < cap; i++) s += i < n ? '★' : '<span class="e">☆</span>'; return s; };
 
 /* ---------- 存檔（學生裝置 localStorage）---------- */
-let saveLoadError = null;
+let saveLoadError = null, lastSavedJSON = '{}';
 let initialSave = {};
-try { initialSave = JSON.parse(localStorage.getItem(CFG.storageKey) || '{}') || {}; }
-catch (e) { saveLoadError = e; initialSave = {}; }
+try {
+  const raw = localStorage.getItem(CFG.storageKey) || '{}';
+  initialSave = JSON.parse(raw) || {};
+  lastSavedJSON = JSON.stringify(initialSave);
+} catch (e) { saveLoadError = e; initialSave = {}; }
 const Save = {
   d: initialSave,
   put() {
-    try { localStorage.setItem(CFG.storageKey, JSON.stringify(this.d)); saveLoadError = null; return { ok: true }; }
-    catch (e) {
+    try {
+      const serialized = JSON.stringify(this.d);
+      localStorage.setItem(CFG.storageKey, serialized);
+      lastSavedJSON = serialized; saveLoadError = null; return { ok: true };
+    } catch (e) {
       const message = e && e.name === 'QuotaExceededError' ? '裝置儲存空間不足。請先匯出進度備份，再清理瀏覽器空間。' : '遊戲進度儲存失敗：' + (e.message || '未知錯誤');
+      try { this.d = JSON.parse(lastSavedJSON) || {}; } catch (_) {}
       if (window.CART_STATUS) CART_STATUS.notify(message, 'error');
       return { ok: false, error: message };
     }
   },
   get(k, def) { return this.d[k] == null ? def : this.d[k]; },
   set(k, v) {
-    const previous = this.d[k]; this.d[k] = v;
+    this.d[k] = v;
     const result = this.put();
-    if (!result.ok) this.d[k] = previous; else scheduleLobbyRefresh();
+    if (result.ok) scheduleLobbyRefresh();
     return result;
   }
 };
@@ -1135,7 +1142,7 @@ const UI = {
       ${S.log.length ? `<div class="log"><h3>📒 錯題日誌（${S.log.length}）</h3>${S.log.map(w => `<details><summary>${esc(w.q)} = ${esc(w.ans)}　<small style="color:var(--bad)">你答 ${esc(w.given)}</small></summary><div class="why" style="margin-top:6px">🐱 ${esc(w.explain)}</div></details>`).join('')}</div>` : ''}
       <div class="row" style="justify-content:center;margin-top:14px">
         <button class="btn" onclick="UI.again()">🔁 再玩一次</button>
-        <button class="btn ghost" onclick="UI.go('stage')">◀ 返回上一頁</button>
+        <button class="btn ghost" onclick="UI.back()">◀ 返回上一頁</button>
       </div>`;
     Capture.ctx = { ch: S.ch, st: S.st }; LASTPASS = pass;
     UI.go('result');
