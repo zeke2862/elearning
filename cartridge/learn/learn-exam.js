@@ -12,7 +12,7 @@
       try {
         const q = ch.gen(st, 'battle', { types: ch.types || pack.types || ['choice'] });
         if (!q || q.ans == null || !q.q) continue;
-        questions.push({ index: questions.length, chapterId: ch.id, chapterName: ch.name, stageId: st.id, type: q.type || 'unknown', question: q.q, answer: q.ans, choices: Array.isArray(q.wrong) ? [q.ans].concat(q.wrong).sort(() => rnd() - .5) : null, explain: q.explain || '', concept: q.concept || '' });
+        questions.push({ index: questions.length, chapterId: ch.id, chapterName: ch.name, stageId: st.id, type: q.type || 'unknown', question: q.q, answer: q.ans, choices: ['choice','tf'].includes(q.type) && Array.isArray(q.wrong) ? [q.ans].concat(q.wrong).sort(() => rnd() - .5) : null, explain: q.explain || '', concept: q.concept || '' });
       } catch (_) {}
     }
     if (questions.length < w.LEARN_CFG.exam.minimumQuestions) return { ok: false, error: '所選範圍目前只能產生 ' + questions.length + ' 題，尚不足以組成模擬考。請增加章節或先補足題庫。', available: questions.length };
