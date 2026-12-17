@@ -672,6 +672,31 @@ const Review = {
     if (!q || !QT.itemOk(q.type, acc)) return null;
     q._rv = 1; Review.toast(); return q;
   },
+  entries() {
+    const merged = new Map();
+    Review.list().forEach(e => { if (e && e.k) merged.set(e.k, Object.assign({}, e)); });
+    const learningReviews = window.LEARN_STORE ? (window.LEARN_STORE.get().reviews || {}) : {};
+    Object.entries(learningReviews).forEach(([id, e]) => {
+      if (!e) return;
+      const base = { k: id, p: e.packId, c: e.chapterId, s: e.stageId, concept: e.concept || '', n: e.lapses || 1, at: e.lastAt || 0, dueAt: e.dueAt || '' };
+      merged.set(id, Object.assign(base, merged.get(id) || {}, { dueAt: e.dueAt || (merged.get(id) || {}).dueAt || '' }));
+    });
+    return Array.from(merged.values()).filter(e => e.p && e.c && e.s)
+      .sort((a, b) => new Date(a.dueAt || a.at || 0) - new Date(b.dueAt || b.at || 0));
+  },
+  makeSpecific(S, e) {
+    if (!S || !e) return null;
+    const ch = S.pack.chapters.find(x => x.id === e.c);
+    const st = ch && ch.stages.find(x => x.id === e.s);
+    if (!ch || !st) return null;
+    const acc = QT.usable(S.mod, ch, S.pack);
+    if (!acc.length) return null;
+    const q = QT.make(ch, st, S.mode, acc, S.pack, e.concept || undefined, e.last);
+    if (!q || !QT.itemOk(q.type, acc)) return null;
+    q._rv = 1;
+    Review.toast();
+    return q;
+  },
   count: p => Review.list().filter(e => e.p === p).length,
   toast() {
     let t = $('#rv-toast'); if (!t) { t = document.createElement('div'); t.id = 'rv-toast'; document.body.appendChild(t); }
@@ -836,12 +861,14 @@ function Session(mod) {
   S.monHpMax = 0; for (let c = 1; c <= C.comboForHp; c++) S.monHpMax += S.dmg(c);
   S.heal = Math.max(1, Math.round((H.atk * 0.95 - S.monDef) * C.healRate));
   S.sid = Date.now(); S.rv = { asked: 0, cleared: 0 };
-  S.accept = QT.usable(mod, ch, SEL.pack);              // 這個玩法在這份教材能用的題型
+  S.accept = QT.usable(mod, ch, SEL.pack);
+  S.reviewTarget = SEL.reviewTarget || null; SEL.reviewTarget = null;              // 這個玩法在這份教材能用的題型
   S.seen = new Set();
   S.gen = () => {
     let q = null;
     for (let i = 0; i < 8; i++) {                                   // 同一局不出一模一樣的題目
-      q = Review.pick(S) || QT.make(ch, st, SEL.mode, S.accept, SEL.pack);
+      q = S.reviewTarget ? Review.makeSpecific(S, S.reviewTarget) : (Review.pick(S) || QT.make(ch, st, SEL.mode, S.accept, SEL.pack));
+      if (S.reviewTarget) S.reviewTarget = null;
       if (q && !q._rv) { const v = window.CART_VARY.vary(q, S.accept); if (v && v.wrong && v.wrong.length === 3 && QT.itemOk(v.type || 'number', S.accept)) q = v; else if (v && v !== q && v.wrong === null) { /* 誘答不夠，維持原題 */ } }
       const key = q ? q.q + '|' + q.ans : ''; if (!q || !S.seen.has(key) || i === 7) { if (key) S.seen.add(key); break; }
     }
@@ -1100,17 +1127,32 @@ const UI = {
     host.scrollIntoView({behavior:'smooth',block:'start'});
   },
   reviewHub() {
-    const list = Review.list().slice().reverse();
-    const rows = list.slice(0, 12).map(e => {
+    const list = Review.entries().slice().reverse();
+    const rows = list.map((e, i) => {
       const p = PACKS.find(x => x.id === e.p), ch = p && p.chapters.find(x => x.id === e.c), st = ch && ch.stages.find(x => x.id === e.s);
-      return '<div class="cc2-mission" style="margin:6px 0"><span class="cc2-mission-icon">📘</span><span class="cc2-mission-copy"><strong>' +
+      const due = e.dueAt ? new Date(e.dueAt).toLocaleDateString('zh-Hant') : '待安排';
+      return '<button type="button" class="cc2-mission cc2-mission-action" style="width:100%;margin:6px 0;text-align:left" onclick="UI.startReview(' + i + ')"><span class="cc2-mission-icon">📘</span><span class="cc2-mission-copy"><strong>' +
         esc((p && p.series) || e.p) + '・' + esc((ch && ch.name) || e.c) + '</strong><small>' +
         esc((st && st.boss) || e.s) + '・曾答錯 ' + (e.n || 1) + ' 次' +
-        (e.concept ? '・觀念：' + esc(e.concept) : '') + '</small></span></div>';
+        (e.concept ? '・觀念：' + esc(e.concept) : '') + '・下次複習：' + due + '</small></span><span class="cc2-mission-arrow">▶</span></button>';
     }).join('');
-    UI.modal('<h2>🔁 錯題補給站</h2><p class="sub">這些觀念曾經答錯；進入對應教材的相容玩法時，原有系統會依複習規則換一題再出現。</p>' +
-      (rows || '<p class="gentle">目前沒有待複習的錯題觀念，太棒了！繼續保持。</p>') +
-      '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn green" onclick="UI.closeModal();UI.island()">前往自學島練習</button></div>');
+    UI.modal('<h2>🔁 錯題補給站</h2><p class="sub">點選任一筆錯題，立即進入對應關卡；系統會優先出這個觀念的新題目，並自動選擇相容玩法。</p>' +
+      (rows || '<p class="gentle">目前沒有待複習的錯題觀念，太棒了！繼續保持。</p>'));
+  },
+  startReview(index) {
+    const e = Review.entries().slice().reverse()[index];
+    if (!e) return CART_STATUS.notify('找不到這筆複習紀錄，請重新開啟錯題補給站。', 'error');
+    const p = PACKS.find(x => x.id === e.p), ch = p && p.chapters.find(x => x.id === e.c), st = ch && ch.stages.find(x => x.id === e.s);
+    if (!p || !ch || !st) return CART_STATUS.notify('這筆錯題對應的教材關卡目前不存在，原紀錄仍保留。', 'error');
+    const recent = Save.get('recent', []);
+    const candidates = [SEL.module, ...recent, ...(CFG.recommend || []), ...MODS.map(m => m.id)].filter(Boolean);
+    const M = candidates.map(id => MODS.find(m => m.id === id)).find(m => m && !m.off && QT.fits(m, ch, p));
+    if (!M) return CART_STATUS.notify('目前沒有能練習這個章節的遊戲玩法，請稍後再試。', 'error');
+    SEL.flow = null; SEL.pack = p; SEL.chapter = ch; SEL.stage = st; SEL.module = M.id; SEL.cat = null;
+    SEL.reviewTarget = e;
+    Save.set('pack', p.id);
+    UI.closeModal();
+    UI.start(ch.stages.indexOf(st));
   },
 
   /* ② 教材 */
@@ -1413,7 +1455,7 @@ function refreshLobby() {
     const el = document.getElementById(id);
     if (el) el.textContent = coins.toLocaleString('zh-Hant');
   });
-  const wrongReviewCount = Review.list().length;
+  const wrongReviewCount = Review.entries().length;
   const stars = Save.get('stars', {});
   const clearedKeys = new Set(Object.keys(stars).map(k => k.split('|').slice(1).join('|')));
   const cleared = clearedKeys.size;
@@ -1437,7 +1479,7 @@ function refreshLobby() {
   if (recommendationDesc) recommendationDesc.textContent = wrongReviewCount
     ? '進入對應教材與玩法，系統會安排舊錯題'
     : '選擇課程，再挑一種喜歡的卡帶玩法';
-  const dueCount = window.LEARN_REVIEW ? LEARN_REVIEW.due().length : 0;
+  const dueCount = wrongReviewCount;
   const reviewTop = document.getElementById('cc2-review-top');
   const dueReviewCount = document.getElementById('cc2-review-count');
   if (reviewTop) reviewTop.textContent = String(dueCount);
