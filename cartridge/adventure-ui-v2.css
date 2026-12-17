@@ -484,3 +484,206 @@ body:not(.cc2-lobby-active) .adv-chapter-track i{
 @media(max-width:560px){
   body:not(.cc2-lobby-active) .adv-stage-overview-progress{width:100%}
 }
+
+
+/* Shared design system integration: adventure screen polish */
+body:not(.cc2-lobby-active) {
+  font-family: var(--ui-font);
+  color: var(--ui-ink);
+  background:
+    radial-gradient(ellipse at 8% 2%,#d5e8eeaa 0,transparent 34%),
+    radial-gradient(ellipse at 94% 12%,#f5dfbb99 0,transparent 32%),
+    linear-gradient(145deg,#e8f1e9,#f6efdf 58%,#e6edf4);
+}
+body:not(.cc2-lobby-active) .wrap { max-width: 1540px; }
+body:not(.cc2-lobby-active) .screen:not(#s-cover) { animation: ui-fade-up 300ms var(--ui-ease) both; }
+body:not(.cc2-lobby-active) .step {
+  min-height: 76px; padding: 14px 20px; border: 2px solid var(--ui-line);
+  border-radius: 19px; background: linear-gradient(110deg,var(--ui-navy-900),var(--ui-navy-700) 62%,#7596a0);
+  box-shadow: var(--ui-shadow-raised); color: #fff4d8;
+}
+body:not(.cc2-lobby-active) .step h2 { color:#fff4d8; font-weight:1000; }
+body:not(.cc2-lobby-active) .sub { color:var(--ui-muted-strong); line-height:1.65; }
+body:not(.cc2-lobby-active) .btn {
+  min-height:48px; border-radius:14px; font-weight:900;
+  transition:transform var(--ui-fast) var(--ui-ease),filter var(--ui-fast),box-shadow var(--ui-fast);
+}
+body:not(.cc2-lobby-active) .btn:focus-visible,
+body:not(.cc2-lobby-active) .tbtn:focus-visible,
+body:not(.cc2-lobby-active) .card:focus-visible,
+body:not(.cc2-lobby-active) .isle-card:focus-visible,
+body:not(.cc2-lobby-active) .stage:focus-visible {
+  outline:3px solid #4a9bc4; outline-offset:3px;
+}
+
+/* 自學島：島嶼探索地圖感，不依賴新增插畫 */
+body:not(.cc2-lobby-active) #s-island { position:relative; isolation:isolate; padding-bottom:24px; }
+body:not(.cc2-lobby-active) #s-island::before {
+  content:""; position:absolute; z-index:-1; inset:105px -20px 0; border-radius:34px;
+  background:
+    radial-gradient(ellipse at 12% 28%,#ffffff66 0 2%,transparent 2.5%),
+    radial-gradient(ellipse at 75% 18%,#ffffff55 0 1.5%,transparent 2%),
+    radial-gradient(ellipse at 88% 70%,#ffffff55 0 2%,transparent 2.5%),
+    repeating-radial-gradient(ellipse at 50% 50%,transparent 0 45px,#ffffff18 46px 48px),
+    linear-gradient(145deg,#b8e0e8,#8dc8d9 55%,#78b9ce);
+  opacity:.72;
+}
+body:not(.cc2-lobby-active) #s-island>h1 {
+  min-height:84px; margin:0 0 8px!important; border:2px solid #d7b979; border-radius:20px;
+  color:#fff2d2; background:linear-gradient(110deg,#1b3452,#315b79 65%,#789da2);
+  box-shadow:var(--ui-shadow-raised); text-shadow:0 2px 4px #10233c66;
+}
+body:not(.cc2-lobby-active) #s-island>.sub {
+  max-width:760px; margin:0 auto 18px; padding:10px 16px;
+  border:1px solid #c8dce0; border-radius:14px; color:#35536a;
+  background:#f7fcf0e8; box-shadow:0 3px 8px #29425a14;
+}
+body:not(.cc2-lobby-active) .isles {
+  position:relative; gap:20px; padding:22px 14px;
+  border:2px solid #e4d2a8; border-radius:28px;
+  background:linear-gradient(180deg,#ffffff55,#eaf5e9aa);
+  box-shadow:inset 0 1px #fff9,0 10px 24px #28465a1a;
+}
+body:not(.cc2-lobby-active) .isle-card {
+  isolation:isolate; min-height:280px; border:3px solid #fff0c9; border-radius:26px;
+  background:linear-gradient(160deg,#a9dbe4,#6db5c9)!important;
+  box-shadow:0 7px 0 #416b7055,0 14px 22px #203b4c2a;
+  transition:transform .22s var(--ui-ease),box-shadow .22s,filter .22s;
+}
+body:not(.cc2-lobby-active) .isle-card::before {
+  content:""; position:absolute; z-index:0; left:10%; right:10%; top:13%; height:52%;
+  border-radius:48% 52% 43% 57% / 48% 43% 57% 52%;
+  background:
+    radial-gradient(ellipse at 38% 28%,#fff6 0 5%,transparent 6%),
+    linear-gradient(145deg,#b7d58a 0%,#7fae65 45%,#537f57 100%);
+  border:3px solid #e7e1b2;
+  box-shadow:inset 0 5px 12px #ffffff66,0 8px 0 #4c796855,0 13px 18px #17394a33;
+  transform:rotate(-5deg);
+}
+body:not(.cc2-lobby-active) .isle-card::after {
+  content:"✦  ·  ·  ·  ✦"; position:absolute; z-index:1; top:10px; right:15px;
+  color:#fff2c4; font-size:1rem; letter-spacing:.25em; text-shadow:0 2px 5px #24465a88;
+}
+body:not(.cc2-lobby-active) .isle-card .isle-sea {
+  z-index:-1; background:
+    radial-gradient(ellipse at 25% 22%,#ffffff77 0 3%,transparent 3.5%),
+    radial-gradient(ellipse at 78% 36%,#ffffff66 0 2%,transparent 2.5%),
+    repeating-linear-gradient(165deg,transparent 0 25px,#ffffff14 26px 28px),
+    linear-gradient(180deg,#a8dbe8,#62b4d1 72%,#4c9dbf);
+}
+body:not(.cc2-lobby-active) .isle-card .em {
+  z-index:2; height:170px; font-size:5.4rem; filter:drop-shadow(0 7px 5px #243c3b66);
+}
+body:not(.cc2-lobby-active) .isle-card .nm {
+  z-index:3; min-height:78px; padding:11px 12px 13px;
+  border-top:2px solid #f7e2ae; background:linear-gradient(180deg,#294968,#1b3452);
+  color:#fff0c8; font-size:1.2rem; text-shadow:0 2px 3px #10233c;
+}
+body:not(.cc2-lobby-active) .isle-card .nm small { margin-top:4px; color:#e3f0ed; }
+body:not(.cc2-lobby-active) .isle-card:hover:not(.off) {
+  transform:translateY(-7px) rotate(-.6deg); box-shadow:0 11px 0 #416b7055,0 20px 28px #203b4c35;
+}
+body:not(.cc2-lobby-active) .isle-card.off { opacity:.58; }
+
+/* 年級與科目：據點選擇 */
+body:not(.cc2-lobby-active) .big-pick { gap:16px; margin:14px 0; }
+body:not(.cc2-lobby-active) .big-pick .card {
+  min-height:158px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  border:2px solid var(--ui-line); border-radius:20px;
+  background:linear-gradient(150deg,#fffdf7,#f0e3c6); box-shadow:var(--ui-shadow-card);
+}
+body:not(.cc2-lobby-active) .big-pick .card .em {
+  display:grid; place-items:center; width:66px; height:66px; margin:0 auto 7px;
+  border:2px solid #f1d596; border-radius:20px;
+  background:linear-gradient(145deg,#d8ebf0,#fff0c7); filter:drop-shadow(0 4px 5px #233a5420);
+}
+body:not(.cc2-lobby-active) .big-pick .card h3 { color:var(--ui-navy-800); font-size:1.12rem; }
+body:not(.cc2-lobby-active) .big-pick .card p { color:var(--ui-muted); }
+body:not(.cc2-lobby-active) .big-pick .card:not(.off):hover { transform:translateY(-5px); }
+
+/* 教材範圍：典籍分區 */
+body:not(.cc2-lobby-active) #range-list .book-h {
+  margin:22px 0 10px; padding:11px 15px; border-left:6px solid var(--ui-gold-500);
+  border-radius:0 15px 15px 0; background:linear-gradient(90deg,#f4e3bd,#fff9ed);
+  box-shadow:0 3px 9px #243b5610;
+}
+body:not(.cc2-lobby-active) #range-list .grid { gap:14px; }
+body:not(.cc2-lobby-active) #range-list .card {
+  min-height:150px; border:2px solid var(--ui-line); border-radius:19px;
+  background:linear-gradient(145deg,#fffdf7,#f2e5c9); box-shadow:var(--ui-shadow-card);
+}
+body:not(.cc2-lobby-active) #range-list .card:hover { transform:translateY(-4px); box-shadow:var(--ui-shadow-card-hover); }
+body:not(.cc2-lobby-active) #range-list .chap .ic {
+  width:68px; height:68px; border:2px solid #f4d99e; border-radius:18px;
+  box-shadow:0 4px 9px #243b5620;
+}
+
+/* 卡帶、教材、章節、關卡卡片統一層次 */
+body:not(.cc2-lobby-active) #module-grid .mcard,
+body:not(.cc2-lobby-active) #chapter-grid .card,
+body:not(.cc2-lobby-active) #stage-grid .stage {
+  border-radius:20px; box-shadow:var(--ui-shadow-card);
+}
+body:not(.cc2-lobby-active) #module-grid .mcard:hover:not(.off),
+body:not(.cc2-lobby-active) #chapter-grid .card:hover:not(.off),
+body:not(.cc2-lobby-active) #stage-grid .stage:hover:not(.off) {
+  box-shadow:var(--ui-shadow-card-hover);
+}
+body:not(.cc2-lobby-active) #mat-row,
+body:not(.cc2-lobby-active) #range-row,
+body:not(.cc2-lobby-active) .layer {
+  border-radius:15px; border-color:var(--ui-line); background:linear-gradient(100deg,#fffaf0,#f2e5ca);
+}
+
+/* 戰鬥：戰場框、答題區、操作按鈕 */
+body:not(.cc2-lobby-active) #hud .hpbox { min-height:62px; border-radius:16px; box-shadow:var(--ui-shadow-card); }
+body:not(.cc2-lobby-active) #arenawrap {
+  border:3px solid #d7b775; border-radius:24px; padding:8px;
+  background:linear-gradient(145deg,#fff7e2,#ddc28b);
+  box-shadow:0 8px 0 #8c6d3f44,0 16px 30px #1c31491f;
+}
+body:not(.cc2-lobby-active) #arena { border:2px solid #f6e4b9; border-radius:17px; overflow:hidden; }
+body:not(.cc2-lobby-active) #arena .qbox {
+  padding:18px 16px 20px; background:linear-gradient(180deg,#fffaf0,#f2e6c9);
+  border-top:1px solid #dfc996;
+}
+body:not(.cc2-lobby-active) #arena .qtext { color:#243e5f; }
+body:not(.cc2-lobby-active) #arena .pad button,
+body:not(.cc2-lobby-active) #arena .choices button,
+body:not(.cc2-lobby-active) #arena .match button {
+  min-height:56px; border-radius:14px; border:2px solid var(--ui-line);
+  background:linear-gradient(180deg,#fffef9,#f0e3c5); color:var(--ui-navy-800);
+  box-shadow:0 4px 0 #9c7a4a42;
+}
+body:not(.cc2-lobby-active) #arena .pad .go {
+  color:#fff; border-color:#2c7758; background:linear-gradient(#76c18a,#2c865e);
+}
+body:not(.cc2-lobby-active) #explain .box,
+body:not(.cc2-lobby-active) #modal .box {
+  border:2px solid var(--ui-line); border-radius:22px;
+  background:linear-gradient(145deg,#fffdf7,#f0e3c6); box-shadow:var(--ui-shadow-overlay);
+}
+body:not(.cc2-lobby-active) #s-result .result {
+  border:3px solid var(--ui-gold-400); border-radius:26px;
+  background:radial-gradient(ellipse at 50% 0%,#fff4d2,transparent 55%),linear-gradient(145deg,#fffdf6,#efe1c0);
+  box-shadow:0 8px 0 #90704335,0 18px 32px #253b5522;
+}
+body:not(.cc2-lobby-active) #s-result .result .big { animation:ui-reward-reveal 520ms cubic-bezier(.18,.8,.25,1.15) both; }
+
+@media(max-width:760px) {
+  body:not(.cc2-lobby-active) .wrap { padding:14px 12px 30px; }
+  body:not(.cc2-lobby-active) .isles { padding:14px 8px; gap:14px; }
+  body:not(.cc2-lobby-active) .isle-card { min-height:250px; }
+  body:not(.cc2-lobby-active) .isle-card .em { height:150px; }
+  body:not(.cc2-lobby-active) .big-pick { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+}
+@media(max-width:520px) {
+  body:not(.cc2-lobby-active) .big-pick { grid-template-columns:1fr; }
+  body:not(.cc2-lobby-active) #arena .pad button { min-height:50px; }
+  body:not(.cc2-lobby-active) #arena .choices button { min-height:54px; }
+  body:not(.cc2-lobby-active) .isle-card .em { font-size:4.6rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body:not(.cc2-lobby-active) .screen:not(#s-cover),
+  body:not(.cc2-lobby-active) #s-result .result .big { animation:none; }
+}
