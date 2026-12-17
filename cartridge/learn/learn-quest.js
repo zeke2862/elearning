@@ -7,7 +7,7 @@
     return [
       { id: 'answer', title: '完成今日練習', current: answers, target: cfg.targetAnswers, done: answers >= cfg.targetAnswers },
       { id: 'accuracy', title: '累積正確答題', current: correct, target: cfg.targetCorrect, done: correct >= cfg.targetCorrect },
-      { id: 'review', title: '完成到期複習', current: reviewsDone, target: cfg.targetReview, due: due, done: reviewsDone >= cfg.targetReview }
+      { id: 'review', title: '完成到期複習', current: reviewsDone, target: cfg.targetReview, due: due, done: due === 0 || reviewsDone >= cfg.targetReview }
     ];
   }
   w.LEARN_QUEST = Object.freeze({ get });
