@@ -251,6 +251,7 @@ h1,h2,h3{margin:.3em 0}
 }
 </style>
 <link rel="stylesheet" href="lobby-v2.css">
+<link rel="stylesheet" href="adventure-ui-v2.css">
 </head>
 <body class="cc2-lobby-active">
 <div id="topbar">
@@ -329,12 +330,13 @@ h1,h2,h3{margin:.3em 0}
         </main>
         <aside class="cc2-rightbar" aria-label="學習紀錄與任務">
           <section class="cc2-panel">
-            <div class="cc2-panel-heading"><div><span class="cc2-kicker">ADVENTURE RECORD</span><h2>我的冒險紀錄</h2></div><span class="cc2-status-pill">即時存檔</span></div>
+            <div class="cc2-panel-heading"><div><span class="cc2-kicker">DAILY QUEST BOARD</span><h2>今日冒險委託</h2></div><span class="cc2-status-pill">依存檔更新</span></div>
             <div class="cc2-mission-list">
-              <div class="cc2-mission"><span class="cc2-mission-icon">🔁</span><span class="cc2-mission-copy"><strong>待複習觀念</strong><small>曾答錯、之後會再出現的知識點</small></span><b class="cc2-mission-count" id="cc2-review-count">0</b></div>
-              <div class="cc2-mission"><span class="cc2-mission-icon">🏆</span><span class="cc2-mission-copy"><strong>已通關關卡</strong><small>跨玩法合併計算，不重複灌水</small></span><b class="cc2-mission-count" id="cc2-clear-count">0</b></div>
-              <div class="cc2-mission"><span class="cc2-mission-icon">🎮</span><span class="cc2-mission-copy"><strong>可選遊戲玩法</strong><small>目前載入的卡帶模組</small></span><b class="cc2-mission-count" id="cc2-module-count">0</b></div>
+              <div class="cc2-mission"><span class="cc2-mission-icon">🔁</span><span class="cc2-mission-copy"><strong>待複習任務</strong><small>找回曾答錯的觀念，再挑戰一次</small></span><b class="cc2-mission-count" id="cc2-review-count">0</b></div>
+              <div class="cc2-mission"><span class="cc2-mission-icon">🏆</span><span class="cc2-mission-copy"><strong>通關勳章</strong><small>已完成的關卡進度</small></span><b class="cc2-mission-count" id="cc2-clear-count">0</b></div>
+              <div class="cc2-mission"><span class="cc2-mission-icon">🎮</span><span class="cc2-mission-copy"><strong>可用冒險卡帶</strong><small>目前能選擇的遊戲玩法</small></span><b class="cc2-mission-count" id="cc2-module-count">0</b></div>
             </div>
+            <button class="cc2-text-link" type="button" onclick="UI.reviewHub()">前往錯題補給站 →</button>
           </section>
           <section class="cc2-panel">
             <div class="cc2-panel-heading"><div><span class="cc2-kicker">LEARNING SNAPSHOT</span><h2>學習狀態</h2></div></div>
