@@ -1352,8 +1352,8 @@ Object.assign(UI, {
     $('#grade-title').textContent = `${l.emoji} ${l.name}：選你的年級`;
     $('#grade-grid').innerHTML = l.grades.map(g => {
       const R = Island.ranges(l.id, g), L = Island.links(l.id, g), n = R.length + L.length;
-      const total = R.reduce((sum, x) => sum + x.ch.stages.length, 0);
-      const done = R.reduce((sum, x) => sum + x.ch.stages.filter(st => starBest(x.p.id, x.ch.id, st.id)).length, 0);
+      const total = R.reduce((sum, x) => sum + (x.ch.stages || []).length, 0);
+      const done = R.reduce((sum, x) => sum + (x.ch.stages || []).filter(st => starBest(x.p.id, x.ch.id, st.id)).length, 0);
       const badge = ['🌱','🌿','🌳','🧭','🏕️','🏰'][Math.max(0, l.grades.indexOf(g)) % 6];
       return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickGrade(${g})"` : 'disabled'}><span class="em">${badge}</span><h3>${esc(Island.gradeName(g))}</h3><p>${n ? n + ' 個練習範圍' : '教材準備中'}</p>${total ? `<small class="adv-grade-progress">🏅 已通過 ${done} / ${total} 關</small><div class="adv-chapter-track"><i style="width:${Math.round(done / total * 100)}%"></i></div>` : ''}</button>`; }).join('');
   },
@@ -1364,8 +1364,8 @@ Object.assign(UI, {
     $('#subject-title').textContent = `${l.emoji} ${l.name}・${Island.gradeName(s.grade)}：選科目`;
     $('#subject-grid').innerHTML = CAT.subjects.map(sb => {
       const R = Island.ranges(l.id, s.grade, sb.id), n = R.length + Island.links(l.id, s.grade, sb.id).length;
-      const total = R.reduce((sum, x) => sum + x.ch.stages.length, 0);
-      const done = R.reduce((sum, x) => sum + x.ch.stages.filter(st => starBest(x.p.id, x.ch.id, st.id)).length, 0);
+      const total = R.reduce((sum, x) => sum + (x.ch.stages || []).length, 0);
+      const done = R.reduce((sum, x) => sum + (x.ch.stages || []).filter(st => starBest(x.p.id, x.ch.id, st.id)).length, 0);
       return `<button class="card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickSubject('${sb.id}')"` : 'disabled'}><span class="em">${sb.emoji}</span><h3>${esc(sb.name)}</h3><p>${n ? n + ' 個練習範圍・可開始探索' : '教材準備中'}</p>${total ? `<small class="adv-grade-progress">🏅 已通過 ${done} / ${total} 關</small><div class="adv-chapter-track"><i style="width:${Math.round(done / total * 100)}%"></i></div>` : ''}</button>`; }).join('');
   },
   pickSubject(id) { SEL.subject = id; UI.go('range'); },
@@ -1434,7 +1434,7 @@ function refreshLobby() {
   const recommendation = document.getElementById('cc2-recommend-title');
   const recommendationDesc = document.getElementById('cc2-recommend-desc');
   if (recommendation) recommendation.textContent = wrongReviewCount ? '先補強 ' + wrongReviewCount + ' 個待複習觀念' : '從一個熟悉的單元開始';
-  if (recommendationDesc) recommendationDesc.textContent = reviewCount
+  if (recommendationDesc) recommendationDesc.textContent = wrongReviewCount
     ? '進入對應教材與玩法，系統會安排舊錯題'
     : '選擇課程，再挑一種喜歡的卡帶玩法';
   const dueCount = window.LEARN_REVIEW ? LEARN_REVIEW.due().length : 0;
