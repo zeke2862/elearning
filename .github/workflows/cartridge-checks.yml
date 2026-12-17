@@ -19,6 +19,21 @@ jobs:
       - name: Syntax-check cartridge JavaScript
         run: |
           find cartridge -type f -name '*.js' ! -path 'cartridge/vendor/*' -print0 | xargs -0 -n1 node --check
+      - name: Syntax-check inline scripts in cartridge page
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('cartridge/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(source => source.trim());
+          if (!scripts.length) throw new Error('No inline scripts found');
+          scripts.forEach((source, index) => {
+            const file = '/tmp/cartridge-inline-' + index + '.js';
+            fs.writeFileSync(file, source);
+            require('node:child_process').execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+          });
+          console.log('PASS: ' + scripts.length + ' inline script(s) parse successfully');
+          NODE
       - name: Test learning foundation
         run: node cartridge/tests/learn-system.test.js
       - name: Verify integrated page references
