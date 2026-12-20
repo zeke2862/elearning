@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>高三國文345-董寶湘（國文密室逃脫）</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3ece0;--card:#fffaf0;--ink:#2b2a33;--mute:#6b6772;--acc:#8e3b46;--ok:#2e8b57;--bad:#c0392b;--gold:#c58b12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17141d;--card:#241f2e;--ink:#eee8dc;--mute:#a69fb2;--acc:#e0788a;--ok:#4fc58a;--bad:#ff7a6b;--gold:#f0c040}}
+:root[data-theme="dark"]{--bg:#17141d;--card:#241f2e;--ink:#eee8dc;--mute:#a69fb2;--acc:#e0788a;--ok:#4fc58a;--bad:#ff7a6b;--gold:#f0c040}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:1.2rem;margin:4px 0}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pill{background:var(--card);border-radius:999px;padding:3px 12px;font-weight:700;font-variant-numeric:tabular-nums}.pill.low{color:var(--bad)}
+.code{letter-spacing:.4em;font-size:1.3rem;text-align:center;color:var(--gold);font-weight:700}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:10px 12px;margin:5px 0;width:100%;text-align:left;cursor:pointer}
+button:hover:not(:disabled){background:var(--acc);color:#fff}button:disabled{opacity:.6;cursor:default}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1}button.no{background:var(--bad);border-color:var(--bad);color:#fff}
+button.main{text-align:center;background:var(--acc);color:#fff}
+.room{text-align:center;margin:0}.room b{display:block;font-size:1.6rem}
+.note{font-size:.9rem;color:var(--mute);margin:.2em 0}
+input{font:inherit;font-size:1.4rem;letter-spacing:.4em;text-align:center;padding:8px;border-radius:8px;border:2px solid var(--acc);background:var(--card);color:var(--ink);width:100%}
+.cl{display:flex;gap:12px}.col{width:44px;text-align:center;font-size:1.4rem;line-height:1.9;background:linear-gradient(#ffe9a8,transparent 40%,#c0392b55);border-radius:12px}
+.bar{height:10px;background:#8883;border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:100%;background:var(--gold)}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mc{text-align:center;padding:14px 4px;margin:0;min-height:64px;font-size:1.05rem}.mc.f{background:var(--acc);color:#fff}.mc.m{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch{display:inline-block;padding:2px 5px;margin:2px;border-radius:8px;border:2px solid transparent;cursor:pointer}.ch:hover{border-color:var(--acc)}.ch.hit{background:var(--ok);color:#fff}.ch.miss{background:var(--bad);color:#fff}
+.shake{animation:sk .35s}@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style></head><body><main>
+<div class="top"><h1>🕸️ 逃出蜘蛛地獄</h1><span class="pill" id="tm">--:--</span><button style="width:auto;padding:3px 12px;margin:0" onclick="th()">🌗</button></div>
+<div class="card code" id="cd">□ □ □ □</div>
+<div id="box"></div>
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'chi-g12-345b';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+const BS={"e":[["犍陀多最後未能把握逃脫機會,關鍵是?",["一己的私心","蜘蛛絲太細","釋迦佛改變心意"],"題解:因一己的私心,喪失了逃脫的一線生機。"],["〈燈下削筆〉的「面具」象徵?",["人在社會中偽裝自己、保護自己的外殼","節慶的裝飾","演員的戲服"],"摘下面具,就是要面對真實的自己。"],["兩課共通的主題最接近?",["面對內心的「私」與「真」","描寫極樂世界","介紹日本文學"],"一個因私心失去機會,一個渴望摘下面具。"]],"m":[["釋迦佛為什麼要放下蜘蛛絲?",["想酬報犍陀多的善念,救他出地獄","考驗所有罪人","覺得好玩"],"他想起犍陀多曾救過蜘蛛,想酬報他的善行。"],["〈燈下削筆〉注釋「清明」是?",["心靈清澈明淨","清明節","天氣晴朗"],"詩中的清明指心靈的清澈明淨。"],["蜘蛛絲斷裂的象徵意義最貼切的是?",["善念珍貴,卻也脆弱","善念不值得堅持","神佛不寬容"],"作者透過蜘蛛絲,凸顯善念的珍貴與脆弱。"]],"h":[["下列何者最能說明〈蜘蛛之絲〉如何「警示人心」?",["微小的善念,一念私心便足以毀掉救贖","神佛不可信","惡人一定受罰","蜘蛛很可憐"],"凸顯善念珍貴與脆弱,達到警示作用。"],["蜘蛛絲是「外來的救援」,〈燈下削筆〉的「筆」更接近?",["內在自我覺察與書寫的工具","外來的懲罰","財富","裝飾品"],"削筆象徵卸下外殼,以本心書寫。"],["以「善念與面具」寫議論,最佳立論是?",["善念珍貴卻脆弱,需不斷自省,才能卸下私心的面具","人人都該戴面具","善念毫無用處","只有詩人才能自省"],"結合兩課:善念要靠自省守護,私心與面具要靠面對真我卸下。"]]};
+const $=id=>document.getElementById(id);
+const RN=[["🕸️","血池入口","爬蜘蛛絲:快速判斷對或錯,爬到頂端的蓮花!答錯或超時會被血池拉下去。"],["🔤","字詞迷宮","翻牌配對:把詞語和它的注音或意思配成一對。"],["🕯️","燈下書房","詩句排序:把〈燈下削筆〉被打亂的詩句,依順序排好。"],["📜","履歷檔案室","錯字偵探:每句話藏著一個錯字,把它揪出來!"]];
+const PH="善念如絲";const LN={e:"簡單",m:"中級",h:"高級"},TL={e:900,m:720,h:600},TT={e:6000,m:4500,h:3500};
+const STM=[["犍陀多生前唯一的善行,是沒有踩死小蜘蛛。",1,"他想:蜘蛛雖小,也是有生命的。"],["釋迦佛是在地獄的血池邊散步。",0,"他是在極樂世界的蓮池邊散步。"],["蜘蛛絲象徵希望與救贖。",1,"題解:蜘蛛絲是希望與救贖的象徵。"],["釋迦佛大聲宣告後,才放下蜘蛛絲。",0,"課文寫的是「悄悄地」。"],["蓮花池的下面,正好是地獄的底層。",1,"所以能透過水面看見地獄。"],["犍陀多一生都是個善良的人。",0,"他是殺人放火的大強盜。"],["犍陀多是在茂密的樹林路邊看見小蜘蛛。",1,"課文有寫:他通過茂密的樹林。"],["蜘蛛絲是從玉般的白蓮之間放下去的。",1,"一直垂到遠遠的地獄底層。"],["〈蜘蛛之絲〉的作者是陳義芝。",0,"作者是芥川龍之介。"],["犍陀多因為一己的私心,喪失了逃脫的機會。",1,"題解:因一己的私心,喪失了一線生機。"]];
+const PR=[["花蕊","ㄖㄨㄟˇ"],["蠕動","ㄖㄨˊ"],["巨擘","ㄅㄛˋ"],["兀自","仍然、還是"],["晌午","中午"],["載浮載沉","時浮時沉"]];
+const PS=[["有很多白天不便細述的事","藏在心底","趁此一刀刀削去"],["要怎樣才能摘下面具","削掉虛假的臉皮","什麼時候才敢掏心","向誰表露自己的清明"],["模糊的光從兩眼穿出","其實說了也沒人懂它啊","暗恨多深刀削也多深","影子垂低了頭不願再說話"]];
+const SP=[["犍陀多在血池裡濡動","濡","蠕"],["他的人生載浮再沉","再","載"],["釋迦佛想籌報他的善念","籌","酬"],["這是欺世盜明的行為","明","名"],["深夜獨自在燈下消筆","消","削"],["揮煌的履歷表只是片面","揮","輝"]];
+let G={},AC;
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function th(){const r=document.documentElement;r.dataset.theme=(r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches))?"light":"dark"}
+function snd(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function good(){G.ok=(G.ok||0)+1;snd(660,.12)}function bad(){G.bad=(G.bad||0)+1;snd(170,.25);const b=$("box");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function clock(){$("tm").textContent="⏱ "+fmt(G.t||0);$("tm").classList.toggle("low",(G.t||99)<=60)}
+function pen(s){G.t=Math.max(1,G.t-s);clock()}
+function cd(){$("cd").innerHTML=[0,1,2,3].map(i=>G.got[i]?G.code[i]:"□").join(" ")+'<div style="font-size:.95rem;letter-spacing:.3em;margin-top:2px">🧩 '+[...PH].map((c,i)=>G.got[i]?c:"□").join(" ")+"</div>"}
+function start(){clearInterval(G.tick);G={};$("box").innerHTML='<div class="card"><b>選擇難度</b><p class="note">你被困在蜘蛛地獄!通過 4 個迷你遊戲拿到 4 位密碼,打開出口,再打敗守門的私心怪。失誤會扣時間。</p><button onclick="go(\'e\')">🌱 簡單(15 分鐘)判斷慢、錯字少</button><button onclick="go(\'m\')">⚔️ 中級(12 分鐘)速度加快、翻牌會扣時</button><button onclick="go(\'h\')">🔥 高級(10 分鐘)最快、最多關卡內容</button></div>'}
+function go(l){clearInterval(G.tick);tStart();G={ok:0,bad:0,lv:l,t:TL[l],code:[0,0,0,0].map(()=>Math.floor(Math.random()*10)),got:[],over:false};
+cd();clock();G.tick=setInterval(()=>{G.t--;clock();if(G.t<=0)lose()},1000);hall()}
+function hall(){const n=G.got.filter(Boolean).length;
+$("box").innerHTML='<div class="grid">'+RN.map((r,i)=>`<button class="room" ${G.got[i]?"disabled":""} onclick="enter(${i})"><b>${G.got[i]?"✅":r[0]}</b>${r[1]}</button>`).join("")+'</div>'+(n===4?'<button class="main" style="margin-top:12px" onclick="door()">🚪 前往出口大門</button>':'<p class="note">已取得 '+n+'/4 位密碼。選一個房間進入。</p>')}
+function enter(i){G.room=i;$("box").innerHTML=`<div class="card"><b>${RN[i][0]} ${RN[i][1]}</b><p class="note">${RN[i][2]}</p><button class="main" onclick="[climb,memo,order,spot][${i}]()">開始!</button></div>`}
+function roomDone(){if(G.over)return;good();G.got[G.room]=1;cd();$("box").innerHTML=`<div class="card"><b>🔓 房間通關!</b><p>你取得第 ${G.room+1} 位密碼:<b style="font-size:1.6rem;color:var(--gold)"> ${G.code[G.room]} </b></p><p>🧩 取得漢字碎片「${PH[G.room]}」</p><button class="main" onclick="hall()">回到大廳</button></div>`}
+/* 房間1 爬蜘蛛絲 */
+function climb(){G.c={h:0,list:sh(STM).concat(sh(STM)),i:0,to:null,r:G.room};cl()}
+function cl(){const c=G.c;clearTimeout(c.to);if(G.over||G.room!==c.r)return;const s=c.list[c.i];let col="";
+for(let k=6;k>=0;k--)col+=`<div>${k===c.h?"🧗":k===6?"🌸":k===0?"🩸":"┃"}</div>`;
+$("box").innerHTML=`<div class="card"><div class="cl"><div class="col">${col}</div><div style="flex:1"><p class="note">爬到頂端 🌸 過關!(目前第 ${c.h}/6 層)</p><b>${s[0]}</b><div class="bar"><i id="br"></i></div><button class="main" onclick="ans(1)">⭕ 對</button><button class="main" onclick="ans(0)">❌ 錯</button><div id="fb"></div></div></div></div>`;
+const b=$("br");setTimeout(()=>{b.style.transition="width "+TT[G.lv]+"ms linear";b.style.width="0"},30);c.to=setTimeout(()=>ans(-1),TT[G.lv])}
+function ans(v){const c=G.c;clearTimeout(c.to);const s=c.list[c.i],ok=v===s[1];c.i++;
+if(ok){c.h++;good()}else{c.h=Math.max(0,c.h-1);bad()}
+document.querySelectorAll("#box .main").forEach(x=>x.disabled=true);$("br").style.transition="none";
+$("fb").innerHTML=`<p>${ok?"✅ 往上爬!":v<0?"⏰ 超時,被拉下一層!":"❌ 滑落一層!"} ${s[2]}</p>`;
+if(c.h>=6)setTimeout(roomDone,700);else setTimeout(cl,ok?800:1500)}
+/* 房間2 翻牌 */
+function memo(){const d=[];PR.forEach((p,i)=>{d.push({t:p[0],i},{t:p[1],i})});G.m={d:sh(d),o:[],ok:0,lock:0};dr()}
+function dr(){$("box").innerHTML='<div class="card"><p class="note">配對進度 '+G.m.ok+'/6</p><div class="mg">'+G.m.d.map((c,k)=>`<button class="mc ${c.f?"f":""} ${c.k?"m":""}" onclick="flip(${k})">${c.f||c.k?c.t:"❓"}</button>`).join("")+'</div></div>'}
+function flip(k){const m=G.m,c=m.d[k];if(m.lock||c.f||c.k)return;c.f=1;m.o.push(k);dr();
+if(m.o.length===2){const[a,b]=m.o.map(x=>m.d[x]);m.lock=1;
+if(a.i===b.i){a.k=b.k=1;a.f=b.f=0;m.o=[];m.lock=0;m.ok++;good();dr();if(m.ok===6)setTimeout(roomDone,600)}
+else{bad();if(G.lv!=="e")pen(5);setTimeout(()=>{a.f=b.f=0;m.o=[];m.lock=0;dr()},700)}}}
+/* 房間3 詩句排序 */
+function order(){G.o={ps:PS.slice(0,G.lv==="e"?2:3),p:0};op()}
+function op(){const o=G.o;o.n=0;o.L=sh(o.ps[o.p].map((t,i)=>({t,i})));rp()}
+function rp(){const o=G.o;$("box").innerHTML=`<div class="card"><p class="note">詩句排序 ${o.p+1}/${o.ps.length}:依順序從第一句點到最後一句。點錯扣 10 秒。</p>`+o.L.map(x=>`<button ${x.d?'disabled class="ok"':""} onclick="tp(${x.i})">${x.d?x.d+". ":""}${x.t}</button>`).join("")+"</div>"}
+function tp(i){const o=G.o,x=o.L.find(y=>y.i===i);if(i===o.n){x.d=++o.n;good();rp();if(o.n===o.ps[o.p].length)setTimeout(()=>{if(++o.p>=o.ps.length)roomDone();else op()},700)}else{bad();pen(10)}}
+/* 房間4 錯字偵探 */
+function spot(){G.s={l:sh(SP).slice(0,G.lv==="e"?3:G.lv==="m"?4:5),i:0};sp()}
+function sp(){const s=G.s,t=s.l[s.i][0];$("box").innerHTML=`<div class="card"><p class="note">錯字偵探 ${s.i+1}/${s.l.length}:點出句子裡的錯字。點錯扣 10 秒。</p><p style="font-size:1.5rem">`+[...t].map(c=>`<span class="ch" onclick="sc(this,'${c}')">${c}</span>`).join("")+'</p><div id="fb"></div></div>'}
+function sc(e,c){const s=G.s,[t,w,r]=s.l[s.i];if(c===w){good();$("fb").innerHTML=`<p>✅ 「${w}」應改為「${r}」</p>`;document.querySelectorAll(".ch").forEach(x=>x.onclick=null);e.classList.add("hit");e.textContent=r;setTimeout(()=>{if(++s.i>=s.l.length)roomDone();else sp()},1100)}else{bad();pen(10);e.classList.add("miss")}}
+/* 出口大門與 Boss */
+function door(){$("box").innerHTML='<div class="card"><b>🚪 出口大門</b><p class="note">依房間順序(血池→字詞→書房→檔案室),輸入 4 位密碼。</p><input id="in" inputmode="numeric" maxlength="4" placeholder="????"><button class="main" onclick="opn()">開門</button><div id="fb"></div></div>'}
+function opn(){if($("in").value===G.code.join("")){good();boss()}else{bad();pen(30);$("fb").innerHTML="<p>❌ 密碼不對,扣 30 秒!</p>"}}
+function boss(){const L=BS[G.lv];G.b={q:0,me:3,L};bq()}
+function bq(){const b=G.b,q=b.L[b.q];$("box").innerHTML=`<div class="card"><p class="note">👹 私心怪 ${"❤️".repeat(b.L.length-b.q)} VS 你 ${"💗".repeat(b.me)}</p><p style="text-align:center;font-size:2.4rem;margin:0">👹</p><b>${q[0]}</b><div id="op">`+sh(q[1].map((t,k)=>({t,k}))).map(p=>`<button data-k="${p.k}" onclick="bp(this)">${p.t}</button>`).join("")+'</div><div id="fb"></div></div>'}
+function bp(x){const b=G.b,q=b.L[b.q];
+if(x.dataset.k==="0"){good();document.querySelectorAll("#op button").forEach(y=>y.disabled=true);x.classList.add("ok");const last=b.q===b.L.length-1;$("fb").innerHTML=`<p>💥 命中!${q[2]}</p><button class="main" onclick="${last?"win()":"G.b.q++;bq()"}">${last?"擊倒私心怪!":"下一擊"}</button>`}
+else{bad();x.disabled=true;x.classList.add("no");b.me--;
+if(b.me<=0){pen(60);b.me=3;b.q=0;$("fb").innerHTML='<p>💔 你被私心怪擊倒,扣 60 秒!</p><button class="main" onclick="bq()">重新對決</button>';document.querySelectorAll("#op button").forEach(y=>y.disabled=true)}
+else $("fb").innerHTML="<p>💢 被反擊了!少 1 顆心。</p>";bq_hud()}}
+function bq_hud(){}
+function _rep(win,st){try{var t=(G.ok||0)+(G.bad||0);finishRound({stageId:"E-"+G.lv,stageName:"密室逃脫・"+LN[G.lv],score:t?Math.round((G.ok||0)/t*100):0,right:G.ok||0,total:t,stars:win?st:0,types:[{key:"q"+G.lv,label:"難度"+LN[G.lv],right:G.ok||0,total:t}]})}catch(e){}}
+function win(){clearInterval(G.tick);G.over=true;const s=G.t>TL[G.lv]*.5?3:G.t>TL[G.lv]*.25?2:1;_rep(true,s);
+$("box").innerHTML=`<div class="card" style="text-align:center"><h2>🎉 成功逃脫!</h2><p>難度:${LN[G.lv]}・剩餘 ${fmt(G.t)}</p><p style="font-size:1.8rem">${"⭐".repeat(s)}${"☆".repeat(3-s)}</p><p>${s===3?"稱號:🏆 蜘蛛絲攀登大師":s===2?"稱號:🌙 燈下削筆人":"稱號:🕸️ 驚險逃脫者"}</p><p>🧩 通關密語:<b>${PH}</b></p><button class="main" onclick="cert()">🏅 領取榮譽證書</button><button class="main" onclick="start()">再玩一次</button></div>`}
+function cert(){const s=G.t>TL[G.lv]*.5?3:G.t>TL[G.lv]*.25?2:1;$("box").innerHTML=`<div class="card" style="text-align:center;border:4px double var(--gold)"><b style="font-size:1.3rem">🏅 榮譽證書</b><p class="note">輸入你的名字(只顯示在這個頁面,不會上傳)</p><input id="nm" placeholder="你的名字" style="font-size:1.2rem;letter-spacing:0" oninput="$('nn').textContent=this.value||'勇者'"><h2 id="nn" style="margin:.4em 0">勇者</h2><p>成功逃出「蜘蛛地獄」${LN[G.lv]}難度<br>剩餘時間 ${fmt(G.t)}</p><p style="font-size:1.5rem;margin:0">${"⭐".repeat(s)}${"☆".repeat(3-s)}</p><p>🧩 通關密語:<b>${PH}</b></p><p class="note">${new Date().toLocaleDateString("zh-TW")}・國文守護者</p><button class="main" onclick="start()">再玩一次</button></div>`}
+function lose(){clearInterval(G.tick);G.over=true;_rep(false,0);clearTimeout(G.c&&G.c.to);$("box").innerHTML='<div class="card" style="text-align:center"><h2>💀 時間到!</h2><p>蜘蛛絲斷了……你墜回血池。</p><button class="main" onclick="start()">重新挑戰</button></div>'}
+ensureStudent(function(){clock();start()});
+</script></main><script src="../../home-fab.js"></script>
+</body></html>

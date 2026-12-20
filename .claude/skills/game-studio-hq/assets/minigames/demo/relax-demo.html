@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>休息小遊戲・整合範例</title>
+<style>
+body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;background:#1d2b3a;color:#fff;max-width:520px;margin:0 auto;padding:16px;text-align:center}
+.q{font-size:34px;margin:18px 0}
+button.o{font-size:24px;margin:6px;padding:10px 26px;border:0;border-radius:12px;background:#3d8bff;color:#fff;cursor:pointer}
+#info{margin-top:14px;font-size:15px;opacity:.9;line-height:1.7}
+</style>
+</head>
+<body>
+<h2>整合範例：加法小測驗</h2>
+<div>已連續答題 <b id="cnt">0</b> 次（每 <b id="every">5</b> 次出現休息小遊戲）</div>
+<div class="q" id="q"></div>
+<div id="opts"></div>
+<div id="info"></div>
+
+<!-- 1) 載入打包檔（遊戲本體已內嵌）：實際遊戲請放在同一層資料夾 -->
+<script src="../relax-break.bundle.js"></script>
+<script>
+var coins = 0, chests = 0, answered = 0, current = null;
+var qs = new URLSearchParams(location.search);          // 測試用：?every=2&force=hexxagon:classic&lv=easy
+
+// 2) 設定（正式遊戲請把這些數字放進 game-config.js，不要寫死）
+RelaxBreak.init({
+  every: parseInt(qs.get('every')) || 5,
+  level: qs.get('lv') || 'normal',
+  rewards: {
+    chest: function (ctx) { chests++; render(); return '寶箱 +1（目前 ' + chests + ' 個）'; },   // 換成這款遊戲自己的寶箱流程
+    stage: function (ctx) { coins += 50; render(); return '過關獎勵：金幣 +50（目前 ' + coins + '）'; }
+  },
+  onStart: function () { /* 在這裡暫停答題計時 */ },
+  onEnd: function (info) { document.getElementById('info').dataset.last = JSON.stringify(info); nextQuestion(true); }
+});
+document.getElementById('every').textContent = parseInt(qs.get('every')) || 5;
+
+function render() { document.getElementById('info').innerHTML = '金幣 ' + coins + '　寶箱 ' + chests; document.getElementById('cnt').textContent = answered; }
+
+function showQuestion() {
+  var a = 1 + Math.floor(Math.random() * 9), b = 1 + Math.floor(Math.random() * 9);
+  current = a + b;
+  document.getElementById('q').textContent = a + ' + ' + b + ' = ?';
+  var opts = [current, current + 1, current - 1, current + 2].sort(function () { return Math.random() - .5; });
+  var box = document.getElementById('opts'); box.innerHTML = '';
+  opts.forEach(function (n) {
+    var btn = document.createElement('button'); btn.className = 'o'; btn.textContent = n;
+    btn.onclick = function () { answer(n === current); };
+    box.appendChild(btn);
+  });
+}
+
+function answer(correct) { answered++; render(); nextQuestion(false, correct); }
+
+// 3) 關鍵：每題答完、要出下一題之前問一下控制器。回傳 true＝休息開始，先別出題，等 onEnd 再出。
+function nextQuestion(fromBreakEnd, correct) {
+  if (!fromBreakEnd && RelaxBreak.answered(correct)) return;
+  showQuestion();
+}
+
+render(); showQuestion();
+var force = qs.get('force');                            // 測試用：?force=snake:6-on 直接觸發
+if (force) { var p = force.split(':'); setTimeout(function () { RelaxBreak.trigger(p[0], p[1]); }, 300); }
+</script>
+</body>
+</html>

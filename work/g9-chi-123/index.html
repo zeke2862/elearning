@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>森林國文大冒險・中三國文</title>
+<style>
+:root{--top:#e3f4d3;--bg:#f6f3ee;--card:#fff;--tx:#2b2a28;--mu:#6b675f;--ac:#e08a2c;--ok:#2f9e63;--bad:#d64545;--bd:#e4ded3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--top:#243326;--bg:#1d1b1a;--card:#2a2725;--tx:#f1ede6;--mu:#b3ada2;--bd:#3c3835;color-scheme:dark}}
+:root[data-theme="dark"]{--top:#243326;--bg:#1d1b1a;--card:#2a2725;--tx:#f1ede6;--mu:#b3ada2;--bd:#3c3835;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg) linear-gradient(var(--top),transparent 380px) no-repeat;color:var(--tx);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+#app{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+h1{font-size:22px;margin:6px 0}h2{font-size:18px;margin:4px 0}
+.mu{color:var(--mu);font-size:13px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px 14px;width:100%;text-align:left;margin:6px 0;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);text-align:center}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.ok{border-color:var(--ok);background:rgba(47,158,99,.15)}
+button.no{border-color:var(--bad);background:rgba(214,69,69,.15)}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.tag{font-size:12px;border:1px solid var(--bd);border-radius:8px;padding:1px 8px;color:var(--mu)}
+.ex{border-left:4px solid var(--ac);padding:6px 10px;margin:8px 0;font-size:14px}
+.stg{perspective:500px;display:flex;justify-content:center;padding:8px}
+@keyframes sp{to{transform:rotateY(360deg)}}.spin{animation:sp 4s linear infinite}.spin.off{animation:none}
+.nav{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.nav button{width:auto;flex:1 1 auto;text-align:center;padding:8px 10px;margin:0}
+.map{position:relative;height:430px;border-radius:14px;overflow:hidden;background:linear-gradient(#d9edcf,#bfdcae);border:1px solid var(--bd)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.nd{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:28px;cursor:pointer;background:#fff;border:2px solid #c9a86a;border-radius:50%;width:58px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2b2a28;line-height:1}
+.nd small{font-size:10px;margin-top:2px}
+#hero{position:absolute;transform:translate(-50%,-105%);transition:left .9s,top .9s;pointer-events:none;z-index:3}
+.dlg{position:absolute;left:8px;right:8px;bottom:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;z-index:5}
+#app{position:relative;z-index:1}
+#fl span{position:fixed;bottom:-30px;font-size:22px;opacity:.45;pointer-events:none;z-index:0;animation:fl linear infinite}
+@keyframes fl{to{transform:translateY(-115vh) rotate(360deg)}}
+.card{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#app.shk{animation:shk .4s}
+@keyframes okp{50%{transform:scale(1.06)}}
+button.op{color:#fff;font-weight:700;border:none;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .12s}
+button.op:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.c0{background:linear-gradient(90deg,#f6b93b,#e58e26)}.c1{background:linear-gradient(90deg,#38b000,#7ccf1a)}.c2{background:linear-gradient(90deg,#3b9ae0,#48bfe3)}.c3{background:linear-gradient(90deg,#c9184a,#ff758f)}
+button.op:disabled{opacity:.35}
+button.op.ok{background:linear-gradient(90deg,#16a34a,#4ade80)!important;animation:okp .5s}
+button.op.no{background:linear-gradient(90deg,#4b5563,#9ca3af)!important;animation:shk .4s}
+.hud{background:linear-gradient(90deg,#b7e4a0,#fff0b3,#ffd6a0,#fff0b3);background-size:300% 100%;animation:up .35s ease both,bgm 6s ease infinite alternate;color:#2b2a28}
+.hud .mu{color:#444}@keyframes bgm{to{background-position:100% 0}}
+#b3{position:relative;overflow:hidden}
+#b3::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(255,244,170,.55) 0 5deg,transparent 5deg 10deg);animation:sb 14s linear infinite}
+@keyframes sb{to{transform:rotate(360deg)}}
+#b3 canvas{position:relative;z-index:1}
+.sfx{position:absolute;left:50%;top:14%;z-index:3;font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:2px #d6455d;paint-order:stroke fill;text-shadow:3px 3px 0 #ffd23f;white-space:nowrap;pointer-events:none;animation:sfx .9s ease-out forwards}
+.sfx.bad{-webkit-text-stroke-color:#444;text-shadow:3px 3px 0 #8ab4ff}
+@keyframes sfx{0%{transform:translate(-50%,0) scale(.2) rotate(-12deg);opacity:0}25%{transform:translate(-50%,-10px) scale(1.3) rotate(-8deg);opacity:1}100%{transform:translate(-50%,-40px) scale(1) rotate(-8deg);opacity:0}}
+.cf{position:fixed;top:-30px;font-size:24px;z-index:30;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(540deg)}}
+svg[viewBox="0 0 80 80"]{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.ey{transform-box:fill-box;transform-origin:center;animation:bl 4s infinite}@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.art svg g[fill="#fff"],.art svg g[fill="#f2a1b8"],.art svg g[fill="#d9772b"]{animation:fall 5s linear infinite}
+@keyframes fall{0%{transform:translate(0,-18px);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translate(8px,28px);opacity:0}}
+.art{border-radius:10px;overflow:hidden;margin:6px 0}.art svg{width:100%;height:auto;display:block}
+</style></head><body><div id="fl"></div><div id="app"></div><button id="snd" onclick="mute()" style="position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);width:auto;padding:6px 10px;margin:0;z-index:20">🔊</button><button id="fbf" onclick="fbForm()" style="position:fixed;right:64px;top:calc(env(safe-area-inset-top,0px) + 10px);width:auto;padding:6px 10px;margin:0;z-index:20">📝 回饋</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const mk=(q,c,w,e,p)=>{const o=[c,...w].sort(()=>Math.random()-.5);return{q,o,a:o.indexOf(c),e,p}};
+const LV=[[0,"🌱 種子"],[100,"🌿 抽枝"],[250,"🌸 花苞綻放"],[450,"🌳 開花的樹"],[700,"🏮 席慕蓉的知音"]];
+const D=[
+{id:1,ico:"🌳",name:"第一課　一棵開花的樹",sub:"席慕蓉",stages:[
+{n:"🌱 萌芽",t:"字詞與注釋",qs:[
+{q:"「凋零」的「凋」，拼音為何？",o:["zhōu","tiáo","diāo","jiāo"],a:2,e:"凋，拼音 diāo，意思是凋謝落下；周（zhōu）、調（tiáo）是形近干擾。"},
+{q:"「求祂讓我們結一段塵緣」，「祂」指的是？",o:["心上人","那棵樹","作者本人","泛指神明，這裡指佛"],a:3,e:"「祂」是第三人稱代名詞，泛指一般神明，詩中指「佛」。"},
+{q:"「塵緣」的意思是？",o:["世俗的緣分","佛門的緣分","像塵土般卑微的緣分","前世的仇怨"],a:0,e:"塵緣，世俗的緣分。"},
+{q:"〈子衿〉「縱我不往，子寧不來」的「縱」，意思是？",o:["放縱","縱橫","即使","釋放"],a:2,e:"縱，拼音 zòng，即使。"}]},
+{n:"🌸 開花",t:"象徵與寫法",qs:[
+{q:"詩題「一棵開花的樹」，象徵的是？",o:["心上人","詩中的「我」（對情緣的期待）","佛","大自然的生命力"],a:1,e:"課本討論：一棵開花的樹象徵詩中的「我」。"},
+{q:"以「遇見」的短暫對照「求了五百年」的漫長，使用的修辭是？",o:["排比","層遞","映襯","設問"],a:2,e:"課文賞析：兩者相互映襯，凸顯女子無悔地等待。"},
+{q:"「落了一地的花」象徵什麼？",o:["等待的熱情","前世的盼望","佛的恩賜","失望、凋零的心"],a:3,e:"顫抖的葉＝等待的熱情；開滿了花＝前世的盼望；落花＝失望的心情。"},
+{q:"依課文賞析，全詩三節依序敘述什麼心情？",o:["祈求、等待、失落","等待、祈求、失落","祈求、失落、等待","失落、等待、祈求"],a:0,e:"第一節祈求，第二節等待，第三節被無視後的失落。"}]},
+{n:"👑 BOSS",t:"理解與對讀",qs:[
+{q:"課本討論：佛為什麼把主角化為一棵樹？",o:["樹最容易種植","樹靜止不動，不會錯過路人，又能在風中展現美麗","樹壽命最長","樹可以替主角說話"],a:1,e:"樹靜止不動，有花有葉，風來可搖擺，展現「最美麗的時刻」。"},
+{q:"為表示對畢業生的祝福，最適合作為畢業典禮舞臺布置的是？",o:["彩霞滿天的落日餘暉","形影不離的對對鴛鴦","振翅高飛的碩大鵬鳥","獨自綻放的寒梅"],a:2,e:"鵬鳥意寓「鵬程萬里」。"},
+{q:"〈子衿〉「縱我不往，子寧不嗣音」使用的修辭是？",o:["映襯","激問（答案在問題的背後）","排比","借代"],a:1,e:"激問，表達自身的思念與委屈。"},
+{q:"〈子衿〉與〈一棵開花的樹〉的比較，何者正確？",o:["兩者都以圓滿的結局收尾","前者委婉，後者積極坦率","前者態度較積極坦率，後者較委婉且結局不圓滿","前者主角優柔寡斷"],a:2,e:"課本：前者較積極坦率、結局保留想像空間；後者委婉、結局不圓滿。共通點是都傾訴等待與思慕。"}]}]},
+{id:2,ico:"🎣",art:"fish",name:"第二課　曲選",sub:"元曲・白樸・難度 ★★★★",stages:[
+{n:"📜 曲的體製",t:"曲牌、襯字、散曲與雜劇",qs:[
+{q:"關於「曲牌」與作品題目的關係，何者正確？",o:["曲牌決定作品內容，所以題目必與曲牌相同","曲牌規定字數、句數、平仄、用韻，但內容與曲牌名稱大多無關，故作者常另加題目或作序","曲牌只規定字數，平仄與用韻可隨意","曲牌是作者的別號"],a:1,e:"曲牌規定字數、句數、平仄、對仗、用韻；內容與曲牌多無關，因此作者在曲牌外另加題目或作序。"},
+{q:"關於「襯字」，何者正確？",o:["襯字是曲牌規定必須有的字","襯字只能放在句尾","在曲調允許的狀況下增加的字，可補足語氣、增加語義，可置於句首及句中","襯字是用來標明曲牌名稱的字"],a:2,e:"襯字是在曲調允許下增字，以補足語氣、增加語義，可置於句首及句中。"},
+{q:"下列關於元曲分類的說明，何者錯誤？",o:["散曲的性質與詞相近，可配樂歌唱","小令是單支曲子，必須一韻到底","散套又稱套曲、套數，用同宮調的若干小令組成","雜劇只有唱詞，沒有動作與對白"],a:3,e:"雜劇由曲（唱詞）、科（動作）、白（說白或對話）組成，能在舞臺上演出，可說是元代的歌劇。"},
+{q:"「用同一宮調的若干小令組成」的曲體，稱為？",o:["小令","散套","雜劇","詞"],a:1,e:"散套（套曲、套數）由同宮調的若干小令組成；小令則是單支曲子。"}]},
+{n:"🎣 沉醉東風・漁父詞",t:"題解與作者",qs:[
+{q:"〈沉醉東風・漁父詞〉中，「沉醉東風」與「漁父詞」分別是？",o:["題目、曲牌","曲牌、題目","作者、題目","曲牌、作者"],a:1,e:"沉醉東風是曲牌名，漁父詞是題目。"},
+{q:"本曲以「漁父」形象，比喻什麼人，反映作者什麼心情？",o:["努力追求功名的官員，反映積極進取","不受利祿羈絆的避世隱者，反映對自在生活的嚮往","漂泊天涯的遊子，反映思鄉","辛勤捕魚的貧民，反映同情"],a:1,e:"題解：以漁父形象比喻不受利祿羈絆的避世隱者，反映作者對自在生活的嚮往。"},
+{q:"關於白樸的生平，何者正確？",o:["生於金哀宗正大三年，幼時蒙古滅金與父母失散，由元好問教養數年","入元後出仕為官，終身顯達","字馬致遠，號東籬","生於太平盛世，從未經歷戰亂"],a:0,e:"白樸字仁甫，號蘭谷，入元之後終身不仕，晚年移居建康。"},
+{q:"下列何者是「元曲四大家」？",o:["關漢卿、馬致遠、元好問、白樸","關漢卿、鄭光祖、元好問、張岱","關漢卿、馬致遠、鄭光祖、白樸","馬致遠、白樸、張岱、鄭光祖"],a:2,e:"白樸與關漢卿、馬致遠、鄭光祖合稱元曲四大家。"},
+{q:"依自學引導，〈沉醉東風〉與〈天淨沙〉的差異是？",o:["兩者都寫親情","前者在景致中傳遞遊子的淒楚，後者表達個人心志","前者是詞，後者是雜劇","前者以寫景抒情表達個人心志，後者在景致中傳遞天涯遊子的淒楚與孤寂"],a:3,e:"自學引導：沉醉東風以寫景抒情表達個人心志；天淨沙在景致中傳遞天涯遊子的淒楚與孤寂。"}]}]},
+{id:3,ico:"🤝",art:"hand",name:"第三課　人間情分",sub:"張曼娟・難度 ★★★★",stages:[
+{n:"🏷️ 標題與內文",t:"小標題與三段經歷",qs:[
+{q:"依課前暖身，三個小標題的設計有什麼作用？",o:["增加文章字數","幫助讀者掌握故事的核心，增加對事件的印象","取代主篇名","說明作者的寫作年代"],a:1,e:"小標題幫助讀者擷取故事核心、增加印象；三則故事再由最末段的感性書寫統合，展現主篇名的深意。"},
+{q:"「不平凡的一雙手」所指為何？",o:["作者靈巧的手","書店女店員靈巧的手，以及體貼他人的心意","月臺上伸出援手的男子","公用電話的按鍵"],a:1,e:"課前暖身：指女店員靈巧的手，以及「體貼他人」的心意。"},
+{q:"「不平凡的一雙手」對應哪一件事？",o:["作者到大陸探親","作者影印講義","作者到澎湖旅遊","作者參加畢業典禮"],a:1,e:"題解：書店裡善意幫忙影印的女店員。"},
+{q:"依題解，三段經歷的配對何者正確？",o:["書店女店員——將軍嶼","將軍嶼——貼心的公用電話","月臺——善意影印的女店員","公用電話——月臺上伸出援手的男子"],a:1,e:"三段經歷：書店裡善意幫忙影印的女店員、將軍嶼上貼心的公用電話、月臺上伸出援手的男子。"}]},
+{n:"✍️ 作者與寫法",t:"作者、重點與手法",qs:[
+{q:"關於張曼娟，何者正確？",o:["生於民國五十年，為小說家，從未寫過散文","著有小說集《百年相思》《緣起不滅》","臺灣臺北人，東吳大學中國文學系博士，著有散文集《黃魚聽雷》","任教於臺灣大學中文系"],a:2,e:"《百年相思》《緣起不滅》《黃魚聽雷》為散文集；《海水正藍》《喜歡》為小說集。"},
+{q:"下列何者「不是」本課的學習重點？",o:["認識標題與內文之間的關係","練習從生活經驗中提取寫作素材，抒發感想","珍惜人與人之間美麗且可貴的情分","學習運用格律填寫曲牌"],a:3,e:"曲牌是第二課的內容。"},
+{q:"依自學引導，〈人間情分〉採用的手法是？",o:["象徵手法表現少女委婉情意","藉事抒情：由事及人、由人及情理","在景致中傳遞遊子的淒楚","以童話擬人說理"],a:1,e:"自學引導：〈人間情分〉由事及人、由人及情理的藉事抒情手法。"},
+{q:"最末段作者的感性書寫，主要作用是？",o:["重述第一個故事","批評前面三個故事","統合三則故事，展現主篇名「人間情分」的深意","介紹作者生平"],a:2,e:"課前暖身：三個故事統合在一起，又透過最末段的感性書寫，更能展現主篇名的深意。"}]}]},
+{id:4,ico:"❄️",art:"snow",name:"自學一　湖心亭看雪",sub:"張岱・難度 ★★★★★",stages:[
+{n:"🏔️ 文本理解",t:"句意與寫景手法",qs:[
+{q:"「大雪三日，湖中人鳥聲俱絕」寫出什麼景象？",o:["湖上熱鬧非凡","大雪三日，人與鳥都沒有聲音，天地一片寂靜","作者耳朵聽不見","人與鳥都離開了西湖"],a:1,e:"聲俱絕，以寂靜烘托雪後天地的清冷。"},
+{q:"「天與雲、與山、與水，上下一白」在描寫什麼？",o:["霧淞彌漫，天地渾然一片白茫茫","夜色深沉，一片漆黑","雲、山、水各有顏色","天空晴朗"],a:0,e:"霧淞沆碭，天、雲、山、水都成一白，寫雪景的廣闊混茫。"},
+{q:"「長堤一痕、湖心亭一點、余舟一芥、舟中人兩三粒」，這些量詞的作用是？",o:["說明長堤很短","以極小的量詞寫景物與人，烘托天地的廣闊、襯出人的渺小","計算舟中人數","說明湖面很窄"],a:1,e:"痕、點、芥、粒皆言其微小，以小襯大。"},
+{q:"「余強飲三大白而別」的「強」與「三大白」，意思是？",o:["強壯、三位長者","勉強、三大杯酒","強迫、三次告別","強大、三片白雪"],a:1,e:"強，勉強；大白，大酒杯。"},
+{q:"舟子說「莫說相公痴，更有痴似相公者」，作用是？",o:["批評張岱糊塗","舟子不想划船","借舟子之口，點出作者與亭中人同樣癡迷雪景，以人烘托雪景之美","說明作者受騙"],a:2,e:"自學引導：多留意如何藉人、事烘托美景。"}]},
+{n:"📖 作者與手法",t:"張岱與小品文",qs:[
+{q:"關於張岱，何者正確？",o:["字仁甫，號蘭谷，元曲四大家之一","清代人，終身為官","著有《百年相思》《黃魚聽雷》","字宗子，號陶庵，明代人，著有《陶庵夢憶》《西湖夢尋》"],a:3,e:"張岱字宗子，號陶庵，是晚明小品文的重要代表作家。"},
+{q:"依自學引導，本課的特色是？",o:["以小品文形式寫景抒情，從漫天飛雪帶到人情往來","以長篇論說說理","以雜劇形式演出","以童話擬人說理"],a:0,e:"自學引導：以小品文的形式寫景抒情，從漫天飛雪帶到人情往來。"},
+{q:"關於張岱的生平，何者正確？",o:["一生貧困，從未享受繁華","前半生享盡繁華，明亡後隱居避世，生活困頓，專心寫作","清朝時官至宰相","明初便已去世"],a:1,e:"前半生享盡人世繁華，明亡後隱居避世，專心從事寫作。"},
+{q:"亭中人說：「湖中焉得更有此人！」，表現他的什麼心情？",o:["責怪作者打擾","驚喜在雪夜竟遇到同好之人","嘲笑作者痴傻","害怕陌生人"],a:1,e:"見余，大喜，表現驚喜與知音之感。"}]}]},
+{id:5,ico:"🌹",art:"rose",name:"自學二　玫瑰樹根",sub:"哲理散文・難度 ★★★★",stages:[
+{n:"🌹 哲理故事",t:"寫法、寓意與拼音",qs:[
+{q:"〈玫瑰樹根〉屬於哪一種文體與寫法？",o:["哲理散文，以說童話故事的方式探討美與奉獻","記遊散文","雜劇","新詩"],a:0,e:"選文價值：本文為哲理散文，作者運用說童話故事的方式，探討美和奉獻的意涵。"},
+{q:"作者安排細流與樹根以什麼方式對話？",o:["擬人","譬喻","映襯","排比"],a:0,e:"以擬人方式對話，推論可看出文章所寓意的思想。"},
+{q:"透過其貌不揚的樹根與自以為是的細流，要凸顯什麼？",o:["樹根的自卑","細流的奉獻","樹根的自信和奉獻精神","玫瑰的美麗而已"],a:2,e:"凸顯樹根的自信和奉獻精神。"},
+{q:"下列何者「不是」本課學習的結尾書寫方式？",o:["首尾呼應法","揭示主旨法","出人意表法","排比遞進法"],a:3,e:"學習的結尾方式為：首尾呼應法、揭示主旨法、出人意表法。"},
+{q:"關於加夫列拉・米斯特拉爾，何者正確？",o:["阿根廷作家，一九六一年獲獎","智利女詩人，一九四五年獲諾貝爾文學獎，是拉丁美洲第一位獲此殊榮的詩人","西班牙小說家","墨西哥詩人，一九九〇年獲獎"],a:1,e:"課前提示：智利女詩人，一九四五年諾貝爾文學獎得主。"},
+{q:"下列拼音，何者正確？",o:["暗忖 cūn","魅力 měi","纖維 xiān","蠕蟲 nú"],a:2,e:"暗忖 cǔn、魅力 mèi、纖維 xiān、蠕蟲 rú；憎讀 zēng。"}]}]}];
+const ART={
+snow:'<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#e9eff4"/><path d="M0 74H300" stroke="#cfd8df" stroke-width="2"/><path d="M30 70H140" stroke="#8b98a4" stroke-width="3"/><path d="M158 58l5-8 5 8z" fill="#55616c"/><rect x="159" y="58" width="8" height="6" fill="#55616c"/><path d="M205 80q14 7 28 0z" fill="#6b5a4a"/><circle cx="219" cy="75" r="3" fill="#333"/><g fill="#fff"><circle cx="30" cy="20" r="3"/><circle cx="80" cy="40" r="2"/><circle cx="120" cy="15" r="3"/><circle cx="170" cy="30" r="2"/><circle cx="220" cy="18" r="3"/><circle cx="270" cy="42" r="2"/><circle cx="250" cy="66" r="2"/></g></svg>',
+fish:'<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#fbe7c8"/><circle cx="240" cy="30" r="16" fill="#f4a259"/><rect y="70" width="300" height="40" fill="#8fb8c9"/><g stroke="#6a8f5a" stroke-width="2"><path d="M20 70V45M28 70V40M36 70V48M270 70V46M278 70V42"/></g><path d="M110 82q20 10 40 0z" fill="#6b4f3a"/><path d="M130 78V62" stroke="#6b4f3a" stroke-width="2"/><circle cx="130" cy="58" r="4" fill="#333"/><path d="M134 60l32-28" stroke="#6b4f3a" stroke-width="1.5"/></svg>',
+hand:'<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#fdecdf"/><rect x="40" y="25" width="36" height="60" rx="4" fill="#5f8fb8"/><rect x="46" y="31" width="24" height="30" fill="#dbeaf5"/><rect y="85" width="300" height="25" fill="#b9b3a8"/><path d="M150 70c-30-18-12-38 0-26 12-12 30 8 0 26z" fill="#e0556f"/><circle cx="235" cy="50" r="7" fill="#f3f3f3"/><rect x="228" y="57" width="14" height="28" rx="6" fill="#f3f3f3"/></svg>',
+rose:'<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#f1ece0"/><rect y="55" width="300" height="55" fill="#b69a78"/><path d="M150 56V26" stroke="#4f7a3a" stroke-width="3"/><circle cx="150" cy="20" r="10" fill="#d6455d"/><circle cx="150" cy="20" r="4" fill="#a82b42"/><g stroke="#6b4a2b" stroke-width="3" fill="none"><path d="M150 56q-20 15-45 20M150 56q0 22-8 40M150 56q22 14 50 18"/></g><path d="M0 98q40-10 80 0t80 0 80 0 60 0" stroke="#7fb2d4" stroke-width="5" fill="none"/></svg>'};
+ART.petal='<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#fdeef2"/><path d="M0 20Q80 30 160 12" stroke="#7a5a45" stroke-width="5" fill="none"/><g fill="#f2a1b8"><ellipse cx="60" cy="30" rx="8" ry="5"/><ellipse cx="120" cy="22" rx="8" ry="5"/><ellipse cx="90" cy="60" rx="7" ry="4" transform="rotate(30 90 60)"/><ellipse cx="170" cy="75" rx="7" ry="4" transform="rotate(-20 170 75)"/><ellipse cx="230" cy="50" rx="7" ry="4"/><ellipse cx="40" cy="90" rx="7" ry="4"/></g><rect y="100" width="300" height="10" fill="#e6d3c3"/></svg>';
+ART.vine='<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#f3e6cf"/><circle cx="240" cy="55" r="18" fill="#e4572e"/><rect y="90" width="300" height="20" fill="#b8a07a"/><path d="M70 90V35" stroke="#5b4636" stroke-width="9"/><path d="M70 40q-25-10-35-25M70 50q22-8 32-22" stroke="#5b4636" stroke-width="4" fill="none"/><path d="M78 88q20-30 5-55t18-20" stroke="#6b8f4e" stroke-width="2" fill="none"/><circle cx="36" cy="12" r="3" fill="#222"/><path d="M30 14l6-3 6 3z" fill="#222"/></svg>';
+ART.autumn='<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#f6e3c4"/><g stroke="#cdb68e" stroke-width="2" fill="none"><path d="M10 30q60-10 120 0M60 55q70-12 140 0M20 80q60-10 110 0"/></g><g fill="#d9772b"><path d="M170 30q10-12 20 0q-10 12-20 0z"/><path d="M210 55q10-12 20 0q-10 12-20 0z"/><path d="M130 75q10-12 20 0q-10 12-20 0z"/><path d="M250 25q10-12 20 0q-10 12-20 0z"/></g><rect y="95" width="300" height="15" fill="#b8905a"/></svg>';
+D[0].stages.push(
+{n:"✏️ 習作・字詞練習",t:"字音與字形",art:"petal",qs:[
+mk("「花瓣」的「瓣」，拼音為何？","bàn",["bān","bǎn","pàn"],"瓣，音 bàn。","🌸"),
+mk("「塵緣」的「緣」，拼音為何？","yuán",["yuàn","yán","yuǎn"],"緣，音 yuán。","🙏"),
+mk("「顫抖」的「顫」，依課本標示，拼音為何？","zhàn",["zhān","zhǎn","jiàn"],"顫，課本標示音 zhàn。","🍃"),
+mk("「慎重」的「慎」，拼音為何？","shèn",["shēn","shén","chèn"],"慎，音 shèn，謹慎小心。","🤝"),
+mk("花「　」（bàn）：下列何字填入最恰當？","瓣",["辮","辨","辦"],"花瓣的「瓣」；辮是辮子，辨是分辨，辦是辦理。","🌺"),
+mk("塵「　」：下列何字填入，才是「世俗的緣分」？","緣",["綠","錄","源"],"緣分、塵緣皆用「緣」；綠是顏色。","💞"),
+mk("「　抖」（發抖的樣子）：下列何字書寫正確？","顫",["戰","顛","顏"],"顫抖，不寫作「戰抖」。","😨"),
+mk("「花瓣凋零」的「凋」，正確寫法是？","凋",["雕","週","調"],"凋零，凋謝零落；雕是雕刻。","🥀")]},
+{n:"🔍 習作・錯字訂正",t:"找出錯字並訂正",art:"petal",qs:[
+mk("「錯縱複雜的道路」，錯字應訂正為？","綜",["蹤","宗","總"],"錯綜複雜，綜指交織。","🛣️"),
+mk("「初來榨到」，錯字應訂正為？","乍",["炸","詐","咋"],"初來乍到，乍是剛剛、起初。","🧳"),
+mk("「不易分辦」，「分辦」應訂正為？","分辨",["分辯","分瓣","分辮"],"分辨＝區別；分辯是辯解，兩者不同。","🧭"),
+mk("「目第地」，應訂正為？","目的地",["目地地","目弟地","目底地"],"目的地，指要前往的地方。","📍"),
+mk("「許多信眾挾道歡迎」，錯字應訂正為？","夾",["俠","狹","峽"],"夾道歡迎，人們在道路兩旁迎接。","🎉"),
+mk("「膚誠的祈禱」，「膚誠」應訂正為？","虔誠",["處誠","乾誠","慮誠"],"虔誠，恭敬而誠懇。","🛐"),
+mk("「難已預測」，錯字應訂正為？","以",["己","巳","乙"],"難以預測。","🔮"),
+mk("「甚重對待彼此」，錯字應訂正為？","慎",["甚","順","審"],"慎重，小心謹慎。","🤲"),
+mk("「人生聚散的綠分」，錯字應訂正為？","緣",["綠","錄","線"],"緣分，與塵緣的「緣」同。","🌳"),
+mk("「錯縱複雜的道路，讓初來榨到的旅人不易分辦目第地的位置。」共有幾個錯字？","4 個",["2 個","3 個","5 個"],"縱→綜、榨→乍、辦→辨、第→的，共 4 個。","🔍")]});
+D[1].stages.push(
+{n:"🌿 習作・字詞練習",t:"字音與字形",art:"vine",qs:[
+mk("「紅蓼」的「蓼」，拼音為何？","liǎo",["liào","lǎo","liáo"],"蓼，音 liǎo，生長在水邊的植物。","🌾"),
+mk("「釣叟」的「叟」，拼音為何？","sǒu",["shǒu","sòu","suǒ"],"叟，音 sǒu，老人。","👴"),
+mk("「釣叟」的「釣」，拼音為何？","diào",["diāo","dào","tiào"],"釣，音 diào。","🎣"),
+mk("「刎頸」的「刎」，拼音為何？","wěn",["wèn","wén","wēn"],"刎，音 wěn，用刀割脖子。","🤝"),
+mk("「傲殺」的「傲」，拼音為何？","ào",["áo","āo","ǎo"],"傲，音 ào。","😎"),
+mk("枯「　」（téng）：下列何字書寫正確？","藤",["騰","謄","滕"],"枯藤，枯萎的藤蔓。","🌿"),
+mk("紅「　」（liǎo）：生長在水邊的植物，應寫作？","蓼",["寥","廖","嘹"],"紅蓼，水邊的紅色花草。","🌾")]},
+{n:"🔍 習作・錯字訂正",t:"找出錯字並訂正",art:"vine",qs:[
+mk("「初出茅蘆」，錯字應訂正為？","廬",["爐","驢","盧"],"初出茅廬，比喻剛踏入社會、缺乏經驗。","🏠"),
+mk("「口刎」，錯字應訂正為？","吻",["勿","紊","穩"],"口吻，說話的語氣。","🗣️"),
+mk("「驕敖自大」，錯字應訂正為？","傲",["熬","遨","獒"],"驕傲自大。","😤"),
+mk("「搜索哭腸」，錯字應訂正為？","枯",["苦","姑","古"],"搜索枯腸，形容費盡心思思索。","💡"),
+mk("「潛顯易懂」，錯字應訂正為？","淺",["錢","殘","賤"],"淺顯易懂。","📖"),
+mk("「初出茅蘆的小伙子……口刎驕敖自大」這一句，共有幾個錯字？","3 個",["1 個","2 個","4 個"],"蘆→廬、刎→吻、敖→傲，共 3 個。","🔍")]});
+D[2].stages.push(
+{n:"🍂 習作・字詞練習",t:"字音與字形",art:"autumn",qs:[
+mk("「寧謐」的「謐」，拼音為何？","mì",["mǐ","mí","bì"],"謐，音 mì，安靜。","🌙"),
+mk("「詫異」的「詫」，拼音為何？","chà",["zhà","chā","shà"],"詫，音 chà，驚訝。","😲"),
+mk("「亢奮」的「亢」，拼音為何？","kàng",["gāng","kāng","háng"],"亢，音 kàng，情緒高昂。","🔥"),
+mk("「芰荷」的「芰」，拼音為何？","jì",["zhì","qì","jǐ"],"芰，音 jì，菱角。","🌿"),
+mk("「丟盔棄甲」的「盔」，拼音為何？","kuī",["guī","kuí","huī"],"盔，音 kuī，頭盔。","⛑️"),
+mk("丟「　」棄甲：下列何字填入正確？","盔",["魁","虧","窺"],"丟盔棄甲，形容戰敗狼狽。","⛑️")]},
+{n:"🍂 習作・錯字訂正",t:"找出錯字並訂正",art:"autumn",qs:[
+mk("「恪鬥比賽」，錯字應訂正為？","格",["客","洛","烙"],"格鬥，搏擊。","🥊"),
+mk("「驚心動破」，錯字應訂正為？","魄",["迫","泊","珀"],"驚心動魄。","😱"),
+mk("「摒氣凝神」，錯字應訂正為？","屏",["餅","並","平"],"屏氣凝神，暫時抑制呼吸。","🤫"),
+mk("「秋風蕭塞」，錯字應訂正為？","瑟",["色","寒","澀"],"蕭瑟，形容秋風淒涼。","🍂"),
+mk("「花瓣雕零」，錯字應訂正為？","凋",["彫","週","調"],"凋零，凋謝零落。","🥀"),
+mk("「很講就」，錯字應訂正為？","究",["久","救","九"],"講究。","💄"),
+mk("「打玢完美」，錯字應訂正為？","扮",["份","紛","粉"],"打扮。","👗")]});
+const MIX={id:9,ico:"🎲",name:"全課混合挑戰",stages:[{n:"🎲 全課混合",t:"50 題",qs:[]}]};
+const dd=i=>i<0?MIX:D[i];
+function total(){let n=0;D.forEach(d=>d.stages&&d.stages.forEach(t=>n+=t.qs.length));return n}
+function mixBtn(){const st=S.done["9-0"];return `<button onclick="mix()">🎲 全課混合挑戰（從 ${total()} 題隨機抽 50 題）<br><span class="mu">血量 10・提示 4 次・通關 +50 XP・${st?"最佳 "+"⭐".repeat(st):"尚未通關"}</span></button>`}
+function mix(){const all=[];D.forEach(d=>d.stages&&d.stages.forEach(t=>t.qs.forEach(q=>{const c=q.o[q.a],o=[...q.o].sort(()=>Math.random()-.5);all.push({...q,o,a:o.indexOf(c),art:t.art||d.art})})));
+all.sort(()=>Math.random()-.5);MIX.stages[0].qs=all.slice(0,50);start(-1,0)}
+let S={xp:0,done:{},wrong:[]},G=null;
+try{const r=localStorage.getItem("ftg");if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem("ftg",JSON.stringify(S))}catch(e){}};
+const $=h=>{stop3();document.getElementById("app").innerHTML=h};
+function lv(){let i=0;LV.forEach((l,k)=>{if(S.xp>=l[0])i=k});return i}
+function head(){const i=lv(),n=LV[i+1],p=n?(S.xp-LV[i][0])/(n[0]-LV[i][0])*100:100;
+return `<div class="card"><div class="row"><h1>🐻 森林國文大冒險</h1><span class="tag">${LV[i][1]}</span></div><div class="mu">中三國文闖關・累計 ${S.xp} XP${n?"・距離下一段位 "+(n[0]-S.xp)+" XP":""}</div><div class="bar"><i style="width:${p}%"></i></div></div>`}
+function list(){G=null;let h=head()+'<button onclick="home()">← 回地圖</button><h2>選擇副本</h2>';
+D.forEach((d,i)=>{h+=d.lock?`<button disabled>${d.ico} ${d.name}<br><span class="mu">${d.sub}</span></button>`:`<button onclick="dun(${i})">${d.ico} ${d.name}<br><span class="mu">${d.sub}・已通關 ${d.stages.filter((s,k)=>S.done[d.id+"-"+k]).length}/${d.stages.length}</span></button>`});
+h+=mixBtn()+`<button onclick="book()">📕 錯題本（${S.wrong.length}）</button><p class="mu">更多課文只要上傳給 Claude，就能加入新的副本。</p>`;$(h)}
+function dun(i){const d=D[i];let h=head()+`<button onclick="home()">← 返回</button><h2>${d.ico} ${d.name}</h2>${ART[d.art]?`<div class="art">${ART[d.art]}</div>`:""}`;
+d.stages.forEach((s,k)=>{const st=S.done[d.id+"-"+k];h+=`<button onclick="start(${i},${k})">${s.n}　${s.t}<br><span class="mu">${s.qs.length} 題・${st?"已通關 "+"⭐".repeat(st):"尚未通關"}</span></button>`});$(h)}
+function start(i,k){G={i,k,q:0,max:i<0?10:5,hp:i<0?10:5,combo:0,hint:i<0?4:2,gain:0,miss:0,used:0,lock:0,gap:3};ask()}
+function ask(){const s=dd(G.i).stages[G.k],q=s.qs[G.q];G.lock=0;G.used=0;
+let h=`<div class="card hud"><div class="row"><b>${s.n}</b><span>${"🌸".repeat(G.hp)}${"🥀".repeat(G.max-G.hp)}</span></div><div class="mu">第 ${G.q+1}/${s.qs.length} 題・連擊 ${G.combo}${G.combo>=3?" 🔥":""}・本關 +${G.gain} XP</div></div><div class="card"><div id="b3" class="art" style="display:none"></div><div class="mu">🪓 伐木工的勇氣</div><div class="bar" style="margin-bottom:6px"><i style="width:${100-G.q/s.qs.length*100}%;background:var(--bad)"></i></div>${ART[q.art||s.art||dd(G.i).art]?`<div class="art">${ART[q.art||s.art||dd(G.i).art]}</div>`:""}${q.p?`<div style="font-size:44px;text-align:center;line-height:1.3">${q.p}</div>`:""}<b>${q.q}</b>`;
+q.o.forEach((t,j)=>h+=`<button id="o${j}" class="op c${j}" onclick="pick(${j})">${"ABCD"[j]}. ${t}</button>`);
+h+=`<button id="hb" onclick="hint()" ${G.hint?"":"disabled"}>🌬️ 春風提示（剩 ${G.hint}，該題 XP 減半）</button><div id="fb"></div></div>`;$(h);bt3()}
+function hint(){if(G.lock||!G.hint)return;const q=dd(G.i).stages[G.k].qs[G.q];const w=q.o.map((_,j)=>j).filter(j=>j!=q.a&&!document.getElementById("o"+j).disabled);
+const j=w[Math.floor(Math.random()*w.length)];document.getElementById("o"+j).disabled=true;G.hint--;G.used=1;document.getElementById("hb").disabled=!G.hint;document.getElementById("hb").innerHTML="🌬️ 春風提示（剩 "+G.hint+"）"}
+function pick(j){if(G.lock)return;G.lock=1;const s=dd(G.i).stages[G.k],q=s.qs[G.q],ok=j==q.a;fx(ok);ok?sfx.ok():sfx.no();
+document.getElementById("o"+q.a).classList.add("ok");
+if(ok){G.combo++;let x=10+(G.combo>=3?5:0);if(G.used)x=Math.floor(x/2);G.gain+=x;S.xp+=x}
+else{document.getElementById("o"+j).classList.add("no");G.hp--;G.combo=0;G.miss++;if(!S.wrong.some(w=>w.q==q.q))S.wrong.push({q:q.q,a:q.o[q.a],e:q.e})}
+save();const last=G.q==s.qs.length-1||G.hp==0;
+document.getElementById("fb").innerHTML=`<div class="ex">${ok?"✅ 答對了！自動跳到下一題…":"❌ 落了一片花瓣。"}${q.e}</div><button class="p" onclick="${last?"fin()":"nxt()"}">${last?"查看結果":ok?"⏩ 立刻下一題":"下一題 →"}</button>`;
+if(ok){const tok=G,qq=G.q;setTimeout(()=>{if(G===tok&&G.q==qq&&document.getElementById("fb"))last?fin():nxt()},2800)}}
+function nxt(){G.q++;ask()}
+function fin(){if(!G||G.done)return;G.done=1;const d=dd(G.i),s=d.stages[G.k];let h=head();G.hp<=0?sfx.lose():sfx.win();
+if(G.hp<=0){h+=`<div class="card"><h2>🥀 落花了……</h2><p>花瓣用完，本關失敗。看看錯題本再來一次吧！</p></div>`}
+else{const mx=G.i<0,st=mx?(G.miss<=5?3:G.miss<=12?2:1):(G.miss<=1?3:G.miss<=3?2:1),key=d.id+"-"+G.k;let b=0;if(mx)b=50;else if(G.miss==0)b=30;S.xp+=b;S.done[key]=Math.max(S.done[key]||0,st);save();
+h+=`<div class="card"><h2>🎉 通關！${"⭐".repeat(st)}</h2><p>本關 +${G.gain} XP${b?"，全對獎勵 +"+b+" XP":""}<br>答錯 ${G.miss} 題，剩餘花瓣 ${G.hp}</p></div>`}
+if(G.hp>0&&allDone()){S.finale=1;save();h+=`<div class="card"><h2>🎁 全部關卡通關！</h2><p>森林裡有驚喜在等你！</p><button class="p" onclick="finale()">🎆 前往驚喜舞台</button></div>`}
+if(G.hp>0&&G.i>=0&&G.k+1<d.stages.length)h+=`<button class="p" onclick="start(${G.i},${G.k+1})">➡ 直接前往下一個關卡：${d.stages[G.k+1].n}</button>`;
+if(G.hp>0&&G.i>=0&&G.i<5&&d.stages.every((x,k)=>S.done[d.id+"-"+k])){h+=`<div class="card"><h2>🏆 ${d.name.split("　")[0]}全部通關！</h2><button class="p" onclick="nxtL(${G.i+1})">${G.i<4?"➡ 前往下一課："+D[G.i+1].name.split("　")[0]:"➡ 前往終章混合挑戰"}</button></div>`}
+h+=`<button class="p" onclick="${G.i<0?"mix()":"start("+G.i+","+G.k+")"}">再玩一次</button>${G.i<0?"":`<button onclick="dun(${G.i})">返回關卡</button>`}<button onclick="home()">回首頁</button>`;$(h);if(G.hp>0)boom()}
+function book(){let h=head()+`<button onclick="home()">← 返回</button><h2>📕 錯題本</h2>`;
+if(!S.wrong.length)h+=`<p class="mu">還沒有錯題，繼續保持！</p>`;
+S.wrong.forEach((w,i)=>h+=`<div class="card"><b>${w.q}</b><div class="ex">正解：${w.a}<br>${w.e}</div><button onclick="rm(${i})">✔ 我記住了，移除</button></div>`);$(h)}
+function rm(i){S.wrong.splice(i,1);save();book()}
+const HAIR=["#8b5a2b","#d9a441","#f2eee6","#3d3d44","#c97b4a","#a58468","#ffd23f"],ROBE=["#e8334a","#3b82c4","#2f9e63","#e08a2c","#7a5ad6","#d9608a"],HATS=["無帽","葉子冠","草帽","探險帽","金皇冠"],NM=["森林勇士","蜂蜜探險家","小書生","橡果俠","楓葉旅人","松果學者"],SP=["小熊","小狐狸","小松鼠","小兔子"];
+function av(h,z){const f=HAIR[h.hair],sp=h.sp|0,e=sp==1?`<path d="M12 36l4-30 16 22z M68 36l-4-30-16 22z" fill="${f}"/>`:sp==3?`<ellipse cx="28" cy="14" rx="7" ry="18" fill="${f}"/><ellipse cx="52" cy="14" rx="7" ry="18" fill="${f}"/>`:`<circle cx="18" cy="24" r="${sp==2?8:11}" fill="${f}"/><circle cx="62" cy="24" r="${sp==2?8:11}" fill="${f}"/>`,
+t=h.hat==1?'<path d="M24 22q16-14 32 0q-16 5-32 0z" fill="#4f9d4f"/><circle cx="40" cy="12" r="4" fill="#e8334a"/>':h.hat==2?'<path d="M12 24q28-22 56 0z" fill="#e0c36a"/>':h.hat==3?'<path d="M20 26q20-22 40 0z" fill="#8a5a2b"/><rect x="18" y="24" width="44" height="4" fill="#6b4420"/>':h.hat==4?'<path d="M24 22l4-10 6 6 6-10 6 10 6-6 4 10z" fill="#ffd23f"/>':"";
+return `<svg width="${z}" height="${z}" viewBox="0 0 80 80">${e}<ellipse cx="40" cy="70" rx="16" ry="11" fill="${f}"/><path d="M28 62q12 6 24 0v5q-12 6-24 0z" fill="${ROBE[h.robe]}"/><circle cx="40" cy="42" r="26" fill="${f}"/><ellipse cx="40" cy="52" rx="12" ry="9" fill="#f4e3c3"/><ellipse cx="40" cy="48" rx="4" ry="3" fill="#2b1b12"/><g class="ey"><circle cx="29" cy="40" r="6" fill="#fff"/><circle cx="30" cy="41" r="4.2" fill="#1b1b1b"/><circle cx="31.5" cy="39" r="1.6" fill="#fff"/></g><g class="ey"><circle cx="51" cy="40" r="6" fill="#fff"/><circle cx="52" cy="41" r="4.2" fill="#1b1b1b"/><circle cx="53.5" cy="39" r="1.6" fill="#fff"/></g><ellipse cx="22" cy="50" rx="5" ry="3" fill="#ff9eb5"/><ellipse cx="58" cy="50" rx="5" ry="3" fill="#ff9eb5"/><path d="M36 54q4 4 8 0" stroke="#2b1b12" stroke-width="1.5" fill="none"/>${t}</svg>`}
+let T=null,mv=0;
+const L2={sp:4,hair:HAIR.length,robe:ROBE.length,hat:HATS.length};
+const NPC=[["🦉","貓頭鷹博士","這棵花樹在路旁等了很久。想帶走一朵花，先證明你認得這些字詞吧！"],["🦊","狐狸樂師","曲子要依曲牌來填，就像彈琴也要看譜。你懂元曲的門道嗎？"],["🐿️","松鼠店員","每一份善意都藏在小事裡。答對題目，就能找回這些溫暖的故事。"],["🐰","兔子船夫","大雪夜裡划船，客人比雪還痴。來，闖過這關再說！"],["🦔","刺蝟園丁","別看我其貌不揚，我最會說故事。通過考驗，我就告訴你秘密！"],["🦉","貓頭鷹考官","終章來了：所有題目混在一起，隨機抽 50 題。準備好了嗎？"]];
+const NP=[[16,12],[74,24],[24,40],[74,56],[26,72],[68,88]];
+function home(){G=null;S.hero?map():creator()}
+function creator(){T=T||S.hero||{name:NM[0],hair:0,robe:0,hat:0,sp:0};
+$(`<div class="card" style="text-align:center"><h2>🎨 組成你的森林小隊</h2><div class="stg"><div id="sp" class="spin">${av(T,150)}</div></div><div class="mu">人物 360° 旋轉中</div><input value="${T.name}" oninput="T.name=this.value" maxlength="8" style="width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit">
+<div class="nav"><button onclick="cyc('sp')">🐾 ${SP[T.sp|0]}</button><button onclick="cyc('hair')">🐻 毛色</button><button onclick="cyc('robe')">🧣 圍巾色</button><button onclick="cyc('hat')">🎩 ${HATS[T.hat]}</button><button onclick="rnd()">🎲 隨機造型</button><button onclick="spin=!spin;var e=document.getElementById('sp');e&&e.classList.toggle('off')">⏸ 旋轉</button></div><button class="p" onclick="conf()">確定 ➜</button></div>`);cr3()}
+function own(id){return(S.gifts||[]).includes(id)}
+function cyc(k){do{T[k]=(T[k]+1)%L2[k]}while((k=="hat"&&T[k]==4&&!own("crown"))||(k=="hair"&&T[k]==6&&!own("gold")));creator()}
+function rnd(){const r=n=>Math.floor(Math.random()*n);T={name:NM[r(NM.length)],hair:r(6),robe:r(6),hat:r(4),sp:r(4)};creator()}
+function conf(){S.hero={...T,name:(T.name||"").trim()||NM[0]};T=null;S.pos=S.pos||0;save();story()}
+function story(){$(`<div class="card"><h2>📜 故事</h2><p>森林裡來了一位愛砍樹的伐木工，字詞與詩文都被他藏起來了。答對就把他打飛，答錯就追上他、抓住他！你和動物夥伴組成的森林小隊被選中了，要走遍五個地方，取回〈一棵開花的樹〉、〈曲選〉、〈人間情分〉、〈湖心亭看雪〉和〈玫瑰樹根〉的記憶，最後挑戰終章。</p><button class="p" onclick="map()">出發 ➜</button></div>`)}
+function cl(i){return i<5?D[i].stages.every((x,k)=>S.done[D[i].id+"-"+k]):!!S.done["9-0"]}
+function map2d(m3){G=null;mv=0;const ids=NP.map((_,i)=>i),c=ids.filter(cl).length,nx=ids.find(i=>!cl(i)),pos=S.pos||0;let nd="";
+NP.forEach((p,i)=>nd+=`<div class="nd" style="left:${p[0]}%;top:${p[1]}%" onclick="go(${i})">${cl(i)?"✅":NPC[i][0]}<small>${i<5?D[i].name.split("　")[0]:"終章"}</small></div>`);
+$(`<div class="card row"><span>${av(S.hero,34)} <b>${S.hero.name}</b></span><span>⭐ ${S.xp}　🏯 ${c}/${ids.length}</span></div><div class="mu">下一站：${nx==null?"全部完成 🎉":nx<5?D[nx].name:"終章・全課混合挑戰"}</div>
+${m3?'<div class="map" id="c3"><div style="position:absolute;right:6px;top:6px;z-index:4;display:flex;gap:4px"><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(.4,0)">⟲</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(-.4,0)">⟳</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(0,-2)">＋</button><button style="width:auto;padding:4px 10px;margin:0" onclick="cam(0,2)">－</button></div><div id="dlg" class="dlg" style="display:none"></div></div></div>':`<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${NP.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#c9a86a" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg>${nd}<div id="hero" style="left:${NP[pos][0]}%;top:${NP[pos][1]}%">${av(S.hero,46)}</div><div id="dlg" class="dlg" style="display:none"></div></div>`}
+<div class="nav"><button onclick="fbForm()">📝 回饋</button><button onclick="auto()">🧭 自動前往</button><button onclick="story()">📜 故事</button><button onclick="list()">🗺 清單</button><button onclick="book()">📕 錯題</button><button onclick="rank()">🏆 排行</button><button onclick="rs()">🔄 重來</button>${allDone()?'<button onclick="finale()">🎁 驚喜</button>':""}</div>`)}
+function go(i){if(R&&R.map){if(R.moving)return;R.to=i;R.moving=1;S.pos=i;save();const d=document.getElementById("dlg");if(d)d.style.display="none";return}if(mv)return;mv=1;const h=document.getElementById("hero");h.style.left=NP[i][0]+"%";h.style.top=NP[i][1]+"%";S.pos=i;save();setTimeout(()=>{mv=0;talk(i,0)},950)}
+function talk(i,k){const d=document.getElementById("dlg");if(!d)return;const t=[NPC[i][2],`準備好了嗎，${S.hero.name}？`];d.style.display="block";
+d.innerHTML=`<div onclick="${k<1?`talk(${i},1)`:`ent(${i})`}"><b>${NPC[i][0]} ${NPC[i][1]}</b><p>${t[k]}</p><span class="mu">點一下繼續 ▼</span></div><button class="p" onclick="ent(${i})" style="width:auto;padding:4px 12px">略過 ⏭</button>`}
+function ent(i){i<5?dun(i):mix()}
+function rank(){const i=lv();let h=head()+'<button onclick="home()">← 回地圖</button><h2>🏆 段位榜</h2>';LV.forEach((l,k)=>h+=`<div class="card${k==i?" ex":""}">${l[1]}　${l[0]}+ XP${k==i?"　◀ 你在這裡":""}</div>`);h+='<p class="mu">排行資料只存在這台裝置的瀏覽器裡，不會上傳。</p>';$(h)}
+function rs(){$(head()+'<h2>🔄 重來</h2><button onclick="home()">取消</button><button onclick="T=S.hero;creator()">重新設計角色（保留進度）</button><button onclick="clr()">清除全部進度與錯題本</button>')}
+function clr(){S={xp:0,done:{},wrong:[]};T=null;save();creator()}
+let R=null,spin=true;
+function stop3(){if(R){cancelAnimationFrame(R.raf);try{R.r.dispose()}catch(e){}R=null}}
+let GMT=null;const gm=()=>GMT||(GMT=(()=>{const t=new THREE.DataTexture(new Uint8Array([80,170,255]),3,1,THREE.LuminanceFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})());
+const MT=c=>new THREE.MeshToonMaterial({color:c,gradientMap:gm()});
+function mkHero(h){const g=new THREE.Group(),Sp=THREE.SphereGeometry,Cy=THREE.CylinderGeometry,Co=THREE.ConeGeometry,
+m=(geo,c,x,y,z,n,sx,sy,sz)=>{const o=new THREE.Mesh(geo,MT(c));o.position.set(x,y,z||0);if(sx)o.scale.set(sx,sy,sz);if(!n){const l=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:"#14141f",side:THREE.BackSide}));l.scale.setScalar(1.07);o.add(l)}g.add(o);return o},
+fur=HAIR[h.hair],sc=ROBE[h.robe],bl="#f4e3c3",sp=h.sp|0;let TL=null;const EY=[];
+const Ft=[-.3,.3].map(x=>m(new Sp(.28,14,12),fur,x,.22,.12,0,1,.8,1.3));
+m(new Sp(.7,20,16),fur,0,.85,0,0,1,1.05,.95);m(new Sp(.45,16,12),bl,0,.8,.5,1,1,1.1,.5);
+const A=[-1,1].map(d=>{const pv=new THREE.Group();pv.position.set(d*.7,1.2,.1);const a=new THREE.Mesh(new Sp(.2,12,10),MT(fur));a.scale.set(1,1.4,1);a.position.y=-.3;const l=new THREE.Mesh(a.geometry,new THREE.MeshBasicMaterial({color:"#14141f",side:THREE.BackSide}));l.scale.setScalar(1.07);a.add(l);pv.add(a);g.add(pv);return pv});
+m(new Cy(.5,.55,.2,16),sc,0,1.42,0);m(new THREE.BoxGeometry(.2,.55,.08),sc,.35,1.15,.48);
+m(new Sp(1,26,20),fur,0,2.3,0);
+[-1,1].forEach(d=>{if(sp==1){m(new Co(.34,.9,4),fur,d*.62,3.35,0).rotation.z=-d*.25;m(new Co(.18,.5,4),"#ffb3c6",d*.62,3.3,.12,1).rotation.z=-d*.25}
+else if(sp==3){m(new Sp(.24,12,10),fur,d*.38,4.0,0,0,1,3.3,.6).rotation.z=-d*.12;m(new Sp(.12,10,8),"#ffb3c6",d*.38,4.0,.1,1,1,3,.4).rotation.z=-d*.12}
+else{m(new Sp(sp==2?.26:.33,12,10),fur,d*.72,3.05,0);m(new Sp(.18,10,8),bl,d*.72,3.05,.18,1)}});
+if(sp==1){TL=m(new Sp(.5,14,12),fur,0,.7,-.95,0,1,1,1.6);m(new Sp(.3,12,10),"#fff",0,.7,-1.65,1)}
+if(sp==2)TL=m(new Sp(.75,14,12),fur,0,1.5,-1.05,0,.8,1.9,1);
+if(sp==3)TL=m(new Sp(.28,10,10),"#fff",0,.6,-.75);
+m(new Sp(.38,14,12),bl,0,2.0,.8,0,1,.8,.6);
+if(sp==1)m(new Co(.3,.55,8),bl,0,2.0,1.05,0).rotation.x=Math.PI/2;
+m(new Sp(.12,10,8),"#2b1b12",0,2.12,1.05,1,1.3,.9,.8);
+[-1,1].forEach(d=>{const x=d*.38;EY.push(m(new Sp(.2,14,14),"#fff",x,2.4,.8,1,1,1.2,.5),m(new Sp(.14,12,12),"#1b1b1b",x,2.4,.9,1,1,1.2,.5),m(new Sp(.06,8,8),"#fff",x+.05,2.48,.99,1),m(new Sp(.03,8,8),"#fff",x-.04,2.32,.98,1));
+m(new Sp(.15,8,8),"#ff9eb5",d*.7,2.05,.7,1,1,.7,.4)});
+[-.07,.07].forEach(x=>{m(new THREE.TorusGeometry(.07,.016,6,12,Math.PI),"#2b1b12",x,1.92,1.0,1).rotation.z=Math.PI});
+if(h.hat==1)[-.5,-.25,0,.25,.5].forEach(x=>{const l=m(new Co(.15,.5,6),"#4f9d4f",x,3.5-Math.abs(x)*.3,.1);l.rotation.z=-x*1.5});
+if(h.hat==2){m(new Cy(1.2,1.2,.08,24),"#e0c36a",0,3.25);m(new Cy(.55,.6,.4,16),"#e0c36a",0,3.5);m(new Cy(.6,.6,.1,16),"#e8334a",0,3.35,0,1)}
+if(h.hat==3){m(new Sp(1.03,16,10,0,6.3,0,1.2),"#8a5a2b",0,2.35);m(new THREE.BoxGeometry(.9,.06,.55),"#6b4420",0,3.0,.95)}
+if(h.hat==4){m(new Cy(.75,.6,.35,10),"#ffd23f",0,3.4);[-.5,-.25,0,.25,.5].forEach(x=>m(new Co(.12,.4,4),"#ffd23f",x,3.75));m(new Sp(.1,8,8),"#e8334a",0,3.4,.62,1)}
+m(new Cy(.05,.05,1.7,8),"#7a4a1e",1.2,1.1,.3);m(new Sp(.17,10,10),"#c68642",1.2,2.0,.3);
+g.userData={A,F:Ft,E:EY,B:EY.map(e=>e.scale.y),T:TL};return g}
+function mkMon(boss){const g=new THREE.Group(),Sp=THREE.SphereGeometry,Cy=THREE.CylinderGeometry,Co=THREE.ConeGeometry,B=THREE.BoxGeometry,c=boss?"#9a4a32":"#b07a45",lf=boss?"#2d6a4f":"#6bbf59",
+m=(geo,col,x,y,z,n,sx,sy,sz)=>{const o=new THREE.Mesh(geo,MT(col));o.position.set(x,y,z||0);if(sx)o.scale.set(sx,sy,sz);if(!n){const l=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:"#14141f",side:THREE.BackSide}));l.scale.setScalar(1.06);o.add(l)}g.add(o);return o};
+m(new Sp(1.1,24,18),c,0,1.15,0,0,1,1.05,1);m(new Cy(.6,.6,.06,20),"#f0d9a4",0,2.2,0,1);
+m(new Cy(.04,.04,.5,6),"#4f9d4f",0,2.45,0,1);[-1,1].forEach(d=>m(new Co(.2,.5,6),lf,d*.2,2.8,0,1).rotation.z=-d*.9);
+[-1,1].forEach(d=>{const x=d*.42;m(new Sp(.3,14,14),"#fff",x,1.35,.85,1,1,1.1,.5);m(new Sp(.2,12,12),boss?"#ff5a5a":"#ffd23f",x,1.35,.97,1,1,1.1,.5);m(new Sp(.1,10,10),"#111",x,1.35,1.06,1);m(new Sp(.06,8,8),"#fff",x+.06,1.45,1.1,1);m(new Sp(.03,8,8),"#fff",x-.05,1.27,1.09,1);
+m(new B(.3,.06,.03),"#3a2412",x,1.7,.95,1).rotation.z=d*.3;
+m(new Sp(.16,8,8),"#ff9eb5",d*.75,.95,.72,1,1,.7,.4);m(new Sp(.2,10,8),c,d*1.1,.9,.1,0,1,1.3,1);m(new Sp(.26,10,8),"#7a4a1e",d*.45,.1,.2,0,1,.7,1.3)});
+m(new B(.32,.08,.04),"#2a1a10",0,.85,1.05,1);[-.1,.1].forEach(x=>{m(new Co(.04,.1,6),"#fff",x,.8,1.06,1).rotation.x=Math.PI});
+if(boss)[-.8,.8].forEach(x=>m(new Co(.16,.5,6),"#f2e6c9",x,2.0,0).rotation.z=-x*.6);
+g.rotation.y=-Math.PI/2;if(boss)g.scale.setScalar(1.3);return g}
+function anim(h,t,mode){const u=h.userData;if(!u||!u.A)return;const s=Math.sin,a0=u.A[0],a1=u.A[1],w=mode=="walk";a0.rotation.set(0,0,0);a1.rotation.set(0,0,0);
+if(w){a0.rotation.x=s(t/110)*.9;a1.rotation.x=-s(t/110)*.9}
+else if(mode=="cheer"){a1.rotation.z=2.5+s(t/80)*.4;a0.rotation.z=-2.5-s(t/80)*.4}
+else if(mode=="sad"){a1.rotation.z=-.1;a0.rotation.z=.1}
+else{a1.rotation.z=.25+s(t/450)*.12;a0.rotation.z=-.25-s(t/450+1)*.12}
+u.F[0].position.z=.12+(w?s(t/110)*.25:0);u.F[1].position.z=.12-(w?s(t/110)*.25:0);
+u.F[0].position.y=.22+(w?Math.max(0,s(t/110))*.12:0);u.F[1].position.y=.22+(w?Math.max(0,-s(t/110))*.12:0);
+if(u.T)u.T.rotation.z=s(t/(w?100:260))*.35;
+const b=(t%3200)<140?.1:1;u.E.forEach((e,i)=>e.scale.y=u.B[i]*b)}
+function mkLumber(boss){const g=new THREE.Group(),Sp=THREE.SphereGeometry,Cy=THREE.CylinderGeometry,B=THREE.BoxGeometry,
+m=(geo,c,x,y,z,n,sx,sy,sz)=>{const o=new THREE.Mesh(geo,MT(c));o.position.set(x,y,z||0);if(sx)o.scale.set(sx,sy,sz);if(!n){const l=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:"#14141f",side:THREE.BackSide}));l.scale.setScalar(1.07);o.add(l)}g.add(o);return o},
+shirt=boss?"#2f6f4f":"#d9433c",cap=boss?"#c0392b":"#f5c518",blue="#3b5fa8";
+const Ft=[-.28,.28].map(x=>m(new B(.34,.3,.5),"#4a2f1b",x,.15,.1));
+[-.28,.28].forEach(x=>m(new Cy(.3,.3,.6,10),blue,x,.55));
+m(new Sp(.68,18,14),shirt,0,1.2,0,0,1,1.1,.9);m(new B(.6,.55,.05),blue,0,1.05,.58);
+m(new Sp(.85,22,18),"#f2c9a0",0,2.45);
+m(new Sp(.6,16,12),"#6b4423",0,2.0,.4,0,1.2,.8,.9);
+[-1,1].forEach(d=>m(new Sp(.2,10,8),"#6b4423",d*.2,2.25,.8,0,1.4,.6,.6));
+m(new Sp(.17,10,10),"#e8a07e",0,2.35,.9);
+const EY=[];[-1,1].forEach(d=>{EY.push(m(new Sp(.17,12,12),"#fff",d*.33,2.65,.72,1,1,1.1,.5),m(new Sp(.09,10,10),"#111",d*.33,2.65,.84,1));m(new B(.28,.06,.03),"#3a2412",d*.33,2.88,.8,1).rotation.z=d*.35});
+m(new Sp(.9,18,10,0,6.3,0,1.3),cap,0,2.55);m(new Cy(.95,.95,.08,20),cap,0,2.62);
+const A=[-1,1].map(d=>{const pv=new THREE.Group();pv.position.set(d*.8,1.6,.1);const a=new THREE.Mesh(new Sp(.2,12,10),MT(shirt));a.scale.set(1,1.4,1);a.position.y=-.3;pv.add(a);
+if(d==1){const hd=new THREE.Mesh(new Cy(.06,.06,1.3,8),MT("#7a4a1e"));hd.position.set(0,-.2,.35);hd.rotation.x=1.3;pv.add(hd);const ah=new THREE.Mesh(new B(.1,.45,.4),MT("#c9ced6"));ah.position.set(0,0,.95);pv.add(ah)}
+g.add(pv);return pv});
+g.userData={A,F:Ft,E:EY,B:EY.map(e=>e.scale.y)};if(boss)g.scale.setScalar(1.25);return g}
+function mkTree(){const g=new THREE.Group(),m=(geo,c,y)=>{const o=new THREE.Mesh(geo,MT(c));o.position.y=y;g.add(o);return o};
+m(new THREE.CylinderGeometry(.22,.3,1.5,8),"#8a5a2b",.75);m(new THREE.ConeGeometry(1,1.5,8),"#3f8f4f",1.9);m(new THREE.ConeGeometry(.8,1.3,8),"#4aa05a",2.6);m(new THREE.ConeGeometry(.55,1,8),"#5bb86a",3.2);return g}
+function animLj(h,t,mode){const u=h.userData;if(!u||!u.A)return;const s=Math.sin;u.A[0].rotation.set(0,0,0);u.A[1].rotation.set(0,0,0);
+if(mode=="run"){u.A[0].rotation.x=s(t/80)*1.1;u.A[1].rotation.x=-s(t/80)*1.1;u.F[0].position.z=.1+s(t/80)*.3;u.F[1].position.z=.1-s(t/80)*.3}
+else if(mode=="sorry"){u.A[0].rotation.z=-2.4+s(t/100)*.3;u.A[1].rotation.z=2.4-s(t/100)*.3}
+else if(mode=="limp"){u.A[0].rotation.z=-.3;u.A[1].rotation.z=.3}
+else{u.A[1].rotation.x=-1.4+s(t/(mode=="fast"?90:260))*1.1;u.A[0].rotation.x=-.6+s(t/260)*.25;u.F[0].position.z=u.F[1].position.z=.1}
+const b=(t%3200)<140?.1:1;u.E.forEach((e,i)=>e.scale.y=u.B[i]*b)}
+function mkCabin(){const g=new THREE.Group(),m=(geo,c,x,y,z)=>{const o=new THREE.Mesh(geo,MT(c));o.position.set(x,y,z);g.add(o);return o};
+m(new THREE.BoxGeometry(3,2,2.2),"#a8603a",0,1,0);const r=m(new THREE.ConeGeometry(2.6,1.4,4),"#4e7bb5",0,2.7,0);r.rotation.y=Math.PI/4;r.scale.z=.9;
+m(new THREE.BoxGeometry(.6,1.1,.08),"#5a3a22",0,.55,1.12);m(new THREE.BoxGeometry(.5,.5,.08),"#ffe8a3",-1,1.2,1.12);m(new THREE.BoxGeometry(.3,.9,.3),"#8a3a2a",.9,3.0,-.3);return g}
+function mkOwl(){const g=new THREE.Group(),Sp=THREE.SphereGeometry,Co=THREE.ConeGeometry,
+m=(geo,c,x,y,z,n,sx,sy,sz)=>{const o=new THREE.Mesh(geo,MT(c));o.position.set(x,y,z||0);if(sx)o.scale.set(sx,sy,sz);if(!n){const l=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:"#14141f",side:THREE.BackSide}));l.scale.setScalar(1.07);o.add(l)}g.add(o);return o};
+m(new Sp(.9,18,14),"#a0522d",0,1.2,0,0,1,1.15,.9);m(new Sp(.6,14,12),"#f4e3c3",0,1.1,.4,1,1,1.1,.5);
+[-1,1].forEach(d=>{m(new Sp(.46,14,12),"#fff",d*.38,1.6,.55,0,1,1,.5);m(new Sp(.2,12,10),"#1b1b1b",d*.38,1.6,.78,1);m(new Sp(.07,8,8),"#fff",d*.38+.06,1.68,.9,1);m(new Co(.15,.5,4),"#8a4520",d*.5,2.3,0);m(new Sp(.3,10,8),"#8a4520",d*.9,1.1,0,0,.5,1.4,.8);m(new Sp(.13,8,8),"#ffb3c6",d*.7,1.15,.78,1,1,.7,.4)});
+m(new Co(.14,.32,6),"#ffb020",0,1.45,.9,0).rotation.x=Math.PI/2;return g}
+function lab(t){const c=document.createElement("canvas");c.width=320;c.height=100;const x=c.getContext("2d");x.fillStyle="rgba(255,255,255,.92)";x.fillRect(0,0,320,100);x.strokeStyle="#c9a86a";x.lineWidth=6;x.strokeRect(3,3,314,94);x.fillStyle="#2b2a28";x.font="bold 38px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(t,160,52);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(3.6,1.12,1);return s}
+function mkR(el,w,h,alpha){let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha})}catch(e){return null}
+r.setSize(w,h);r.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";return r}
+function lights(sc){sc.add(new THREE.HemisphereLight("#ffffff","#7a9a6a",.95));const d=new THREE.DirectionalLight("#ffffff",.6);d.position.set(5,10,6);sc.add(d)}
+function cr3(){const el=document.getElementById("sp");if(!el||typeof THREE==="undefined")return;const st=el.parentNode,r=mkR(st,240,240,true);if(!r)return;
+st.innerHTML="";st.style.height="240px";st.appendChild(r.domElement);r.domElement.style.width="240px";
+const sc=new THREE.Scene();lights(sc);const cam=new THREE.PerspectiveCamera(40,1,.1,50);cam.position.set(0,2.2,8.8);cam.lookAt(0,1.9,0);
+const hero=mkHero(T);sc.add(hero);R={r,raf:0,hero};
+(function tick(){R.raf=requestAnimationFrame(tick);if(spin)hero.rotation.y+=.03;const tt=performance.now();anim(hero,tt,Math.floor(tt/2500)%2?"cheer":"idle");r.render(sc,cam)})()}
+const P=[[-5,-3],[5,-9],[-5,-15],[5,-21],[-5,-27],[0,-34]],SC=["#b5835a","#a67c52","#c19a6b","#9c6f44","#b08968","#8d6e63"];
+function init3map(){const el=document.getElementById("c3");if(!el||typeof THREE==="undefined")return 0;const r=mkR(el,el.clientWidth||340,430,false);if(!r)return 0;
+el.insertBefore(r.domElement,el.firstChild);r.domElement.style.cssText+=";position:absolute;inset:0;height:100%";
+const sc=new THREE.Scene();sc.background=new THREE.Color("#bfe3f5");sc.fog=new THREE.Fog("#bfe3f5",22,58);lights(sc);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(200,200),MT("#8fcf7a"));gr.rotation.x=-Math.PI/2;sc.add(gr);
+for(let k=0;k<5;k++){const a=P[k],b=P[k+1],dx=b[0]-a[0],dz=b[1]-a[1],pm=new THREE.Mesh(new THREE.BoxGeometry(1.8,.05,Math.hypot(dx,dz)),MT("#e0cb97"));pm.position.set((a[0]+b[0])/2,.03,(a[1]+b[1])/2);pm.rotation.y=Math.atan2(dx,dz);sc.add(pm)}
+for(let k=0;k<45;k++){const x=Math.sin(k*91.7)*15,z=-Math.abs(Math.cos(k*53.3))*42+6;if(P.some(p=>Math.hypot(p[0]-x,p[1]-z)<4.5))continue;
+const t=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.2,6),MT("#8a5a34")),lv=new THREE.Mesh(new THREE.ConeGeometry(1,2.4,8),MT(k%5?"#3f8f4f":"#e8b93a"));tr.position.y=.6;lv.position.y=2.2;t.add(tr,lv);t.position.set(x,0,z);sc.add(t)}
+const cab=mkCabin();cab.position.set(9,0,-6);cab.scale.setScalar(1.5);cab.rotation.y=-.5;sc.add(cab);const ck=new THREE.Mesh(new THREE.BoxGeometry(3,.04,90),MT("#7fc4e8"));ck.position.set(-12,.02,-18);sc.add(ck);
+const st=[];P.forEach((p,i)=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.5,1.7,10),MT(SC[i])),rf=new THREE.Mesh(new THREE.ConeGeometry(1.8,1.5,10),MT(cl(i)?"#e8b93a":"#4f9d4f"));b.position.y=.85;rf.position.y=2.45;
+const sp=lab((cl(i)?"✅ ":NPC[i][0]+" ")+(i<5?D[i].name.split("　")[0]:"終章"));sp.position.y=4.4;g.add(b,rf,sp);g.position.set(p[0],0,p[1]);g.traverse(o=>o.userData.i=i);sc.add(g);st.push(g)});
+const hero=mkHero(S.hero),q=P[S.pos||0];hero.scale.setScalar(.85);hero.position.set(q[0]+2.4,0,q[1]+2.4);sc.add(hero);
+const cam=new THREE.PerspectiveCamera(55,(el.clientWidth||340)/430,.1,100);
+R={r,sc,cam,hero,st,map:1,to:0,moving:0,ang:0,dist:11,raf:0};cam.position.set(hero.position.x,9,hero.position.z+11);let last=performance.now();const V=new THREE.Vector3();
+r.domElement.addEventListener("pointerdown",e=>{const b=r.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,cam);const h=rc.intersectObjects(st,true)[0];if(h&&h.object.userData.i!=null)go(h.object.userData.i)});
+(function tick(t){R.raf=requestAnimationFrame(tick);const dt=Math.min((t-last)/1000,.05);last=t;
+if(R.moving){if(Math.floor(t/280)!=R.sp){R.sp=Math.floor(t/280);sfx.step()}const tp=P[R.to],dx=tp[0]+2.4-hero.position.x,dz=tp[1]+2.4-hero.position.z,d=Math.hypot(dx,dz);
+if(d<.15){R.moving=0;hero.position.y=0;talk(R.to,0)}else{const v=Math.min(6*dt,d);hero.position.x+=dx/d*v;hero.position.z+=dz/d*v;hero.rotation.y=Math.atan2(dx,dz);hero.position.y=Math.abs(Math.sin(t/120))*.25}}
+anim(hero,t,R.moving?"walk":"idle");const a=R.ang,dd=R.dist;V.set(hero.position.x+Math.sin(a)*dd,dd*.7+1.5,hero.position.z+Math.cos(a)*dd);cam.position.lerp(V,.08);cam.lookAt(hero.position.x,1,hero.position.z);r.render(sc,cam)})(last);return 1}
+function cam(d,z){if(R&&R.map){R.ang+=d;R.dist=Math.max(5,Math.min(20,R.dist+z))}}
+function nxtL(i){S.pos=i-1;save();map();setTimeout(()=>go(i),700)}
+function auto(){const n=[0,1,2,3,4,5].find(i=>!cl(i));go(n==null?5:n)}
+function map(){map2d(1);if(!init3map())map2d(0)}
+let AC=null,bg=null;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=="suspended")AC.resume();return AC}
+function tone(f,d,ty,v,t0){const a=au();if(!a||S.mute)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+const sfx={ok(){[659,784,988,1319,1568].forEach((f,i)=>tone(f,.18,"triangle",.16,i*.06))},no(){tone(180,.35,"sawtooth",.1);tone(140,.35,"sawtooth",.08,.12)},win(){[523,659,784,1047,1319,1047,1319,1568].forEach((f,i)=>tone(f,.22,"triangle",.17,i*.09))},lose(){[392,330,262,196].forEach((f,i)=>tone(f,.4,"sine",.18,i*.2))},step(){tone(300+Math.random()*60,.05,"square",.03)},tap(){tone(660,.06,"sine",.08)}};
+const MEL=[[0,2,4,2,5,4,2,0],[1,3,5,3,6,5,3,1],[2,4,6,4,5,4,2,4],[4,5,6,7,6,5,4,2]],ROOT=[131,196,220,175],SC2=[523,587,659,784,880,1047,1175,1319];
+function bgm(){clearInterval(bg);bg=null;if(S.mute)return;let k=0;bg=setInterval(()=>{if(S.mute||!AC)return;const bar=Math.floor(k/8)%4,st=k%8;
+tone(SC2[MEL[bar][st]],.16,"triangle",.1);
+if(st%2==0)tone(ROOT[bar],.14,"square",.035);
+if(st==0||st==4)tone(ROOT[bar]*2,.3,"sine",.05);
+if(st%2==1)tone(3000+Math.random()*500,.03,"square",.01);
+if(k%16==15)tone(2093,.25,"sine",.04);
+k++},180)}
+function mute(){S.mute=!S.mute;save();document.getElementById("snd").textContent=S.mute?"🔇":"🔊";if(S.mute)clearInterval(bg),bg=null;else{au();bgm()}}
+document.addEventListener("pointerdown",e=>{if(S.mute)return;if(!bg){au();bgm()}if(e.target&&e.target.tagName=="BUTTON")sfx.tap()});
+function pop(t,c){const b=document.getElementById("b3");if(!b)return;const e=document.createElement("div");e.className="sfx "+c;e.textContent=t;b.appendChild(e);setTimeout(()=>e.remove&&e.remove(),950)}
+function fx(ok){const k=ok?3:Math.floor(Math.random()*3),cb=G.combo;if(R&&R.bt)R.fx={t:performance.now(),ok,k};
+pop("追上啦！💨",ok?"":"bad");tone(ok?660:520,.12,"sine",.15);
+setTimeout(()=>{pop(k==3?(cb>=2?"連擊 ×"+(cb+1)+"！":"")+"打飛啦！⭐":["抓到啦！💫","撲通！🍃","對不起啦～💦"][k],"");
+if(k==0){tone(140,.15,"square",.15);tone(95,.25,"square",.12,.1)}else if(k==1){tone(300,.1,"sine",.12);tone(220,.18,"triangle",.12,.08)}else if(k==2)[440,370,311,262].forEach((f,i)=>tone(f,.25,"sawtooth",.08,i*.18));else[300,420,560,740,980,1300].forEach((f,i)=>tone(f,.12,"sine",.12,i*.07))},1200)}
+function boom(){const a=["🍯","🌰","🍃","⭐","🐻","🎉"];for(let i=0;i<26;i++){const e=document.createElement("span");e.textContent=a[i%6];e.className="cf";e.style.cssText="left:"+Math.random()*100+"%;animation-delay:"+Math.random()*.6+"s;animation-duration:"+(1.6+Math.random()*1.4)+"s";document.body.appendChild(e);setTimeout(()=>e.remove&&e.remove(),3500)}}
+function bt3(){const b=document.getElementById("b3");if(!b||typeof THREE==="undefined")return;const r=mkR(b,340,190,true);if(!r)return;
+const s=dd(G.i).stages[G.k],boss=/BOSS|混合/.test(s.n),ak=s.qs[G.q].art||s.art||dd(G.i).art,th={fish:"#fbe0b0",snow:"#dfe9f2",hand:"#fde0cf",rose:"#f0e6d6",petal:"#fbe4ec",vine:"#f0dcb8",autumn:"#f6dcb4"};
+b.style.display="block";b.style.background=`linear-gradient(#9fd8ff,${th[ak]||"#e8f6ff"} 70%)`;b.innerHTML="";b.style.height="190px";b.appendChild(r.domElement);
+const sc=new THREE.Scene();lights(sc);const cam=new THREE.PerspectiveCamera(40,340/190,.1,80);cam.position.set(0,3.1,10);cam.lookAt(0,1.4,0);
+const gd=new THREE.Mesh(new THREE.BoxGeometry(60,.2,14),MT("#8fcf7a"));gd.position.set(0,-.12,-2);sc.add(gd);
+const pt=new THREE.Mesh(new THREE.BoxGeometry(60,.06,2.2),MT("#e0cb97"));pt.position.y=.02;sc.add(pt);
+const sh=S.hero,hero=mkHero(sh),o2=mkHero({sp:((sh.sp|0)+2)%4,hair:(sh.hair+2)%7,robe:(sh.robe+3)%6,hat:0}),lj=mkLumber(boss);
+hero.rotation.y=o2.rotation.y=Math.PI/2;hero.scale.setScalar(.75);o2.scale.setScalar(.68);lj.scale.setScalar(boss?1:.8);lj.rotation.order="ZYX";sc.add(hero,o2,lj);
+const MK=[],BG=[];for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.8,.07,.22),MT("#c9ae72"));m.position.set(-10+i*2,.06,i%2?.55:-.55);sc.add(m);MK.push(m)}
+for(let i=0;i<9;i++){const t=mkTree();t.position.set(-10+i*2.6,0,-3.4);t.scale.setScalar(.9+(i%3)*.15);sc.add(t);BG.push({o:t,f:.7,w:23.4})}
+for(let i=0;i<7;i++){const t=mkTree();t.position.set(-9+i*3.3,0,-6.5);t.scale.setScalar(.8);sc.add(t);BG.push({o:t,f:.45,w:23.1})}
+const OB=[()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.7,10),MT("#8a5a2b"));m.rotation.x=Math.PI/2;m.position.y=.42;return m},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.7,12,10),MT("#9aa3ad"));m.scale.set(1,.8,1);m.position.y=.5;return m},()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),MT("#c19a6b"));m.position.y=.5;return m}],ob=OB[G.q%3]();sc.add(ob);
+const stars=new THREE.Group();[0,1,2].forEach(i=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(.18),new THREE.MeshBasicMaterial({color:"#ffd23f"}));m.position.set(Math.cos(i*2.09)*.55,0,Math.sin(i*2.09)*.55);stars.add(m)});stars.visible=false;sc.add(stars);
+const lvs=new THREE.Group();for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.2,.4,5),MT(i%2?"#6bbf59":"#e8b93a"));m.position.set((Math.random()-.5)*1.6,.2+Math.random()*.4,(Math.random()-.5)*1.2);m.rotation.set(Math.random()*3,0,Math.random()*3);lvs.add(m)}lvs.visible=false;sc.add(lvs);
+const sw=new THREE.Group();[-.3,0,.3].forEach(x=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),new THREE.MeshBasicMaterial({color:"#7fd4ff"}));m.position.x=x;sw.add(m)});sw.visible=false;sc.add(sw);
+const lb=lab("🏃 第 "+(G.q+1)+" / "+s.qs.length+" 題");lb.position.set(0,4.6,0);sc.add(lb);
+const t0=performance.now();let ox=9,last=t0;R={r,raf:0,bt:1};
+(function tick(t){R.raf=requestAnimationFrame(tick);const dt=Math.min((t-last)/1000,.05);last=t;
+const f=R.fx,OK=f&&f.ok,W=f,tt=f?t-f.t:0,P=f?Math.min(tt/1100,1):0,u=W?Math.max(0,Math.min((tt-1100)/1500,1)):0,hx=-2.6,LX=2.85;
+if(f&&R.fxt!=f.t){R.fxt=f.t;R.ox0=ox}
+let sp=4;if(!f)ox=Math.max(1.8,9-(t-t0)/1000*1.6);else if(OK)ox=R.ox0+(-6-R.ox0)*P;else ox=R.ox0;
+if(W&&tt>1100)sp=.5;
+const dx=sp*dt;MK.forEach(m=>{m.position.x-=dx;if(m.position.x<-11)m.position.x+=24});BG.forEach(q=>{q.o.position.x-=dx*q.f;if(q.o.position.x<-11)q.o.position.x+=q.w});
+ob.position.x=ox;ob.visible=!(OK&&ox<-5.5)&&!W;stars.visible=false;lvs.visible=false;sw.visible=false;
+hero.position.set(hx,Math.abs(Math.sin(t/110))*.12,0);hero.rotation.z=0;o2.position.set(-4.2,Math.abs(Math.sin(t/110+1))*.12,.9);let hm="walk",lm="run";
+if(0){const pc=(R.ox0-hx)/(R.ox0+6),ja=Math.max(0,1-Math.pow((P-pc)/.2,2)),jb=Math.max(0,1-Math.pow((P-pc-.06)/.2,2));hero.position.y=ja*2;o2.position.y=jb*1.8;if(ja>0)hm="cheer"}
+if(W){const e=Math.min(P*1.1,1);hero.position.x=hx+(LX-1.3-hx)*e;o2.position.x=-4.2+(LX-3.2+4.2)*e}
+lj.position.set(LX,Math.abs(Math.sin(t/90))*.15,0);lj.rotation.set(0,Math.PI/2,0);lj.visible=true;
+if(W&&tt>1100){const k=f.k,X=LX;hm="cheer";hero.position.y=Math.abs(Math.sin(t/180))*.5;o2.position.y=Math.abs(Math.sin(t/180+1))*.5;lj.position.set(X,0,0);
+ if(k==0){const tr=Math.min(u/.25,1);lj.rotation.z=-1.5*tr;lj.position.y=.32*tr;stars.visible=u>.2;stars.position.set(X+2.2*tr,1.1,0);stars.rotation.y=t/150;lm="limp"}
+ else if(k==1){const air=Math.min(u/.55,1);if(u<.55){lj.position.y=Math.sin(air*Math.PI)*3.4;lj.position.x=X+air*.8;lj.rotation.z=-air*6.3}else{lj.position.x=X+.8;lj.position.y=.3;lj.rotation.z=-1.2;lvs.visible=true;lvs.position.set(X+.8,0,0);lvs.scale.setScalar(.7+Math.min((u-.55)*4,1)*.3);lm="limp"}}
+ else if(k==2){lj.rotation.y=-Math.PI/2;lj.rotation.z=.45*Math.abs(Math.sin(t/260));sw.visible=true;sw.position.set(X,0,0);sw.children.forEach((d,i)=>d.position.y=2.9-((t/400+i*.33)%1)*.9);lm="sorry"}
+ else{const e=Math.min(u/.7,1);lj.position.set(X+e*8,e*10-e*e*2,0);lj.rotation.z=-e*14;lj.visible=e<1;stars.visible=u<.5;stars.position.set(X,2.2,0);stars.scale.setScalar(1+u*3);stars.rotation.y=t/100}}
+anim(hero,t,hm);anim(o2,t,hm);animLj(lj,t,lm);
+r.render(sc,cam)})(performance.now())}
+document.getElementById("snd").textContent=S.mute?"🔇":"🔊";
+const FB={r:0,fav:[],df:"",bug:"",sg:""};
+function fbSet(k,v){FB[k]=v;fbForm()}
+function fbFav(x){const i=FB.fav.indexOf(x);i<0?FB.fav.push(x):FB.fav.splice(i,1);fbForm()}
+function fbRec(){return{name:S.hero?S.hero.name:"",rating:FB.r,fav:FB.fav.join("、"),diff:FB.df,bug:FB.bug,sug:FB.sg,xp:S.xp,stars:stars(),t:new Date().toLocaleString()}}
+function fbText(){const r=fbRec();return["【森林國文大冒險 回饋表】","名字："+r.name,"喜歡程度："+r.rating+" / 5","最喜歡："+(r.fav||"（未填）"),"題目難度："+(r.diff||"（未填）"),"BUG："+(r.bug||"（無）"),"建議："+(r.sug||"（無）"),"經驗值："+r.xp+"　星星："+r.stars,r.t].join("\n")}
+async function fbSend(){const st=document.getElementById("fbs"),rec=fbRec();S.fb=(S.fb||[]).concat([rec]);save();let ok=false;
+try{if(typeof claude!=="undefined"){const db=await claude.use("db"),us=await claude.use("user");if(db&&us){const id=await us.id();if(id){await db.doc("feedback/"+id).set(rec);ok=true}}}}catch(e){}
+st.textContent=ok?"✅ 已送出，謝謝你！（也已存在這台裝置上）":"✅ 已存在這台裝置上。想傳給作者，請按「複製回饋」再貼給他。"}
+async function fbCopy(){const t=fbText(),st=document.getElementById("fbs");try{await navigator.clipboard.writeText(t);st.textContent="📋 已複製，貼給作者就行。"}catch(e){st.textContent="無法自動複製，請手動選取下面的文字：";document.getElementById("fbx").textContent=t}}
+async function fbSave(){try{const d=typeof claude!=="undefined"?await claude.use("downloads"):null;if(d){await d.save({filename:"回饋表.txt",data:fbText()});return}}catch(e){}document.getElementById("fbs").textContent="無法下載，請手動選取下面的文字：";document.getElementById("fbx").textContent=fbText()}
+function fbForm(){const ta="width:100%;box-sizing:border-box;min-height:70px;margin:6px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit";
+$(head()+`<button onclick="home()">← 回地圖</button><h2>📝 回饋表</h2><p class="mu">謝謝你幫忙測試！填完按「送出」。</p><div class="card"><b>1. 整體喜歡程度</b><div class="nav">${[1,2,3,4,5].map(n=>`<button onclick="fbSet('r',${n})">${n<=FB.r?"⭐":"☆"} ${n}</button>`).join("")}</div>
+<b>2. 最喜歡的功能（可多選）</b><div class="nav">${["3D 地圖","跑酷追逐","角色設計","聲音音效","驚喜舞台","題目內容"].map(x=>`<button class="${FB.fav.includes(x)?"ok":""}" onclick="fbFav('${x}')">${x}</button>`).join("")}</div>
+<b>3. 題目難度</b><div class="nav">${["太簡單","剛剛好","太難"].map(x=>`<button class="${FB.df==x?"ok":""}" onclick="fbSet('df','${x}')">${x}</button>`).join("")}</div>
+<b>4. 遇到的 BUG（沒有可不填）</b><textarea id="fbb" style="${ta}" oninput="FB.bug=this.value"></textarea><b>5. 想新增的功能或想說的話</b><textarea id="fbg" style="${ta}" oninput="FB.sg=this.value"></textarea></div>
+<button class="p" onclick="fbSend()">📨 送出</button><div class="nav"><button onclick="fbCopy()">📋 複製回饋</button><button onclick="fbSave()">💾 下載回饋</button></div><div id="fbs" class="mu"></div><pre id="fbx" style="white-space:pre-wrap;user-select:all;font:inherit;font-size:13px"></pre>`);
+document.getElementById("fbb").value=FB.bug;document.getElementById("fbg").value=FB.sg}
+function allDone(){return[0,1,2,3,4,5].every(cl)}
+function stars(){return Object.values(S.done).reduce((a,b)=>a+b,0)}
+const GIFTS=[{id:"crown",t:"👑 金皇冠",d:"創建角色時可以戴上金皇冠了！（🔄重來 → 重新設計角色）"},{id:"gold",t:"✨ 黃金毛色",d:"創建角色時多了一種閃亮的黃金毛色！"},{id:"letter",t:"💌 森林來信",d:"貓頭鷹博士寄來一封信：謝謝你找回森林裡的字詞，你的國文一天比一天厲害！"},{id:"f1",t:"📚 小彩蛋",d:"《詩經》共三百零五篇，原本沒有標題，後人取每篇首句的字詞作篇名。"},{id:"f2",t:"📚 小彩蛋",d:"元曲四大家是關漢卿、馬致遠、鄭光祖、白樸。"},{id:"f3",t:"📚 小彩蛋",d:"張岱字宗子，號陶庵，著有《陶庵夢憶》《西湖夢尋》。"},{id:"show",t:"🎆 煙火秀",d:"森林夜空放起了一場煙火！"},{id:"song",t:"🎵 慶祝旋律",d:"響起一段慶祝的旋律！"}];
+function chest(){const lk=GIFTS.filter(g=>(g.id=="crown"||g.id=="gold")&&!own(g.id)),g=lk.length&&Math.random()<.6?lk[Math.floor(Math.random()*lk.length)]:GIFTS[Math.floor(Math.random()*GIFTS.length)];
+if((g.id=="crown"||g.id=="gold")&&!own(g.id)){S.gifts=(S.gifts||[]).concat(g.id);save()}
+sfx.win();boom();if(g.id=="show"&&R&&R.burst)for(let k=0;k<6;k++)setTimeout(R.burst,k*250);
+if(g.id=="song")[523,587,659,784,659,784,880,1047].forEach((f,i)=>tone(f,.3,"triangle",.18,i*.2));
+document.getElementById("gf").innerHTML=`<div class="card"><h2>${g.t}</h2><p>${g.d}</p></div>`}
+function finale(){const t=new Date(),ds=t.getFullYear()+"/"+(t.getMonth()+1)+"/"+t.getDate();
+$(`<div class="card hud" style="text-align:center"><h2>🎉 恭喜通關！</h2><div class="mu">點一下舞台上的小英雄，有隱藏彩蛋</div></div><button onclick="fbForm()">📝 填回饋表</button><div id="fst" class="art" style="height:260px;position:relative"></div>
+<div class="card" style="text-align:center;border:3px double #e8b93a"><h2>🏅 結業證書</h2><p><b>${S.hero.name}</b> 通過了森林國文大冒險的全部 6 個地點！<br>段位：${LV[lv()][1]}　⭐ ${stars()}　XP ${S.xp}<br>${ds}</p></div>
+<button class="p" onclick="chest()">🎁 打開神祕禮物</button><div id="gf"></div><button onclick="home()">← 回地圖</button>`);
+sfx.win();boom();fst3()}
+function fst3(){const el=document.getElementById("fst");if(!el)return;
+if(typeof THREE==="undefined"){el.innerHTML='<div style="text-align:center;padding-top:50px">'+av(S.hero,140)+'</div>';return}
+const r=mkR(el,el.clientWidth||340,260,true);if(!r){el.innerHTML='<div style="text-align:center;padding-top:50px">'+av(S.hero,140)+'</div>';return}
+el.style.background="radial-gradient(circle at 50% 70%,#2a2f6b,#0d1030)";el.appendChild(r.domElement);r.domElement.style.cssText+=";position:absolute;inset:0;height:100%";
+const sc=new THREE.Scene();lights(sc);const cam=new THREE.PerspectiveCamera(45,(el.clientWidth||340)/260,.1,80);cam.position.set(0,3,12);cam.lookAt(0,2.3,0);
+const pod=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.8,.8,24),MT("#ffd23f"));pod.position.y=.4;sc.add(pod);
+const hero=mkHero(S.hero);hero.position.y=.8;sc.add(hero);
+const o1=mkOwl(),o2=mkHero({sp:((S.hero.sp|0)+1)%4,hair:(S.hero.hair+2)%7,robe:(S.hero.robe+3)%6,hat:0});o1.scale.setScalar(.6);o2.scale.setScalar(.6);o1.position.set(-4,0,0);o2.position.set(4,0,0);sc.add(o1,o2);
+const ps=[];R={r,raf:0,taps:0};
+function burst(){const c=new THREE.Color().setHSL(Math.random(),1,.6),x=(Math.random()-.5)*10,y=4+Math.random()*3;for(let k=0;k<26;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,6,6),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,-3);const a=Math.random()*6.28,b=Math.random()*3.14,v=2+Math.random()*2;ps.push({m,vx:Math.cos(a)*Math.sin(b)*v,vy:Math.cos(b)*v,vz:Math.sin(a)*Math.sin(b)*v,l:1.3});sc.add(m)}tone(200+Math.random()*300,.2,"square",.05)}
+R.burst=burst;
+r.domElement.addEventListener("pointerdown",()=>{R.taps++;R.j=1;if(R.taps==5){boom();for(let k=0;k<5;k++)burst();sfx.win();const g=document.getElementById("gf");if(g)g.innerHTML='<div class="card"><h2>🥚 隱藏彩蛋！</h2><p>你連點了 5 下！貓頭鷹博士說：能堅持到最後的人，國文一定會越來越強。</p></div>'}});
+let last=performance.now(),nb=0;
+(function tick(t){R.raf=requestAnimationFrame(tick);const dt=Math.min((t-last)/1000,.05);last=t;nb-=dt;if(nb<=0){burst();nb=.9}
+hero.rotation.y+=.04;anim(hero,t,"cheer");anim(o2,t,"cheer");hero.position.y=.8+Math.abs(Math.sin(t/220))*(R.j?1.2:.5);o1.position.y=Math.abs(Math.sin(t/260))*.6;o2.position.y=Math.abs(Math.sin(t/260+1))*.6;
+for(let k=ps.length-1;k>=0;k--){const p=ps[k];p.l-=dt;p.vy-=3*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.l<=0){sc.remove(p.m);ps.splice(k,1)}else p.m.scale.setScalar(p.l/1.3+.1)}
+r.render(sc,cam)})(last)}
+["🍃","🌰","🍯","🍂","🐝","🍃","🌲","🍁"].forEach((e,i)=>{const x=document.createElement("span");x.textContent=e;x.style.cssText="left:"+(i*13+3)+"%;animation-duration:"+(9+i*2)+"s;animation-delay:-"+i*2+"s";document.getElementById("fl").appendChild(x)});
+home();
+</script>
+<!-- ===== 【教師後台】以下為學校後台外掛（學號／成績），學生程式原樣未改動 ===== -->
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'chi-g9-123';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+(function(){
+ /* 一關開始＝開始計時；一關結束（通關或花瓣用完看到結果）＝回報一局 */
+ var oS=window.start;window.start=function(){try{tStart()}catch(e){}return oS.apply(this,arguments)};
+ var oF=window.fin;window.fin=function(){var dup=!G||G.done,r=oF.apply(this,arguments);if(dup)return r;
+  try{
+   if(!keyagentGetActiveStudentNumber()){tTake();return r}
+   var d=dd(G.i),s=d.stages[G.k],mx=G.i<0,ok=G.hp>0,st=0,bonus=0;
+   if(ok){st=mx?(G.miss<=5?3:G.miss<=12?2:1):(G.miss<=1?3:G.miss<=3?2:1);bonus=mx?50:(G.miss==0?30:0)}
+   var ans=Math.min(G.q+1,s.qs.length),rt=Math.max(0,ans-G.miss),clean=function(x){return String(x||"").replace(/^[^一-鿿A-Za-z0-9]+/,"")};
+   var sid=mx?"mix":d.id+"-"+G.k,sname=mx?"全課混合":clean(d.name.split("　")[0])+" "+clean(s.n);
+   finishRound({stageId:sid,stageName:sname,score:G.gain+bonus,right:rt,total:ans,stars:st,types:[{key:"t"+sid,label:mx?"全課混合":clean(d.name.split("　")[0])+"・"+s.t,right:rt,total:ans}]});
+  }catch(e){}return r};
+ /* 學生原本的回饋表按「送出」時，背景同步一份給老師（畫面不變） */
+ var lastFb="",oB=window.fbSend;window.fbSend=function(){
+  try{var t=["喜歡："+(FB.fav.join("、")||"—"),"難度："+(FB.df||"—"),"BUG："+(FB.bug||"無"),"建議："+(FB.sg||"無")].join("；"),k=FB.r+"|"+t;
+   if((FB.r||FB.fav.length||FB.df||FB.bug||FB.sg)&&k!==lastFb){lastFb=k;keyagentSendFeedback(GAME_KEY,{stars:FB.r||0,fun:(FB.fav[0]||"").slice(0,10),reason:t.slice(0,600)})}}catch(e){}
+  return oB.apply(this,arguments)};
+})();
+</script>
+</body></html>

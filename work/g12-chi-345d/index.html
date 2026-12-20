@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>高三國文345-董寶湘（蜘蛛絲大逃亡）</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3ece0;--card:#fffaf0;--ink:#2b2a33;--mute:#6b6772;--acc:#8e3b46;--ok:#2e8b57;--bad:#c0392b;--gold:#c58b12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17141d;--card:#241f2e;--ink:#eee8dc;--mute:#a69fb2;--acc:#e0788a;--ok:#4fc58a;--bad:#ff7a6b;--gold:#f0c040}}
+:root[data-theme="dark"]{--bg:#17141d;--card:#241f2e;--ink:#eee8dc;--mute:#a69fb2;--acc:#e0788a;--ok:#4fc58a;--bad:#ff7a6b;--gold:#f0c040}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5;-webkit-user-select:none;user-select:none}
+main{max-width:440px;margin:0 auto;padding:10px}
+.top{display:flex;justify-content:space-between;align-items:center}h1{font-size:1.15rem;margin:2px 0}
+#hud{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:.9rem}.pill{background:var(--card);border-radius:999px;padding:2px 10px;font-weight:700}
+.wrap{position:relative}canvas{width:100%;display:block;border-radius:16px;touch-action:none;background:#3a0d12}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#000a;border-radius:16px}
+.card{background:var(--card);border-radius:16px;padding:14px;width:100%;max-height:100%;overflow:auto}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:9px 12px;margin:4px 0;width:100%;text-align:left;cursor:pointer}
+button.main{text-align:center;background:var(--acc);color:#fff}
+.ctl{display:flex;gap:8px;margin-top:8px}.ctl button{text-align:center;font-size:1.4rem;padding:12px 0;margin:0}
+.note{font-size:.85rem;color:var(--mute);margin:.2em 0}
+</style></head><body><main>
+<div class="top"><h1>🏃 蜘蛛絲大逃亡</h1><button style="width:auto;padding:3px 12px;margin:0" onclick="th()">🌗</button></div>
+<div id="hud"></div>
+<div class="wrap"><canvas id="cv" width="360" height="540"></canvas><div class="ov" id="ov"></div></div>
+<div class="ctl"><button onclick="mv(-1)">◀</button><button onclick="jump()">⬆ 跳</button><button onclick="mv(1)">▶</button></div>
+<p class="note">鍵盤:←→ 換跑道、空白鍵/↑ 跳。手機:在畫面上左右滑動、往上滑跳起來。</p>
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'chi-g12-345d';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+const Q=[["〈蜘蛛之絲〉的作者是",  "芥川龍之介","夏目漱石","陳義芝"],["犍陀多沒有踩死路邊的小",  "蜘蛛","螞蟻","蝴蝶"],["犍陀多生前是個殺人放火的大",  "強盜","商人","和尚"],["蜘蛛絲象徵希望與",  "救贖","財富","權力"],["「花蕊」的「蕊」注音為",  "ㄖㄨㄟˇ","ㄙㄨㄟˇ","ㄖㄨㄟˋ"],["「巨擘」的「擘」注音為",  "ㄅㄛˋ","ㄆㄧˋ","ㄇㄛˋ"],["載浮載",  "沉","流","湧"],["〈燈下削筆〉的作者是",  "陳義芝","辛波絲卡","賴祥雲"],["趁此一刀刀( )去",  "削","砍","剪"],["影子垂低了( )不願再說話",  "頭","手","眼"],["要怎樣才能摘下( )",  "面具","帽子","眼鏡"],["向誰表露自己的( )",  "清明","清晨","清醒"],["欺世盜( )",  "名","明","銘"],["「兀自」的意思是",  "仍然、還是","突然","獨自"],["「晌午」指的是",  "中午","清晨","黃昏"],["日本為紀念芥川設立了( )賞",  "芥川","夏目","龍之介"],["犍陀多因一己的( ),喪失逃脫機會",  "私心","善念","運氣"],["〈寫履歷表〉的作者是",  "辛波絲卡","陳義芝","芥川龍之介"]];
+const SP={e:120,m:160,h:200},LV={e:"簡單",m:"中級",h:"高級"},W=360,H=540,LX=[70,180,290],PY=H-110;
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),$=id=>document.getElementById(id);
+let g=null,last=0,AC;
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function th(){const r=document.documentElement;r.dataset.theme=(r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches))?"light":"dark"}
+function snd(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),n=AC.createGain();o.frequency.value=f;n.gain.value=.06;o.connect(n);n.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function menu(){g=null;$("hud").innerHTML="";$("ov").style.display="flex";$("ov").innerHTML='<div class="card"><b style="font-size:1.2rem">🏃 蜘蛛絲大逃亡</b><p class="note">你正沿著蜘蛛絲往上逃!閃開 🕷️ 蜘蛛、跳過 🔥 火焰,吃 🪙 善念。每 10 秒左右會出現一題填空:<b>衝進正確答案的跑道</b>!答滿 10 題就逃出地獄。撞到或答錯會扣一顆 ❤️。</p><button onclick="play(\'e\')">🌱 簡單:速度慢</button><button onclick="play(\'m\')">⚔️ 中級:速度中等</button><button onclick="play(\'h\')">🔥 高級:速度很快</button></div>';draw0()}
+function play(l){tStart();g={lv:l,sp:SP[l],s0:SP[l],hp:3,sc:0,cb:0,coin:0,qn:0,ok:0,lane:1,x:LX[1],jy:0,vj:0,ob:[],sp_t:1,gate:0,gapT:3,qs:sh(Q).slice(0,10),stem:null,wrong:[],run:true,inv:0,off:0,msg:"",mt:0,end:0};
+$("ov").style.display="none";last=performance.now();requestAnimationFrame(loop)}
+function mv(d){if(!g||!g.run)return;g.lane=Math.max(0,Math.min(2,g.lane+d))}
+function jump(){if(g&&g.run&&g.jy===0){g.vj=520;g.jy=1;snd(420,.08)}}
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="a")mv(-1);else if(e.key==="ArrowRight"||e.key==="d")mv(1);else if(e.key===" "||e.key==="ArrowUp"||e.key==="w"){e.preventDefault();jump()}});
+let tx=0,ty=0;cv.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+cv.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy))mv(dx>0?1:-1);else if(dy<-25)jump()},{passive:true});
+function hurt(){if(g.inv>0)return;g.hp--;g.cb=0;g.inv=1.3;snd(150,.3);if(g.hp<=0)finish(false)}
+function spawn(){const r=Math.random(),l=Math.floor(Math.random()*3);
+if(r<.4)g.ob.push({t:"b",l,y:-30});else if(r<.65)g.ob.push({t:"h",l,y:-30});
+else for(let i=0;i<3;i++)g.ob.push({t:"c",l,y:-30-i*55})}
+function resolve(o){const q=g.qs[g.qn];g.qn++;
+if(o.ok){g.ok++;g.sc+=100+g.cb*20;g.cb++;g.msg="✅ 正確!";snd(700,.15)}else{g.wrong.push(q);g.msg="❌ 答案是「"+q[1]+"」";hurt();g.cb=0}
+g.mt=1.6;g.ob=g.ob.filter(x=>x.t!=="p");g.gate=0;g.stem=null;g.gapT=4;if(g.qn>=10&&g.run&&g.hp>0){g.end=1.4}}
+function update(dt){g.off+=g.sp*dt;g.sp=Math.min(g.s0+40,g.sp+dt*1);g.x+=(LX[g.lane]-g.x)*Math.min(1,dt*14);
+if(g.jy>0){g.vj-=1500*dt;g.jy+=g.vj*dt;if(g.jy<=0){g.jy=0;g.vj=0}}
+g.inv-=dt;if(g.mt>0)g.mt-=dt;
+if(g.end>0){g.end-=dt;if(g.end<=0)finish(true)}
+else if(g.qn<10){
+ if(!g.gate){g.gapT-=dt;
+  if(g.gapT<=3.5&&!g.stem)g.stem=g.qs[g.qn][0];
+  if(g.gapT<=0){const q=g.qs[g.qn],o=sh([[q[1],1],[q[2],0],[q[3],0]]);o.forEach((a,i)=>g.ob.push({t:"p",l:i,y:-40,txt:a[0],ok:a[1]}));g.gate=1}
+  else if(!g.stem){g.sp_t-=dt;if(g.sp_t<=0){spawn();g.sp_t=(.75+Math.random()*.4)*(210/g.sp)*1.3}}}}
+for(const o of g.ob){o.y+=g.sp*dt;if(o.d||o.l!==g.lane||o.y<PY-28||o.y>PY+28)continue;
+ if(o.t==="b"){o.d=1;hurt()}else if(o.t==="h"){if(g.jy<34){o.d=1;hurt()}}else if(o.t==="c"){o.d=1;g.coin++;g.sc+=10;snd(900,.05)}else if(o.t==="p"){resolve(o);break}}
+g.ob=g.ob.filter(o=>o.y<H+50&&!(o.d&&o.t!=="p"));
+$("hud").innerHTML=`<span class="pill">${"❤️".repeat(Math.max(0,g.hp))}</span><span class="pill">⭐ ${g.sc}</span><span class="pill">🪙 ${g.coin}</span><span class="pill">🔥 連擊 ${g.cb}</span><span class="pill">題 ${Math.min(g.qn+1,10)}/10</span>`}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function wrap(t,n){const a=[];for(let i=0;i<t.length;i+=n)a.push(t.slice(i,i+n));return a}
+function draw0(){c.fillStyle="#3a0d12";c.fillRect(0,0,W,H);c.fillStyle="#fff";c.textAlign="center";c.font="60px sans-serif";c.fillText("🕸️",W/2,H/2)}
+function draw(){const p=g.qn/10;c.fillStyle=`hsl(${350+p*40},55%,${18+p*22}%)`;c.fillRect(0,0,W,H);
+c.strokeStyle="#ffffff44";c.lineWidth=3;c.setLineDash([22,18]);c.lineDashOffset=-g.off;[125,235].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()});c.setLineDash([]);
+c.textAlign="center";c.textBaseline="middle";
+for(const o of g.ob){const x=LX[o.l];
+ if(o.t==="p"){c.fillStyle="#fffaf0ee";rr(x-50,o.y-28,100,56,12);c.fill();c.fillStyle="#2b2a33";const n=o.txt.length;c.font=(n>6?"bold 14px":"bold 20px")+" sans-serif";c.fillText(o.txt,x,o.y)}
+ else{c.font=(o.t==="c"?26:o.t==="h"?34:40)+"px sans-serif";c.fillText(o.t==="b"?"🕷️":o.t==="h"?"🔥":"🪙",x,o.y)}}
+c.fillStyle="#0005";c.beginPath();c.ellipse(g.x,PY+24,20,6,0,0,7);c.fill();
+if(g.inv<=0||Math.floor(g.inv*10)%2){c.font="46px sans-serif";c.fillText("🏃",g.x,PY-g.jy)}
+if(g.stem){c.fillStyle="#fffaf0f2";const L=wrap(g.stem,16);rr(12,10,W-24,18+L.length*24,12);c.fill();c.fillStyle="#2b2a33";c.font="bold 17px sans-serif";L.forEach((s,i)=>c.fillText(s,W/2,28+i*24))}
+if(g.mt>0){c.fillStyle="#000a";rr(30,H/2-24,W-60,48,12);c.fill();c.fillStyle="#fff";c.font="bold 18px sans-serif";c.fillText(g.msg,W/2,H/2)}}
+function loop(ts){if(!g||!g.run)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;update(dt);if(g&&g.run){draw();requestAnimationFrame(loop)}}
+function finish(w){g.run=false;draw();try{finishRound({stageId:"R"+g.lv,stageName:"蜘蛛絲大逃亡・"+(LV[g.lv]||g.lv),score:g.qn?Math.round(g.ok/g.qn*100):0,right:g.ok,total:g.qn,stars:w?(g.ok>=9?3:g.ok>=6?2:1):0,types:[{key:"q",label:"填空題",right:g.ok,total:g.qn}]})}catch(e){}const s=g.ok>=9?3:g.ok>=6?2:1,
+rv=g.wrong.map(q=>`<p class="note">• ${q[0]}<b style="color:var(--ok)"> → ${q[1]}</b></p>`).join("");
+$("ov").style.display="flex";$("ov").innerHTML=`<div class="card"><b style="font-size:1.2rem">${w?"🎉 逃出地獄!":"💀 體力用完了"}</b><p>難度:${LV[g.lv]}・分數 ${g.sc}・善念 🪙${g.coin}・答對 ${g.ok}/10</p>${w?`<p style="font-size:1.6rem;margin:0">${"⭐".repeat(s)}${"☆".repeat(3-s)}</p>`:""}${rv?"<b>答錯的題目複習:</b>"+rv:"<p>全部答對,太強了!</p>"}<button class="main" onclick="play('${g.lv}')">再跑一次</button><button class="main" onclick="menu()">換難度</button></div>`}
+ensureStudent(function(){menu()});
+</script></main><script src="../../home-fab.js"></script>
+</body></html>

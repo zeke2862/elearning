@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>中二數學第二章-陳玉玲（数道登仙・暗影数学冒险）</title>
+<style>
+:root{color-scheme:dark;--bg:#05070f;--tx:#eef1ff;--ac:#ffb43a;--pn:rgba(12,14,30,.86);--bad:#ff4b4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;gap:6px;justify-content:space-between;padding:8px 12px;font-weight:700;font-size:14px;pointer-events:none;flex-wrap:wrap}
+#hud span{background:var(--pn);padding:4px 10px;border-radius:12px}
+#ob{position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top,0px));background:var(--pn);padding:3px 12px;border-radius:10px;font-size:13px;pointer-events:none;white-space:nowrap}
+#ar{position:fixed;right:16px;top:calc(84px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;background:var(--pn);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ac);pointer-events:none}
+#boss{position:fixed;left:12px;right:12px;top:calc(76px + env(safe-area-inset-top,0px));height:12px;background:#0008;border:1px solid #a22;border-radius:6px;overflow:hidden;display:none;pointer-events:none}
+#boss i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#700,#f33);transition:width .5s}
+#fl{position:fixed;inset:0;background:#c00;opacity:0;pointer-events:none;transition:opacity .6s}
+#js{position:fixed;width:80px;height:80px;border:2px solid #fff6;border-radius:50%;display:none;pointer-events:none}
+#jk{position:absolute;left:20px;top:20px;width:40px;height:40px;border-radius:50%;background:#fff6}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;gap:6px;align-items:center}
+#q{background:var(--pn);padding:8px 16px;border-radius:14px;font-size:clamp(17px,4.4vw,24px);font-weight:700;text-align:center;border:1px solid #fff3}
+#tb{width:min(420px,90%);height:6px;background:#0008;border-radius:4px;overflow:hidden}#tb i{display:block;height:100%;background:var(--ac);width:100%}
+#opts,#abil{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:720px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:var(--tx);background:#2a2f60;padding:9px 14px;font-weight:700}
+#opts button{flex:1 1 130px;font-size:clamp(14px,3.6vw,18px);border:2px solid #6b5bd8}
+button:disabled{opacity:.3}
+#abil button{background:#1b1e44;font-size:13px;padding:5px 10px}
+#mu{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;padding:6px 10px;background:var(--pn)}
+#ov{position:fixed;inset:0;background:#02030ae6;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:9}
+#ovb{max-width:480px;background:var(--pn);border:2px solid var(--ac);border-radius:18px;padding:22px}
+#ovb h1{margin:0 0 8px;color:var(--ac);font-size:26px}#ovb p{line-height:1.6;margin:8px 0}
+#ovb button{background:var(--ac);color:#201400;font-size:18px;padding:10px 26px;margin-top:8px}
+#toast{position:fixed;top:36%;left:50%;transform:translateX(-50%);background:var(--pn);padding:8px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;border:1px solid #fff3}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="hl"></span><span id="hh"></span><span id="hc"></span></div>
+<div id="ob"></div><div id="ar">▲</div><div id="boss"><i id="bb"></i></div>
+<div id="fl"></div><div id="js"><div id="jk"></div></div><div id="toast"></div>
+<div id="panel"><div id="q"></div><div id="tb"><i id="ti"></i></div><div id="opts"></div>
+<div id="abil"><button id="a1">💡提示</button><button id="a2">⏱+6秒</button><button id="a3">🛡护盾</button></div></div>
+<button id="mu">🔊</button>
+<div id="ov"><div id="ovb"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'math-g8-ch2-chen';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+const $=id=>document.getElementById(id),r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const S=n=>n<0?"−"+(-n):"+"+n,sup=n=>String(n).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+const lin=n=>n==0?"":n==1?"+x":n==-1?"−x":S(n)+"x",quad=(p,q)=>"x²"+lin(p)+(q?S(q):"");
+const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function pair(){let a,b;do{a=r(-7,7);b=r(-7,7)}while(!a||!b||a==b||a+b==0);return[a,b]}
+// ===== 题库(可替换为第二章真实题目)=====
+const G={
+ mul(){const a=r(2,6),b=a+r(1,3);return[`x${sup(a)} × x${sup(b)} = ?`,"x"+sup(a+b),["x"+sup(a*b),"x"+sup(b-a),"x"+sup(a+b+1)]]},
+ eq(){const x=r(1,8),a=r(2,6),b=r(-9,9);return[`解方程 ${a}x${S(b)} = ${a*x+b}`,`x = ${x}`,[`x = ${x+1}`,`x = ${x-2}`,`x = ${-x}`]]},
+ val(){const k=r(2,6),a=r(2,5),b=r(-8,8);return[`若 x = ${k},求 ${a}x${S(b)} 的值`,""+(a*k+b),[""+(a*k-b),""+(a+k+b),""+(a*k+b+a)]]},
+ pw(){const a=r(2,4),b=a+1;return[`(x${sup(a)})${sup(b)} = ?`,"x"+sup(a*b),["x"+sup(a+b),"x"+sup(a*b+a),"x"+sup(a*b-1)]]},
+ exp(){const[a,b]=pair();return[`展开 (x${S(a)})(x${S(b)})`,quad(a+b,a*b),[quad(a+b,-a*b),quad(a*b,a+b),quad(a-b,a*b)]]},
+ sq(){const a=r(2,7);return[`展开 (x${S(a)})²`,quad(2*a,a*a),["x²"+S(a*a),quad(a,a*a),quad(2*a,-a*a)]]},
+ dif(){const a=r(2,9);return[`展开 (x${S(a)})(x${S(-a)})`,"x²"+S(-a*a),["x²"+S(a*a),quad(-2*a,a*a),quad(2*a,-a*a)]]},
+ f1(){const[a,b]=pair();return[`因式分解 ${quad(a+b,a*b)}`,`(x${S(a)})(x${S(b)})`,[`(x${S(-a)})(x${S(-b)})`,`(x${S(a)})(x${S(-b)})`,`(x${S(-a)})(x${S(b)})`]]},
+ f2(){const a=r(2,9);return[`因式分解 x²${S(-a*a)}`,`(x${S(a)})(x${S(-a)})`,[`(x${S(a)})²`,`(x${S(-a)})²`,`(x${S(a*a)})(x${S(-1)})`]]},
+ f3(){const k=r(2,5),m=r(2,6);return[`因式分解 ${k}x²${S(k*m)}x`,`${k}x(x${S(m)})`,[`${k}(x²${S(m)}x)`,`${k}x(x${S(k*m)})`,`${m}x(x${S(k)})`]]},
+ rt(){const[a,b]=pair();return[`解 ${quad(a+b,a*b)} = 0`,`x = ${-a} 或 ${-b}`,[`x = ${a} 或 ${b}`,`x = ${-a} 或 ${b}`,`x = ${a} 或 ${-b}`]]}};
+const LV=[
+ {n:"数学新手村",cnt:4,t:0,pool:["mul","eq","val"],sky:["#1a1840","#d4784a","#e8dcc0","#120c20",120],fog:0x6a3a40,fd:.012,am:[0x9a88b0,.9],cam:[8,4.6],d:"暮色中的村庄一片死寂。尽头的大门被紫色封印锁住 —— 走近大门,解开谜题。",rw:"💡 解锁「提示卡」:排除一个错误答案"},
+ {n:"数字迷宫",cnt:5,t:0,pool:["mul","eq","pw","exp","val"],sky:["#06101a","#2a5a50","#bfe8d8","#050a0c",200],fog:0x16302c,fd:.016,am:[0x6a9a90,.7],cam:[9,13],d:"石墙高耸,岔路无数。沿弯曲的通道前进,封印之门会拦住去路,出口在远处的角落。",rw:"⏱ 解锁「时间沙漏」:限时关 +6 秒"},
+ {n:"数字陷阱",cnt:6,t:15,pool:["exp","pw","sq","dif","eq"],sky:["#0a0508","#40101a","#a08080","#050203",60],fog:0x1a070b,fd:.032,am:[0x806070,.5],cam:[7,3.8],d:"黑暗长廊里,有的门是幻象,有的地砖会刺穿你,暗处有东西在盯着你……每题限时 15 秒!",rw:"🛡 解锁「护盾」:抵挡一次伤害"},
+ {n:"逻辑挑战塔",cnt:6,t:18,pool:["f1","f2","f3","rt"],sky:["#050818","#2a2068","#c8b8ff","#07040f",300],fog:0x14103a,fd:.018,am:[0x7a70c0,.8],cam:[7,4.8],d:"符文环绕的塔楼,一共六层。每层都有封印之门和通往上一层的传送阵。",rw:"🧭 通关全部楼层!"},
+ {n:"终极数学之王",cnt:8,t:16,pool:["exp","sq","dif","f1","f2","f3","rt","mul"],sky:["#150008","#a01020","#ff3a2a","#0a0003",80],fog:0x3a0810,fd:.014,am:[0xa05060,.6],cam:[12,6.5],d:"血月之下,数学之王苏醒了。答对谜题削弱它,答错或超时,它就会扑向你!",rw:"👑 终极宝藏!"}];
+// ===== Three 基础 =====
+const cv=$("c"),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,1,.1,400),world=new THREE.Group(),amb=new THREE.AmbientLight(0xffffff,.7),pl=new THREE.PointLight(0xffd9a0,1.4,24);
+sc.add(world,amb,pl);const sky=new THREE.Mesh(new THREE.SphereGeometry(200,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false}));sc.add(sky);
+function rs(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener("resize",rs);rs();
+const T={};function tex(b){if(T[b])return T[b];const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.fillStyle=b;x.fillRect(0,0,128,128);for(let i=0;i<70;i++){x.fillStyle=`rgba(${Math.random()<.5?"0,0,0":"255,255,255"},${Math.random()*.12})`;x.fillRect(Math.random()*128,Math.random()*128,10+Math.random()*30,8+Math.random()*20)}x.strokeStyle="rgba(0,0,0,.35)";x.strokeRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return T[b]=t}
+const mm=(g,c,e,p)=>{const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,emissive:e||0,roughness:.9}));if(p)o.position.set(...p);return o},A=o=>(world.add(o),o);
+let walls=[];
+function box(x,y,z,w,h,d,col,solid,mat){const t=mat||(()=>{const q=tex(col).clone();q.needsUpdate=true;q.repeat.set(Math.max(w,d)/5,Math.max(h,.5)/5);return new THREE.MeshStandardMaterial({map:q,roughness:.95})})();const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),t);m.position.set(x,y+h/2,z);world.add(m);if(solid)walls.push({x,z,hw:w/2,hd:d/2,y});return m}
+function skyTex(a,b,mc,mt,st){const c=document.createElement("canvas");c.width=1024;c.height=512;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,1024,256);x.fillStyle=mt;x.fillRect(0,256,1024,256);
+ for(let i=0;i<st;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;x.fillRect(Math.random()*1024,Math.random()*170,1.6,1.6)}
+ x.fillStyle=mc;x.beginPath();x.arc(700,110,mc=="#ff3a2a"?62:34,0,7);x.fill();x.fillStyle=mt;x.beginPath();x.moveTo(0,260);const P=Math.PI*2;for(let i=0;i<=1024;i+=8){const k=i/1024*P;x.lineTo(i,228+Math.sin(k*3)*20+Math.sin(k*7+1)*13+Math.sin(k*13+2)*7)}x.lineTo(1024,260);x.fill();return new THREE.CanvasTexture(c)}
+function wallTex(h){const c=document.createElement("canvas");c.width=1024;c.height=256;const x=c.getContext("2d");x.fillStyle=`hsl(${h},35%,11%)`;x.fillRect(0,0,1024,256);x.strokeStyle=x.fillStyle=`hsl(${h},90%,65%)`;x.lineWidth=3;x.font="34px serif";x.textAlign="center";const sy="∑π∫√x²∞≠Δ".match(/x²|./g);for(let i=0;i<8;i++){const cx=i*128+64;x.beginPath();x.moveTo(cx-40,256);x.lineTo(cx-40,90);x.arc(cx,90,40,Math.PI,0);x.lineTo(cx+40,256);x.stroke();x.fillText(sy[i],cx,100)}return new THREE.CanvasTexture(c)}
+// ===== 角色 =====
+function mkHero(){const g=new THREE.Group(),a=(geo,c,x,y,z,e)=>{const o=mm(geo,c,e,[x,y,z]);g.add(o);return o};
+ a(new THREE.BoxGeometry(.7,.9,.4),0x2d6cdf,0,1.45,0);a(new THREE.SphereGeometry(.34,16,12),0xffd2a8,0,2.15,0);a(new THREE.ConeGeometry(.42,.75,12),0x5a2d9c,0,2.75,0);a(new THREE.CylinderGeometry(.58,.58,.06,16),0x5a2d9c,0,2.38,0);a(new THREE.BoxGeometry(.8,1.1,.08),0xb81c3c,0,1.35,-.26);
+ [-1,1].forEach(s=>a(new THREE.SphereGeometry(.05,6,6),0x111111,s*.12,2.18,.3));
+ const limb=(x,y,c)=>{const p=new THREE.Group();p.position.set(x,y,0);p.add(mm(new THREE.BoxGeometry(.22,.8,.22),c,0,[0,-.4,0]));g.add(p);return p};
+ g.arms=[limb(-.5,1.85,0x2d6cdf),limb(.5,1.85,0x2d6cdf)];g.legs=[limb(-.2,1,0x2a2a55),limb(.2,1,0x2a2a55)];
+ g.arms[1].add(mm(new THREE.CylinderGeometry(.04,.04,1.6,6),0x6a4a2a,0,[0,-.6,.3]),mm(new THREE.SphereGeometry(.14,10,8),0x66ddff,0x33aaff,[0,.25,.3]));return g}
+const hero=mkHero();sc.add(hero);const P=hero.position;
+function mkBoss(){const g=new THREE.Group(),a=(geo,c,x,y,z,e)=>{const o=mm(geo,c,e,[x,y,z]);g.add(o);return o};
+ a(new THREE.SphereGeometry(5,20,16),0x1a0a12,0,6,0).scale.set(1,1.2,.9);a(new THREE.SphereGeometry(2.7,20,16),0x2a0d18,0,12.6,.6);
+ g.eyes=[];[-1,1].forEach(s=>{a(new THREE.ConeGeometry(.7,5,8),0xd8cfc0,s*2.2,15.4,0).rotation.z=-s*.5;g.eyes.push(a(new THREE.SphereGeometry(.5,10,8),0xff2020,s*1.1,13,3,0xff0000));
+  const arm=a(new THREE.CylinderGeometry(.9,.6,8,8),0x2a0d18,s*6.5,6,1.8);arm.rotation.z=s*.55;for(let k=-1;k<=1;k++){const c=a(new THREE.ConeGeometry(.3,2.2,6),0xd8cfc0,s*9+k*.6,2.2,3);c.rotation.x=Math.PI}});
+ g.eyes.push(a(new THREE.SphereGeometry(.45,10,8),0xff2020,0,14.3,3,0xff0000));
+ for(let i=-3;i<=3;i++){const t=a(new THREE.ConeGeometry(.22,.9,5),0xffffff,i*.55,11.3,3);t.rotation.x=Math.PI}
+ for(let i=0;i<7;i++)a(new THREE.ConeGeometry(.6,2.5,6),0x3a1020,0,3+i*1.3,-4+Math.abs(i-3)*.3);
+ const o=new THREE.Mesh(new THREE.TorusGeometry(8,.15,6,40),new THREE.MeshBasicMaterial({color:0xff2020}));o.rotation.x=Math.PI/2;o.position.y=.5;g.add(o);g.add(new THREE.PointLight(0xff2010,2,40));return g}
+// ===== 状态 =====
+let lv=0,gi=0,gates=[],qs=[],lives=3,coins=0,tl=0,asking=false,frozen=true,shield=false,ch={},traps=[],gems=[],decor=[],shade=null,boss=null,chest=null,bossDie=0,lunge=0,yaw=0,walk=0,shake=0,beacons=[],hurtCd=0;
+function gate(x,y,z,w,horiz,goal,rr){const g=new THREE.Group();g.position.set(x,y,z);if(!horiz)g.rotation.y=Math.PI/2;
+ const pn=mm(new THREE.BoxGeometry(w-1.4,6,.5),0x4a3320,0,[0,3,0]);g.add(pn);[-1,1].forEach(s=>g.add(mm(new THREE.BoxGeometry(1,8,1),0x2a2a30,0,[s*(w/2-.5),4,0])));g.add(mm(new THREE.BoxGeometry(w,1,1),0x2a2a30,0,[0,7.5,0]));
+ const lk=mm(new THREE.TorusGeometry(.7,.2,8,16),0xb040ff,0xb040ff,[0,3,.35]);g.add(lk);
+ const vl=new THREE.Mesh(new THREE.PlaneGeometry(w-1,6.5),new THREE.MeshBasicMaterial({color:0x7a30d0,transparent:true,opacity:.28,side:2}));vl.position.set(0,3.3,.1);g.add(vl);world.add(g);
+ const col={x,z,hw:horiz?w/2:.7,hd:horiz?.7:w/2,y};walls.push(col);gates.push({x,z,y,pn,lk,vl,open:0,goal,r:rr||7,col});}
+function beacon(x,y,z,c){const b=mm(new THREE.CylinderGeometry(.9,.9,14,16,1,true),c,c,[x,y+7,z]);b.material.transparent=true;b.material.opacity=.35;b.material.side=2;A(b);const q=mm(new THREE.TorusGeometry(1.4,.12,8,24),c,c,[x,y+.3,z]);q.rotation.x=Math.PI/2;A(q);beacons.push(q)}
+function gem(x,y,z){const m=mm(new THREE.OctahedronGeometry(.45),0xffcc00,0xaa8800,[x,y+1.2,z]);A(m);gems.push(m)}
+function eyes(x,y,z,ax){const p=new THREE.Group();p.position.set(x,y,z);[-.25,.25].forEach(s=>p.add(mm(new THREE.SphereGeometry(.09,6,6),0xff2020,0xff0000,ax?[s,0,0]:[0,0,s])));world.add(p);decor.push(p)}
+function torch(x,y,z){A(mm(new THREE.SphereGeometry(.22,8,8),0xff8a20,0xff6a00,[x,y,z]))}
+// ===== 构建关卡 =====
+function build(){
+ while(world.children.length)world.remove(world.children[0]);walls=[];gates=[];gems=[];traps=[];decor=[];beacons=[];shade=boss=chest=null;bossDie=0;lunge=0;
+ const L=LV[lv],K=L.cnt;sky.material.map=skyTex(...L.sky);sky.material.needsUpdate=true;sc.fog=new THREE.FogExp2(L.fog,L.fd);amb.color.setHex(L.am[0]);amb.intensity=L.am[1];
+ qs=[];for(let i=0;i<K;i++){const g=G[L.pool[r(0,L.pool.length-1)]](),w=[...new Set(g[2])].filter(v=>v!=g[1]),o=sh([g[1],w[0],w[1]]);qs.push({q:g[0],o,c:o.indexOf(g[1])})}
+ P.set(0,0,8);
+ if(lv==0){
+  box(0,-.5,-50,500,.5,500,"#2a3326");box(0,-.45,-48,12,.5,130,"#6d6455");
+  [-6.2,6.2].forEach(x=>box(x,0,-48,.4,1.6,130,"#5a4326",true));box(0,0,13,12.8,1.6,.4,"#5a4326",true);box(0,0,-112,12.8,1.6,.4,"#5a4326",true);
+  for(let z=0;z>-110;z-=14)[-1,1].forEach(s=>{const x=s*(12+r(0,4));box(x,0,z,6,4.2,6,"#4a3a30",true);const rf=A(mm(new THREE.ConeGeometry(5,3,4),0x3a1a18,0,[x,5.7,z]));rf.rotation.y=Math.PI/4;
+   A(mm(new THREE.BoxGeometry(.1,1,1),0xffc060,0xffa030,[x-s*3.05,2.4,z-1.6]));A(mm(new THREE.BoxGeometry(.1,2.2,1.4),0x2a1a10,0,[x-s*3.05,1.1,z+1.4]));A(mm(new THREE.SphereGeometry(.18,8,8),0xb040ff,0xb040ff,[x-s*3.15,1.2,z+1.4]));
+   for(let k=0;k<2;k++){const tx=s*r(20,34),tz=z+r(-6,6);A(mm(new THREE.CylinderGeometry(.4,.5,3,6),0x2a1a10,0,[tx,1.5,tz]));A(mm(new THREE.ConeGeometry(2.2,5,7),0x0f2a18,0,[tx,5,tz]))}});
+  for(let z=-4;z>-110;z-=12)[-5.6,5.6].forEach(x=>{A(mm(new THREE.BoxGeometry(.2,2.6,.2),0x222222,0,[x,1.3,z]));torch(x,2.8,z)});
+  for(let i=0;i<K;i++)gate(0,0,-20-22*i,12,true,i==K-1?{x:0,z:-100,y:0}:null);beacon(0,0,-100,0xffd060);gem(-4.8,0,-12);gem(4.8,0,-52)}
+ if(lv==1){const N=8,C=7,cl=[...Array(N*N)].map(()=>({w:[1,1,1,1],v:0})),D=[[0,1],[1,0],[0,-1],[-1,0]],ix=(x,z)=>z*N+x;
+  const st=[[0,0]];cl[0].v=1;while(st.length){const[x,z]=st[st.length-1],nb=sh([0,1,2,3]).filter(d=>{const a=x+D[d][0],b=z+D[d][1];return a>=0&&b>=0&&a<N&&b<N&&!cl[ix(a,b)].v});if(!nb.length){st.pop();continue}const d=nb[0],a=x+D[d][0],b=z+D[d][1];cl[ix(x,z)].w[d]=0;cl[ix(a,b)].w[(d+2)%4]=0;cl[ix(a,b)].v=1;st.push([a,b])}
+  const pr={},q=[[0,0]];pr[0]=-1;while(q.length){const[x,z]=q.shift();for(let d=0;d<4;d++)if(!cl[ix(x,z)].w[d]){const a=x+D[d][0],b=z+D[d][1];if(pr[ix(a,b)]===undefined){pr[ix(a,b)]=ix(x,z);q.push([a,b])}}}
+  const path=[];for(let c=ix(N-1,N-1);c!=-1;c=pr[c])path.unshift(c);
+  box((N-1)*C/2,-.5,-(N-1)*C/2,N*C+10,.5,N*C+10,"#2c3a36");const wm=new THREE.MeshStandardMaterial({map:tex("#3d4a44"),roughness:.95}),W=.6,Hh=4.8;
+  for(let z=0;z<N;z++)for(let x=0;x<N;x++){const c=cl[ix(x,z)],px=x*C,pz=-z*C;if(c.w[0])box(px,0,pz-C/2,C+W,Hh,W,0,true,wm);if(c.w[1])box(px+C/2,0,pz,W,Hh,C+W,0,true,wm);if(z==0)box(px,0,pz+C/2,C+W,Hh,W,0,true,wm);if(x==0)box(px-C/2,0,pz,W,Hh,C+W,0,true,wm);
+   if(Math.random()<.18)torch(px+C/2-.5,3.4,pz+r(-2,2));if(Math.random()<.2)eyes(px-C/2+.4,r(1,3),pz+r(-2,2),0)}
+  for(let i=1;i<=K;i++){const idx=Math.min(path.length-2,Math.round(path.length*i/(K+1))),c=path[idx],p=path[idx-1],cx=c%N,cz=(c/N|0),dx=cx-p%N;gate(cx*C,0,-cz*C,C-.6,dx==0,i==K?{x:(N-1)*C,z:-(N-1)*C,y:0}:null,6)}
+  beacon((N-1)*C,0,-(N-1)*C,0x66ffcc);P.set(0,0,0);let n=0;for(let i=1;i<N*N&&n<2;i++){const c=cl[i];if(!path.includes(i)&&c.w.filter(x=>x).length==3){gem((i%N)*C,0,-(i/N|0)*C);n++}}}
+ if(lv==2){const Z=22;box(0,-.5,-72,14,.5,170,"#33333a");[-7.3,7.3].forEach(x=>box(x,0,-72,.6,10,170,"#2a2024",true));box(0,0,14,15,10,.6,"#2a2024",true);box(0,0,-156,15,10,.6,"#2a2024",true);box(0,10,-72,15,.5,170,"#1a1216");
+  for(let i=0;i<K;i++){gate(0,0,-Z*(i+1),14,true,i==K-1?{x:0,z:-Z*(i+1)-12,y:0}:null);const z0=-Z*i;
+   for(let j=0;j<4;j++){const x=r(-2,2)*2.4,z=z0-r(5,17),real=j<2;A(mm(new THREE.BoxGeometry(2,.05,2),real?0x2c2c33:0x400000,real?0:0x660000,[x,.03,z]));traps.push({x,z,rx:1,rz:1,real})}
+   const s=Math.random()<.5?-1:1,dz=z0-r(6,16);A(mm(new THREE.BoxGeometry(.2,4.4,2.6),0x2a1a10,0,[s*6.9,2.2,dz]));A(mm(new THREE.BoxGeometry(.25,3.8,1.9),0xffb050,0xff9020,[s*6.85,2,dz]));traps.push({x:s*6.2,z:dz,rx:1,rz:1.4,door:1})}
+  for(let z=0;z>-150;z-=11)[-1,1].forEach(s=>{A(mm(new THREE.CylinderGeometry(.5,.5,10,8),0x1c1518,0,[s*6.6,5,z]));torch(s*6.2,3.5,z-5);if(Math.random()<.6)eyes(s*6.9,r(1,6),z-r(0,9),0)});
+  beacon(0,0,-Z*K-12,0xff6060);gem(-6,0,-30);gem(6,0,-96);const sd=new THREE.Group();sd.add(mm(new THREE.ConeGeometry(.9,3.6,8),0x050305,0,[0,1.8,0]),mm(new THREE.SphereGeometry(.45,10,8),0x050305,0,[0,3.8,0]));[-.18,.18].forEach(s=>sd.add(mm(new THREE.SphereGeometry(.07,6,6),0xff2020,0xff0000,[s,3.85,.4])));sd.position.set(0,0,-55);shade=sd;A(sd)}
+ if(lv==3){for(let i=0;i<K;i++){const y=i*14,h=200+i*18;A(mm(new THREE.CylinderGeometry(18,18,.5,40),new THREE.Color().setHSL(h/360,.25,.16).getHex(),0,[0,y-.25,0]));
+   const w=new THREE.Mesh(new THREE.CylinderGeometry(18,18,14,40,1,true),new THREE.MeshBasicMaterial({map:wallTex(h),side:1}));w.position.y=y+7;world.add(w);
+   const rn=mm(new THREE.TorusGeometry(6,.12,8,40),new THREE.Color().setHSL(h/360,.9,.6).getHex(),new THREE.Color().setHSL(h/360,.9,.45).getHex(),[0,y+.05,0]);rn.rotation.x=Math.PI/2;A(rn);beacons.push(rn);
+   for(let k=0;k<8;k++){const a=k/8*6.283;A(mm(new THREE.CylinderGeometry(.6,.6,14,8),0x14102a,0,[Math.sin(a)*15.5,y+7,Math.cos(a)*15.5]));torch(Math.sin(a+.4)*15.8,y+3.5,Math.cos(a+.4)*15.8)}
+   gate(0,y,-14.5,16,true,{x:0,z:-16.2,y},9);beacon(0,y,-16.2,i==K-1?0xffd060:0x66aaff);if(i%2==0)gem(r(-9,9),y,r(0,8))}}
+ if(lv==4){A(mm(new THREE.CylinderGeometry(46,46,.5,48),0x1a0e12,0,[0,-.25,0]));[18,30].forEach(R=>{const q=mm(new THREE.TorusGeometry(R,.15,6,60),0xff2020,0xaa0000,[0,.05,0]);q.rotation.x=Math.PI/2;A(q)});
+  for(let k=0;k<14;k++){const a=k/14*6.283,x=Math.sin(a)*40,z=Math.cos(a)*40;A(mm(new THREE.CylinderGeometry(1.1,1.3,16,8),0x2a1218,0,[x,8,z]));A(mm(new THREE.SphereGeometry(1,8,8),0xd8cfc0,0x550000,[x,17,z]));torch(x*.9,2,z*.9)}
+  boss=mkBoss();boss.position.set(0,0,-24);A(boss);walls.push({x:0,z:-24,hw:5,hd:5,y:0});for(let i=0;i<K;i++)gates.push({x:0,z:-10,y:0,r:30,open:0});P.set(0,0,18);
+  chest=new THREE.Group();chest.add(mm(new THREE.BoxGeometry(2.4,1.4,1.6),0x8a5a10,0,[0,.7,0]),mm(new THREE.BoxGeometry(2.5,.6,1.7),0xffc020,0xaa7000,[0,1.6,0]));chest.position.set(0,0,-10);chest.visible=false;A(chest);$("bb").style.width="100%"}
+ $("boss").style.display=lv==4?"block":"none";hero.position.y=0;
+}
+// ===== 游戏流程 =====
+const hud=()=>{const L=LV[lv];$("hl").textContent=`第${lv+1}关 ${L.n}`;$("hh").textContent="❤️".repeat(Math.max(lives,0))+(shield?"🛡":"");$("hc").textContent="💰 "+coins;
+ $("ob").textContent=asking?"⚔ 解答谜题!":bossDie?"拾取宝藏!":(gates[gi]&&!gates[gi].open?(lv==4?"走向数学之王":"前往封印之门"):"前往发光的传送阵");
+ ["a1","a2","a3"].forEach((id,i)=>{const b=$(id);b.style.display=lv>i?"":"none";b.disabled=!asking||!ch[id]})};
+function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1700)}
+let RC={ok:0,total:0,done:false};
+function repLevel(win){if(RC.done)return;RC.done=true;try{const pc=RC.total?Math.round(RC.ok/RC.total*100):0;
+ finishRound({stageId:'L'+(lv+1),stageName:'第'+(lv+1)+'关 '+LV[lv].n,score:pc,right:RC.ok,total:RC.total,stars:win?(pc>=90?3:pc>=70?2:1):0,types:[{key:'q'+(lv+1),label:LV[lv].n,right:RC.ok,total:RC.total}]})}catch(e){}}
+function startLevel(){RC={ok:0,total:0,done:false};tStart();build();gi=0;lives=3;shield=false;asking=false;ch={a1:2,a2:1,a3:1};$("panel").style.display="none";yaw=0;cam.position.set(P.x,P.y+6,P.z+10);hud();aLevel()}
+function ask(){asking=true;const q=qs[gi];$("q").textContent=q.q;$("opts").innerHTML="";q.o.forEach((t,k)=>{const b=document.createElement("button");b.textContent=`${k+1}. ${t}`;b.onclick=()=>choose(k);$("opts").appendChild(b)});tl=LV[lv].t;$("tb").style.display=tl?"block":"none";$("panel").style.display="flex";hud()}
+function choose(k){if(!asking||frozen)return;const q=qs[gi];RC.total++;if(k==q.c)RC.ok++;if(k!=q.c){$("opts").children[k].disabled=true;return hurt("答错了!")}
+ asking=false;$("panel").style.display="none";coins+=10+lv*5;const g=gates[gi];g.open=1;if(g.col)g.col.off=1;sting(.05);toast("✔ 封印解除");gi++;
+ if(lv==4){$("bb").style.width=(LV[4].cnt-gi)/LV[4].cnt*100+"%";shake=.5;if(gi>=gates.length){bossDie=1;toast("数学之王倒下了!")}else setTimeout(()=>{if(!asking&&gi<gates.length)ask()},900)}hud()}
+function hurt(m){if(hurtCd>0)return;hurtCd=.8;if(shield){shield=false;toast("🛡 护盾挡住了伤害");hud();return}
+ lives--;shake=1;lunge=1;$("fl").style.background="#c00";$("fl").style.opacity=.7;setTimeout(()=>$("fl").style.opacity=0,120);sting(.3);toast("💀 "+m);hud();
+ if(lives<=0){repLevel(false);frozen=true;asking=false;$("panel").style.display="none";setTimeout(()=>show("💀 你倒下了",`黑暗吞没了你……<br>金币 ${coins}`,"重新挑战本关",()=>{startLevel();frozen=false}),900)}}
+function levelDone(){repLevel(true);frozen=true;asking=false;const b=lives*10;coins+=b;if(lv==4)return show("👑 数学之王的宝藏归你!",`总金币 <b>${coins}</b><br>称号:${coins>260?"数学大帝":coins>190?"数学宗师":"数学勇者"}`,"再玩一次",()=>{lv=0;coins=0;startLevel();intro()});
+ show(`✅ 第${lv+1}关通过!`,`生命奖励 +${b}(共 ${coins})<br><b>${LV[lv].rw}</b><br><small>下一关:${LV[lv+1].n}</small>`,"进入下一关",()=>{lv++;startLevel();intro()})}
+function intro(){const L=LV[lv];frozen=true;show(`第${lv+1}关 · ${L.n}`,`${L.d}${L.t?`<br>⏱ 每题 ${L.t} 秒`:""}<br><small>走近发光的 ✦ 宝石可拾取 +15 金币</small>`,"出发",()=>{frozen=false;hud()})}
+function show(t,h,b,f){$("ovb").innerHTML=`<h1>${t}</h1><p>${h}</p><button id="go">${b}</button>`;$("ov").style.display="flex";$("go").onclick=()=>{initAudio();$("ov").style.display="none";f()}}
+$("a1").onclick=()=>{if(!asking||!ch.a1)return;const q=qs[gi],c=[0,1,2].filter(k=>k!=q.c&&!$("opts").children[k].disabled);if(!c.length)return;ch.a1--;$("opts").children[c[r(0,c.length-1)]].disabled=true;hud()};
+$("a2").onclick=()=>{if(!asking||!ch.a2||!LV[lv].t)return;ch.a2--;tl+=6;hud()};
+$("a3").onclick=()=>{if(!asking||!ch.a3)return;ch.a3--;shield=true;hud()};
+function ascend(){frozen=true;$("fl").style.background="#fff";$("fl").style.opacity=1;setTimeout(()=>{P.set(0,gi*14,10);cam.position.set(0,gi*14+5,17);$("fl").style.opacity=0;frozen=false;hud()},700)}
+// ===== 输入 =====
+const keys={};addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=1;if("123".includes(e.key)&&asking)choose(+e.key-1)});addEventListener("keyup",e=>keys[e.key.toLowerCase()]=0);
+let jv={x:0,y:0},jid=null,jo,cid=null,cl;
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);if(e.clientX<innerWidth*.5&&jid==null){jid=e.pointerId;jo=[e.clientX,e.clientY];$("js").style.cssText=`display:block;left:${jo[0]-40}px;top:${jo[1]-40}px`;$("jk").style.transform="none"}else if(cid==null){cid=e.pointerId;cl=e.clientX}});
+cv.addEventListener("pointermove",e=>{if(e.pointerId==jid){let dx=e.clientX-jo[0],dy=e.clientY-jo[1];const d=Math.hypot(dx,dy);if(d>40){dx*=40/d;dy*=40/d}jv.x=dx/40;jv.y=dy/40;$("jk").style.transform=`translate(${dx}px,${dy}px)`}else if(e.pointerId==cid){yaw-=(e.clientX-cl)*.008;cl=e.clientX}});
+const up=e=>{if(e.pointerId==jid){jid=null;jv.x=jv.y=0;$("js").style.display="none"}if(e.pointerId==cid)cid=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+// ===== 恐怖音乐 =====
+let AC,mg,dr=[],muted=false,nhb=0,ten=.3;
+function noise(d){const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
+function env(g,v,d){const n=AC.currentTime;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.05);g.gain.exponentialRampToValueAtTime(.0001,n+d)}
+function bp(f,q,v,d,f2){const s=noise(d),b=AC.createBiquadFilter(),g=AC.createGain();b.type="bandpass";b.Q.value=q;b.frequency.setValueAtTime(f,AC.currentTime);if(f2)b.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d*.9);env(g,v,d);s.connect(b);b.connect(g);g.connect(mg);s.start()}
+function sting(v){if(!AC)return;[880,932.3,466].forEach(fr=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=fr;env(g,v,1.6);o.connect(g);g.connect(mg);o.start();o.stop(AC.currentTime+1.7)})}
+function thump(){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(75,AC.currentTime);o.frequency.exponentialRampToValueAtTime(35,AC.currentTime+.15);env(g,.8,.22);o.connect(g);g.connect(mg);o.start();o.stop(AC.currentTime+.3)}
+function initAudio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.55;mg.connect(AC.destination);
+ const lp=AC.createBiquadFilter();lp.frequency.value=260;lp.connect(mg);const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.07;lg.gain.value=130;lf.connect(lg);lg.connect(lp.frequency);lf.start();
+ [[55,"sawtooth",.07],[55.9,"sawtooth",.06],[82.4,"sine",.07],[27.5,"sine",.14]].forEach(([f,t,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(lp);o.start();dr.push(o)});
+ setInterval(()=>{if(muted)return;const x=Math.random();if(x<.3)bp(300,18,.25,1.6,900);else if(x<.5)sting(.04);else if(x<.7)bp(2500,3,.08,2.4)},3200);aLevel()}
+function aLevel(){if(AC)dr.forEach((o,i)=>o.frequency.setTargetAtTime([55,55.9,82.4,27.5][i]*(1-lv*.04),AC.currentTime,2))}
+$("mu").onclick=()=>{muted=!muted;$("mu").textContent=muted?"🔇":"🔊";if(mg)mg.gain.value=muted?0:.55};
+// ===== 主循环 =====
+let last=performance.now(),tm=0;const R=.6;
+function coll(){for(const w of walls){if(w.off||Math.abs(w.y-P.y)>4)continue;const cx=Math.max(w.x-w.hw,Math.min(P.x,w.x+w.hw)),cz=Math.max(w.z-w.hd,Math.min(P.z,w.z+w.hd)),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);if(d<R){if(d>1e-4){P.x+=dx/d*(R-d);P.z+=dz/d*(R-d)}else P.x+=R}}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1);last=now;tm+=dt;const L=LV[lv];hurtCd-=dt;
+ let ix=jv.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=-jv.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l;l=1}
+ if(l>.05&&!frozen){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),mx=fx*iz+Math.cos(yaw)*ix,mz=fz*iz-Math.sin(yaw)*ix;P.x+=mx*6.2*dt;P.z+=mz*6.2*dt;let d=Math.atan2(mx,mz)-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,dt*12);walk+=dt*11;coll()}
+ if(lv>=3){const rr=lv==3?16.6:43,d=Math.hypot(P.x,P.z);if(d>rr){P.x*=rr/d;P.z*=rr/d}}
+ const sw=Math.sin(walk)*.9*(l>.05&&!frozen?1:0);hero.arms[0].rotation.x=sw;hero.arms[1].rotation.x=-sw;hero.legs[0].rotation.x=-sw;hero.legs[1].rotation.x=sw;
+ const[D,Hc]=L.cam,des=new THREE.Vector3(P.x+Math.sin(yaw)*D,P.y+Hc,P.z+Math.cos(yaw)*D);if(lv>=3){const rr=lv==3?17.2:44,d=Math.hypot(des.x,des.z);if(d>rr){des.x*=rr/d;des.z*=rr/d}}
+ cam.position.lerp(des,Math.min(1,dt*6));shake*=.9;cam.position.x+=(Math.random()-.5)*shake*.6;cam.position.y+=(Math.random()-.5)*shake*.6;cam.lookAt(P.x,P.y+1.6,P.z);
+ pl.position.set(P.x,P.y+3,P.z+1);pl.intensity=lv==2||lv==4?1.0+Math.random()*.6:1.4;sky.position.copy(cam.position);
+ if(lv==2||lv==4){amb.intensity+=(L.am[1]-amb.intensity)*.15;if(Math.random()<.004)amb.intensity=L.am[1]+1.2}
+ if(!frozen){if(!asking&&gi<gates.length){const g=gates[gi];if(Math.hypot(P.x-g.x,P.z-g.z)<g.r&&Math.abs(P.y-g.y)<3)ask()}
+  const lg=gates[gi-1];if(lg&&lg.goal&&!lg.done&&Math.hypot(P.x-lg.goal.x,P.z-lg.goal.z)<2.4&&Math.abs(P.y-lg.goal.y)<2){lg.done=1;if(lv==3&&gi<gates.length)ascend();else levelDone()}
+  if(chest&&chest.visible&&Math.hypot(P.x-chest.position.x,P.z-chest.position.z)<2.6)levelDone();
+  gems.forEach(g=>{if(g.visible&&Math.hypot(P.x-g.position.x,P.z-g.position.z)<1.6&&Math.abs(P.y+1.2-g.position.y)<2){g.visible=false;coins+=15;toast("✦ 发现隐藏宝石 +15");sting(.03);hud()}});
+  traps.forEach(t=>{if(!t.done&&Math.abs(P.x-t.x)<t.rx&&Math.abs(P.z-t.z)<t.rz){t.done=1;if(t.real){for(let i=0;i<4;i++)A(mm(new THREE.ConeGeometry(.2,1.2,5),0xcccccc,0,[t.x+(i%2-.5)*.9,.5,t.z+((i>>1)-.5)*.9]));hurt("踩中地刺!")}else if(t.door)hurt("幻象之门!门后只有黑影");else toast("那只是幻象的红光……")}});
+  if(shade){const dx=P.x-shade.position.x,dz=P.z-shade.position.z,d=Math.hypot(dx,dz);shade.position.x+=dx/d*2.3*dt;shade.position.z+=dz/d*2.3*dt;shade.rotation.y=Math.atan2(dx,dz);shade.position.y=Math.sin(tm*3)*.15;if(d<1.4){hurt("黑影扑上来了!");shade.position.set(P.x,0,P.z+(Math.random()<.5?-1:1)*26)}}
+  if(asking&&L.t){tl-=dt;$("ti").style.width=Math.max(0,tl/L.t*100)+"%";if(tl<=0){tl=L.t;hurt(lv==4?"超时!数学之王扑了过来":"超时!")}}}
+ if(boss){boss.position.y=Math.sin(tm*1.3)*.6+(bossDie?-bossDie*3:0);lunge*=.92;boss.position.z=-24+lunge*9;boss.eyes.forEach(e=>e.scale.setScalar(1+Math.sin(tm*5)*.25));
+  if(bossDie){bossDie+=dt;boss.scale.setScalar(Math.max(.01,1-(bossDie-1)*.4));if(bossDie>3.4&&boss.visible){boss.visible=false;walls.forEach(w=>{if(w.z==-24)w.off=1});chest.visible=true;beacon(0,0,-10,0xffd060);hud()}}}
+ gates.forEach(g=>{if(g.open&&g.pn){g.pn.position.y+=(10-g.pn.position.y)*Math.min(1,dt*3);g.lk.scale.multiplyScalar(.93);g.vl.visible=false}});
+ beacons.forEach(b=>{b.rotation.z+=dt;b.scale.setScalar(1+Math.sin(tm*3)*.1)});gems.forEach(g=>g.rotation.y+=dt*2);decor.forEach(e=>{if(Math.random()<.012)e.visible=!e.visible});
+ const tgt=gates[gi]&&!gates[gi].open?gates[gi]:chest&&chest.visible?chest.position:(gates[gi-1]&&gates[gi-1].goal)||null;
+ if(tgt){const dx=tgt.x-P.x,dz=tgt.z-P.z,rx=Math.cos(yaw),rz=-Math.sin(yaw),fx=-Math.sin(yaw),fz=-Math.cos(yaw);$("ar").style.transform=`rotate(${Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz)*57.3}deg)`}
+ ten=[.2,.3,.5,.45,.8][lv]+(3-lives)*.12+(asking&&L.t&&tl<5?.25:0);if(AC&&!muted&&!frozen&&now>nhb){thump();setTimeout(thump,170);nhb=now+1400-ten*850}
+ ren.render(sc,cam)}
+ensureStudent(function(){});
+show("数道登仙 · 暗影数学冒险","黑暗降临,数字化为封印与怪物。<br>五关:新手村 → 迷宫 → 陷阱 → 逻辑塔 → 数学之王<br><small>移动:WASD / 左半屏虚拟摇杆;转视角:拖动右半屏;作答:点按钮或按 1/2/3<br>🔊 建议戴耳机,恐怖音乐将在点击后响起</small>","进入黑暗",()=>{lv=0;coins=0;startLevel();intro()});
+build();loop(performance.now());
+</script><script src="../../home-fab.js"></script>
+</body></html>

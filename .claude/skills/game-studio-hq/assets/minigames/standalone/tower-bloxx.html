@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>都市摩天樓</title>
+<style>
+  html,body{margin:0;height:100%;background:#10151f;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{height:100vh;max-width:100vw;aspect-ratio:480/720;background:#000;display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="480" height="720"></canvas>
+<script>
+(function(){
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=480,H=720,BW=110,BH=44,GROUND=650,ROPE=165,PIVX=240,PIVY=-10;
+const COLORS=[['#4a90d9','#2d5f96'],['#e05555','#992f2f'],['#4caf50','#2d7a31'],['#f0c040','#a8861a']];
+const NAMES=['藍塔','紅塔','綠塔','黃塔'];
+const MULT=[1,1.5,2,3];            // 顏色分數倍率
+const HEIGHTS=[3,4,5,6];           // 城市模式各色房子的高度(層)
+const REQ=['可以蓋在任何空地','旁邊要有「藍塔」','旁邊要有「紅塔」','旁邊要有「綠塔」'];
+const TIER_NAME=['完美！','很棒','不錯','普通'];
+const TIER_COL=['#ffe066','#9fe3ff','#ffffff','#cfcfcf'];
+const BASE=[100,70,40,20];         // 各準度基本分
+const GX=40,GY=120,CS=80;          // 城市格子
+const PAL_X=[30,140,250,360],PAL_Y=560,PAL_W=100,PAL_H=70;
+
+let state='menu',mode='endless',floors=[],cam=0,camT=0,time=0,phase=0,imb=0,combo=0,maxCombo=0,score=0,lives=3;
+let bestE=0,bestC=0,block=null,spawnTimer=0,popups=[],debris=[],collapseTimer=0,shake=0;
+const COMBO_T=7;let comboPool=0,comboPeak=1,comboTime=0,missedFloor=false,roofPending=false,timeLeft=9,timeMax=9,dropFrac=0,perfects=0,doneTimer=0,target=99,overTitle='',cityMsg='',cityMsgT=0;
+let cells=new Array(25).fill(null),selColor=null,curCell=-1,cityFail=false;
+try{bestE=+localStorage.getItem('towerBloxxBestE')||0;bestC=+localStorage.getItem('towerBloxxBestC')||0}catch(e){}
+let boards={endless:[],city:[]},lastName='',lastRank=-1,boardMode='endless';
+try{const bb=JSON.parse(localStorage.getItem('towerBloxxBoard')||'null');if(bb&&bb.endless&&bb.city)boards=bb;lastName=localStorage.getItem('towerBloxxName')||''}catch(e){}
+function saveBoards(){try{localStorage.setItem('towerBloxxBoard',JSON.stringify(boards));localStorage.setItem('towerBloxxName',lastName)}catch(e){}}
+function submitScore(){
+  lastRank=-1;
+  if(score<=0)return;
+  const list=boards[mode];
+  if(list.length>=5&&score<=list[list.length-1].s)return;
+  let name='玩家';
+  try{const n=window.prompt('進入風雲榜！請輸入你的名字：',lastName||'');if(n!==null&&n.trim())name=n.trim().slice(0,8);}catch(e){}
+  lastName=name;
+  const dt=new Date();
+  const ent={n:name,s:score,p:mode==='city'?population():maxCombo,d:(dt.getMonth()+1)+'/'+dt.getDate()};
+  list.push(ent);list.sort((a,b)=>b.s-a.s);
+  lastRank=list.indexOf(ent);
+  if(list.length>5)list.length=5;
+  if(lastRank>4)lastRank=-1;
+  saveBoards();
+}
+let clouds=[];for(let i=0;i<7;i++)clouds.push({x:Math.random()*W,y:Math.random()*900-100,s:.6+Math.random()*.8});
+let stars=[];for(let i=0;i<60;i++)stars.push({x:Math.random()*W,y:Math.random()*500,r:Math.random()*1.5+.5});
+let city=[];for(let i=0;i<14;i++)city.push({x:i*40-10,w:30+Math.random()*20,h:40+Math.random()*90});
+
+let actx=null;
+function beep(f,d,type,v){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+ const o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.value=f;
+ g.gain.value=v||.06;g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);
+ o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+function saveBest(){try{localStorage.setItem('towerBloxxBestE',bestE);localStorage.setItem('towerBloxxBestC',bestC)}catch(e){}}
+
+/* ---------- 開始各模式 ---------- */
+function resetPlayVars(col){
+  floors=[{x:PIVX,col:col,off:0}];cam=0;camT=0;imb=0;combo=0;lives=3;perfects=0;comboPool=0;comboPeak=1;comboTime=0;
+  popups=[];debris=[];shake=0;block=null;spawnTimer=.3;phase=0;state='play';cityFail=false;roofPending=false;missedFloor=false;
+}
+function startEndless(){
+  mode='endless';score=0;maxCombo=0;target=99;
+  resetPlayVars(Math.floor(Math.random()*4));
+}
+function startCity(){
+  mode='city';score=0;maxCombo=0;cells=new Array(25).fill(null);selColor=null;curCell=-1;
+  floors=[];debris=[];popups=[];cam=0;state='grid';cityMsg='先選顏色，再點空地蓋房子';cityMsgT=99;
+}
+function startBuilding(idx){
+  curCell=idx;target=HEIGHTS[selColor];
+  resetPlayVars(selColor);
+}
+function neighbors(i){const r=Math.floor(i/5),c=i%5,a=[];
+  if(r>0)a.push(i-5);if(r<4)a.push(i+5);if(c>0)a.push(i-1);if(c<4)a.push(i+1);return a;}
+function canPlace(col,i){
+  if(cells[i])return false;
+  if(col===0)return true;
+  return neighbors(i).some(n=>cells[n]&&cells[n].col===col-1);
+}
+function colorAvailable(col){for(let i=0;i<25;i++)if(canPlace(col,i))return true;return false;}
+function population(){let p=0;for(const c of cells)if(c)p+=c.floors*10+c.perfects*5+(c.roof?20:0);return p;}
+function builtCount(){return cells.filter(Boolean).length;}
+
+/* ---------- 遊戲核心 ---------- */
+function swayAt(i){return Math.sin(time*1.7)*Math.min(imb,2.2)*i*.8;}
+function floorScreenX(i){return floors[i].x+(i>0?swayAt(i):0);}
+function floorTopY(i){return GROUND-(i+1)*BH+cam;}
+function newBlock(){
+  const col=mode==='city'?selColor:Math.floor(Math.random()*4);
+  block={mode:'swing',x:PIVX,y:0,vy:0,col:col,ang:0,roof:roofPending};
+  timeMax=mode==='city'?9:Math.max(4.5,9-.1*floors.length);timeLeft=timeMax;
+}
+function amp(){return Math.min(.32+.018*floors.length,.8);}
+function spd(){return Math.min(1.8+.05*floors.length,3.6);}
+
+function settleCombo(){
+  if(comboPool>0){
+    const peak=Math.max(1,comboPeak),g=comboPool*peak;
+    score+=g;
+    addPopup('連擊結算 '+comboPool+' ×'+peak+' = +'+g,PIVX,300,'#ffe066');
+    beep(990,.25,'triangle',.08);
+  }
+  comboPool=0;comboPeak=1;combo=0;comboTime=0;
+}
+function drop(auto){
+  if(state!=='play'||!block||block.mode!=='swing')return;
+  dropFrac=Math.max(0,timeLeft/timeMax);
+  block.mode='fall';block.vy=0;block.x=PIVX+ROPE*Math.sin(block.ang);block.y=PIVY+ROPE*Math.cos(block.ang)-BH/2;
+  if(auto)addPopup('時間到！',PIVX,200,'#ffb347');
+  beep(300,.1,'sine');
+}
+function addPopup(t,x,y,c){popups.push({t,x,y,c,life:1});}
+function tierOf(d){const a=Math.abs(d);return a<=7?0:a<=20?1:a<=40?2:3;}
+
+function land(){
+  if(block.roof){
+    const top0=floors.length-1,tx0=floorScreenX(top0),d0=block.x-tx0,m0=MULT[block.col];
+    roofPending=false;
+    if(BW-Math.abs(d0)<26){
+      block.mode='miss';block.vx=d0>0?90:-90;block.vy=60;
+      addPopup('屋頂掉了…',block.x,block.y,'#ff8080');beep(120,.3,'sawtooth',.08);shake=6;
+      state='done';doneTimer=0;return;
+    }
+    const per=Math.abs(d0)<=7;
+    const g0=Math.round(300*m0*(per?2:1));score+=g0;
+    floors[top0].roof=true;floors[top0].roofDx=per?0:d0;
+    addPopup(per?'完美屋頂！雙倍 +'+g0:'屋頂完成 +'+g0,block.x,block.y-20,per?'#ff9ee6':'#ffffff');
+    beep(per?880:520,.4,'triangle',.09);shake=3;block=null;state='done';doneTimer=0;return;
+  }
+  const n=floors.length,top=n-1;
+  const tx=floorScreenX(top);
+  const d=block.x-tx;
+  if(BW-Math.abs(d)<26){ // 沒疊到
+    block.mode='miss';block.vx=d>0?90:-90;block.vy=60;
+    lives--;settleCombo();shake=8;beep(120,.3,'sawtooth',.08);
+    addPopup('歪掉了！',block.x,block.y,'#ff8080');
+    if(lives<=0){startCollapse();}
+    else{
+      spawnTimer=.7;
+      if(mode==='city'){
+        missedFloor=true;target=Math.max(1,target-1);
+        addPopup('最高層數 -1（剩 '+target+' 層）',PIVX,260,'#ffb347');
+        if(floors.length>=target){state='done';doneTimer=0;spawnTimer=99;}
+      }
+    }
+    return;
+  }
+  const tier=tierOf(d),mult=MULT[block.col];
+  let fx;
+  if(tier===0){
+    fx=tx;combo++;perfects++;maxCombo=Math.max(maxCombo,combo);
+    comboTime=COMBO_T;comboPeak=Math.max(comboPeak,combo);
+    imb=Math.max(0,imb-.3-.1*Math.min(combo,4));
+    beep(660+combo*60,.15,'square');
+  }else{
+    fx=block.x;imb+=Math.abs(d)/BW*(tier===1?.5:.9);
+    beep(tier===1?440:220,.1,'square');
+  }
+  const tb=Math.round(25*dropFrac*mult);
+  const gain=Math.round(BASE[tier]*mult)+tb;
+  let label=TIER_NAME[tier];
+  if(tier===0&&combo>=3)label=combo>=8?'INSANE!!':combo>=5?'AMAZING!':'GREAT!';
+  if(combo>=1){
+    comboPool+=gain;
+    addPopup(label+(tier===0?' x'+combo:'')+'  基礎 +'+gain,block.x,block.y-20,TIER_COL[tier]);
+  }else{
+    score+=gain;
+    addPopup(label+'  +'+gain,block.x,block.y-20,TIER_COL[tier]);
+  }
+  floors.push({x:fx-swayAt(n),col:block.col,off:0,tier:tier});
+  shake=tier===0?2:4;block=null;spawnTimer=.35;
+  if(imb>=2.2){startCollapse();return;}
+  if(mode==='city'&&floors.length>=target){
+    if(tier===0&&!missedFloor){
+      roofPending=true;spawnTimer=.8;
+      addPopup('完美！接著蓋屋頂！',PIVX,260,'#ff9ee6');
+    }else{
+      state='done';doneTimer=0;spawnTimer=99;
+    }
+  }
+}
+function startCollapse(){
+  settleCombo();
+  state='collapse';collapseTimer=0;block=block&&block.mode==='miss'?block:null;
+  debris=floors.map((f,i)=>({i,x:floorScreenX(i),y:GROUND-(i+1)*BH,col:f.col,vx:(Math.random()-.5)*220*(i/floors.length+.2),vy:-Math.random()*150,rot:0,vr:(Math.random()-.5)*4,delay:(floors.length-i)*.03}));
+  floors=[];shake=14;beep(80,.8,'sawtooth',.1);
+}
+function endGame(title){
+  settleCombo();
+  state='over';overTitle=title;
+  if(mode==='endless'){if(score>bestE)bestE=score;}else{if(score>bestC)bestC=score;}
+  saveBest();submitScore();
+}
+function finishBuilding(){
+  settleCombo();
+  const top=floors[floors.length-1];
+  const f=floors.length,m=MULT[selColor];
+  cells[curCell]={col:selColor,floors:f,perfects:perfects,roof:!!top.roof};
+  const cb=Math.round(f*60*m);score+=cb;
+  floors=[];selColor=null;curCell=-1;state='grid';
+  cityMsg='完成！'+(top.roof?'（含屋頂）':'')+' 建築獎勵 +'+cb;cityMsgT=3;
+  if(builtCount()>=25){score+=500;endGame('城市完成！ 全部蓋滿 +500');}
+}
+
+function update(dt){
+  time+=dt;
+  if(state==='play'){
+    phase+=spd()*dt;
+    if(combo>=1){comboTime-=dt;if(comboTime<=0)settleCombo();}
+    if(!block){spawnTimer-=dt;if(spawnTimer<=0)newBlock();}
+    else if(block.mode==='swing'){
+      block.ang=amp()*Math.sin(phase);
+      timeLeft-=dt;if(timeLeft<=0){timeLeft=0;drop(true);}
+    }
+    else if(block.mode==='fall'){
+      block.vy+=1900*dt;block.y+=block.vy*dt;
+      const topY=floorTopY(floors.length-1);
+      if(block.y+BH>=topY&&block.vy>0){block.y=topY-BH;land();}
+    }else if(block.mode==='miss'){
+      block.vy+=1900*dt;block.y+=block.vy*dt;block.x+=block.vx*dt;
+      if(block.y>H+100){block=null;if(state==='play')spawnTimer=.3;}
+    }
+    camT=Math.max(0,floors.length*BH-250);
+    cam+=(camT-cam)*Math.min(1,dt*4);
+  }
+  if(state==='done'){
+    doneTimer+=dt;
+    if(block&&block.mode==='miss'){block.vy+=1900*dt;block.y+=block.vy*dt;block.x+=block.vx*dt;}
+    camT=Math.max(0,floors.length*BH-250);cam+=(camT-cam)*Math.min(1,dt*4);
+    if(doneTimer>1.6)finishBuilding();
+  }
+  if(state==='collapse'){
+    collapseTimer+=dt;
+    if(block&&block.mode==='miss'){block.vy+=1900*dt;block.y+=block.vy*dt;block.x+=block.vx*dt;}
+    for(const p of debris){
+      if(collapseTimer<p.delay)continue;
+      p.vy+=1500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      if(p.y>GROUND-BH&&cam<=1){p.y=GROUND-BH;p.vy*=-.3;p.vx*=.8;p.vr*=.7;}
+    }
+    cam+=(0-cam)*Math.min(1,dt*1.5);
+    if(collapseTimer>2.2){
+      if(mode==='city'){
+        score=Math.max(0,score-100);debris=[];block=null;selColor=null;curCell=-1;state='grid';
+        cityMsg='建築失敗倒塌了… -100 分，再試一次！';cityMsgT=3.5;
+      }else endGame('大樓倒塌了！');
+    }
+  }
+  if(cityMsgT<90&&cityMsgT>0)cityMsgT-=dt;
+  for(const p of popups){p.life-=dt;p.y-=30*dt;}
+  popups=popups.filter(p=>p.life>0);
+  if(shake>0)shake=Math.max(0,shake-dt*30);
+}
+
+/* ---------- 繪圖 ---------- */
+function lerp(a,b,t){return a+(b-a)*t;}
+function mix(c1,c2,t){return 'rgb('+c1.map((v,i)=>Math.round(lerp(v,c2[i],t))).join(',')+')';}
+function drawBG(){
+  const h=Math.max(floors.length,debris.length);
+  const t=mode==='endless'?Math.min(1,h/45):Math.min(.3,h/40);
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,mix([110,190,250],[8,10,40],t));
+  g.addColorStop(1,mix([200,235,255],[40,50,100],t));
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(t>.35){ctx.fillStyle='rgba(255,255,255,'+(t-.35)*1.4+')';for(const s of stars){ctx.fillRect(s.x,s.y,s.r,s.r);}}
+  ctx.fillStyle='rgba(255,255,255,.75)';
+  for(const c of clouds){
+    const y=((c.y+cam*.25*c.s)%900+900)%900-100;
+    ctx.beginPath();ctx.ellipse(c.x,y,38*c.s,14*c.s,0,0,7);ctx.ellipse(c.x+22*c.s,y-8*c.s,26*c.s,13*c.s,0,0,7);ctx.ellipse(c.x-22*c.s,y-4*c.s,22*c.s,11*c.s,0,0,7);ctx.fill();
+  }
+  const gy=GROUND+cam;
+  if(gy<H+200){
+    ctx.fillStyle=mix([120,150,185],[30,40,70],t);
+    for(const b of city){ctx.fillRect(b.x,gy-b.h,b.w,b.h);}
+    ctx.fillStyle='#5a8f3c';ctx.fillRect(0,gy,W,H);
+    ctx.fillStyle='#46752d';ctx.fillRect(0,gy,W,6);
+    ctx.fillStyle='#8a7a66';ctx.fillRect(0,gy+30,W,12);
+  }
+}
+function drawFloor(x,y,col,isBase,rot){
+  ctx.save();ctx.translate(x,y+BH/2);if(rot)ctx.rotate(rot);
+  const [a,b]=COLORS[col];
+  ctx.fillStyle=a;ctx.fillRect(-BW/2,-BH/2,BW,BH);
+  ctx.fillStyle=b;ctx.fillRect(-BW/2,-BH/2,BW,5);ctx.fillRect(-BW/2,BH/2-4,BW,4);
+  ctx.fillRect(-BW/2,-BH/2,3,BH);ctx.fillRect(BW/2-3,-BH/2,3,BH);
+  for(let k=0;k<3;k++){
+    const wx=-BW/2+14+k*32;
+    if(isBase&&k===1){ctx.fillStyle='#5b3a1e';ctx.fillRect(wx,-4,22,BH/2+2);ctx.fillStyle='#e6c200';ctx.fillRect(wx+16,10,3,3);}
+    else{ctx.fillStyle='#bfe8ff';ctx.fillRect(wx,-10,22,20);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(wx+2,-8,8,6);ctx.strokeStyle=b;ctx.lineWidth=2;ctx.strokeRect(wx,-10,22,20);}
+  }
+  ctx.restore();
+}
+function drawRoof(x,y,col){
+  const b=COLORS[col][1];
+  ctx.fillStyle=b;ctx.beginPath();ctx.moveTo(x-BW/2-6,y);ctx.lineTo(x,y-34);ctx.lineTo(x+BW/2+6,y);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffd1f0';ctx.fillRect(x+20,y-34,10,22);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-38,5,0,7);ctx.fill();
+}
+function drawBlockShape(b,x,y,rot){
+  if(!b.roof){drawFloor(x,y,b.col,false,rot);return;}
+  ctx.save();ctx.translate(x,y+BH/2);ctx.rotate(rot||0);drawRoof(0,BH/2,b.col);ctx.restore();
+}
+function drawCrane(){
+  ctx.strokeStyle='#333';ctx.lineWidth=3;
+  ctx.fillStyle='#e8a317';ctx.fillRect(PIVX-40,0,80,14);
+  ctx.fillStyle='#555';ctx.fillRect(PIVX-6,10,12,10);
+  if(!block||block.mode!=='swing')return;
+  const bx=PIVX+ROPE*Math.sin(block.ang),by=PIVY+ROPE*Math.cos(block.ang);
+  ctx.beginPath();ctx.moveTo(PIVX,16);ctx.lineTo(bx,by-BH/2+2);ctx.stroke();
+  drawBlockShape(block,bx,by-BH/2,-block.ang*.6);
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(bx,by-BH/2,5,0,7);ctx.fill();
+  drawText('x'+MULT[block.col],bx,by-BH/2-12,16,'#ffe066');
+}
+function drawText(t,x,y,size,color,align){
+  ctx.font='bold '+size+'px "Microsoft JhengHei","PingFang TC",sans-serif';
+  ctx.textAlign=align||'center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.55)';
+  ctx.strokeText(t,x,y);ctx.fillStyle=color||'#fff';ctx.fillText(t,x,y);
+}
+function btn(x,y,w,h,label,fill,size){
+  ctx.fillStyle=fill||'#3b6fd0';ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
+  drawText(label,x+w/2,y+h/2+(size||22)/3,size||22,'#fff');
+}
+function drawBoard(m,y0,step,hi){
+  const list=boards[m];
+  for(let i=0;i<5;i++){
+    const y=y0+i*step,e=list[i];
+    ctx.fillStyle=i===hi?'rgba(255,224,102,.35)':'rgba(255,255,255,.12)';ctx.fillRect(30,y-step*.66,W-60,step*.86);
+    drawText((i+1)+'.',44,y,20,i<3?['#ffd700','#d9d9d9','#cd7f32'][i]:'#fff','left');
+    if(e){
+      drawText(e.n,84,y,20,'#fff','left');
+      drawText(''+e.s,250,y,20,'#ffe066','left');
+      drawText((m==='city'?'人口 ':'連擊 ')+e.p,340,y,14,'#9fe3ff','left');
+      drawText(e.d,W-44,y,13,'#cfcfcf','right');
+    }else drawText('—',84,y,20,'#888','left');
+  }
+}
+function drawHUD(){
+  const best=mode==='endless'?bestE:bestC;
+  if(mode==='city')drawText(NAMES[floors[0]?floors[0].col:0]+'  '+(roofPending||(block&&block.roof)?'屋頂！':floors.length+'/'+target+' 層'),14,26,20,roofPending?'#ff9ee6':'#fff','left');
+  else drawText('樓層 '+floors.length,14,26,20,'#fff','left');
+  drawText('分數 '+score,14,52,18,'#ffe066','left');
+  drawText('最高 '+best,W-14,26,16,'#fff','right');
+  let h='';for(let i=0;i<3;i++)h+=i<lives?'❤':'♡';
+  drawText(h,W-14,52,22,'#ff6b6b','right');
+  // 每層時間條
+  const frac=block&&block.mode==='swing'?Math.max(0,timeLeft/timeMax):(state==='play'?1:0);
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(14,64,W-28,14);
+  ctx.fillStyle=frac>.35?'#f5a623':'#eb5757';ctx.fillRect(14,64,(W-28)*frac,14);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(14,64,W-28,14);
+  if(block&&block.mode==='swing')drawText(timeLeft.toFixed(1)+'s',W/2,76,12,'#fff');
+  // 穩定度
+  const bx=14,by=100,bw=14,bh=150,p=Math.min(1,imb/2.2);
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle=p<.5?'#5ad65a':p<.8?'#f2c94c':'#eb5757';
+  ctx.fillRect(bx,by+bh*(1-p),bw,bh*p);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);
+  drawText('晃',bx+7,by+bh+20,14,'#fff');
+  if(combo>=1){
+    drawText('連擊 x'+combo+'　待結算 '+comboPool,W/2,112,20,'#ffe066');
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(W/2-90,120,180,8);
+    ctx.fillStyle='#ffe066';ctx.fillRect(W/2-90,120,180*Math.max(0,comboTime/COMBO_T),8);
+  }
+  btn(W-100,90,88,30,mode==='city'?'放棄':'結束','#8a3b3b',16);
+}
+function drawGrid(){
+  drawBG();
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,100);
+  drawText('城市模式',14,34,24,'#ffe066','left');
+  drawText('分數 '+score,14,64,18,'#fff','left');
+  drawText('人口 '+population(),14+170,64,18,'#9fe3ff','left');
+  drawText('已蓋 '+builtCount()+'/25',W-14,34,18,'#fff','right');
+  drawText('最高 '+bestC,W-14,64,16,'#fff','right');
+  btn(W-100,70,88,26,'結算','#8a3b3b',15);
+  ctx.fillStyle='#3d6b2a';ctx.fillRect(GX-6,GY-6,CS*5+12,CS*5+12);
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const i=r*5+c,x=GX+c*CS,y=GY+r*CS;
+    ctx.fillStyle=(r+c)%2?'#6aa84f':'#7bbd5c';ctx.fillRect(x,y,CS,CS);
+    if(selColor!==null&&canPlace(selColor,i)){
+      ctx.strokeStyle=COLORS[selColor][0];ctx.lineWidth=4;
+      ctx.globalAlpha=.55+.45*Math.sin(time*6);ctx.strokeRect(x+3,y+3,CS-6,CS-6);ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x+3,y+3,CS-6,CS-6);
+    }
+  }
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const b=cells[r*5+c];if(!b)continue;
+    const cx=GX+c*CS+CS/2,by=GY+r*CS+CS-8,h=16+b.floors*8;
+    const [a,d]=COLORS[b.col];
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(cx-24,by-3,56,8);
+    ctx.fillStyle=a;ctx.fillRect(cx-26,by-h,52,h);
+    ctx.fillStyle=d;ctx.fillRect(cx-26,by-h,52,4);ctx.fillRect(cx+22,by-h,4,h);
+    ctx.fillStyle='#bfe8ff';
+    for(let f=0;f<b.floors;f++){ctx.fillRect(cx-18,by-h+10+f*8,10,5);ctx.fillRect(cx-2,by-h+10+f*8,10,5);}
+    if(b.roof){ctx.fillStyle=d;ctx.beginPath();ctx.moveTo(cx-30,by-h);ctx.lineTo(cx,by-h-18);ctx.lineTo(cx+30,by-h);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,by-h-20,3,0,7);ctx.fill();}
+    drawText(''+b.floors,cx+12,by-2,13,'#fff');
+  }
+  // 顏色選單
+  for(let k=0;k<4;k++){
+    const av=colorAvailable(k),x=PAL_X[k];
+    ctx.globalAlpha=av?1:.35;
+    ctx.fillStyle=COLORS[k][0];ctx.fillRect(x,PAL_Y,PAL_W,PAL_H);
+    ctx.strokeStyle=selColor===k?'#ffe066':'#fff';ctx.lineWidth=selColor===k?6:2;ctx.strokeRect(x,PAL_Y,PAL_W,PAL_H);
+    drawText(NAMES[k],x+PAL_W/2,PAL_Y+30,22,'#fff');
+    drawText(HEIGHTS[k]+'層  x'+MULT[k],x+PAL_W/2,PAL_Y+56,16,'#fff');
+    ctx.globalAlpha=1;
+  }
+  let msg=cityMsgT>0?cityMsg:(selColor===null?'先選顏色，再點亮起來的空地':NAMES[selColor]+'：'+REQ[selColor]);
+  drawText(msg,W/2,665,18,'#fff');
+  drawText('每層都蓋到、最後一層完美 → 蓋屋頂；屋頂也完美 → 雙倍！',W/2,695,14,'#ffd1f0');
+  for(const p of popups){ctx.globalAlpha=Math.min(1,p.life*1.5);drawText(p.t,p.x,p.y,22,p.c);ctx.globalAlpha=1;}
+}
+function render(){
+  ctx.save();
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  if(state==='grid'){drawGrid();ctx.restore();return;}
+  if(state==='board'){
+    drawBG();ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);
+    drawText('風雲榜 Top 5',W/2,80,40,'#ffe066');
+    btn(40,120,190,48,'無限模式',boardMode==='endless'?'#3b6fd0':'#555',20);
+    btn(250,120,190,48,'城市模式',boardMode==='city'?'#2f9e55':'#555',20);
+    drawBoard(boardMode,235,64,-1);
+    btn(140,580,200,56,'回選單','#666',22);
+    ctx.restore();return;
+  }
+  drawBG();
+  if(state!=='menu'){
+    for(let i=0;i<floors.length;i++){
+      const fx=floorScreenX(i),fy=GROUND-(i+1)*BH+cam;
+      drawFloor(fx,fy,floors[i].col,i===0,0);
+      if(floors[i].roof)drawRoof(fx+(floors[i].roofDx||0),fy,floors[i].col);
+    }
+    if(floors.length>1&&!floors[floors.length-1].roof){
+      const t=floors.length-1,x=floorScreenX(t),y=floorTopY(t);
+      ctx.fillStyle='#444';ctx.fillRect(x-BW/2-2,y-3,BW+4,4);
+    }
+  }
+  for(const p of debris)drawFloor(p.x,p.y+cam,p.col,false,collapseTimer>=p.delay?p.rot:0);
+  if(state==='play'||state==='collapse'||state==='done'){
+    drawCrane();
+    if(block&&block.mode!=='swing')drawBlockShape(block,block.x,block.y,0);
+  }
+  for(const p of popups){ctx.globalAlpha=Math.min(1,p.life*1.5);drawText(p.t,p.x,p.y,22,p.c);ctx.globalAlpha=1;}
+  if(state==='play'||state==='collapse'||state==='done')drawHUD();
+  if(state==='menu'){
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);
+    drawText('都市摩天樓',W/2,150,52,'#ffe066');
+    drawText('Tower Bloxx',W/2,186,22,'#fff');
+    btn(60,250,360,76,'無限模式','#3b6fd0',28);
+    drawText('一路往上疊，顏色越高級分數越高',W/2,352,16,'#cfe8ff');
+    btn(60,400,360,76,'城市模式','#2f9e55',28);
+    drawText('5×5 空地蓋城市，依顏色規則蓋房子',W/2,502,16,'#cfffd8');
+    btn(60,530,360,52,'風雲榜 Top 5','#b8860b',24);
+    drawText('點擊畫面或空白鍵放下樓層，每層都有時間限制',W/2,630,15,'#fff');
+    drawText('準度：完美 > 很棒 > 不錯 > 普通，分數不同',W/2,656,15,'#ffe066');
+  }
+  if(state==='over'){
+    ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,0,W,H);
+    drawText(overTitle,W/2,200,38,'#ff8a80');
+    drawText('分數：'+score,W/2,270,32,'#ffe066');
+    if(mode==='city'){
+      drawText('人口：'+population()+'　建築：'+builtCount()+'/25',W/2,314,22,'#fff');
+      drawText('最高分：'+bestC,W/2,352,22,'#9fe3ff');
+    }else{
+      drawText('最高連擊：'+maxCombo,W/2,314,22,'#fff');
+      drawText('最高分：'+bestE,W/2,352,22,'#9fe3ff');
+    }
+    btn(50,385,170,54,'再玩一次','#3b6fd0',22);
+    btn(260,385,170,54,'回選單','#666',22);
+    drawText('風雲榜 Top 5（'+(mode==='city'?'城市':'無限')+'）',W/2,490,20,'#ffe066');
+    drawBoard(mode,535,34,lastRank);
+  }
+  ctx.restore();
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;
+  update(dt);render();requestAnimationFrame(loop);
+}
+
+/* ---------- 輸入 ---------- */
+function inR(x,y,rx,ry,rw,rh){return x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh;}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  if(state==='menu'){
+    if(inR(x,y,60,250,360,76))startEndless();
+    else if(inR(x,y,60,400,360,76))startCity();
+    else if(inR(x,y,60,530,360,52)){state='board';boardMode='endless';}
+  }else if(state==='grid'){
+    if(inR(x,y,W-100,70,88,26)){endGame('城市結算');return;}
+    for(let k=0;k<4;k++)if(inR(x,y,PAL_X[k],PAL_Y,PAL_W,PAL_H)){
+      if(colorAvailable(k)){selColor=k;cityMsgT=0;}
+      else{cityMsg=NAMES[k]+'：'+REQ[k]+'，目前沒有可蓋的位置';cityMsgT=2.5;}
+      return;
+    }
+    if(inR(x,y,GX,GY,CS*5,CS*5)&&selColor!==null){
+      const c=Math.floor((x-GX)/CS),rr=Math.floor((y-GY)/CS),i=rr*5+c;
+      if(canPlace(selColor,i))startBuilding(i);
+      else{cityMsg='這裡不能蓋'+NAMES[selColor]+'：'+REQ[selColor];cityMsgT=2.5;}
+    }
+  }else if(state==='play'){
+    if(inR(x,y,W-100,90,88,30)){
+      if(mode==='city'){settleCombo();floors=[];block=null;selColor=null;curCell=-1;state='grid';cityMsg='已放棄這棟建築';cityMsgT=2.5;}
+      else endGame('遊戲結束');
+      return;
+    }
+    drop(false);
+  }else if(state==='over'){
+    if(inR(x,y,50,385,170,54)){if(mode==='endless')startEndless();else startCity();}
+    else if(inR(x,y,260,385,170,54))state='menu';
+  }else if(state==='board'){
+    if(inR(x,y,40,120,190,48))boardMode='endless';
+    else if(inR(x,y,250,120,190,48))boardMode='city';
+    else if(inR(x,y,140,580,200,56))state='menu';
+  }
+});
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(state==='play')drop(false);}
+});
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

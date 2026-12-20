@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>貓抓老鼠大迷宮</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#1b1530;color:#fff;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+       display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:8px;user-select:none}
+  h1{font-size:22px;margin:4px 0 6px;color:#ffd84d;letter-spacing:2px}
+  #hud{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:15px;margin-bottom:6px}
+  #hud span b{color:#ffd84d}
+  #wrap{position:relative;width:100%;max-width:544px}
+  canvas{width:100%;height:auto;display:block;background:#0e0a1e;border:3px solid #5b4bd6;border-radius:10px;touch-action:none}
+  #overlay{position:absolute;inset:0;background:rgba(10,6,28,.85);border-radius:10px;display:flex;flex-direction:column;
+           align-items:center;justify-content:center;text-align:center;padding:18px;gap:10px}
+  #overlay h2{margin:0;font-size:30px;color:#ffd84d}
+  #overlay p{margin:0;font-size:15px;line-height:1.6;color:#e8e2ff}
+  button{font-family:inherit;cursor:pointer}
+  #startBtn{background:#ffb703;border:0;border-radius:12px;padding:10px 28px;font-size:20px;font-weight:bold;color:#3a2200}
+  #dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;margin-top:10px}
+  #dpad button{background:#3b2f7a;border:2px solid #6f5fe0;border-radius:12px;color:#fff;font-size:24px}
+  #dpad button:active{background:#6f5fe0}
+  #up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+  .tip{font-size:12px;color:#a99fe0;margin-top:6px;text-align:center}
+html.rb h1,html.rb .tip{display:none!important}
+</style>
+</head>
+<body>
+<h1>🐭 貓抓老鼠大迷宮 🐱</h1>
+<div id="hud">
+  <span>分數 <b id="score">0</b></span>
+  <span>生命 <b id="lives">🐭🐭🐭</b></span>
+  <span>大乳酪 <b id="bigLeft">6</b>/6</span>
+  <span>小乳酪 <b id="smallLeft">118</b>/<span id="smallTotal">118</span></span>
+  <span id="nextCat"></span>
+</div>
+<div id="wrap">
+  <canvas id="cv" width="544" height="480"></canvas>
+  <div id="overlay">
+    <h2 id="ovTitle">貓抓老鼠大迷宮</h2>
+    <p id="ovText">吃光路上 <b>6 顆大乳酪</b>和 <b>所有小乳酪</b>就獲勝！<br>
+    你有 3 條命，3 隻貓會隨著時間一隻一隻出動。<br>
+    吃大乳酪後，貓會嚇得發抖，這時可以反過來吃貓！<br>
+    操作：方向鍵 / WASD / 螢幕按鈕 / 滑動　空白鍵暫停</p>
+    <button id="startBtn">開始遊戲</button>
+  </div>
+</div>
+<div id="dpad">
+  <button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
+</div>
+<div class="tip">小提醒：貓比老鼠慢一點點，轉角的時候要靈活喔！</div>
+
+<script>
+/* ===== 休息小遊戲「嵌入模式」（relax-break 協定 v1）=====
+   由 relax-break.js 以 iframe 載入，設定放在 iframe 的 name（RB:xxx）或網址 ?embed=1&v=&lv=&err=&id=。
+   embed=1：略過選單、直接開一局、結束時 postMessage({source:'relax',type:'result',result:'win|lose|draw'})
+   v=玩法代號  lv=easy|normal|hard  err=0~1（電腦隨機亂走的機率，連續平手時由外面調高）   */
+var RB=(function(){var q;try{if(location.search.indexOf('embed=1')>=0)q=new URLSearchParams(location.search);else if(String(window.name).indexOf('RB:')===0)q=new URLSearchParams(String(window.name).slice(3));}catch(e){}
+if(!q)q=new URLSearchParams('');var on=q.get('embed')==='1';if(on)document.documentElement.classList.add('rb');var sent=false;
+return{embed:on,v:q.get('v')||'',lv:q.get('lv')||'normal',err:Math.max(0,Math.min(1,parseFloat(q.get('err'))||0)),id:q.get('id')||'',
+done:function(r,info){if(!on||sent)return;sent=true;try{parent.postMessage({source:'relax',type:'result',id:q.get('id')||'',result:r,info:info||''},'*')}catch(e){}}};})();
+(() => {
+const CATK = RB.lv==='easy' ? 0.8 : RB.lv==='hard' ? 1.1 : 1;   // 貓的速度倍率
+const MAP = [
+"#################",
+"#.......#.......#",
+"#.##.##.#.##.##.#",
+"#...............#",
+"#.##.#.###.#.##.#",
+"#....#.....#....#",
+"####.###-###.####",
+"#.....#HHH#.....#",
+"#.##.#######.##.#",
+"#...............#",
+"#.##.#.###.#.##.#",
+"#....#.....#....#",
+"#.##.##.#.##.##.#",
+"#...............#",
+"#################"
+];
+const COLS = 17, ROWS = 15, T = 32;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+const MOUSE_START = {c: 8, r: 9};
+const BIG_POS = [[1,1],[15,1],[1,13],[15,13],[1,9],[15,9]];
+const DOOR = {c: 8, r: 6}, OUTSIDE = {c: 8, r: 5}, HOME = {c: 8, r: 7};
+const RELEASE = [2, 10, 18];            // 貓出動的秒數
+const CAT_COLORS = ['#ff9f1c', '#ff5d8f', '#4cc9f0'];
+const DIRS = [{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
+
+function tile(c, r){ return (r<0||r>=ROWS||c<0||c>=COLS) ? '#' : MAP[r][c]; }
+const mousePass = (c,r) => tile(c,r) === '.';
+const roamPass  = (c,r) => tile(c,r) === '.';
+const catAny    = (c,r) => tile(c,r) !== '#';
+
+let cheese, score, lives, state, stateTimer, releaseClock, scaredTimer, mouse, cats, dying;
+let started = false;
+
+function buildCheese(){
+  cheese = new Map();
+  const bigKeys = new Set(BIG_POS.map(p => p[0]+','+p[1]));
+  // 所有路上的格子都擺小乳酪（老鼠出發點除外），大乳酪放在指定位置
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(tile(c,r)!=='.') continue;
+    const k = c+','+r;
+    if(c===MOUSE_START.c && r===MOUSE_START.r) continue;
+    cheese.set(k, bigKeys.has(k) ? 'big' : 'small');
+  }
+  let small = 0;
+  cheese.forEach(v => { if(v === 'small') small++; });
+  $('smallTotal').textContent = small;
+}
+
+function newEntity(c, r){
+  return {c, r, nc:c, nr:r, t:0, moving:false, dir:{x:0,y:0}};
+}
+
+function resetPositions(){
+  mouse = newEntity(MOUSE_START.c, MOUSE_START.r);
+  mouse.want = {x:0, y:0};
+  cats = [0,1,2].map(i => {
+    const k = newEntity(7+i, 7);
+    k.id = i; k.state = 'house'; k.releaseAt = RELEASE[i];
+    return k;
+  });
+  releaseClock = 0; scaredTimer = 0;
+}
+
+function newGame(){
+  buildCheese(); score = 0; lives = 3;
+  resetPositions();
+  state = 'ready'; stateTimer = 1.4;
+  updateHud();
+}
+
+function updateHud(){
+  $('score').textContent = score;
+  $('lives').textContent = lives > 0 ? '🐭'.repeat(lives) : '—';
+  let big = 0, small = 0;
+  cheese.forEach(v => v === 'big' ? big++ : small++);
+  $('bigLeft').textContent = big; $('smallLeft').textContent = small;
+  const waiting = cats.filter(c => c.state === 'house' && c.releaseAt > releaseClock);
+  if(state === 'play' && waiting.length){
+    const t = Math.max(0, Math.ceil(Math.min(...waiting.map(c => c.releaseAt)) - releaseClock));
+    $('nextCat').innerHTML = '下一隻貓 <b>' + t + '</b> 秒後出動';
+  } else $('nextCat').textContent = '';
+}
+
+/* ---------- 音效 ---------- */
+let actx = null;
+function beep(freq, dur, type='square', vol=0.04){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.stop(actx.currentTime + dur);
+  }catch(e){}
+}
+
+/* ---------- 移動核心 ---------- */
+function advance(e, amount, choose, arrived){
+  let rem = amount, guard = 0;
+  while(rem > 0 && guard++ < 10){
+    if(!e.moving){ choose(e); if(!e.moving) break; }
+    const need = 1 - e.t;
+    if(rem >= need){
+      rem -= need; e.c = e.nc; e.r = e.nr; e.t = 0; e.moving = false;
+      arrived(e);
+    } else { e.t += rem; rem = 0; }
+  }
+}
+function setTarget(e, d){
+  e.dir = d; e.nc = e.c + d.x; e.nr = e.r + d.y; e.moving = true; e.t = 0;
+}
+
+function mouseChoose(m){
+  const w = m.want, d = m.dir;
+  if((w.x||w.y) && mousePass(m.c+w.x, m.r+w.y)) setTarget(m, w);
+  else if((d.x||d.y) && mousePass(m.c+d.x, m.r+d.y)) setTarget(m, d);
+}
+function mouseArrived(m){
+  const k = m.c+','+m.r, v = cheese.get(k);
+  if(v){
+    cheese.delete(k);
+    if(v === 'big'){ score += 50; scaredTimer = 7; beep(180,0.25,'sawtooth',0.06); }
+    else { score += 10; beep(740,0.06); }
+    updateHud();
+    if(cheese.size === 0) finish(true);
+  }
+}
+
+function bfsDir(c, r, tc, tr){
+  if(c===tc && r===tr) return null;
+  const q = [[c,r]], prev = new Map(); prev.set(c+','+r, null);
+  while(q.length){
+    const [x,y] = q.shift();
+    if(x===tc && y===tr) break;
+    for(const d of DIRS){
+      const nx = x+d.x, ny = y+d.y, k = nx+','+ny;
+      if(!catAny(nx,ny) || prev.has(k)) continue;
+      prev.set(k, [x,y]); q.push([nx,ny]);
+    }
+  }
+  if(!prev.has(tc+','+tr)) return null;
+  let cur = [tc,tr], p = prev.get(cur[0]+','+cur[1]);
+  while(p && !(p[0]===c && p[1]===r)){ cur = p; p = prev.get(cur[0]+','+cur[1]); }
+  return {x: cur[0]-c, y: cur[1]-r};
+}
+
+function catChoose(k){
+  if(k.state === 'house') return;
+  if(k.state === 'leaving'){
+    const d = bfsDir(k.c, k.r, OUTSIDE.c, OUTSIDE.r);
+    if(d) setTarget(k, d); return;
+  }
+  if(k.state === 'eyes'){
+    const d = bfsDir(k.c, k.r, HOME.c, HOME.r);
+    if(d) setTarget(k, d); return;
+  }
+  // roam
+  let opts = DIRS.filter(d => roamPass(k.c+d.x, k.r+d.y));
+  const nonRev = opts.filter(d => !(d.x === -k.dir.x && d.y === -k.dir.y));
+  if(nonRev.length) opts = nonRev;
+  if(!opts.length) return;
+  const scared = scaredTimer > 0;
+  let pick;
+  const randomMove = scared || (k.id === 2 && Math.random() < 0.45) || Math.random() < 0.08;
+  if(randomMove) pick = opts[Math.floor(Math.random()*opts.length)];
+  else {
+    let tx = mouse.c, ty = mouse.r;
+    if(k.id === 1){ tx += mouse.dir.x*4; ty += mouse.dir.y*4; }
+    pick = opts.reduce((best, d) => {
+      const dist = (k.c+d.x-tx)**2 + (k.r+d.y-ty)**2;
+      return (!best || dist < best.dist) ? {d, dist} : best;
+    }, null).d;
+  }
+  setTarget(k, pick);
+}
+function catArrived(k){
+  if(k.state === 'leaving' && k.c === OUTSIDE.c && k.r === OUTSIDE.r){
+    k.state = 'roam'; k.dir = Math.random() < .5 ? {x:-1,y:0} : {x:1,y:0};
+  } else if(k.state === 'eyes' && k.c === HOME.c && k.r === HOME.r){
+    k.state = 'house'; k.releaseAt = releaseClock + 3;
+  }
+}
+
+/* ---------- 遊戲流程 ---------- */
+function posOf(e){ return {x: e.c + (e.nc-e.c)*e.t, y: e.r + (e.nr-e.r)*e.t}; }
+
+function update(dt){
+  if(state === 'ready'){ stateTimer -= dt; if(stateTimer <= 0) state = 'play'; return; }
+  if(state === 'dying'){
+    stateTimer -= dt;
+    if(stateTimer <= 0){
+      if(lives <= 0) finish(false);
+      else { resetPositions(); state = 'ready'; stateTimer = 1.4; updateHud(); }
+    }
+    return;
+  }
+  if(state !== 'play') return;
+
+  releaseClock += dt;
+  if(scaredTimer > 0) scaredTimer = Math.max(0, scaredTimer - dt);
+
+  advance(mouse, 5.2*dt, mouseChoose, mouseArrived);
+  if(state !== 'play') return;
+
+  for(const k of cats){
+    if(k.state === 'house'){
+      if(releaseClock >= k.releaseAt) k.state = 'leaving';
+      continue;
+    }
+    let sp = 4.6;
+    if(k.state === 'leaving') sp = 3.6;
+    else if(k.state === 'eyes') sp = 9;
+    else if(scaredTimer > 0) sp = 2.7;
+    advance(k, sp*CATK*dt, catChoose, catArrived);
+  }
+
+  // 碰撞
+  const mp = posOf(mouse);
+  for(const k of cats){
+    if(k.state === 'house' || k.state === 'eyes') continue;
+    const kp = posOf(k);
+    if(Math.hypot(mp.x-kp.x, mp.y-kp.y) < 0.6){
+      if(scaredTimer > 0){
+        k.state = 'eyes'; k.moving = false; k.c = Math.round(kp.x); k.r = Math.round(kp.y); k.nc = k.c; k.nr = k.r; k.t = 0;
+        score += 200; beep(520,0.15,'triangle',0.07); updateHud();
+      } else {
+        lives--; state = 'dying'; stateTimer = 1.5; dying = 0;
+        beep(140,0.6,'sawtooth',0.07); updateHud(); return;
+      }
+    }
+  }
+  updateHud();
+}
+
+function finish(win){
+  state = win ? 'won' : 'lost';
+  $('ovTitle').textContent = win ? '🧀 你贏了！🧀' : '😿 遊戲結束';
+  $('ovText').innerHTML = win ? '老鼠吃光了所有乳酪！<br>最後得分：<b style="color:#ffd84d">' + score + '</b>'
+                              : '老鼠被貓抓光了…<br>最後得分：<b style="color:#ffd84d">' + score + '</b>';
+  $('startBtn').textContent = '再玩一次';
+  $('overlay').style.display = 'flex';
+  if(RB.embed){ $('startBtn').style.display = 'none'; setTimeout(()=>RB.done(win?'win':'lose'),1600); }
+  if(win) [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.2,'triangle',0.07), i*150));
+}
+
+/* ---------- 繪圖 ---------- */
+function emoji(ch, x, y, size, flip){
+  ctx.save(); ctx.translate(x, y);
+  if(flip) ctx.scale(-1, 1);
+  ctx.font = size + 'px ' + EMOJI; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(ch, 0, 2); ctx.restore();
+}
+
+function draw(now){
+  ctx.fillStyle = '#0e0a1e'; ctx.fillRect(0,0,cv.width,cv.height);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const ch = MAP[r][c], x = c*T, y = r*T;
+    if(ch === '#'){
+      ctx.fillStyle = '#3a2fa0'; ctx.fillRect(x+1,y+1,T-2,T-2);
+      ctx.fillStyle = '#5b4bd6'; ctx.fillRect(x+3,y+3,T-6,T-6);
+      ctx.fillStyle = '#4a3cc0'; ctx.fillRect(x+6,y+6,T-12,T-12);
+    } else if(ch === '-'){
+      ctx.fillStyle = '#ff8fb1'; ctx.fillRect(x+2,y+T/2-3,T-4,6);
+    } else if(ch === 'H'){
+      ctx.fillStyle = '#1d1540'; ctx.fillRect(x,y,T,T);
+    }
+  }
+  const pulse = 1 + Math.sin(now/180)*0.12;
+  cheese.forEach((v,k) => {
+    const [c,r] = k.split(',').map(Number);
+    if(v === 'big') emoji('🧀', c*T+T/2, r*T+T/2, 28*pulse);
+    else emoji('🧀', c*T+T/2, r*T+T/2, 13);
+  });
+
+  // 貓
+  for(const k of cats){
+    const p = posOf(k), x = p.x*T+T/2, y = p.y*T+T/2;
+    if(k.state === 'house'){
+      const bob = Math.sin(now/200 + k.id)*2;
+      ctx.fillStyle = CAT_COLORS[k.id]; ctx.globalAlpha = .35;
+      ctx.beginPath(); ctx.arc(x, y+bob, 15, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      emoji('😴', x, y+bob, 24); continue;
+    }
+    if(k.state === 'eyes'){ emoji('👀', x, y, 22); continue; }
+    const scared = scaredTimer > 0;
+    const flash = scared && scaredTimer < 2 && Math.floor(now/200)%2 === 0;
+    ctx.fillStyle = scared ? (flash ? '#ffffff' : '#3a6bff') : CAT_COLORS[k.id];
+    ctx.globalAlpha = .55;
+    ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    emoji(scared ? '🙀' : '🐱', x, y, 26);
+  }
+
+  // 老鼠
+  if(state === 'dying'){
+    const t = 1 - Math.max(0, stateTimer)/1.5;
+    const p = posOf(mouse);
+    ctx.globalAlpha = 1 - t*0.6;
+    emoji(t < 0.5 ? '😵' : '💀', p.x*T+T/2, p.y*T+T/2 - t*14, 26 * (1 - t*0.3));
+    ctx.globalAlpha = 1;
+  } else {
+    const p = posOf(mouse);
+    emoji('🐭', p.x*T+T/2, p.y*T+T/2, 26, mouse.dir.x > 0);
+  }
+
+  if(state === 'ready'){
+    ctx.fillStyle = '#ffd84d'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline='middle';
+    ctx.fillText('準備！', cv.width/2, 9*T+T/2 + 36);
+  }
+  if(state === 'paused'){
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('暫停中（按空白鍵繼續）', cv.width/2, cv.height/2);
+  }
+}
+
+let last = 0, prevState = 'play';
+function loop(now){
+  const dt = Math.min(0.05, (now-last)/1000 || 0); last = now;
+  if(started) update(dt);
+  draw(now);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 控制 ---------- */
+function setWant(x, y){
+  if(!mouse) return;
+  mouse.want = {x, y};
+  const d = mouse.dir;
+  if(mouse.moving && (d.x||d.y) && d.x === -x && d.y === -y){
+    // 掉頭
+    [mouse.c, mouse.nc] = [mouse.nc, mouse.c];
+    [mouse.r, mouse.nr] = [mouse.nr, mouse.r];
+    mouse.t = 1 - mouse.t; mouse.dir = {x, y};
+  }
+}
+function togglePause(){
+  if(state === 'play'){ prevState = state; state = 'paused'; }
+  else if(state === 'paused'){ state = prevState; }
+}
+addEventListener('keydown', e => {
+  const k = e.key;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k)) e.preventDefault();
+  if(k==='ArrowUp'||k==='w'||k==='W') setWant(0,-1);
+  else if(k==='ArrowDown'||k==='s'||k==='S') setWant(0,1);
+  else if(k==='ArrowLeft'||k==='a'||k==='A') setWant(-1,0);
+  else if(k==='ArrowRight'||k==='d'||k==='D') setWant(1,0);
+  else if(k===' ') togglePause();
+  else if(k==='Enter' && !RB.embed && $('overlay').style.display !== 'none') startGame();
+});
+[['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]].forEach(([id,x,y]) => {
+  const b = $(id);
+  const h = e => { e.preventDefault(); setWant(x,y); };
+  b.addEventListener('touchstart', h, {passive:false});
+  b.addEventListener('mousedown', h);
+});
+let tx0 = 0, ty0 = 0;
+cv.addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, {passive:true});
+cv.addEventListener('touchend', e => {
+  const t = e.changedTouches[0], dx = t.clientX - tx0, dy = t.clientY - ty0;
+  if(Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+  if(Math.abs(dx) > Math.abs(dy)) setWant(dx>0?1:-1, 0); else setWant(0, dy>0?1:-1);
+}, {passive:true});
+
+function startGame(){
+  $('overlay').style.display = 'none';
+  newGame(); started = true;
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(e){}
+}
+$('startBtn').addEventListener('click', startGame);
+
+newGame();           // 先建立畫面（待開始）
+requestAnimationFrame(loop);
+if(RB.embed) startGame();
+})();
+</script>
+</body>
+</html>

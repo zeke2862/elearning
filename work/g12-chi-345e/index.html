@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>回家的誘惑酷跑大冒險</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fde8f1;--card:#fffaf5;--ink:#3a2a35;--mute:#7a6571;--acc:#d6477f;--ok:#2e8b57;--bad:#c0392b;--gold:#c58b12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1a24;--card:#3a2632;--ink:#fbeaf2;--mute:#c9a9ba;--acc:#ff7fae;--ok:#4fc58a;--bad:#ff7a6b;--gold:#f0c040}}
+:root[data-theme="dark"]{--bg:#2a1a24;--card:#3a2632;--ink:#fbeaf2;--mute:#c9a9ba;--acc:#ff7fae;--ok:#4fc58a;--bad:#ff7a6b;--gold:#f0c040}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5;-webkit-user-select:none;user-select:none}
+main{max-width:none;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:0 auto;padding:6px 8px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center}h1{font-size:1.15rem;margin:2px 0}
+#hud{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:.88rem}.pill{background:var(--card);border-radius:999px;padding:2px 10px;font-weight:700}
+.wrap{position:relative;flex:1;min-height:200px}canvas{width:100%;height:100%;object-fit:contain;display:block;border-radius:16px;touch-action:none;background:#fbc8dc;border:3px solid var(--acc)}@media (max-height:520px){.ctl+p,h1{display:none}}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;background:#000a;border-radius:16px}
+.card{background:var(--card);border-radius:16px;padding:14px;width:100%;max-height:100%;overflow:auto}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:9px 12px;margin:4px 0;width:100%;text-align:left;cursor:pointer}
+button.main{text-align:center;background:var(--acc);color:#fff}
+#qbar{min-height:2.9em;display:flex;align-items:center;font-weight:700;font-size:1rem;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:4px 10px;margin-bottom:6px;line-height:1.3}
+.ctl{display:flex;gap:8px;margin-top:8px}.ctl button{text-align:center;font-size:1.2rem;padding:12px 0;margin:0}
+.note{font-size:.85rem;color:var(--mute);margin:.2em 0}
+</style></head><body><main>
+<div class="top"><h1>🐱 回家的誘惑酷跑大冒險</h1><button style="width:auto;padding:3px 12px;margin:0" onclick="th()">🌗</button></div>
+<div id="hud"></div>
+<div id="qbar"></div><div class="wrap" id="cvw"><canvas id="cv" width="400" height="300"></canvas><div class="ov" id="ov"></div></div>
+<div class="ctl"><button onclick="jump()" style="flex:3">⬆ 跳(空中可再跳一次)</button><button onclick="pz()" id="pzb" style="flex:1">⏸</button><button onclick="fs()" style="flex:1">⛶</button></div>
+<p class="note">電腦:空白鍵/↑ 跳(可二段跳),P 暫停。手機:點畫面跳。答案方塊三層:第一個(最低)直接跑、第二個跳一下、第三個(最高)跳兩下。</p>
+<script>
+const Q=[["「透過水晶似的水,彷彿看西洋鏡一樣」使用的修辭是","譬喻","擬人","誇飾"],["蓮花的潔白清香,與地獄底層並寫,手法是","對比(映襯)","排比","層遞"],["「影子垂低了頭不願再說話」使用的修辭是","擬人","譬喻","排比"],["「削筆」的反覆動作,象徵夜深人靜時的","自我省思","製作文具","懲罰他人"],["「摘下面具」意思是卸下","偽裝的外殼","節慶裝飾","演員戲服"],["蜘蛛絲斷裂,凸顯善念的珍貴與","脆弱","長久","普遍"],["現代詩不講究平仄,仍可靠(  )營造節奏","句式停頓、長短變化","嚴格押韻","固定字數"],["芥川龍之介被稱為(  )才","鬼","天","奇"],["芥川龍之介師事的日本文壇巨擘是","夏目漱石","森鷗外","川端康成"],["〈寫履歷表〉認為人們往往重視(  )的紀錄","輝煌鮮明的片面","完整詳細的","失敗挫折的"],["「千載難逢」的「載」注音是","ㄗㄞˇ","ㄗㄞˋ","ㄓㄞˇ"],["犍陀多放過小蜘蛛,是因為他想到","蜘蛛雖小也是有生命","怕被佛看見","蜘蛛會報恩"],["「巨擘」比喻","傑出的人物","普通的人","強壯的人"],["釋迦佛放下蜘蛛絲的動機是","酬報犍陀多唯一的善行","考驗所有罪人","偶然無意"],["寫釋迦佛「悄悄地」放絲,表現他","慈悲而不張揚","偷偷摸摸","害怕被發現"],["〈燈下削筆〉以疑問句收束,效果是","留下掙扎與期許","給出肯定答案","表達強烈讚嘆"],["「欺世盜名」的意思是","欺騙世人竊取名聲","隱居不出","名揚四海"],["「暗恨多深刀削也多深」意思是","怨恨多深,自省就多深","刀越削越鈍","怨恨筆太硬"],["「兀自」的意思是","仍然、還是","突然","獨自"],["犍陀多失去逃脫機會的關鍵是","一己的私心","蜘蛛絲太細","佛改變心意"]];
+const CF={e:{n:8,v:65,p:"善念雖小亦可貴"},m:{n:10,v:82,p:"卸下面具以本心書寫"},h:{n:12,v:100,p:"善念珍貴亦脆弱當守本心"}},LV={e:"第一關",m:"第二關",h:"第三關"},BEST={};
+const LD={e:["第一關・新手跑道","8 題,速度最慢"],m:["第二關・進階跑道","10 題,速度較慢"],h:["第三關・挑戰跑道","12 題,速度稍快"]};
+let W=400;const H=300,GY=240,PX=90,HT=[0,75,150];
+const FUR=[["#ffd9a8","#f2b97a","#e9a35f"],["#ffffff","#ececec","#d3d3d3"],["#c9ced6","#b4bac4","#9aa1ad"],["#ffc9dd","#f5a9c6","#ee90b4"]],BOWC=["#e8447c","#3b82f6","#f59e0b","#8b5cf6"],SK={f:0,b:0,t:0};
+const THEMES=[{s0:p=>`hsl(${330-p*60},85%,${86-p*10}%)`,s1:p=>`hsl(${300-p*40},80%,92%)`,cl:"☁️",dc:["🍭","🧁","🎈","🌷"],g1:"#f7a8c4",g2:"#f291b6",hill:"#f8a9c955"},{s0:p=>`hsl(250,60%,${16+p*6}%)`,s1:p=>`hsl(280,55%,${30+p*8}%)`,cl:"✨",dc:["⭐","🌙","🪐","💫"],g1:"#4b3b8a",g2:"#3f3178",hill:"#6a55b855"},{s0:p=>`hsl(200,80%,${75+p*8}%)`,s1:p=>`hsl(150,60%,88%)`,cl:"☁️",dc:["🌻","🌳","🦋","🍄"],g1:"#7ccf6a",g2:"#6abf58",hill:"#5bb86a55"}];
+const FN=["奶油橘","雪白","灰藍","粉紅"],BN=["粉紅","藍色","金色","紫色"],TN=["糖果小鎮","星空","花園"];
+function opts(){const row=(lab,arr,key)=>`<p class="note" style="margin-top:8px">${lab}</p><div style="display:flex;gap:6px;flex-wrap:wrap">`+arr.map((n,i)=>`<button style="width:auto;padding:4px 10px;margin:0;${SK[key]===i?"background:var(--acc);color:#fff":""}" onclick="SK.${key}=${i};menu()">${n}</button>`).join("")+"</div>";return row("🐱 小貓毛色",FN,"f")+row("🎀 蝴蝶結顏色",BN,"b")+row("🌈 場景主題",TN,"t")}
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),$=id=>document.getElementById(id);let g=null,last=0,AC;
+function fit(){const r=$("cvw").getBoundingClientRect();if(r.height<50)return;W=Math.max(300,Math.min(820,Math.round(H*r.width/r.height)));if(cv.width!==W)cv.width=W;cv.height=H;if(!g)draw0();else if(g.run)draw()}
+addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>setTimeout(fit,150));
+function fs(){const d=document,e=d.documentElement;try{if(!d.fullscreenElement){(e.requestFullscreen||e.webkitRequestFullscreen).call(e);try{screen.orientation.lock("landscape").catch(()=>{})}catch(x){}}else d.exitFullscreen()}catch(x){}}
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function th(){const r=document.documentElement;r.dataset.theme=(r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches))?"light":"dark"}
+function snd(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),n=AC.createGain();o.frequency.value=f;n.gain.value=.06;o.connect(n);n.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function lvB(){return Object.keys(LD).map(k=>`<button onclick="play('${k}')"><b>${LD[k][0]}</b> ${BEST[k]?"⭐".repeat(BEST[k]):"(未通關)"}<br><span class="note">${LD[k][1]}・🧩 ${CF[k].p.length} 枚漢字碎片</span></button>`).join("")}
+function goLv(){$("lvs").scrollIntoView({behavior:"smooth"})}
+function menu(){g=null;$("qbar").textContent="";$("hud").innerHTML="";$("ov").style.display="flex";$("ov").innerHTML='<div class="card"><b style="font-size:1.2rem">🐱 回家的誘惑酷跑大冒險</b><button class="main" style="position:sticky;top:0;z-index:2" onclick="goLv()">⬇ 往下滑,選擇關卡開始遊戲</button><p class="note">下面有說明和外觀設定,最後面才是「選擇關卡」。</p><p class="note">📱 手機建議橫放,並按下方的 ⛶ 進入全螢幕,畫面會更大。</p><p class="note">小貓一路向前跑!跳過 🧶 毛線球、吃 🍓 草莓。每隔一段會出現一題國文題,題目先顯示,<b>三個答案方塊分在不同高度</b>:第一個直接跑、第二個跳一下、第三個跳兩下。速度慢,有時間思考。撞到或答錯扣 ❤️。⭐ 可讓畫面慢動作,💖 可回血。答對收集 🧩 漢字碎片,通關領榮譽證書。</p>'+opts()+'<b id="lvs">選擇關卡</b>'+lvB()+'</div>';draw0()}
+function play(l){const k=CF[l];g={lv:l,c:k,qs:sh(Q).slice(0,k.n),qn:0,ok:0,hp:3,sc:0,cb:0,coin:0,wrong:[],t:0,off:0,vy:0,jy:0,jumps:0,ob:[],pt:[],stem:null,gate:0,gapT:4,spT:1,inv:0,run:1,pz:1,jt:[],msg:"",mt:0,sm:0,end:0};
+showTips();$("pzb").textContent="⏸";last=performance.now();requestAnimationFrame(loop)}
+function showTips(){g.tip=1;$("ov").style.display="flex";$("ov").innerHTML=`<div class="card"><b style="font-size:1.15rem">📖 開始前請看</b><p class="note">⬇ 往下滑動看完說明,最下面有「開始」按鈕</p><p>🦘 <b>怎麼跳</b>:電腦按空白鍵或 ↑,手機直接點畫面。在空中<b>再按一次</b>可以二段跳。</p><p>📦 <b>答案方塊有三層,用「跳幾下」來選</b>:<br>• 不跳:選第一個(最低)<br>• 跳<b>一下</b>:選第二個(中間)<br>• 跳<b>兩下</b>(跳起來後在空中再按一次):選第三個(最高)</p><p>✨ 你選到的方塊會亮<b style="color:var(--gold)">金色邊框</b>;方塊飄到小貓身上之前,隨時都可以改變。跳的次數只看最近 1 秒。</p><p>⏸ 想慢慢想,隨時按下面的<b>暫停</b>按鈕。⭐ 吃到星星會慢動作。</p><button class="main" style="position:sticky;bottom:0" onclick="go2()">我知道了,開始跑!</button></div>`}
+function go2(){g.tip=0;g.pz=0;$("ov").style.display="none";last=performance.now()}
+function jump(){if(!g||!g.run||g.pz||g.jumps>=2)return;g.vy=g.jumps?470:500;g.jt.push(g.t);g.jumps++;snd(g.jumps>1?620:440,.08)}
+function pz(){if(!g||!g.run||g.tip)return;g.pz=!g.pz;$("pzb").textContent=g.pz?"▶":"⏸";if(!g.pz)last=performance.now()}
+document.addEventListener("keydown",e=>{if(e.key===" "||e.key==="ArrowUp"||e.key==="w"){e.preventDefault();jump()}else if(e.key==="p")pz()});
+cv.addEventListener("pointerdown",jump);
+function hurt(){if(g.inv>0)return;g.hp--;g.cb=0;g.inv=1.5;snd(150,.3);if(g.hp<=0)fin(0)}
+function boom(x,y,ch,n){for(let i=0;i<n;i++)g.pt.push({x,y,vx:(Math.random()-.5)*160,vy:-Math.random()*140,l:.9,ch})}
+function spawn(){const r=Math.random();
+if(r<.45)g.ob.push({t:"b",x:W+20});
+else if(r<.55)g.ob.push({t:Math.random()<.5?"s":"h",x:W+20,hy:70});
+else for(let i=0;i<5;i++)g.ob.push({t:"c",x:W+20+i*34,hy:24+Math.sin(i/4*Math.PI)*60*(Math.random()<.5?1:.3)})}
+function resolve(o){const q=g.qs[g.qn];g.qn++;
+if(o&&o.ok){g.ok++;g.sc+=100+g.cb*20;g.cb++;g.msg="✅ 正確!";snd(760,.18);boom(PX,GY-40,"✨",10)}
+else{g.wrong.push(q);g.msg=(o?"❌ ":"⏭ 沒有選擇。")+"答案是「"+q[1]+"」";g.cb=0;if(o)hurt();else g.hp--;if(g.hp<=0)return fin(0)}
+g.mt=2;g.ob=g.ob.filter(x=>x.t!=="p");g.gate=0;g.stem=null;g.gapT=3.5;if(g.qn>=g.c.n)g.end=1.6}
+function update(dt){const v=g.c.v*(g.sm>0?.5:1);g.sm=Math.max(0,g.sm-dt);g.off+=v*dt;g.t+=dt;g.inv-=dt;g.mt-=dt;
+g.jy+=g.vy*dt;g.vy-=1500*dt;if(g.jy<=0){g.jy=0;g.vy=0;g.jumps=0}
+g.pt.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.l-=dt});g.pt=g.pt.filter(p=>p.l>0);
+if(g.end>0){g.end-=dt;if(g.end<=0)return fin(1)}
+else if(!g.gate&&g.qn<g.c.n){g.gapT-=dt;
+ if(g.gapT<=2&&!g.stem)g.stem=g.qs[g.qn][0];
+ if(g.gapT<=0){const q=g.qs[g.qn],o=sh([[q[1],1],[q[2],0],[q[3],0]]),hs=sh([0,1,2]);o.forEach((a,i)=>g.ob.push({t:"p",x:W+60,h:hs[i],txt:a[0],ok:a[1]}));g.gate=1}
+ else if(!g.stem){g.spT-=dt;if(g.spT<=0){spawn();g.spT=(1.5+Math.random()*1.3)*(120/g.c.v)}}}
+const py=GY-g.jy-22;
+for(const o of g.ob){o.x-=v*dt;if(o.d)continue;const dx=Math.abs(o.x-PX);
+ if(o.t==="b"){if(dx<16&&g.jy<26){o.d=1;hurt()}}
+ else if(o.t==="p"){if(dx<14){resolve(g.ob.find(x=>x.t==="p"&&x.h===tierJ()));break}}
+ else{const cy=GY-o.hy;if(dx<24&&Math.abs(cy-py)<30){o.d=1;if(o.t==="c"){g.coin++;g.sc+=10;snd(900,.05)}else if(o.t==="s"){g.sm=6;snd(500,.2)}else{if(g.hp<3)g.hp++;snd(600,.2)}boom(o.x,cy,"✨",4)}}}
+if(g.gate&&g.ob.some(x=>x.t==="p")&&g.ob.filter(x=>x.t==="p").every(x=>x.x<PX-70))resolve(null);
+g.ob=g.ob.filter(o=>o.x>-70&&!(o.d&&o.t!=="p"));
+$("qbar").textContent=g.stem?"❓ "+g.stem:"🏃 往前跑,下一題快來了……";const fr=[...g.c.p].map((ch,i)=>i<g.ok?ch:"□").join("");
+$("hud").innerHTML=`<span class="pill">${"❤️".repeat(Math.max(0,g.hp))}</span><span class="pill">⭐ ${g.sc}</span><span class="pill">🍓 ${g.coin}</span><span class="pill">🔥 連擊 ${g.cb}</span><span class="pill">題 ${Math.min(g.qn+1,g.c.n)}/${g.c.n}${g.sm>0?" 🐌":""}</span><span class="pill">🧩 ${fr}</span>`}
+function rr(x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function tierJ(){return Math.min(2,g.jt.filter(x=>g.t-x<1.2).length)}
+function near(o){return o.h===tierJ()}
+function wrap(t,n){const a=[];for(let i=0;i<t.length;i+=n)a.push(t.slice(i,i+n));return a}
+function cat(x,y,t,air,blink){const F=FUR[SK.f];c.save();c.translate(x,y);if(blink)c.globalAlpha=.45;const lg=air?5:Math.sin(t*12)*9;
+c.lineCap="round";c.strokeStyle=F[2];c.lineWidth=7;c.beginPath();c.moveTo(-18,-24);c.quadraticCurveTo(-40,-30+Math.sin(t*8)*8,-32,-52);c.stroke();
+c.lineWidth=8;c.strokeStyle=F[1];c.beginPath();c.moveTo(-9,-12);c.lineTo(-9+lg,-1);c.moveTo(9,-12);c.lineTo(9-lg,-1);c.stroke();
+c.fillStyle=F[0];c.beginPath();c.ellipse(0,-26,20,15,0,0,7);c.fill();
+c.strokeStyle=F[2];c.lineWidth=3;[-8,0,8].forEach(a=>{c.beginPath();c.moveTo(a,-40);c.lineTo(a,-33);c.stroke()});
+c.fillStyle=F[0];c.beginPath();c.arc(14,-44,15,0,7);c.fill();
+c.beginPath();c.moveTo(3,-54);c.lineTo(5,-70);c.lineTo(15,-58);c.fill();c.beginPath();c.moveTo(16,-58);c.lineTo(25,-70);c.lineTo(28,-52);c.fill();
+c.fillStyle="#f58fb3";c.beginPath();c.moveTo(4,-57);c.lineTo(6,-66);c.lineTo(12,-59);c.fill();
+c.fillStyle="#222";c.beginPath();c.arc(10,-46,2.2,0,7);c.arc(20,-46,2.2,0,7);c.fill();
+c.fillStyle="#f27a9f";c.beginPath();c.arc(15,-41,2,0,7);c.fill();
+c.strokeStyle="#7a5a40";c.lineWidth=1;c.beginPath();c.moveTo(24,-42);c.lineTo(34,-44);c.moveTo(24,-40);c.lineTo(34,-39);c.stroke();
+c.fillStyle=BOWC[SK.b];c.beginPath();c.moveTo(8,-31);c.lineTo(-2,-38);c.lineTo(-2,-26);c.fill();c.beginPath();c.moveTo(8,-31);c.lineTo(18,-38);c.lineTo(18,-26);c.fill();c.beginPath();c.arc(8,-31,3.5,0,7);c.fill();c.restore()}
+function draw0(){const T=THEMES[SK.t];c.fillStyle=T.s1(0);c.fillRect(0,0,W,H);c.fillStyle=T.g1;c.fillRect(0,GY,W,H-GY);cat(W/2,GY,0,0,0)}
+function draw(){const p=g.qn/g.c.n;
+const T=THEMES[SK.t];const gr=c.createLinearGradient(0,0,0,GY);gr.addColorStop(0,T.s0(p));gr.addColorStop(1,T.s1(p));c.fillStyle=gr;c.fillRect(0,0,W,H);
+c.fillStyle="#fff8";c.font="34px sans-serif";c.textAlign="center";c.textBaseline="middle";
+for(let i=0;i<6;i++){const x=((i*150-g.off*.1)%(W+100)+W+100)%(W+100)-50;c.fillText(T.cl,x,40+(i%2)*30)}
+c.fillStyle=T.hill;c.beginPath();c.moveTo(0,GY);for(let x=0;x<=W;x+=10)c.lineTo(x,GY-50-Math.sin((x+g.off*.25)/50)*22);c.lineTo(W,GY);c.fill();
+c.font="30px sans-serif";const dc=T.dc;for(let i=0;i<8;i++){const x=((i*110-g.off*.5)%(W+110)+W+110)%(W+110)-40;c.fillText(dc[i%4],x,GY-16)}
+for(let x=-(g.off%48);x<W;x+=48){c.fillStyle=((Math.round((x+g.off)/48))%2)?T.g1:T.g2;c.fillRect(x,GY,48,H-GY)}
+for(const o of g.ob){if(o.t==="p"){const by=GY-30-HT[o.h];c.fillStyle="#fffaf5";const nr=o.x>PX-30&&near(o);c.strokeStyle=nr?"#f5b301":"#d6477f";c.lineWidth=nr?6:3;rr(o.x-42,by-26,84,52,12);c.fill();c.stroke();c.fillStyle="#3a2a35";const n=o.txt.length;c.font="bold "+(n>7?11:n>4?13:n>2?16:22)+"px sans-serif";const L=wrap(o.txt,n>8?8:12);L.forEach((s,i)=>c.fillText(s,o.x,by+(i-(L.length-1)/2)*15))}
+ else if(o.t==="b"){c.font="36px sans-serif";c.fillText("🧶",o.x,GY-18)}else{c.font="26px sans-serif";c.fillText(o.t==="c"?"🍓":o.t==="s"?"⭐":"💖",o.x,GY-o.hy)}}
+cat(PX,GY-g.jy,g.t,g.jy>0,g.inv>0&&Math.floor(g.inv*10)%2);
+g.pt.forEach(q=>{c.globalAlpha=Math.max(0,q.l);c.font="16px sans-serif";c.fillText(q.ch,q.x,q.y)});c.globalAlpha=1;
+
+if(g.mt>0){c.fillStyle="#000b";rr(24,H/2-22,W-48,44,10);c.fill();c.fillStyle="#fff";c.font="bold 16px sans-serif";c.fillText(g.msg,W/2,H/2)}}
+function loop(ts){if(!g||!g.run)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(!g.pz)update(dt);if(g&&g.run){draw();requestAnimationFrame(loop)}}
+function st(){return g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1}
+function fin(w){if(!g.run)return;g.run=0;$("qbar").textContent="";draw();BEST[g.lv]=Math.max(BEST[g.lv]||0,w?st():0);
+const rv=g.wrong.map(q=>`<p class="note">• ${q[0]}<b style="color:var(--ok)"> → ${q[1]}</b></p>`).join("");
+$("ov").style.display="flex";$("ov").innerHTML=`<div class="card"><b style="font-size:1.2rem">${w?"🎉 抵達終點!":"💔 體力用完了"}</b><p>${LV[g.lv]}・分數 ${g.sc}・🍓 ${g.coin}・答對 ${g.ok}/${g.c.n}</p><p>🧩 ${[...g.c.p].map((ch,i)=>i<g.ok?ch:"□").join("")}${g.ok>=g.c.p.length?" (通關密語完成!)":""}</p>${w?`<p style="font-size:1.6rem;margin:0">${"⭐".repeat(st())}${"☆".repeat(3-st())}</p>`:""}${rv?"<b>需要複習:</b>"+rv:"<p>全部答對,太強了!</p>"}${w?'<button class="main" onclick="cert()">🏅 領取榮譽證書</button>':""}<button class="main" onclick="play(\''+g.lv+'\')">再跑一次</button><button class="main" onclick="menu()">選擇關卡</button></div>`}
+function cert(){$("ov").innerHTML=`<div class="card" style="text-align:center;border:4px double var(--gold)"><b style="font-size:1.3rem">🏅 榮譽證書</b><p class="note">輸入你的名字(只顯示在這個頁面)</p><input id="nm" placeholder="你的名字" oninput="$('nn').textContent=this.value||'勇者'" style="font:inherit;font-size:1.2rem;text-align:center;width:100%;padding:8px;border-radius:8px;border:2px solid var(--acc);background:var(--card);color:var(--ink)"><h2 id="nn" style="margin:.4em 0">勇者</h2><p>完成「回家的誘惑酷跑大冒險」${LV[g.lv]}<br>答對 ${g.ok}/${g.c.n}・分數 ${g.sc}</p><p style="font-size:1.5rem;margin:0">${"⭐".repeat(st())}${"☆".repeat(3-st())}</p><p>🧩 通關密語:<b>${g.c.p}</b>${g.ok>=g.c.p.length?"":"(碎片尚未集滿)"}</p><p class="note">${new Date().toLocaleDateString("zh-TW")}・國文小勇者</p><button class="main" onclick="menu()">選擇關卡</button></div>`}
+setTimeout(fit,300);fit();menu();
+</script></main>
+<!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
+<script src="../../sync-client.js"></script>
+<script>
+/* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
+const GAME_KEY = 'chi-g12-345e';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」
+
+/* 1) 學號：沒有就強迫輸入 */
+function ensureStudent(done) {
+  const no = keyagentGetActiveStudentNumber();
+  if (no) return done(no);
+  const v = (prompt('請輸入你的學號') || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) return ensureStudent(done);
+  localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  done(v);
+}
+
+/* 2) 練習時間：只算「玩完一局」的時間；切到別的分頁不算；中途關掉的那一局不算 */
+let T0 = 0, ACC = 0;
+function tStart()  { ACC = 0; T0 = Date.now(); }
+function tPause()  { if (T0) { ACC += Date.now() - T0; T0 = 0; } }
+function tResume() { if (!T0 && !document.hidden) T0 = Date.now(); }
+function tTake()   { tPause(); const s = Math.min(1800, Math.round(ACC / 1000)); ACC = 0; return s; }
+document.addEventListener('visibilitychange', () => (document.hidden ? tPause() : tResume()));
+
+/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */
+function finishRound(r) {
+  // r = { stageId:'L1', stageName:'第一課 認字', score:80, right:8, total:10, stars:2(可省略), nick:'小勇者'(可省略),
+  //       types:[{ key:'read', label:'看字讀音', right:5, total:6 }, ...](可省略) }
+  const secs = tTake();
+  keyagentUpdateOtherGame(GAME_KEY, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName || r.stageId,
+      bestStars: Math.max(s.bestStars || 0, r.stars || 0),
+      bestScore: Math.max(s.bestScore || 0, r.score || 0),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total || 0, ok: r.right || 0, s: secs, st: r.stars || 0 }]).slice(-30),   // 每一次的結果（後台點答對率可看）
+      totalSecs: (s.totalSecs || 0) + secs,
+      totalQ: (s.totalQ || 0) + (r.total || 0),
+      totalOk: (s.totalOk || 0) + (r.right || 0)
+    };
+    const q = Object.assign({}, prev.q);
+    (r.types || []).forEach(t => {
+      const k = r.stageId + ':' + t.key, o = q[k] || { n: 0, ok: 0 };
+      q[k] = { n: o.n + (t.total || 0), ok: o.ok + (t.right || 0), label: t.label || t.key };
+    });
+    return {
+      nick: r.nick || prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score || 0),
+      totalSecs: (prev.totalSecs || 0) + secs,
+      totalQ: (prev.totalQ || 0) + (r.total || 0),
+      totalOk: (prev.totalOk || 0) + (r.right || 0),
+      lastScore: r.score || 0, lastId: r.stageId, lastName: r.stageName || r.stageId, lastAt: Date.now(),
+      stages, q
+    };
+  });
+}
+keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
+/* ========== 以上整段不用改 ========== */
+</script>
+<script>
+(function(){
+ /* 此遊戲沒有學號欄位：學號讀首頁登入時存的學號，沒有就不記錄 */
+ var oP=window.play;window.play=function(){try{tStart()}catch(e){}return oP.apply(this,arguments)};
+ var oF=window.fin;window.fin=function(w){var run=false,sn=null;
+  try{run=!!(g&&g.run);if(run)sn={lv:g.lv,ok:g.ok,qn:g.qn,n:g.c.n}}catch(e){}
+  var r=oF.apply(this,arguments);
+  try{if(run&&sn){
+   if(!keyagentGetActiveStudentNumber()){tTake();return r}
+   if(sn.qn<1){tTake();return r}
+   var nm=(LD[sn.lv]||[String(sn.lv)])[0],pc=Math.round(sn.ok/sn.qn*100);
+   finishRound({stageId:String(sn.lv),stageName:nm,score:pc,right:sn.ok,total:sn.qn,stars:w?(sn.ok>=sn.n-1?3:sn.ok>=sn.n*.6?2:1):0,types:[{key:'q',label:nm,right:sn.ok,total:sn.qn}]})}}catch(e){}
+  return r};
+})();
+</script>
+</body></html>
