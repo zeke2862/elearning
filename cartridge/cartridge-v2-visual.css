@@ -1,0 +1,27 @@
+/* Cartridge 2.0 visual layer — presentation only; gameplay logic untouched */
+:root{--cc2-ink:#34445a;--cc2-gold:#e7b85c;--cc2-paper:#fff8e9;--cc2-teal:#4b9ca7;--cc2-shadow:0 12px 28px #25455b22}
+body{background:linear-gradient(180deg,#dff3f5 0%,#f7f0dd 56%,#e8f2df 100%);color:var(--cc2-ink)}
+#topbar{background:#fffaf0ed;border-bottom:2px solid #e8d5ae;box-shadow:0 4px 18px #35546b12}
+#topbar .logo{color:#77512f;letter-spacing:.04em}
+#crumb span{background:#fff8e9;border-color:#e8d5ae}
+.tbtn{border:1px solid #ddc89e;background:linear-gradient(#fffdf7,#f4e7c9);box-shadow:0 2px 0 #d8c194;color:#674b30}
+.tbtn:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.wrap{max-width:1180px;padding:20px 18px 52px}
+.screen.on{animation:cc2-enter .32s ease-out}
+@keyframes cc2-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#s-cover{position:relative;isolation:isolate;overflow:hidden;border:1px solid #e5d1a8;border-radius:28px;padding:clamp(18px,3vw,38px);min-height:580px;background:linear-gradient(90deg,#fff8e9f2 0%,#fff8e9d9 45%,#fff8e980 100%),url('assets/world-map.svg') center/cover;box-shadow:var(--cc2-shadow)}
+#s-cover:before{content:"";position:absolute;inset:12px;border:1px solid #d9bd83;border-radius:20px;pointer-events:none;z-index:-1}
+#s-cover h1,#s-cover h2{color:#6c4b30;text-shadow:0 1px #fff}
+#s-cover .card,#s-cover .cc2-panel,#s-cover .cc2-quest{background:#fffaf0ed;border:1px solid #e3c990;border-radius:18px;box-shadow:0 5px 0 #d9c18e,0 10px 22px #536b5420}
+#s-island{border-radius:24px;padding:clamp(14px,2.5vw,30px);background:linear-gradient(#eaf7f2e8,#fdf6e6ed),url('assets/world-map.svg') center/cover;border:1px solid #c5d9b7;box-shadow:var(--cc2-shadow)}
+#s-grade .card,#s-subject .card,#s-range .card,#s-module .card,#s-stage .card{background:linear-gradient(145deg,#fffdf7,#f5ebd4);border:1px solid #e4cf9f;border-radius:20px;box-shadow:0 5px 0 #ddc89e,0 10px 18px #3b5c4b12;transition:transform .18s,box-shadow .18s}
+#s-grade .card:hover,#s-subject .card:hover,#s-range .card:hover,#s-module .card:hover,#s-stage .card:hover{transform:translateY(-4px);box-shadow:0 8px 0 #ddc89e,0 15px 24px #3b5c4b20}
+#s-module .mcard .pv{border-radius:14px;border:2px solid #e5d1a8}
+#s-play,#s-exam{border-radius:22px}
+#s-result{border-radius:24px;padding:clamp(14px,3vw,32px);background:linear-gradient(145deg,#fff8e8,#e8f4e7);border:1px solid #dfc994;box-shadow:var(--cc2-shadow)}
+.card.sel{border-color:#d49b3d!important;box-shadow:0 0 0 4px #e7b85c44,0 5px 0 #ddc89e!important}
+.step b.n{background:linear-gradient(145deg,#f1c76f,#d88b43);box-shadow:0 3px 0 #b9793b}
+.sub{color:#657b7a}
+#coins{background:#fff2ca;border:1px solid #e4c16e;border-radius:99px;padding:5px 12px}
+@media(max-width:760px){.wrap{padding:10px 10px 28px}#s-cover{min-height:0;padding:18px;background-position:center}#s-island{padding:12px;background-position:center}.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:9px}#topbar{gap:5px;padding:7px 9px}#topbar .logo{font-size:.9rem}.tbtn{padding:5px 8px;font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
