@@ -1,0 +1,20 @@
+{
+  "version": "lobby-v2-assets-2026-12-20",
+  "repository_target": "cartridge/assets/lobby-v2/",
+  "runtime_changes": {
+    "css": "cartridge/lobby-v2.css",
+    "selector": ".cc2-hero",
+    "previous": "xian/b5.webp",
+    "next": "assets/lobby-v2/backgrounds/academy-floating-islands-bg.webp"
+  },
+  "assets": [
+    {
+      "path": "backgrounds/academy-floating-islands-bg.webp",
+      "width": 1024,
+      "height": 204,
+      "bytes": 43490,
+      "sha256": "5a80cdffc6bf6a157fda340d12e1ca0ff976fe36adc9fbd93eebb5e9150a3c1e",
+      "role": "live-lobby-background"
+    }
+  ]
+}

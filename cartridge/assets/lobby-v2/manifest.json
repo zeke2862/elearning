@@ -10,11 +10,14 @@
   "assets": [
     {
       "path": "backgrounds/academy-floating-islands-bg.webp",
-      "width": 1024,
-      "height": 204,
-      "bytes": 43490,
-      "sha256": "5a80cdffc6bf6a157fda340d12e1ca0ff976fe36adc9fbd93eebb5e9150a3c1e",
-      "role": "live-lobby-background"
+      "width": 384,
+      "height": 76,
+      "bytes": 5667,
+      "role": "live-lobby-background",
+      "git_blob_sha": "3142681ae721b04eb9ba833e6e39dd5973f2aeb4"
     }
+  ],
+  "pending": [
+    "6 張大廳／學習介面概念圖：已整理為參考素材，尚未接入正式畫面；待後續逐區完成 HTML/CSS 與功能驗收後再上線。"
   ]
 }
