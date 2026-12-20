@@ -43,7 +43,7 @@ body.cc2-lobby-active button{font-family:inherit}
 .cc2-main{min-width:0}
 .cc2-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:center;
   min-height:310px;padding:26px 30px;overflow:hidden;border:3px solid #e5c27d;border-radius:26px;
-  background:#8bbbd2 url('xian/b5.webp') center 49%/cover no-repeat;box-shadow:0 7px 0 #9c794c33,0 14px 25px #20344b1c}
+  background:#8bbbd2 url('assets/lobby-v2/backgrounds/academy-floating-islands-bg.webp') center 49%/cover no-repeat;box-shadow:0 7px 0 #9c794c33,0 14px 25px #20344b1c}
 .cc2-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#142a4bdc 0%,#1e3c5aa8 48%,#23445a24 100%)}
 .cc2-hero::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#14294655,transparent 55%)}
 .cc2-hero-copy{position:relative;z-index:2;max-width:670px;color:#fff}
