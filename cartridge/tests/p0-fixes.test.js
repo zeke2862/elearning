@@ -48,4 +48,18 @@ function makeCtx(seed) {
   const c2 = makeCtx({ relax_break_v1: '{"wins":1}', memmatch_best_4x4: '12', other: 'x', ms_best_easy: '3' }); c2.load('learn/learn-config.js'); c2.load('ui/backup.js');
   assert.equal(JSON.stringify(c2.window.CART_BACKUP.extraKeys().sort()), JSON.stringify(['memmatch_best_4x4', 'ms_best_easy', 'relax_break_v1']));
 }
-console.log('PASS: p0 fixes (exam compare, corrupt store kept, exam stored separately, backup scope)');
+// 4. 原始資料另存失敗時，必須阻止空白紀錄覆蓋損毀原檔
+{
+  const c = makeCtx({ learn_v1: '{原始損毀資料' });
+  const originalSet = c.localStorage.setItem;
+  c.localStorage.setItem = (key, value) => {
+    if (String(key).startsWith('learn_v1_unreadable_')) throw Object.assign(new Error('quota'), { name: 'QuotaExceededError' });
+    originalSet(key, value);
+  };
+  c.load('learn/learn-config.js'); c.load('learn/learn-store.js');
+  const s = c.window.LEARN_STORE;
+  assert.equal(s.get().preservationFailed, true, '另存失敗要被明確記錄');
+  assert.equal(s.appendEvent({ id: 'must-not-write' }).ok, false, '另存失敗時禁止寫入空白資料');
+  assert.equal(c.storage.get('learn_v1'), '{原始損毀資料', '原始資料不得被覆蓋');
+}
+console.log('PASS: p0 fixes (exam compare, corrupt store kept, exam stored separately, backup scope, preserve-failure guard)');
