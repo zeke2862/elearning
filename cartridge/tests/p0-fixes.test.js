@@ -45,6 +45,8 @@ function makeCtx(seed) {
   assert.equal(v({ format: 'cartridge-backup', version: 1, saves: { cartridge_v1: { coins: 5 } }, extras: { relax_break_v1: '{}' } }), '');
   assert.match(v({ format: 'cartridge-backup', version: 1, saves: { cartridge_v1: {} }, extras: { evil_key: 'x' } }), /不認得/);
   assert.match(v({ format: 'cartridge-backup', version: 1, saves: {}, extras: {} }), /沒有可匯入/);
+  assert.equal(v({ format: 'cartridge-backup', version: 1, saves: {}, rawSaves: { learn_v1: '{broken json' }, extras: {} }), '', '原始損毀資料也必須可安全還原');
+  assert.match(v({ format: 'cartridge-backup', version: 1, saves: {}, rawSaves: { unknown_key: 'x' }, extras: {} }), /不認得/);
   const c2 = makeCtx({ relax_break_v1: '{"wins":1}', memmatch_best_4x4: '12', other: 'x', ms_best_easy: '3' }); c2.load('learn/learn-config.js'); c2.load('ui/backup.js');
   assert.equal(JSON.stringify(c2.window.CART_BACKUP.extraKeys().sort()), JSON.stringify(['memmatch_best_4x4', 'ms_best_easy', 'relax_break_v1']));
 }
