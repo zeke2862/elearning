@@ -10,7 +10,8 @@
     const conceptId = [packId, chapterId, stageId, concept].join('|');
     const priorReview = w.LEARN_STORE.get().reviews[conceptId];
     const event = {
-      isReview: !!(priorReview && new Date(priorReview.dueAt).getTime() <= Date.now()),
+      // 以實際題目是否由複習佇列送出為準；學生手動提早複習也應計入複習成果。
+      isReview: !!q._rv,
       id: 'a_' + hash([session.sid, questionText, Date.now(), Math.random()].join('|')),
       at: new Date().toISOString(), profileId: w.LEARN_STORE.get().profileId || 'local-default',
       sessionId: String(session.sid || ''), packId, chapterId, stageId,
