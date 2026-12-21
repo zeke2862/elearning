@@ -11,13 +11,28 @@
       return value;
     } catch (error) {
       // 讀不懂的舊資料：先原封不動另存一份，再用空白資料繼續，不會把它蓋掉
-      let kept = '';
-      try { const raw = localStorage.getItem(C.storageKey); if (raw) { kept = C.storageKey + '_unreadable_' + Date.now(); localStorage.setItem(kept, raw); } } catch (_) {}
-      return Object.assign(empty(), { loadError: error && error.message ? error.message : '讀取失敗', preservedAs: kept });
+      let kept = '', preserveError = '';
+      try {
+        const raw = localStorage.getItem(C.storageKey);
+        if (raw) {
+          kept = C.storageKey + '_unreadable_' + Date.now();
+          localStorage.setItem(kept, raw);
+          // 寫入後再讀回確認，避免把「嘗試另存」誤當成「已成功保留」。
+          if (localStorage.getItem(kept) !== raw) throw new Error('原始資料另存後驗證失敗');
+        }
+      } catch (keepError) { preserveError = keepError && keepError.message ? keepError.message : '無法另存原始資料'; kept = ''; }
+      return Object.assign(empty(), {
+        loadError: error && error.message ? error.message : '讀取失敗',
+        preservedAs: kept,
+        preservationFailed: !!preserveError,
+        preservationError: preserveError
+      });
     }
   }
   let data = read();
   function persist(next) {
+    // 若損毀資料無法先另存，禁止空白紀錄覆蓋原始資料；釋放空間後重新載入即可再試。
+    if (data.preservationFailed) return { ok: false, error: '原始學習紀錄尚未成功備份，為避免覆蓋舊資料，暫停寫入。請先釋放瀏覽器儲存空間，再重新載入頁面。' };
     try { next.updatedAt = new Date().toISOString(); localStorage.setItem(C.storageKey, JSON.stringify(next)); data = next; return { ok: true }; }
     catch (error) { return { ok: false, error: error && error.name === 'QuotaExceededError' ? '裝置儲存空間不足，請先匯出備份或清理空間。' : '無法寫入學習紀錄：' + (error.message || '未知錯誤') }; }
   }
