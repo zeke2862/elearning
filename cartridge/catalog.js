@@ -12,7 +12,7 @@ window.CART_CATALOG = {
     { id: 'sh', name: '高中', emoji: '🏔️', island: '登峰島', color: '#3d8fb0', grades: [10, 11, 12], gradeNames: ['高一', '高二', '高三'], edition: '龍騰' }
   ],
   // 島的圖：放一張 islands/學部代號.jpg（例如 islands/es.jpg，Canva 做的就可以）就會顯示，沒有圖就用上面的 emoji
-  islandImg: id => 'islands/' + id + '.jpg',
+  islandImg: id => ({ es: 'assets/elementary-island.webp', jh: 'assets/junior-high-island.webp', sh: 'assets/senior-high-island.webp' }[id] || ''),
 
   subjects: [
     { id: 'chinese', name: '國語（華文）', emoji: '📜' },
