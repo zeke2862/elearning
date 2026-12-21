@@ -77,7 +77,7 @@
     const aura = wk('aura');
     if (aura) { const col = { gold: '#ffcf3a', blue: '#4cc3ff', pink: '#ff7fc8', green: '#5be08a' }[aura] || '#fff'; g.strokeStyle = col; g.lineWidth = 6; g.globalAlpha = .85; g.beginPath(); g.ellipse(cx, legBot + 1, 56, 13, 0, 0, 7); g.stroke(); g.globalAlpha = .25; g.fillStyle = col; g.beginPath(); g.ellipse(cx, legBot + 1, 56, 13, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
     // ---- 夥伴（站在旁邊） ----
-    const pet = wk('pet');
+    const pet = document.body.classList.contains('cc2-lobby-active') ? null : wk('pet'); // 大廳由獨立夥伴立繪呈現，避免與角色紙娃娃重複
     if (pet && usePA && okp('pet_' + pet)) putW(PI['pet_' + pet], 160, 182, PETW[pet], 'b');
     else if (pet) {
       const px = back ? 158 : 160, py = 160, eye = (x, y) => { g.fillStyle = '#111'; g.beginPath(); g.arc(x, y, 1.8, 0, 7); g.fill(); };
