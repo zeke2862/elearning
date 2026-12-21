@@ -687,3 +687,14 @@ body:not(.cc2-lobby-active) #s-result .result .big { animation:ui-reward-reveal 
   body:not(.cc2-lobby-active) .screen:not(#s-cover),
   body:not(.cc2-lobby-active) #s-result .result .big { animation:none; }
 }
+
+
+/* 學部專屬島嶼插畫：完整呈現直式 WebP，不裁切圖中文字 */
+body:not(.cc2-lobby-active) .isle-card .pic{
+  position:relative;z-index:2;display:block;width:100%;height:205px;
+  object-fit:contain;object-position:center bottom;padding:5px 8px 0;
+  background:linear-gradient(180deg,#d9eef0aa,#8dc8d944);
+}
+@media(max-width:520px){
+  body:not(.cc2-lobby-active) .isle-card .pic{height:225px}
+}
