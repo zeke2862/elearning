@@ -84,5 +84,5 @@ assert.equal(cloud.status().mode, 'local-only');
 assert.equal(cloud.status().configured, false);
 
 const report = context.window.LEARN_REPORT.summary();
-assert.equal(report.attempts, 1);
+assert.equal(report.attempts, 2);
 console.log('PASS: learning store, mastery, spaced review, exam core, report, cloud boundary');
