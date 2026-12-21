@@ -1436,7 +1436,7 @@ Object.assign(UI, {
       const n = Island.count(l.id, null);
       return `<button class="isle-card ${n ? '' : 'off'}" ${n ? `onclick="UI.pickLevel('${l.id}')"` : 'disabled'} style="background:${l.color}">
         <span class="isle-sea"></span>
-        <span class="em" aria-hidden="true">${l.emoji}</span>
+        <img class="pic" src="${CAT.islandImg(l.id)}" alt="${esc(l.name)}學部專屬島嶼" loading="lazy">
         <div class="nm" style="background:${l.color}">${esc(l.name)}・${esc(l.island || '')}<small>${n ? `${n} 個練習範圍・點擊探索` : '教材準備中'}</small></div></button>`;
     }).join('');
   },
