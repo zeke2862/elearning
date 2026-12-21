@@ -257,6 +257,26 @@ body.cc2-lobby-active {
   .cc2-hero-character { animation:none; }
 }
 
+/* 勇者主角＋寵物夥伴：保留原本即時紙娃娃角色，旁邊加上既有龍族寵物素材 */
+.cc2-hero-character{width:248px;height:276px;justify-self:center;overflow:visible}
+.cc2-hero-character .ava-slot{position:relative;z-index:1;width:78%;height:100%;margin-right:auto}
+.cc2-hero-character .ava{width:100%!important;height:100%!important}
+.cc2-hero-character .ava img{object-fit:contain;object-position:center bottom}
+.cc2-companion{position:absolute;z-index:3;right:-13px;bottom:4px;width:112px;height:142px;object-fit:contain;
+  filter:drop-shadow(0 7px 7px #14233c66);animation:cc2-pet-idle 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes cc2-pet-idle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@media(max-width:1180px){
+  .cc2-hero-character{width:205px;height:244px}
+  .cc2-companion{width:96px;height:124px;right:-10px}
+  .cc2-hero-character .ava-slot{width:80%}
+}
+@media(max-width:620px){
+  .cc2-hero-character{width:142px;height:190px}
+  .cc2-companion{width:67px;height:88px;right:-7px;bottom:2px}
+  .cc2-hero-character .ava-slot{width:82%}
+}
+@media(prefers-reduced-motion:reduce){.cc2-companion{animation:none}}
+
 /* 今日冒險委託（每日任務）清單：和「下一步推薦」分開顯示 */
 .cc2-quest-list{display:grid;gap:6px;margin:8px 0}
 .cc2-quest{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#f6f1ff;font-size:.82rem}
