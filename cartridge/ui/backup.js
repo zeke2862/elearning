@@ -51,11 +51,21 @@
     if (data.saves[legacyKey] != null && (typeof data.saves[legacyKey] !== 'object' || Array.isArray(data.saves[legacyKey]))) return '遊戲進度資料格式不正確。';
     const learn = data.saves[learningKey];
     if (learn != null && (learn.schema !== w.LEARN_CFG.schema || !Array.isArray(learn.events) || !learn.reviews || typeof learn.reviews !== 'object')) return '學習紀錄版本不相容或資料損毀。';
+    if (data.rawSaves != null) {
+      if (typeof data.rawSaves !== 'object' || Array.isArray(data.rawSaves)) return '原始存檔資料格式不正確。';
+      for (const [k, v] of Object.entries(data.rawSaves)) {
+        const allowed = k === legacyKey || k === learningKey || k === legacyKey + ':unparsed' || k === learningKey + ':unparsed';
+        if (!allowed) return '備份檔含有不認得的原始存檔項目（' + k + '），為了安全沒有匯入。';
+        if (typeof v !== 'string') return '原始存檔（' + k + '）格式不正確。';
+      }
+    }
     if (data.extras != null) {
       if (typeof data.extras !== 'object' || Array.isArray(data.extras)) return '小遊戲紀錄格式不正確。';
       for (const k of Object.keys(data.extras)) { if (!isExtra(k)) return '備份檔含有不認得的資料項目（' + k + '），為了安全沒有匯入。'; if (typeof data.extras[k] !== 'string') return '小遊戲紀錄（' + k + '）格式不正確。'; }
     }
-    if (data.saves[legacyKey] == null && learn == null && !(data.extras && Object.keys(data.extras).length)) return '備份檔內沒有可匯入的進度。';
+    const raw = data.rawSaves || {};
+    const hasRaw = Object.prototype.hasOwnProperty.call(raw, legacyKey) || Object.prototype.hasOwnProperty.call(raw, learningKey) || Object.prototype.hasOwnProperty.call(raw, legacyKey + ':unparsed') || Object.prototype.hasOwnProperty.call(raw, learningKey + ':unparsed');
+    if (data.saves[legacyKey] == null && learn == null && !hasRaw && !(data.extras && Object.keys(data.extras).length)) return '備份檔內沒有可匯入的進度。';
     return '';
   }
   async function importFile(file) {
@@ -66,7 +76,11 @@
     if (!confirm('匯入會以備份內容取代目前對應的遊戲／學習／小遊戲紀錄。建議先匯出目前進度。確定繼續？')) return false;
     const writes = {};                                           // 先把要寫的字串全部準備好（序列化失敗就不會動到任何資料）
     try {
-      [legacyKey, learningKey].forEach(k => { if (Object.prototype.hasOwnProperty.call(parsed.saves, k)) writes[k] = JSON.stringify(parsed.saves[k]); });
+      [legacyKey, learningKey].forEach(k => {
+        const rawKey = Object.prototype.hasOwnProperty.call(parsed.rawSaves || {}, k) ? k : (Object.prototype.hasOwnProperty.call(parsed.rawSaves || {}, k + ':unparsed') ? k + ':unparsed' : '');
+        if (rawKey) writes[k] = parsed.rawSaves[rawKey]; // 原封不動還原，包含匯出時無法解析的舊資料
+        else if (Object.prototype.hasOwnProperty.call(parsed.saves, k)) writes[k] = JSON.stringify(parsed.saves[k]);
+      });
       Object.keys(parsed.extras || {}).forEach(k => { writes[k] = parsed.extras[k]; });
     } catch (error) { notify('備份內容無法處理，原進度沒有變動：' + (error.message || ''), 'error'); return false; }
     const keys = Object.keys(writes), before = {};
