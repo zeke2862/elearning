@@ -582,7 +582,13 @@ const Save = {
   }
 };
 if (saveLoadError && window.CART_STATUS) CART_STATUS.notify('舊存檔無法解析；原始資料未覆蓋。請先匯出備份並檢查存檔。', 'error');
-if (window.LEARN_STORE && LEARN_STORE.get().loadError && window.CART_STATUS) setTimeout(() => CART_STATUS.notify('學習紀錄讀不出來（' + LEARN_STORE.get().loadError + '）。原始資料已另存' + (LEARN_STORE.get().preservedAs ? '（' + LEARN_STORE.get().preservedAs + '）' : '') + '，目前從空白紀錄開始；請先匯出備份再繼續。', 'error'), 800);
+if (window.LEARN_STORE && LEARN_STORE.get().loadError && window.CART_STATUS) setTimeout(() => {
+  const d = LEARN_STORE.get();
+  const message = d.preservationFailed
+    ? '學習紀錄讀取失敗，且原始資料無法另存（' + d.preservationError + '）。為避免覆蓋舊資料，已暫停學習紀錄寫入；請先釋放瀏覽器儲存空間並重新載入，再匯出備份。'
+    : '學習紀錄讀不出來（' + d.loadError + '）。原始資料已另存（' + d.preservedAs + '），目前從空白紀錄開始；請先匯出備份再繼續。';
+  CART_STATUS.notify(message, 'error');
+}, 800);
 const SEL = { module: null, pack: PACKS.find(p => p.id === Save.get('pack')) || PACKS[0], cat: null, chapter: null, stage: null, mode: Save.get('mode', 'battle'), capture: Save.get('capture', true) };
 const starKey = (m, p, c, s) => [m, p, c, s].join('|');
 /* 進度互通：星星記在「哪個玩法打的」，但看進度時不分玩法——在任何玩法通關過的關卡，換別的玩法也算過 */
