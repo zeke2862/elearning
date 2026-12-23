@@ -6,6 +6,11 @@ window.GAME_CONFIG = {
   "name": "數靈幣",
   "icon": "💰"
  },
+ "toolPrice": {
+  "hint": 20,
+  "cut": 30,
+  "freeze": 40
+ },
  "urls": {
   "battle": "battle-vol2.html",
   "chapter": "grade7-vol2-ch{n}/world-map-vol2ch{n}.html",
@@ -1486,6 +1491,10 @@ window.GAME_CONFIG = {
   "version": "版本號",
   "updated": "更新日期",
   "currency": "貨幣",
+  "toolPrice": "關卡道具價格",
+  "hint": "提示價格",
+  "cut": "刪去法價格",
+  "freeze": "時間凍結價格",
   "name": "名稱",
   "icon": "圖示",
   "urls": "網址與路徑",

@@ -2750,7 +2750,44 @@ var MS_CAT_URL = (function () { try { return new URL('../images/home/catnest-s.w
     w.__ms = 1; window.gen = w;
   }
 
-  document.addEventListener('click', function (e) { var t = e.target; if (t && t.closest && t.closest('#t-hint, #st-hint, #t-cut') && !(typeof lock !== 'undefined' && lock)) S.hints = (S.hints || 0) + 1; }, true);
+  /* ===== 道具與提示要用數靈幣買（存在大地圖同一個錢包 jb2-hub-v1；價格可在 game-config.js 的 toolPrice 調整） ===== */
+  var PRICE = { hint: 20, cut: 30, freeze: 40 }, paidStep = '';
+  function priceFor(k) { var c = window.GAME_CONFIG && window.GAME_CONFIG.toolPrice; return c && c[k] >= 0 ? +c[k] : PRICE[k]; }
+  function wallet() { try { return JSON.parse(localStorage.getItem('jb2-hub-v1')) || {}; } catch (e) { return {}; } }
+  function coinIcon() { var c = window.GAME_CONFIG && window.GAME_CONFIG.currency; return (c && c.icon) || '💰'; }
+  function pay(k) {
+    var h = wallet(), p = priceFor(k), have = h.gold | 0;
+    if (have < p) return false;
+    h.gold = have - p; h.stat = h.stat || { earned: 0, spent: 0 }; h.stat.spent = (h.stat.spent | 0) + p;
+    try { localStorage.setItem('jb2-hub-v1', JSON.stringify(h)); } catch (e) { return false; }
+    return true;
+  }
+  function toolTip(msg) {
+    var d = document.getElementById('ms-pay');
+    if (!d) { d = document.createElement('div'); d.id = 'ms-pay'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100000;background:#2b2a3c;color:#f0cf85;border:2px solid #d2a24c;border-radius:12px;padding:10px 16px;font-weight:700;max-width:92vw;text-align:center'; document.body.appendChild(d); }
+    d.textContent = msg; d.style.display = ''; clearTimeout(d._t); d._t = setTimeout(function () { d.style.display = 'none'; }, 2600);
+  }
+  function priceTags() {   // 按鈕上標價格
+    [['t-hint', 'hint'], ['t-cut', 'cut'], ['t-freeze', 'freeze'], ['st-hint', 'hint']].forEach(function (x) {
+      var b = document.getElementById(x[0]); if (!b) return;
+      var tag = ' ' + coinIcon() + priceFor(x[1]), s = b.querySelector('.ms-price');
+      if (!s) { s = document.createElement('span'); s.className = 'ms-price'; b.appendChild(s); }
+      if (s.textContent !== tag) s.textContent = tag;
+    });
+  }
+  setInterval(priceTags, 400);
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#t-hint, #st-hint, #t-cut, #t-freeze');
+    if (!b || b.disabled || (typeof lock !== 'undefined' && lock)) return;
+    var k = b.id === 't-cut' ? 'cut' : b.id === 't-freeze' ? 'freeze' : 'hint';
+    var say = document.getElementById('st-say'), step = b.id === 'st-hint' && say ? say.textContent : '';
+    if (!(step && step === paidStep)) {          // 小老師同一步的提示只收一次
+      if (!pay(k)) { e.preventDefault(); e.stopPropagation(); toolTip(coinIcon() + ' 數靈幣不夠：需要 ' + priceFor(k) + '，你有 ' + (wallet().gold | 0)); return; }
+      paidStep = step;
+      toolTip('花了 ' + coinIcon() + priceFor(k) + '，剩下 ' + (wallet().gold | 0));
+    }
+    if (k !== 'freeze') S.hints = (S.hints || 0) + 1;
+  }, true);
   var MS = {
     cfg: CFG,
     _plan: function (qq) { return stPlanFor(qq); },
