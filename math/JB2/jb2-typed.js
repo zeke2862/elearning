@@ -31,10 +31,10 @@
     return { n: neg ? -n : n, d: d, t: t };
   }
   function same(a, b) { return a.n * b.d === b.n * a.d; }
-  function numOk(typed, ans) {                          // 輸入的數字對不對
+  function numOk(typed, ans, anyForm) {                          // 輸入的數字對不對
     if (!typed || !ans || !same(typed, ans)) return false;
     if (typed.t === 'f') return typed.d > 1 && gcd(typed.n, typed.d) === 1;   // 分數要寫最簡，不能是 6/2、2/4
-    if (ans.t === 'f') return false;                                           // 答案是分數，就要寫成分數
+    if (ans.t === 'f' && !(anyForm && typed.t === 'd')) return false;                                           // 答案是分數，就要寫成分數
     return true;
   }
   function plain(h) { return String(h == null ? '' : h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -46,7 +46,7 @@
     var a = String(Q.ans == null ? '' : Q.ans).trim(), t = plain(Q.text), m;
     if ((m = /^第([一二三四])象限$/.exec(a))) return { k: 'quad', v: QUAD[m[1]] };
     var sp = window.JB2Text && JB2Text.specOf(a, t);                    // 算式／方程式／對錯：用手機內建輸入法寫出來（jb2-textans.js）
-    if (sp) return { k: 'txt', spec: sp };
+    if (sp) { sp.noHint = Q.noHint; sp.alts = Q.alts; return { k: 'txt', spec: sp }; }
     if (ASK.test(t)) return null;
     if ((m = /^(\d+)\s*[:：]\s*(\d+)$/.exec(a))) {                     // 最簡整數比：前項、後項各按一個數字
       return { k: 'pair', a: pn(m[1]), b: pn(m[2]), labels: ['前項', '後項'], coord: false, ratio: true };
@@ -58,14 +58,14 @@
       return null;
     }
     if ((m = /^(-?\d+(?:\.\d+)?(?:\/\d+)?)\s*(%|°|[^\d\s,，:：()（）.\-]{1,4})?$/.exec(a))) {
-      var r = pn(m[1]); if (r) return { k: 'num', r: r, unit: m[2] || '' };
+      var r = pn(m[1]); if (r) return { k: 'num', r: r, unit: m[2] || '', anyForm: Q.anyForm };
     }
     return null;
   }
   function check(kind, vals) {                          // vals：每一格輸入的字串
     if (!kind) return false;
     if (kind.k === 'quad') return /^[1-4]$/.test(vals[0]) && +vals[0] === kind.v;
-    if (kind.k === 'num') return numOk(pn(vals[0]), kind.r);
+    if (kind.k === 'num') return numOk(pn(vals[0]), kind.r, kind.anyForm);
     if (kind.k === 'pair') return numOk(pn(vals[0]), kind.a) && numOk(pn(vals[1]), kind.b);
     return false;
   }

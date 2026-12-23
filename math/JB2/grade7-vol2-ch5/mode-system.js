@@ -2657,9 +2657,9 @@ var MS_CAT_URL = (function () { try { return new URL('../images/home/catnest-s.w
         return { steps: tsteps, final: String(qq.ans) };
       } catch (e) { try { console.warn('TUTOR-EMBED-ERR', qq.type, e.message); } catch (e2) {} return null; }
     }
-    var f = PLANNERS[qq.type]; if (!f) return null;
+    var f = PLANNERS[qq.type]; if (!f || qq.noPlan) return null;
     POS = /^(sumdiff|price|budgetMax|minCount|percentCalc|fractionCalc|findPercent|findMissing|word|word_ratio|simplify|value|equivalent)$/.test(qq.type);
-    var t = plainText(qq.text).replace(/\s+/g, ' ');
+    var t = plainText(qq.raw || qq.text).replace(/\s+/g, ' ');
     var p;
     try { p = f(t); } catch (e) { return null; }
     if (!p || !p.steps || !p.steps.length) return null;
@@ -2746,7 +2746,7 @@ var MS_CAT_URL = (function () { try { return new URL('../images/home/catnest-s.w
   function wrapGen() {
     if (typeof window.gen !== 'function' || window.gen.__ms) return;
     var og = window.gen;
-    var w = function () { var r = og.apply(this, arguments); try { shuffleOpts(r); } catch (e) {} try { window.JB2Seal && window.JB2Seal.guardAns(r); } catch (e) {} return r; };
+    var w = function () { var r = og.apply(this, arguments); try { window.JB2Q && window.JB2Q.fix(r, { sid: S.sid, type: arguments[0], mode: typeof mode !== 'undefined' ? mode : '' }); } catch (e) {} try { shuffleOpts(r); } catch (e) {} try { window.JB2Seal && window.JB2Seal.guardAns(r); } catch (e) {} return r; };
     w.__ms = 1; window.gen = w;
   }
 
@@ -2843,6 +2843,7 @@ var MS_CAT_URL = (function () { try { return new URL('../images/home/catnest-s.w
     },
     wave: function (idx, len, unit) {
       setTimeout(stMaybe, 0);
+      setTimeout(function () { var h = document.getElementById('t-hint'); if (h) h.style.display = (typeof q !== 'undefined' && q && q.noHint) ? 'none' : ''; }, 0);   // 第三章修羅：不給提示
       return S.active ? '♾️ 第 ' + idx + ' ' + unit : '第 ' + idx + '/' + len + ' ' + unit;
     },
     hp: function (right, len) {   // Boss 血條：無極限時每答對 10 題循環一次
