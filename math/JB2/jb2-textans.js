@@ -147,12 +147,13 @@
     try { A = build(typed); } catch (e) { return 'invalid'; }
     try { B = build(spec.a); } catch (e) { return 'invalid'; }
     if (A.eq !== B.eq) return spec.eq && !A.eq ? 'invalid' : 'no';
-    if (!sameThing(A, B)) return 'no';
+    var alt = (spec.alts || []).some(function (x) { try { return sameThing(A, build(x)); } catch (e) { return false; } });   // 同一個關係的另一種寫法
+    if (!alt && !sameThing(A, B)) return 'no';
     if (spec.simple && !simplified(typed)) return 'simplify';
     return 'ok';
   }
   function hint(spec) {
-    if (!spec) return '';
+    if (!spec || spec.noHint) return '';
     if (spec.t === 'tf') return '請輸入「對」或「錯」（也可以輸入 是／否、○／×）';
     return spec.eq ? '請寫出方程式，例如 y=2x+1（用手機內建輸入法或手寫都可以）' : '請寫出算式，例如 3x+2y（用手機內建輸入法或手寫都可以）';
   }
