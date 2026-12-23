@@ -161,6 +161,29 @@ function showDead(){dd=1;$('ov').innerHTML=`<div class="card"><h2>💀 你倒下
 function restore(){sc[lv]=snap.s;coins=snap.c;kills=snap.k;plv=snap.p;streak=0;dd=0}
 function retry(){restore();begin()}
 function leave(){restore();ph='intro';view();render()}
+let fs=0,fd='',ft='';
+function fbForm(){
+  const t=$('ft');if(t)ft=t.value;
+  const btn=(on,fn)=>`style="display:inline-block;width:auto;min-width:48px;margin:4px 6px 0 0;padding:0 12px;${on?'background:var(--gold);color:#fff;border-color:var(--gold)':''}" onclick="${fn}"`;
+  ms=`<div class="card"><h2>💬 意見回饋</h2><p class="tag">告訴老師你覺得這個遊戲怎麼樣</p><label>整體感覺</label><div>${[1,2,3,4,5].map(n=>`<button class="opt" ${btn(n<=fs,'fs='+n+';fbForm()')}>${n}★</button>`).join('')}</div><label>難度</label><div>${['太簡單','剛剛好','太難'].map(d=>`<button class="opt" ${btn(fd==d,`fd='${d}';fbForm()`)}>${d}</button>`).join('')}</div><label>想說的話（選填）</label><textarea id="ft" rows="4" maxlength="500" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">${esc(ft)}</textarea><p id="fe" style="color:var(--red);margin:6px 0 0"></p><button class="go" onclick="sendFb()">送出</button><button class="go sec" onclick="ph='end';render()">返回</button></div>`;
+  ph='sum';render();
+}
+async function sendFb(){
+  const t=$('ft');if(t)ft=t.value.trim();
+  if(!fs||!fd){$('fe').textContent='請先選星星和難度';return}
+  const r={name:me.n,cls:me.c,id:me.id,stars:fs,diff:fd,text:ft.slice(0,500),at:Date.now()};
+  try{const a=JSON.parse(localStorage.getItem('mqf')||'{}');a[r.id]=r;localStorage.setItem('mqf',JSON.stringify(a))}catch(e){}
+  try{const u=await claude.use("user"),uid=u&&await u.id();if(db&&uid)await db.doc("feedback/"+uid).set(r)}catch(e){}
+  fs=0;fd='';ft='';
+  ms=`<div class="card"><h2>已送出，謝謝你！</h2><button class="go" onclick="ph='end';render()">返回</button></div>`;ph='sum';render();
+}
+async function fbView(){
+  let a={};try{a=JSON.parse(localStorage.getItem('mqf')||'{}')}catch(e){}
+  try{if(db){const s=await db.collection("feedback").get();s.docs.forEach(d=>{const v=d.data();if(v&&v.id)a[v.id]=v})}}catch(e){}
+  const rows=Object.values(a).sort((x,y)=>y.at-x.at),avg=rows.length?(rows.reduce((p,r)=>p+r.stars,0)/rows.length).toFixed(1):'-';
+  ms=`<div class="card"><h2>意見回饋</h2><p class="tag">共 ${rows.length} 則，平均 ${avg} ★</p><div class="wrap"><table><tr><th>班級</th><th>姓名</th><th>★</th><th>難度</th><th>意見</th></tr>${rows.map(r=>`<tr><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${r.stars}</td><td>${esc(r.diff)}</td><td style="text-align:left">${esc(r.text||'')}</td></tr>`).join('')||'<tr><td colspan="5">還沒有回饋</td></tr>'}</table></div><button class="go sec" onclick="fbView()">重新整理</button>${location.hash=='#feedback'?'':`<button class="go" onclick="ph=me.id?'end':'reg';render()">返回</button>`}</div>`;
+  ph='sum';render();if(location.hash=='#feedback'){$('map').hidden=true;document.querySelector('h1').textContent='💬 意見回饋'}else{$('map').hidden=false;document.querySelector('h1').textContent='👸 二次函數大冒險'}
+}
 function rpg(){coins=streak=kills=dmgB=spdB=0;plv=1;mhp=5}
 function shop(){const b=(k,t,c)=>`<button class="opt" ${coins<c?'disabled style="opacity:.45"':''} onclick="buy('${k}')">${t}（${c} 🪙）</button>`;
   return `<div class="fb"><b>🏪 商店　你有 🪙 ${coins}</b>${b('hp','💖 最大體力 +1　現在 '+mhp,5)}${b('atk','⚔️ 攻擊力 +1　現在 +'+dmgB,8)}${b('spd','👟 移動速度 +12%　現在 +'+spdB+' 級',6)}</div>`}
@@ -246,15 +269,14 @@ function render(){
   const l=L[lv];let h='';
   if(ph=='reg')h=`<div class="card"><h2>出發前請先報到</h2><p class="big">惡龍抓走了公主！你是勇者，要在三個地方打倒怪物、收集星星，把公主救出來。</p><label>姓名</label><input id="n" autocomplete="name"><label>班級</label><input id="c"><label>座號／學號</label><input id="d"><p id="e" style="color:var(--red);margin:6px 0 0"></p><button class="go" onclick="start()">開始冒險</button><button class="go sec" onclick="summary()">查看成績</button></div>`;
   else if(ph=='intro')h=`<div class="card"><p class="tag">${l[1]}</p><h2>${l[0]}</h2><p class="big">${l[2]}</p><p>🕹️ 左下搖桿移動（電腦用 WASD）。⚔️ 攻擊（電腦按空白鍵），✨ 範圍大招每 6 秒一次。怪物被打倒後會出現題目，答錯會教你怎麼算。打倒所有小怪，${l[3]} 的護盾才會消失。答對有 🪙 金幣（連續答對加成），打倒怪物會升級、解鎖新技能。BOSS 衝撞前會出現紅色預警線，記得閃開！</p>${shop()}<button class="go" onclick="begin()">進入${l[1]}</button></div>`;
-  else h=`<div class="card"><h2>🎉 公主得救了！</h2><p class="big">${esc(me.n)} 打敗惡龍，總分 ${tot()}</p><p>第一章 ${sc[0]}　第二章 ${sc[1]}　第三章 ${sc[2]}</p><p>${tot()>=170?'你是二次函數大師！':tot()>=110?'很不錯，再看看答錯的題目就更強了。':'已經完成冒險，再玩一次，分數一定會更高！'}</p><button class="go" onclick="summary()">查看成績總表</button><button class="go sec" onclick="lv=0;sc=[0,0,0];rpg();ph='intro';render()">再玩一次</button></div>`;
+  else h=`<div class="card"><h2>🎉 公主得救了！</h2><p class="big">${esc(me.n)} 打敗惡龍，總分 ${tot()}</p><p>第一章 ${sc[0]}　第二章 ${sc[1]}　第三章 ${sc[2]}</p><p>${tot()>=170?'你是二次函數大師！':tot()>=110?'很不錯，再看看答錯的題目就更強了。':'已經完成冒險，再玩一次，分數一定會更高！'}</p><button class="go" onclick="summary()">查看成績總表</button><button class="go sec" onclick="fbForm()">💬 留下意見回饋</button><button class="go sec" onclick="lv=0;sc=[0,0,0];rpg();ph='intro';render()">再玩一次</button></div>`;
   $('app').innerHTML=h;
 }
 render();
-if(location.hash=='#scores')summary();
-addEventListener('hashchange',()=>{if(location.hash=='#scores')summary()});
-setInterval(()=>{if(ph=='sum'&&location.hash=='#scores')summary()},30000);
+function route(){if(location.hash=='#scores')summary();else if(location.hash=='#feedback')fbView()}
+route();addEventListener('hashchange',route);
+setInterval(()=>{if(ph=='sum'){if(location.hash=='#scores')summary();else if(location.hash=='#feedback')fbView()}},30000);
 </script>
-
 <!-- ===== 【教師後台】以下為學校後台外掛（學號／成績），學生程式原樣未改動 ===== -->
 <script src="../../sync-client.js"></script>
 <script>
@@ -332,6 +354,10 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
  var oA=window.ans;window.ans=function(k){try{run.t++;if(k==0)run.r++}catch(e){}return oA.apply(this,arguments)};
  /* 過關（救到公主前的出口）＝完成一章；倒下＝失敗一次 */
  var oC=window.clear;window.clear=function(){var l=lv;rep(true,l);return oC.apply(this,arguments)};
+ /* 回饋：學生按「送出」且通過檢查（有星星和難度）時，多送一份到後台（原本流程不動） */
+ var oF=window.sendFb;window.sendFb=function(){var s=0,d='',x='';try{s=fs;d=fd;var t=$('ft');x=t?t.value.trim():''}catch(e){}
+  var r=oF.apply(this,arguments);
+  try{if(s&&d){act();keyagentSendFeedback('math-g9-ch1',{stars:s,fun:d,reason:x.slice(0,500)})}}catch(e){}return r};
  var oD=window.die;window.die=function(){var l=lv;var r=oD.apply(this,arguments);rep(false,l);return r};
 })();
 </script>
