@@ -389,12 +389,143 @@ bt.append(pad('⚔️','j','width:80px;height:64px;font-size:28px;background:rgb
 pn=document.createElement('div');pn.style.cssText='display:none;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(20,28,56,.96);color:#fff;border-radius:18px;padding:20px 28px;text-align:center;z-index:5;min-width:240px';
 ov.append(tp,cv,row,x,pn);document.body.appendChild(ov);addEventListener('keydown',kd);addEventListener('keyup',ku);
 G={lv:0,score:0,p:mkP(),en:[],pt:[],tx:[],kills:0,qd:0,banner:0,state:'menu',t:0};
-panel('⚔️ 殺怪闖關','共 5 關・擊退全部魏軍斥候即可過關<br>🧮 途中會出現「算籌怪」：只打中背著<b>正確答案</b>的金色史萊姆！<br>答對回血加分，答錯扣血並有提示',[['開始遊戲',newGame],['📘 數學挑戰',()=>{close();if(ME)map()}]]);
+panel('⚔️ 殺怪闖關','共 5 關・擊退全部魏軍斥候即可過關<br>🧮 途中會出現「算籌怪」：只打中背著<b>正確答案</b>的金色史萊姆！<br>答對回血加分，答錯扣血並有提示',[['開始遊戲',newGame],['🏃 酷跑闖關',()=>{close();if(window.__run)window.__run()}],['🧟 殭屍保衛戰',()=>{close();if(window.__zom)window.__zom()}],['📘 數學挑戰',()=>{close();if(ME)map()}]]);
 last=performance.now();raf=requestAnimationFrame(loop)}
 function close(){if(G&&!G.paid&&G.score>0&&ME){G.paid=true;COIN+=Math.floor(G.score/10);try{localStorage.setItem('m2c_'+ME.id,COIN)}catch(e){}}
 cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);ov.remove();ov=null;keys={};const cn=document.querySelector('#cn');if(cn)cn.textContent=COIN}
 const ab=document.createElement('button');ab.textContent='⚔️ 殺怪闖關';ab.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;padding:9px 13px;border-radius:20px;border:0;background:#e5533d;color:#fff;font:600 13px inherit;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer';ab.onclick=open;document.body.appendChild(ab);
 window.__slay=open;                                    // 登入後直接進入殺怪闖關
+})();
+/* ================= 酷跑闖關（跳躍選答案・數學版） ================= */
+(function(){
+const W=480,H=300,GY=240,PX=90,HT=[0,75,150];                     // 畫布、地面高度、英雄 x、三層答案方塊高度
+const CF=[{n:6,v:85,nm:'第一關・新手跑道'},{n:8,v:100,nm:'第二關・進階跑道'},{n:9,v:118,nm:'第三關・挑戰跑道'}];   // 題數、速度
+let ov,cv,cx,raf,last,g,pn,ac,best=[0,0,0];
+function snd(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),n=ac.createGain();o.frequency.value=f;n.gain.setValueAtTime(.06,ac.currentTime);n.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(n);n.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 題庫：第 1/2/3 條跑道分別用數學關卡 1-3 / 4-6 / 7-9 的題目，越跑越難 */
+const pool=lv=>{const a=[];for(let i=lv*3;i<lv*3+3&&i<L.length;i++)L[i].qs.forEach(q=>a.push(q));return a};
+function play(lv){const c=CF[lv],qs=sh(pool(lv)).slice(0,c.n);g={lv,c,qs,n:qs.length,qn:0,ok:0,hp:3,sc:0,cb:0,coin:0,wrong:[],t:0,off:0,vy:0,jy:0,jumps:0,ob:[],pt:[],stem:null,gate:0,gapT:4,spT:1,inv:0,run:1,pz:1,jt:[],msg:'',mt:0,sm:0,end:0,ht:null};
+panel('📖 開始前請看','🦘 <b>跳躍</b>：空白鍵／↑／點畫面，空中可再跳一次<br>📦 <b>三層答案方塊，用「跳幾下」選答案</b>：<br>不跳＝最低、跳一下＝中間、跳兩下＝最高<br>被選中的方塊會亮金框，方塊到你身上前都能改<br>🍓 吃草莓加分　⭐ 慢動作　💖 回血　🪨 要跳過<br>撞到或答錯扣 ❤️',[['我知道了，開始跑！',()=>{g.pz=0;pn.style.display='none';last=performance.now()}]])}
+function jump(){if(!g||!g.run||g.pz||g.jumps>=2)return;g.vy=g.jumps?470:500;g.jt.push(g.t);g.jumps++;snd(g.jumps>1?620:440,.08)}
+const tier=()=>Math.min(2,g.jt.filter(x=>g.t-x<1.2).length);       // 最近 1.2 秒跳了幾下 = 選哪一層
+function hurt(){if(g.inv>0)return;g.hp--;g.cb=0;g.inv=1.5;snd(150,.3);if(g.hp<=0)fin(0)}
+function boom(x,y,ch,n){for(let i=0;i<n;i++)g.pt.push({x,y,vx:(Math.random()-.5)*160,vy:-Math.random()*140,l:.9,ch})}
+function spawn(){const r=Math.random();if(r<.45)g.ob.push({t:'b',x:W+20});else if(r<.55)g.ob.push({t:Math.random()<.5?'s':'h',x:W+20,hy:70});else for(let i=0;i<5;i++)g.ob.push({t:'c',x:W+20+i*34,hy:24+Math.sin(i/4*Math.PI)*60*(Math.random()<.5?1:.3)})}
+/* 結算一題：答對加分連擊；答錯／沒選扣血，並顯示正確答案與中泰文提示 */
+function resolve(o){const q=g.qs[g.qn];g.qn++;
+if(o&&o.ok){g.ok++;g.sc+=100+g.cb*20;g.cb++;g.msg='✅ 正確！';snd(760,.18);boom(PX,GY-40,'✨',10)}
+else{g.wrong.push(q);g.msg=(o?'❌ ':'⏭ 沒有選擇。')+'答案是「'+q[1][q[2]]+'」';g.ht={zh:q[5],th:q[4]};g.cb=0;if(o)hurt();else g.hp--;if(g.hp<=0)return fin(0)}
+g.mt=3;g.ob=g.ob.filter(x=>x.t!=='p');g.gate=0;g.stem=null;g.gapT=3.5;if(g.qn>=g.n)g.end=1.6}
+function update(dt){const v=g.c.v*(g.sm>0?.5:1);g.sm=Math.max(0,g.sm-dt);g.off+=v*dt;g.t+=dt;g.inv-=dt;g.mt-=dt;
+g.jy+=g.vy*dt;g.vy-=1500*dt;if(g.jy<=0){g.jy=0;g.vy=0;g.jumps=0}
+g.pt.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.l-=dt});g.pt=g.pt.filter(p=>p.l>0);
+if(g.end>0){g.end-=dt;if(g.end<=0)return fin(1)}
+else if(!g.gate&&g.qn<g.n){g.gapT-=dt;if(g.gapT<=2&&!g.stem)g.stem=g.qs[g.qn][0];
+ if(g.gapT<=0){const q=g.qs[g.qn],o=sh(q[1].map((t,i)=>({t,ok:i==q[2]}))),ok=o.find(x=>x.ok),rest=o.filter(x=>!x.ok).slice(0,2),hs=sh([0,1,2]);
+ sh([ok,...rest]).forEach((a,i)=>g.ob.push({t:'p',x:W+60,h:hs[i],txt:a.t,ok:a.ok}));g.gate=1}
+ else if(!g.stem){g.spT-=dt;if(g.spT<=0){spawn();g.spT=(1.5+Math.random()*1.3)*(120/g.c.v)}}}
+const py=GY-g.jy-22;
+for(const o of g.ob){o.x-=v*dt;if(o.d)continue;const dx=Math.abs(o.x-PX);
+ if(o.t==='b'){if(dx<16&&g.jy<26){o.d=1;hurt()}}
+ else if(o.t==='p'){if(dx<14){resolve(g.ob.find(x=>x.t==='p'&&x.h===tier()));break}}      // 方塊到身上時，結算「跳了幾下」對應的那一層
+ else{const cy=GY-o.hy;if(dx<24&&Math.abs(cy-py)<30){o.d=1;if(o.t==='c'){g.coin++;g.sc+=10;snd(900,.05)}else if(o.t==='s'){g.sm=6;snd(500,.2)}else{if(g.hp<3)g.hp++;snd(600,.2)}boom(o.x,cy,'✨',4)}}}
+if(g.gate&&g.ob.some(x=>x.t==='p')&&g.ob.filter(x=>x.t==='p').every(x=>x.x<PX-70))resolve(null);
+g.ob=g.ob.filter(o=>o.x>-70&&!(o.d&&o.t!=='p'))}
+/* ---------- 繪製 ---------- */
+const rr=(x,y,w,h)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,10):cx.rect(x,y,w,h)};
+const wrap=(t,n)=>{const a=[];for(let i=0;i<t.length;i+=n)a.push(t.slice(i,i+n));return a};
+function runner(x,y,t,air,blink){const c=cx,l=air?3:Math.round(Math.sin(t*14)*3),R=(a,b,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x+a),Math.round(y+b),w,h)};
+c.globalAlpha=blink?.45:1;R(-8,2,12,3,'rgba(0,0,0,.2)');R(-5+l,-9,4,9,'#2a3270');R(1-l,-9,4,9,'#2a3270');R(-6,-22,12,13,LK.b);R(-5,-32,10,10,'#ffd9b0');R(-6,-36,12,5,LK.c);R(1,-33,8,2,LK.c);R(3,-29,2,2,'#222');R(6,-20,7,3,'#ffd9b0');c.globalAlpha=1}   // 小英雄：跑步時雙腿交替
+function draw(){const c=cx,p=g.qn/g.n;const gr=c.createLinearGradient(0,0,0,GY);gr.addColorStop(0,'hsl('+(200-p*60)+',80%,'+(78+p*6)+'%)');gr.addColorStop(1,'hsl('+(150+p*150)+',60%,90%)');c.fillStyle=gr;c.fillRect(0,0,W,H);
+c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff8';c.font='34px sans-serif';for(let i=0;i<6;i++){const x=((i*150-g.off*.1)%(W+100)+W+100)%(W+100)-50;c.fillText('☁️',x,40+(i%2)*30)}
+c.fillStyle='rgba(90,184,106,.35)';c.beginPath();c.moveTo(0,GY);for(let x=0;x<=W;x+=10)c.lineTo(x,GY-50-Math.sin((x+g.off*.25)/50)*22);c.lineTo(W,GY);c.fill();
+c.font='28px sans-serif';const dc=['🌸','🌳','🦋','🍄'];for(let i=0;i<8;i++){const x=((i*110-g.off*.5)%(W+110)+W+110)%(W+110)-40;c.fillText(dc[i%4],x,GY-16)}
+for(let x=-(g.off%48);x<W;x+=48){c.fillStyle=((Math.round((x+g.off)/48))%2)?'#7ccf6a':'#6abf58';c.fillRect(x,GY,48,H-GY)}
+for(const o of g.ob){if(o.t==='p'){const by=GY-30-HT[o.h],near=o.x>PX-30&&o.h===tier();c.fillStyle='#fffaf5';c.strokeStyle=near?'#f5b301':'#2f7bd9';c.lineWidth=near?6:3;rr(o.x-42,by-26,84,52);c.fill();c.stroke();c.fillStyle='#17304a';const n=o.txt.length;c.font='bold '+(n>7?11:n>4?13:n>2?16:22)+'px sans-serif';const Ls=wrap(o.txt,n>8?8:12);Ls.forEach((s,i)=>c.fillText(s,o.x,by+(i-(Ls.length-1)/2)*15))}
+ else if(o.t==='b'){c.font='34px sans-serif';c.fillText('🪨',o.x,GY-16)}else{c.font='26px sans-serif';c.fillText(o.t==='c'?'🍓':o.t==='s'?'⭐':'💖',o.x,GY-o.hy)}}
+runner(PX,GY-g.jy,g.t,g.jy>0,g.inv>0&&Math.floor(g.inv*10)%2);
+c.font='16px sans-serif';g.pt.forEach(q=>{c.globalAlpha=Math.max(0,q.l);c.fillText(q.ch,q.x,q.y)});c.globalAlpha=1;
+c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,W,22);c.fillStyle='#fff';c.font='bold 12px sans-serif';c.textAlign='left';c.fillText('❤️'.repeat(Math.max(0,g.hp))+'  ⭐'+g.sc+'  🍓'+g.coin+'  🔥連擊'+g.cb+'  題'+Math.min(g.qn+1,g.n)+'/'+g.n+(g.sm>0?' 🐌':''),8,11);c.textAlign='center';
+c.fillStyle='rgba(255,255,255,.92)';rr(8,26,W-16,30);c.fill();c.fillStyle='#17304a';c.font='bold 14px sans-serif';c.fillText(g.stem?'❓ '+g.stem:'🏃 往前跑，下一題快來了……',W/2,41,W-30);
+if(g.mt>0){c.fillStyle='#000b';rr(24,H/2-30,W-48,g.ht?64:40);c.fill();c.fillStyle='#fff';c.font='bold 15px sans-serif';c.fillText(g.msg,W/2,H/2-(g.ht?14:0),W-70);if(g.ht){c.font='12px sans-serif';c.fillText('💡 '+g.ht.zh,W/2,H/2+6,W-70);c.fillText('ไทย：'+g.ht.th,W/2,H/2+22,W-70)}}}
+function loop(ts){if(!g||!g.run)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(!g.pz)update(dt);if(g&&g.run){draw();raf=requestAnimationFrame(loop)}}
+const star=()=>g.ok>=g.n-1?3:g.ok>=g.n*.6?2:1;
+function fin(w){if(!g.run)return;g.run=0;draw();best[g.lv]=Math.max(best[g.lv],w?star():0);let m='';
+if(!g.paid&&g.sc>0&&ME){g.paid=1;const k=Math.floor(g.sc/10);COIN+=k;try{localStorage.setItem('m2c_'+ME.id,COIN)}catch(e){}m='<br>🪙 獲得金幣 +'+k;try{saveRank()}catch(e){}}
+const rv=g.wrong.map(q=>'<div style="text-align:left;font-size:13px;margin-top:4px">• '+q[0]+' <b style="color:#7be0a0">→ '+q[1][q[2]]+'</b></div>').join('');
+snd(w?880:100,.4);panel(w?'🎉 抵達終點！':'💔 體力用完了',CF[g.lv].nm+'<br>分數 '+g.sc+'・🍓 '+g.coin+'・答對 '+g.ok+'/'+g.n+(w?'<br>'+'⭐'.repeat(star()):'')+m+(rv?'<div style="margin-top:8px;max-height:130px;overflow:auto">📒 錯題複習'+rv+'</div>':''),[['🔄 再跑一次',()=>play(g.lv)],['選擇跑道',menu],['✕ 返回',()=>{close();if(ME)map()}]])}
+/* ---------- 介面 ---------- */
+const bst='border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit;background:#6c63ff;color:#fff;cursor:pointer;margin:5px 4px 0';
+function panel(t,m,btns){pn.innerHTML='<div style="font-size:22px;font-weight:800">'+t+'</div><div style="margin:8px 0;line-height:1.7;font-size:14px">'+m+'</div>';btns.forEach(b=>{const e=document.createElement('button');e.innerHTML=b[0];e.style.cssText=bst;e.onclick=b[1];pn.appendChild(e)});pn.style.display='block'}
+function menu(){g=null;panel('🏃 酷跑闖關','一路向前跑，跳過障礙，<b>用跳躍次數選出數學題的答案</b>！<br>三條跑道題目由易到難',CF.map((c,i)=>[c.nm+' '+(best[i]?'⭐'.repeat(best[i]):'(未通關)'),()=>play(i)]).concat([[ '✕ 返回',()=>{close();if(ME)map()}]]))}
+function kd(e){const k=e.key;if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){e.preventDefault();jump()}else if(k==='p'||k==='P')pz()}
+function pz(){if(!g||!g.run||pn.style.display==='block')return;g.pz=!g.pz;if(!g.pz)last=performance.now()}
+function open(){if(ov)return;ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:70;background:#10182e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;user-select:none;-webkit-user-select:none';
+cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:100%;max-width:700px;aspect-ratio:8/5;border-radius:14px;touch-action:none';cx=cv.getContext('2d');cv.onpointerdown=jump;
+const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;width:100%;max-width:700px';const mk=(t,fl,fn)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=bst+';flex:'+fl+';margin:0;padding:14px';b.onpointerdown=e=>{e.preventDefault();fn()};return b};
+row.append(mk('⬆ 跳（空中可再跳）',4,jump),mk('⏸',1,pz),mk('✕',1,()=>{close();if(ME)map()}));
+pn=document.createElement('div');pn.style.cssText='display:none;position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(20,28,56,.96);color:#fff;border-radius:18px;padding:18px 22px;text-align:center;z-index:5;width:min(92vw,420px);max-height:80vh;overflow:auto';
+ov.append(cv,row,pn);document.body.appendChild(ov);addEventListener('keydown',kd);g=null;cx.fillStyle='#8fd3ff';cx.fillRect(0,0,W,H);menu()}
+function close(){if(!ov)return;if(g)g.run=0;cancelAnimationFrame(raf);removeEventListener('keydown',kd);ov.remove();ov=null;g=null;const cn=document.querySelector('#cn');if(cn)cn.textContent=COIN}
+const ab=document.createElement('button');ab.textContent='🏃 酷跑闖關';ab.style.cssText='position:fixed;left:12px;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:50;padding:9px 13px;border-radius:20px;border:0;background:#2f9e6b;color:#fff;font:600 13px inherit;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer';ab.onclick=open;document.body.appendChild(ab);
+window.__run=open;
+})();
+/* ================= 殭屍保衛戰：數學版（點殭屍答題、善念金幣買道具） ================= */
+(function(){
+const W=480,H=272,LH=68,BX=54;                                        // 畫布；4 條跑道（每條高 68）；左側 54px 是書房（基地）
+const CF=[{n:10,v:7,s:9,p:'算籌守城',nm:'第一關・城門外'},{n:12,v:9.5,s:7.5,p:'孔明智謀退敵',nm:'第二關・城樓下'},{n:15,v:13,s:6,p:'空城計大獲全勝',nm:'第三關・西城保衛戰'}];   // 殭屍數、速度(px/s)、出怪間隔
+let ov,cv,cx,qp,pn,raf,last,g,ac,best=[0,0,0];
+function snd(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),n=ac.createGain();o.frequency.value=f;n.gain.setValueAtTime(.06,ac.currentTime);n.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(n);n.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=lv=>{const a=[];for(let i=lv*3;i<lv*3+3&&i<L.length;i++)L[i].qs.forEach(q=>a.push(q));return a};      // 三關分別取數學關卡 1-3 / 4-6 / 7-9 的題目
+const btn=(t,fn,st)=>{const b=document.createElement('button');b.innerHTML=t;b.style.cssText='border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit;background:#6c63ff;color:#fff;cursor:pointer;margin:4px;'+(st||'');b.onclick=fn;return b};
+function panel(t,m,bs){pn.innerHTML='<div style="font-size:22px;font-weight:800">'+t+'</div><div style="margin:8px 0;line-height:1.7;font-size:14px">'+m+'</div>';bs.forEach(b=>pn.appendChild(btn(b[0],b[1])));pn.style.display='block'}
+function menu(){g=null;qp.textContent='';panel('🧟 殭屍保衛戰・數學版','殭屍從右邊慢慢走向書房，每隻都帶著一道數學題。<br><b>點一隻殭屍，答對就能擊倒它</b>！被闖進書房扣 ❤️。<br>🪙 善念金幣可買「🧊凍結」或「💡提示」。沒有時間壓力，慢慢想。',CF.map((c,i)=>[c.nm+' '+(best[i]?'⭐'.repeat(best[i]):'(未通關)')+'<br><small>'+c.n+' 隻・🧩 '+c.p.length+' 枚碎片</small>',()=>play(i)]).concat([['✕ 返回',()=>{close();if(ME)map()}]]))}
+function play(lv){const c=CF[lv];g={lv,c,qs:sh(pool(lv)).concat(sh(pool(lv))).slice(0,c.n),z:[],sp:0,hp:3,sc:0,cb:0,coin:1,ok:0,wrong:[],t:0,nx:.5,fz:0,sel:null,pz:0,run:1,fx:[],sk:0,ht:null};pn.style.display='none';rp();last=performance.now();raf=requestAnimationFrame(loop)}
+function mk(){const q=g.qs[g.sp];g.sp++;const z={n:g.sp,lane:Math.random()*4|0,x:W+24,q,o:sh(q[1].map((t,i)=>({t,ok:i==q[2],d:0}))).slice(0,3),w:0,sk:0};
+if(!z.o.some(a=>a.ok))z.o[0]=q[1].map((t,i)=>({t,ok:i==q[2],d:0})).find(a=>a.ok);g.z.push(z);if(!g.sel)pick(z)}
+function pick(z){if(!g||!g.run)return;g.sel=z;g.ht=null;rp()}
+/* 題目面板：被選中殭屍的題目與選項；答錯時顯示中文＋泰文提示 */
+function rp(){qp.textContent='';const z=g&&g.sel;if(!z){qp.textContent='等待下一隻殭屍……';return}
+const t=document.createElement('div');t.style.cssText='font-size:17px;font-weight:700;margin-bottom:6px';t.textContent='題'+z.n+'：'+z.q[0];qp.appendChild(t);
+z.o.forEach((o,k)=>{const b=btn(o.t,()=>ans(k),'display:block;width:100%;margin:4px 0;text-align:left;'+(o.d?'opacity:.35;background:#555':''));b.disabled=!!o.d;qp.appendChild(b)});
+if(g.ht){const h=document.createElement('div');h.style.cssText='font-size:13px;margin-top:6px;color:#ffd2d2';h.textContent='💡 提示：'+g.ht.zh+'　ไทย：'+g.ht.th;qp.appendChild(h)}}
+function ans(k){if(!g||!g.run||g.pz||!g.sel)return;const z=g.sel,o=z.o[k];
+if(o.ok){g.ok++;g.sc+=100+g.cb*20;g.cb++;g.coin++;snd(700,.15);kill(z,true)}
+else{o.d=1;g.cb=0;z.x=Math.min(W+24,z.x-16);z.sk=.3;g.sk=.3;snd(150,.25);if(!z.w){z.w=1;g.wrong.push(z.q)}g.ht={zh:z.q[5],th:z.q[4]};rp()}}
+function kill(z,boom){g.z=g.z.filter(a=>a!==z);if(boom)g.fx.push({x:z.x,y:z.lane*LH+LH/2+22,l:.45});if(g.sel===z){g.sel=g.z.slice().sort((a,b)=>a.x-b.x)[0]||null}g.ht=null;rp()}
+function frz(){if(!g||!g.run||g.coin<2)return;g.coin-=2;g.fz=6;snd(500,.2)}                       // 凍結：花 2 枚金幣，殭屍停 6 秒
+function hint(){if(!g||!g.run||g.coin<1||!g.sel)return;const o=g.sel.o.find(a=>!a.ok&&!a.d);if(o){o.d=1;g.coin--;rp()}}   // 提示：花 1 枚金幣，排除一個錯誤選項
+function pz(){if(!g||!g.run||pn.style.display==='block')return;g.pz=!g.pz;if(!g.pz)last=performance.now()}
+function update(dt){g.t+=dt;g.sk=Math.max(0,g.sk-dt);
+if(g.sp<g.c.n&&g.t>=g.nx){mk();g.nx=g.t+g.c.s*(.8+Math.random()*.4)}
+if(g.fz>0)g.fz-=dt;else for(const z of g.z)z.x-=g.c.v*dt;
+for(const z of g.z.slice()){z.sk=Math.max(0,z.sk-dt);if(z.x<=BX){g.hp--;g.cb=0;snd(120,.35);if(!z.w)g.wrong.push(z.q);kill(z,false);g.sk=.4;if(g.hp<=0){fin(false);return}}}
+g.fx.forEach(f=>f.l-=dt);g.fx=g.fx.filter(f=>f.l>0);if(g.sp>=g.c.n&&!g.z.length)fin(true)}
+function draw(){const c=cx;c.save();if(g.sk>0)c.translate((Math.random()-.5)*6,0);
+for(let i=0;i<4;i++){c.fillStyle=i%2?'#a9cc90':'#b9d8a0';c.fillRect(0,i*LH,W,LH)}c.fillStyle='rgba(142,59,70,.35)';c.fillRect(0,0,BX,H);c.font='22px sans-serif';c.textAlign='center';c.textBaseline='middle';for(let i=0;i<4;i++)c.fillText('🧱',BX/2,i*LH+LH/2+6);
+for(const z of g.z){const y=z.lane*LH+LH/2+6,wob=Math.sin(g.t*6+z.n)*.12*(g.fz>0?0:1);if(g.sel===z){c.strokeStyle='#f5b301';c.lineWidth=4;c.beginPath();c.arc(z.x,y,30,0,7);c.stroke()}
+c.save();c.translate(z.x+(z.sk>0?(Math.random()-.5)*6:0),y);c.rotate(wob);c.font='42px sans-serif';c.fillText('🧟',0,0);c.restore();c.font='bold 12px sans-serif';c.fillStyle='#17304a';c.fillText('題'+z.n+(g.fz>0?' ❄️':''),z.x,y-32)}
+c.font='34px sans-serif';g.fx.forEach(f=>c.fillText('💥',f.x,f.y));c.restore();
+c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,0,W,20);c.fillStyle='#fff';c.font='bold 12px sans-serif';c.textAlign='left';c.fillText('❤️'.repeat(Math.max(0,g.hp))+'  ⭐'+g.sc+'  🪙'+g.coin+'  🔥連擊'+g.cb+'  '+g.sp+'/'+g.c.n+'隻  🧩 '+[...g.c.p].map((ch,i)=>i<g.ok?ch:'□').join(''),8,10)}
+function loop(ts){if(!g||!g.run)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(!g.pz)update(dt);if(g&&g.run){draw();raf=requestAnimationFrame(loop)}}
+const star=()=>g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1;
+function fin(w){g.run=0;draw();best[g.lv]=Math.max(best[g.lv],w?star():0);let m='';
+if(!g.paid&&g.sc>0&&ME){g.paid=1;const k=Math.floor(g.sc/10);COIN+=k;try{localStorage.setItem('m2c_'+ME.id,COIN)}catch(e){}m='<br>🪙 獲得金幣 +'+k;try{saveRank()}catch(e){}}
+const rv=g.wrong.map(q=>'<div style="text-align:left;font-size:13px;margin-top:4px">• '+q[0]+' <b style="color:#7be0a0">→ '+q[1][q[2]]+'</b></div>').join('');
+const ce=w?'<div style="border:3px double #f0c040;border-radius:12px;padding:8px;margin:8px 0">🏅 榮譽證書<br><b style="font-size:18px">'+(ME?esc(ME.name):'勇者')+'</b><br>成功守住「'+CF[g.lv].nm+'」'+'⭐'.repeat(star())+'<br>🧩 通關密語：<b>'+g.c.p+'</b>'+(g.ok>=g.c.p.length?'':'（碎片未集滿）')+'</div>':'';
+snd(w?880:100,.4);panel(w?'🎉 守住書房！':'💀 書房被攻陷了','分數 '+g.sc+'・擊倒 '+g.ok+'/'+g.c.n+m+ce+(rv?'<div style="margin-top:6px;max-height:110px;overflow:auto">📒 錯題複習'+rv+'</div>':''),[['🔄 再玩一次',()=>play(g.lv)],['選擇關卡',menu],['✕ 返回',()=>{close();if(ME)map()}]])}
+function open(){if(ov)return;ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:70;background:#10182e;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;overflow:auto;color:#fff';
+cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:100%;max-width:700px;aspect-ratio:480/272;border-radius:14px;touch-action:none;flex:none';cx=cv.getContext('2d');
+cv.onpointerdown=e=>{if(!g||!g.run)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,ln=y/LH|0;let b=null,bd=40;g.z.forEach(z=>{const d=Math.hypot(z.x-x,z.lane*LH+LH/2-y);if(d<bd){bd=d;b=z}});if(b)pick(b)};
+qp=document.createElement('div');qp.style.cssText='width:100%;max-width:700px;min-height:110px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px;flex:none';
+const tr=document.createElement('div');tr.style.cssText='display:flex;gap:6px;width:100%;max-width:700px;flex:none';[['🧊 凍結（2🪙）',frz],['💡 提示（1🪙）',hint],['⏸',pz],['✕',()=>{close();if(ME)map()}]].forEach(a=>tr.appendChild(btn(a[0],a[1],'flex:1;margin:0;padding:12px 6px;font-size:13px')));
+pn=document.createElement('div');pn.style.cssText='display:none;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(20,28,56,.97);color:#fff;border-radius:18px;padding:18px 22px;text-align:center;z-index:5;width:min(92vw,430px);max-height:84vh;overflow:auto';
+ov.append(cv,qp,tr,pn);document.body.appendChild(ov);cx.fillStyle='#a9cc90';cx.fillRect(0,0,W,H);menu()}
+function close(){if(!ov)return;if(g)g.run=0;cancelAnimationFrame(raf);ov.remove();ov=null;g=null;const cn=document.querySelector('#cn');if(cn)cn.textContent=COIN}
+const ab=document.createElement('button');ab.textContent='🧟 殭屍保衛戰';ab.style.cssText='position:fixed;left:12px;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:50;padding:9px 13px;border-radius:20px;border:0;background:#8e3b46;color:#fff;font:600 13px inherit;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer';ab.onclick=open;document.body.appendChild(ab);
+window.__zom=open;
 })();
 /* ================= 空城計主題與冒險功能 ================= */
 /* 關卡改成三國劇情名稱（保留原數學主題在說明文字中） */
@@ -438,8 +569,7 @@ const EL=[['司馬懿','城門大開，琴聲悠揚……其中必有埋伏！�
 function endChk(){if(!L.every((_,i)=>P[i]>0))return;let d=0;try{d=localStorage.getItem('m2e_'+ME.id)}catch(e){}if(d)return;try{localStorage.setItem('m2e_'+ME.id,1)}catch(e){}setTimeout(()=>story(cert,EL),1200)}
 
 home();
-</script>
-<!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
+</script><!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
 <script src="../../sync-client.js"></script>
 <script>
 /* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
