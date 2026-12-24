@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/claude-hooks/session-start.mjs\"", "timeout": 30 } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Edit|MultiEdit|Write|NotebookEdit|Bash",
+        "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/record-guard/pre-edit-guard.mjs\"", "timeout": 15 } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|MultiEdit|Write",
+        "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/claude-hooks/post-edit-check.mjs\"", "timeout": 30 } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/record-guard/stop-check.mjs\"", "timeout": 30 } ] }
+    ]
+  }
+}

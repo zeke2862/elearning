@@ -1,0 +1,6 @@
+# Claude Code 本機用
+.claude/settings.local.json
+.claude/record-guard-unlock
+# 打包出來的交付 zip（不上線）
+output/
+__pycache__/
