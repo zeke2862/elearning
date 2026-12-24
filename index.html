@@ -740,6 +740,7 @@ async function doLogin() {
 
 function showHub(identity) {
   saveActiveStudent(identity);
+  setupPhoneRow(identity);
 
   document.getElementById("loginView").style.display = "none";
   const hub = document.getElementById("hubView");
@@ -784,6 +785,45 @@ function showHub(identity) {
   // 🥚 每次進選單都刷新一次寵物養成區入口顯示的 GBit 餘額
   if (typeof petUpdateZoneEntry === "function") {
     petUpdateZoneEntry();
+  }
+}
+
+// 📱 手機紀錄：教室座位核對通過才給綁定碼；手機上則提供查看紀錄的入口
+function setupPhoneRow(identity) {
+  let row = document.getElementById("phoneRow");
+  if (!row) {
+    row = document.createElement("div");
+    row.id = "phoneRow";
+    row.style.cssText = "margin:12px 0;text-align:center";
+    document.getElementById("hubView").appendChild(row);
+  }
+  row.textContent = "";
+  if (identity.verified && !identity.isDemo && schoolHostReachable) {
+    const btn = document.createElement("button");
+    const out = document.createElement("div");
+    btn.type = "button";
+    btn.textContent = "📱 綁定我的手機";
+    btn.onclick = async () => {
+      out.textContent = "取得綁定碼中…";
+      try {
+        const res = await fetchWithTimeout(`${SCHOOL_HOST}/bind-code`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ studentNumber: identity.studentNumber })
+        }, 30000);
+        const data = await res.json();
+        out.textContent = data.success
+          ? `綁定碼 ${data.code}（10 分鐘內有效）。在手機打開線上 ELEARNING →「我的學校紀錄」輸入。不要給別人看！`
+          : data.message;
+      } catch (err) { out.textContent = "目前無法取得綁定碼，請告訴老師"; }
+    };
+    row.append(btn, out);
+  } else if (location.protocol === "https:") {
+    const link = document.createElement("a");
+    link.href = "./my-records.html";
+    link.textContent = "📱 我的學校紀錄";
+    link.style.color = "#93c5fd";
+    row.appendChild(link);
   }
 }
 

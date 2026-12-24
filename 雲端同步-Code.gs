@@ -28,6 +28,7 @@ function doPost(e) {
       return jsonOut_({ success: true });
     }
 
+    if (["schoolPush", "schoolCode", "phoneBind", "phonePull"].indexOf(data.action) >= 0) return jsonOut_(school_(data));  // 校內紀錄 ↔ 手機
     if (data.action === "gLogin" || data.action === "gPull" || data.action === "gPush") return jsonOut_(gHandle_(data));
     if (data.action === "submitWork") return jsonOut_(wSubmit_(data));        // 作品投稿
     // 同名「feedback」有兩種：帶 gameKey 的是遊戲結束後的星級回饋（作品回饋）；其餘是 💬 回饋區的建議（回饋）
@@ -53,6 +54,8 @@ function doPost(e) {
 
 // 老師端用 GET 把「還沒處理」的資料一次領走
 function doGet(e) {
+  // 老師電腦先問「這份雲端程式認不認得校內同步」，認得才會送出紀錄與密鑰
+  if (e && e.parameter && e.parameter.action === "schoolVer") return jsonOut_({ success: true, school: 1 });
   // 數學科 JB2 老師報表：要帶 ?action=jb2&token=密碼 才會回傳（密碼設在「專案設定 → 指令碼屬性」JB2_TOKEN）
   if (e && e.parameter && e.parameter.action === "jb2") return jb2Report_(e);
   if (e && e.parameter && e.parameter.action === "games") return gamesReport_(e);
@@ -873,3 +876,86 @@ function wInstallAutoRecover() {
   return "已設定：每 10 分鐘自動檢查一次";
 }
 function wAutoRecoverTick() { wRecoverFromQueue(500); }
+
+// =====================================================================
+// ===== 校內紀錄 ↔ 學生手機 =====
+//   schoolPush / schoolCode：只有老師電腦能用（要帶指令碼屬性 SCHOOL_KEY）
+//   phoneBind：學號＋教室螢幕上的 6 位綁定碼 → 換到這支手機專用的鑰匙 token
+//   phonePull：學號＋token → 讀自己的紀錄
+// school_records 欄位：A 學號｜B 紀錄(JSON)｜C 更新時間｜D 綁定碼雜湊｜E 到期時間｜F 打錯次數｜G 已綁定手機(JSON)
+// =====================================================================
+function school_(data) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = schoolSheet_();
+    if (data.action === "schoolPush" || data.action === "schoolCode") {
+      var key = PropertiesService.getScriptProperties().getProperty("SCHOOL_KEY");
+      if (!key || String(data.key) !== key) return { success: false, message: "forbidden" };
+      if (data.action === "schoolCode") {
+        var r = schoolRow_(sh, data.studentNumber, true);
+        sh.getRange(r, 4, 1, 3).setValues([[sha_(data.code), Date.now() + 10 * 60000, 0]]);
+        return { success: true };
+      }
+      (data.students || []).forEach(function (st) {
+        var row = schoolRow_(sh, st.studentNumber, true);
+        var rec = { save: st.save || null, scores: st.scores || [] };
+        var txt = JSON.stringify(rec);
+        while (txt.length > 45000 && rec.scores.length) { rec.scores.pop(); txt = JSON.stringify(rec); }
+        if (txt.length > 45000) { rec.save = null; txt = JSON.stringify(rec); }   // 儲存格上限
+        sh.getRange(row, 2, 1, 2).setValues([[txt, new Date()]]);
+      });
+      return { success: true };
+    }
+    var found = schoolRow_(sh, data.studentNumber, false);
+    var v = found ? sh.getRange(found, 1, 1, 7).getValues()[0] : null;
+    var tokens = [];
+    try { tokens = JSON.parse(v[6] || "[]"); } catch (e) {}
+    var token = String(data.token || "");
+    if (data.action === "phoneBind") {
+      if (!v || !v[3] || Date.now() > Number(v[4])) return { success: false, message: "綁定碼不對或已過期，請回教室重新取得" };
+      if (sha_(data.code) !== v[3]) {
+        var fails = Number(v[5] || 0) + 1;
+        sh.getRange(found, 6).setValue(fails);
+        if (fails >= 5) sh.getRange(found, 4).setValue("");   // 打錯 5 次，這組碼作廢
+        return { success: false, message: "綁定碼不對或已過期，請回教室重新取得" };
+      }
+      token = Utilities.getUuid() + Utilities.getUuid();
+      tokens = tokens.concat(sha_(token)).slice(-3);          // 最多記 3 支裝置
+      sh.getRange(found, 4, 1, 4).setValues([["", "", 0, JSON.stringify(tokens)]]);   // 綁定碼只能用一次
+    } else if (!v || tokens.indexOf(sha_(token)) < 0) {
+      return { success: false, expired: true, message: "這支手機還沒綁定，請回教室取得綁定碼" };
+    }
+    var record = null;
+    try { record = v[1] ? JSON.parse(v[1]) : null; } catch (e) {}
+    return { success: true, token: token, record: record, updatedAt: v[2] };
+  } catch (err) {
+    return { success: false, message: String(err && err.message || err) };
+  } finally { lock.releaseLock(); }
+}
+
+function schoolSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName("school_records");
+  if (!sh) {
+    sh = ss.insertSheet("school_records");
+    sh.getRange("A:A").setNumberFormat("@");   // 學號當文字存，開頭的 0 才不會不見
+    sh.appendRow(["學號", "紀錄(JSON)", "更新時間", "綁定碼", "到期", "錯誤次數", "手機"]);
+  }
+  return sh;
+}
+
+function schoolRow_(sh, studentNumber, create) {
+  var no = String(studentNumber || "").trim();
+  if (!no) throw new Error("缺少學號");
+  var last = sh.getLastRow();
+  if (last > 1) {
+    var col = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < col.length; i++) if (String(col[i][0]) === no) return i + 2;
+  }
+  if (!create) return 0;
+  sh.getRange(last + 1, 1).setNumberFormat("@").setValue(no);
+  return last + 1;
+}
+
+function sha_(text) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(text || "")));
+}
