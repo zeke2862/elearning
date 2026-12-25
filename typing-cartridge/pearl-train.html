@@ -20,11 +20,14 @@ select{padding:8px;border:2px solid #e6dccb;border-radius:10px;max-width:100%}
 #hud{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#3b3a4a;color:#fff;border-radius:14px 14px 0 0;padding:8px 14px;font-weight:700}
 #hud span:first-child{flex:1}
 #hud button{min-height:32px;padding:2px 12px;color:#3b3a4a}
-canvas{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;background:#eaf4fb;border:3px solid #3b3a4a;border-top:none}
+canvas{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;background:#eaf4fb;border:3px solid #3b3a4a;border-top:none}
 #inbox{display:flex;gap:8px;align-items:center;margin:8px 0}
-#tin{flex:1;font-size:1.4rem;padding:8px 12px;border:3px solid #3d8fb0;border-radius:12px;min-width:0;background:#fff}
-#tip{min-height:1.5em;color:#c0504d;font-weight:800}
-#text{background:#fffdf8;border:2px solid #e6dccb;border-radius:14px;padding:10px 14px;font-size:1.35rem;line-height:1.9;height:6.2em;overflow:hidden;white-space:pre-wrap}
+#tin{flex:1;font-size:1.8rem;padding:8px 12px;border:3px solid #3d8fb0;border-radius:12px;min-width:0;background:#fff}
+#tip{min-height:1.5em;color:#c0504d;font-weight:800;font-size:1.2rem}
+#text{background:#fffdf8;border:2px solid #e6dccb;border-radius:14px;padding:10px 14px;font-size:1.8rem;line-height:1.9;height:5.8em;position:relative;overflow:hidden;white-space:pre-wrap}
+#text.zh{line-height:2.3;height:7em}
+#text rt{font-size:.55em;color:#3d6f8a;font-family:system-ui,sans-serif}
+#text ruby{margin:0 1px}
 #text b{background:#ffe27a;border-radius:4px;text-decoration:underline}
 #text s{color:#9a94a6;text-decoration:none}
 #text u{background:#ffd5d0;text-decoration:none;border-radius:4px}
@@ -37,6 +40,18 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid
 .stats div{background:#fff;border:2px solid #e6dccb;border-radius:14px;padding:10px;text-align:center}
 .stats b{display:block;font-size:2rem}
 a{color:#3d8fb0}
+#s-play.on{display:flex;flex-direction:column}
+#text{order:1;margin-top:8px}#inbox{order:2}#tip{order:3}#kb{order:4}
+@media (max-width:700px){
+  .wrap{padding:6px}
+  #hud{gap:8px;padding:4px 8px;font-size:.9rem}#hud span:first-child{flex:1 0 100%}#hud button{min-height:30px;padding:0 10px}
+  #text{font-size:1.45rem;height:4.4em;margin-top:6px;padding:4px 8px}
+  #text.zh{height:4.9em}
+  #inbox{margin:6px 0}#tin{font-size:1.5rem}
+  #tip{font-size:1rem}
+  #kb div{gap:2px;margin:2px 0}#kb i{width:6.8vw;padding:3px 0}
+  #modes button{font-size:1rem;padding:10px 12px}
+}
 </style>
 </head>
 <body>
@@ -61,7 +76,7 @@ a{color:#3d8fb0}
 <section id="s-play" class="screen">
   <div id="hud"><span id="hTitle"></span><span id="hTime"></span><span id="hSpd"></span><span id="hAcc"></span>
     <button id="pause">暫停</button><button id="quit">結束看成績</button></div>
-  <canvas id="cv" width="960" height="540"></canvas>
+  <canvas id="cv" width="720" height="340"></canvas>
   <div id="inbox"><input id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
   <div id="tip"></div>
   <div id="text"></div>
@@ -162,7 +177,16 @@ const MIN_HEAD = 600;
 let G = null, raf = 0;
 const COLORS = ['#f28b82', '#fbbc4a', '#81c995', '#78b7f0', '#c58af9'];
 const weightOf = (mode, text) => mode === 'en' ? Math.min(text.length, 16) + 1 : 1;
-const unitPx = mode => mode === 'en' ? 13 : 38;
+const unitPx = mode => mode === 'en' ? 16 : 52;
+const small = matchMedia('(max-width:700px)');
+let view = { w: 960, h: 540, x: 0, y: 0 };
+function fitCanvas() {
+  const cv = $('#cv'), dpr = Math.min(3, window.devicePixelRatio || 1);
+  view.w = small.matches ? 420 : 720; view.h = small.matches ? 280 : 340;
+  cv.width = view.w * dpr; cv.height = view.h * dpr;
+  cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+small.addEventListener('change', () => { if (G) fitCanvas(); });
 
 // ---------- 學號與成績回傳（照「遊戲接入規格」，寄信交給 sync-client.js） ----------
 const hasSync = typeof keyagentUpdateOtherGame === 'function';
@@ -224,6 +248,7 @@ function start() {
   toks.forEach(addBall);
   $('#hTitle').textContent = title + '・' + mapName + '地圖' + '（WPM ' + sel.level + '）';
   $('#pause').textContent = '暫停';
+  fitCanvas(); view.x = view.y = 0; $('#text').classList.toggle('zh', mode === 'zh');
   show('s-play'); buildKb(); tip(mode === 'en' ? '打完一個單字後按空白鍵發射。打第一個字開始計時。' : mode === 'zh' ? '切換成中文輸入法，選好字就會發射。標點要打全形。' : '直接打鍵盤。打第一個鍵開始計時。');
   const el = $('#tin'); el.value = ''; el.disabled = false; el.focus();
   refresh();
@@ -277,9 +302,27 @@ function submit(typed) {
   if (same(exp)) hit = exp;
   else if (same(p[0])) hit = p[0];
   else if (G.afterWrong) { const i = p.indexOf(exp); hit = [p[i + 1], p[i + 2]].find(same) || null; }
-  if (hit) correct(hit); else mistake(typed, exp);
+  if (hit) correct(hit);
+  else if (isPunct(exp.text)) {
+    // 漏打標點、直接打後面的字：標點算錯並跳過，這個字照算對
+    let i = p.indexOf(exp), next;
+    while (p[i] && isPunct(p[i].text)) i++;
+    next = p[i];
+    if (same(next)) { p.slice(p.indexOf(exp), i).forEach(b => skip(b, '（沒打）')); correct(next); }
+    else skip(exp, typed);
+  } else if (G.mode === 'en' && letters(exp.text) && letters(exp.text) === letters(typed)) skip(exp, typed);   // 英文只有標點不同
+  else mistake(typed, exp);
   refresh(); hud();
   if (!pending().length) finish('全部打完了！🎉');
+}
+const isPunct = t => /^[\p{P}\p{S}]+$/u.test(t);
+const letters = t => norm(t).replace(/[\p{P}\p{S}]/gu, '');
+function skip(b, typed) {
+  G.wrong++; G.streak = 0; G.afterWrong = false;
+  if (G.wrongList.length < 100) G.wrongList.push([b.text, typed]);
+  if (b.ti >= G.cursor) G.cursor = b.ti + 1;
+  remove(b);
+  tip(`⚠️ 標點「${b.text}」打錯了，記一次錯、先跳過`);
 }
 function correct(b) {
   const pos = layout().find(x => x[0] === b);
@@ -334,46 +377,56 @@ function mistake(typed, exp) {
 function fly(to, text, color, good) { G.fx.push({ to, text, color, good, t: 0 }); }
 
 // ---------- 畫面 ----------
-function capsule(c, x, y, ang, len, text, color, ring, junk) {
+function capsule(c, x, y, ang, len, text, color, ring, junk, py) {
   c.save(); c.translate(x, y);
   if (Math.cos(ang) < -0.01) ang += Math.PI;
+  if (G.mode !== 'en' && !junk) ang = 0;
   c.rotate(ang);
-  const w = Math.max(30, len - 3), h = 34;
-  c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 17);
+  const w = Math.max(44, len - 3), h = 48;
+  c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 23);
   const g = c.createLinearGradient(0, -h / 2, 0, h / 2);
   g.addColorStop(0, '#ffffff'); g.addColorStop(.45, color); g.addColorStop(1, color);
   c.fillStyle = g; c.fill();
   c.lineWidth = ring ? 5 : 1.5; c.strokeStyle = ring ? '#e8590c' : junk ? '#c0504d' : '#0004'; c.stroke();
   c.fillStyle = junk ? '#fff' : '#222';
-  c.font = 'bold ' + (G.mode === 'en' ? 16 : 21) + 'px Consolas,"Noto Sans TC","Microsoft JhengHei",monospace';
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(text, 0, 1, w - 4);
+  if (py) { c.font = '14px system-ui,sans-serif'; c.fillText(py, 0, -13, w - 6); }
+  c.font = 'bold ' + (G.mode === 'en' ? 22 : py ? 25 : 30) + 'px Consolas,"Noto Sans TC","Microsoft JhengHei",monospace';
+  c.fillText(text, 0, py ? 8 : 1, w - 6);
   c.restore();
 }
 function draw(dt) {
   const c = $('#cv').getContext('2d');
-  c.clearRect(0, 0, 960, 540);
+  const balls = layout(), exp = expected();
+  // 鏡頭跟著現在要打的那顆彩珠（字才夠大，手機也看得清楚）
+  const focus = balls.find(x => x[0] === exp), fp = at(Math.max(0, focus ? focus[1] : G.head));
+  const clamp = (v, max) => Math.max(0, Math.min(max, v));
+  const k = Math.min(1, dt * 5);
+  view.x += (clamp(fp.x - view.w / 2, 960 - view.w) - view.x) * k;
+  view.y += (clamp(fp.y - view.h * .45, 540 - view.h) - view.y) * k;
+  BASE.x = view.x + view.w - 34; BASE.y = view.y + view.h - 34;
+  c.clearRect(0, 0, view.w, view.h);
+  c.save(); c.translate(-view.x, -view.y);
   c.beginPath(); PATH.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
   c.lineCap = 'round'; c.lineJoin = 'round';
-  c.strokeStyle = '#b7a58c'; c.lineWidth = 44; c.stroke();
-  c.strokeStyle = '#efe3cd'; c.lineWidth = 36; c.stroke();
+  c.strokeStyle = '#b7a58c'; c.lineWidth = 60; c.stroke();
+  c.strokeStyle = '#efe3cd'; c.lineWidth = 52; c.stroke();
   const hole = PATH[PATH.length - 1], hx = hole.x;
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3b3a4a';
   c.beginPath(); c.arc(hx, hole.y, 32, 0, 7); c.fill();
   c.font = '34px serif'; c.fillText('⛰️', hx, hole.y - 34);
-  const balls = layout(), exp = expected();
   for (let i = balls.length - 1; i >= 0; i--) {
     const [b, d] = balls[i];
     if (d < 0) continue;
     const p = at(d);
-    capsule(c, p.x, p.y, p.ang, b.len, b.text, b.color, b === exp, b.junk);
+    capsule(c, p.x, p.y, p.ang, b.len, b.text, b.color, b === exp, b.junk, G.mode === 'zh' && !b.junk ? G.toks[b.ti].py : null);
   }
   if (G.head < END) { const p = at(G.head + 22); c.font = '34px serif'; c.textAlign = 'center'; c.save(); c.translate(p.x, p.y - 4); if (Math.cos(p.ang) > 0) c.scale(-1, 1); c.fillText('🚂', 0, 0); c.restore(); }
   // 發射台
   const grd = c.createRadialGradient(BASE.x - 12, BASE.y - 12, 4, BASE.x, BASE.y, 46);
   grd.addColorStop(0, '#fff'); grd.addColorStop(1, '#f2a541');
-  c.fillStyle = grd; c.beginPath(); c.arc(BASE.x, BASE.y, 42, 0, 7); c.fill();
-  c.font = '44px serif'; c.textAlign = 'center'; c.fillText('🐼', BASE.x, BASE.y + 2);
+  c.fillStyle = grd; c.beginPath(); c.arc(BASE.x, BASE.y, 28, 0, 7); c.fill();
+  c.font = '30px serif'; c.textAlign = 'center'; c.fillText('🐼', BASE.x, BASE.y + 2);
   if (G.compose) { c.font = 'bold 22px sans-serif'; c.fillStyle = '#3b3a4a'; c.fillText(G.compose, BASE.x + 110, BASE.y); }
   // 飛行中的彩珠
   G.fx = G.fx.filter(f => (f.t += dt) < .45);
@@ -383,6 +436,12 @@ function draw(dt) {
     if (k < 1) capsule(c, x, y, 0, weightOf(G.mode, f.text) * unitPx(G.mode), f.text, f.color, false, !f.good);
     else { c.font = '34px serif'; c.textAlign = 'center'; c.fillText(f.good ? '✨' : '💥', x, y); }
   }
+  c.restore();
+  // 離山洞還有多遠（手機看不到整張地圖，用這條提醒）
+  const left = Math.max(0, 1 - (G.head) / END);
+  c.fillStyle = '#0002'; c.fillRect(10, view.h - 16, 150, 9);
+  c.fillStyle = left < .25 ? '#c0504d' : '#5cb85c'; c.fillRect(10, view.h - 16, 150 * left, 9);
+  c.fillStyle = '#3b3a4a'; c.font = 'bold 13px sans-serif'; c.textAlign = 'left'; c.fillText('離山洞', 10, view.h - 27);
 }
 function speed() {
   const min = Math.max(G.secs, 1) / 60;
@@ -407,10 +466,11 @@ function refresh() {
       const t = G.toks[k];
       if (t.br && html) html += '\n';
       const tag = k === i ? 'b' : !left.has(k) ? 's' : k < i ? 'u' : '';
-      html += (tag ? `<${tag}>${esc(t.text)}</${tag}>` : esc(t.text)) + (G.mode === 'en' ? ' ' : '');
+      const inner = G.mode === 'zh' && t.py ? `<ruby>${esc(t.text)}<rt>${esc(t.py)}</rt></ruby>` : esc(t.text);
+      html += (tag ? `<${tag}>${inner}</${tag}>` : inner) + (G.mode === 'en' ? ' ' : '');
     }
     $('#text').innerHTML = html;
-    const cur = $('#text b'); $('#text').scrollTop = Math.max(0, cur.offsetTop - $('#text').offsetTop - 45);
+    const cur = $('#text b'); $('#text').scrollTop = Math.max(0, cur.offsetTop - (G.mode === 'zh' ? 24 : 12));
   }
   hitKb(exp.text);
 }
@@ -457,7 +517,7 @@ function flush(enter) {
   if (G.mode === 'en') {
     // 按空白鍵或 Enter 才發射；還沒打完的單字留在框裡
     const parts = tin.value.split(/\s+/), rest = enter || /\s$/.test(tin.value) ? '' : parts.pop();
-    tin.value = rest;
+    if (tin.value !== rest) tin.value = rest;
     parts.filter(Boolean).forEach(submit);
     return;
   }
@@ -472,10 +532,17 @@ function flush(enter) {
 }
 // 按下第一個鍵（含輸入法組字）列車就開、時間就算
 const begin = () => { if (G && !G.over && !G.paused) G.started = true; };
-tin.addEventListener('compositionstart', () => { begin(); composing = true; if (G && G.mode !== 'zh') tip('⚠️ 現在是中文輸入法，請切換成英文'); });
-tin.addEventListener('compositionupdate', e => { if (G) G.compose = e.data || ''; });
+tin.addEventListener('compositionstart', () => { begin(); composing = true; });
+tin.addEventListener('compositionupdate', e => {
+  if (!G) return;
+  G.compose = e.data || '';
+  if (G.mode !== 'zh' && /[^\x20-\x7e‘’“”]/.test(G.compose)) tip('⚠️ 現在是中文輸入法，請切換成英文');
+});
 tin.addEventListener('compositionend', () => { composing = false; if (G) G.compose = ''; flush(); });
-tin.addEventListener('input', e => { if (!composing && !e.isComposing) flush(); });
+tin.addEventListener('input', e => {
+  // 手機的英文鍵盤打字時也算「組字中」，只要是英數就直接判斷
+  if ((!composing && !e.isComposing) || (G && G.mode !== 'zh' && /^[\x20-\x7e‘’“”]*$/.test(tin.value))) flush();
+});
 tin.addEventListener('keydown', e => { if (e.key.length === 1 || e.keyCode === 229) begin(); });
 tin.addEventListener('input', begin);
 tin.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); flush(true); } });
