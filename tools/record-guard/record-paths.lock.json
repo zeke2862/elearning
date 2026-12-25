@@ -1,0 +1,838 @@
+{
+ "core": {
+  "sync-client.js": "8cfbfca6c6b8c69b",
+  "雲端同步-Code.gs": "835ee0bd1173864e",
+  "math/JB2/report.js": "ee6d206f25521291",
+  "math/JB2/jb2-sync.js": "f6bdfb2f83218e55",
+  "math/JB2/report-apps-script.gs": "4a041449c669dc1a",
+  "math/JB2/jb2-feedback.js": "8ab6742d97728e99",
+  "math/math-game-common.js": "83d0c34768a52e16",
+  "cartridge/learn/learn-cloud.js": "810ecc39b88dd5c8",
+  "cartridge/learn/learn-recorder.js": "653cfdc46fa93aef"
+ },
+ "lines": {
+  "COMPUTER/zombie/game.js": [
+   "keyagentUpdateOtherGame('zombie', old => {",
+   "const og = keyagentGetOtherGames();",
+   "if (typeof keyagentInstallPageHideSync === 'function') keyagentInstallPageHideSync();"
+  ],
+  "COMPUTER/zombie/index.html": [
+   "<script src=\"../../sync-client.js?v=20261118a\"></script>"
+  ],
+  "COMPUTER/ztype/game.js": [
+   "if (typeof keyagentInstallPageHideSync === 'function') keyagentInstallPageHideSync();",
+   "const og = keyagentGetOtherGames();",
+   "keyagentUpdateOtherGame('ztype', old => {"
+  ],
+  "COMPUTER/ztype/index.html": [
+   "<script src=\"../../sync-client.js?v=20261118a\"></script>"
+  ],
+  "Cells/savesys.html": [
+   "// 見 sync-client.js 的 keyagentMergeSaveInto()。"
+  ],
+  "Cells/鍵位特工-8線上功能.html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "if(typeof keyagentSchedulePush === \"function\") keyagentSchedulePush(2000);",
+   "if(typeof keyagentInstallPageHideSync === \"function\") keyagentInstallPageHideSync();"
+  ],
+  "God/index-simple.html": [
+   "const DEFAULT_CLOUD_WEBHOOK_URL = \"https://script.google.com/macros/s/AKfycbyEGf5vu0UvFEKFxfsbebSnoPOfIKbQKsgUXZuOzU2VjW61T5Sqi2knO9QvqBOC-qJnXQ/exec\";"
+  ],
+  "God/index.html": [
+   "const DEFAULT_CLOUD_WEBHOOK_URL = \"https://script.google.com/macros/s/AKfycbyEGf5vu0UvFEKFxfsbebSnoPOfIKbQKsgUXZuOzU2VjW61T5Sqi2knO9QvqBOC-qJnXQ/exec\";"
+  ],
+  "God/server.js": [
+   "// 💡 離開頁面時用 sendBeacon 送的同步資料是 text/plain（避免 CORS 預檢），這裡轉回物件",
+   "function keyagentIsObj(v){ return v && typeof v === \"object\" && !Array.isArray(v); }",
+   "function keyagentMaxNum(a, b){ return Math.max(Number(a) || 0, Number(b) || 0); }",
+   "function keyagentMergeNumMax(a, b){",
+   "if (typeof x === \"number\" || typeof y === \"number\") out[k] = keyagentMaxNum(x, y);",
+   "function keyagentMergeLevels(a, b){",
+   "stars: keyagentMaxNum(x.stars, y.stars),",
+   "bestWpm: keyagentMaxNum(x.bestWpm, y.bestWpm),",
+   "bestAcc: keyagentMaxNum(x.bestAcc, y.bestAcc),",
+   "bestCombo: keyagentMaxNum(x.bestCombo, y.bestCombo),",
+   "plays: keyagentMaxNum(x.plays, y.plays),",
+   "function keyagentMergeOther(a, b, newerIsA){",
+   "if (!keyagentIsObj(a)) return b;",
+   "if (!keyagentIsObj(b)) return a;",
+   "else if (keyagentIsObj(x) && keyagentIsObj(y)) {",
+   "out[k] = keyagentMergeOther(x, y, nA);",
+   "function keyagentMergeProgress(local, cloud){",
+   "out.storyClearedChapter = keyagentMaxNum(local.storyClearedChapter, cloud.storyClearedChapter);",
+   "chapters[cid] = Object.assign({}, a, b, { levels: keyagentMergeLevels(a.levels, b.levels) });",
+   "out.minigames = keyagentMergeLevels(local.minigames, cloud.minigames);",
+   "bestTime: keyagentMaxNum(le.bestTime, ce.bestTime), bestScore: keyagentMaxNum(le.bestScore, ce.bestScore),",
+   "bestGrade: best.bestGrade || le.bestGrade || ce.bestGrade || null, plays: keyagentMaxNum(le.plays, ce.plays)",
+   "out.stats = keyagentMergeNumMax(local.stats, cloud.stats);",
+   "out.towerResearch = keyagentMergeNumMax(local.towerResearch, cloud.towerResearch);",
+   "const shop = keyagentMergeNumMax(local.shop, cloud.shop);",
+   "const earned = keyagentMaxNum(local.gbitEarnedLifetime, cloud.gbitEarnedLifetime);",
+   "const spent = keyagentMaxNum(local.gbitSpentLifetime, cloud.gbitSpentLifetime);",
+   "out.otherGames = keyagentMergeOther(local.otherGames, cloud.otherGames, (Number((local.otherGames || {}).updatedAt) || 0) >= (Number((cloud.otherGames || {}).updatedAt) || 0));",
+   "let merged = save ? keyagentMergeProgress(existing, save) : existing;",
+   "merged.otherGames = keyagentMergeOther(exOther, other, exNewer);"
+  ],
+  "God/打字修仙傳-線上功能.html": [
+   "const SCHOOL_SHEET_WEBHOOK_URL = \"https://script.google.com/macros/s/AKfycbwVsNUmhpicvrNRmqcsZhIl2TMuImIMBwO40P9Oxma0fWPgT_j2sEDu4IPegXjr4K9c/exec\"; // 例如：\"https://script.google.com/macros/s/xxx/exec\""
+  ],
+  "admin.html": [
+   "<input type=\"text\" id=\"cloudRelayUrlInput\" placeholder=\"貼上 Apps Script Web App 網址（https://script.google.com/macros/s/.../exec）\" style=\"flex:1; min-width:320px;\">",
+   "const res = await fetch('/sync-import', {"
+  ],
+  "cartridge/index.html": [
+   "<script src=\"learn/learn-recorder.js\"></script>",
+   "<script src=\"learn/learn-report.js\"></script>",
+   "<script src=\"learn/learn-cloud.js\"></script>"
+  ],
+  "chinese-look-type.html": [
+   "<script src=\"./sync-client.js\"></script>",
+   "keyagentQueuePendingAttempt('lookType', payload);",
+   "if (typeof keyagentCloudSyncNow === 'function') keyagentCloudSyncNow();",
+   "const ok = navigator.sendBeacon(target, blob);"
+  ],
+  "game-report.html": [
+   "<div class=\"row\"><label>接收網址</label><input type=\"text\" id=\"url\" placeholder=\"https://script.google.com/macros/s/…/exec\"></div>",
+   "const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycby0gPAcUXDetyyNRgaBkWkPCU7wgXh_LE0O5FjeSgoNQpILUf4oLYzf9gsdKK_M5paS/exec';   // 學校的接收網址（連結裡省略它，連結就短很多）"
+  ],
+  "index.html": [
+   "<script src=\"./sync-client.js\"></script>",
+   "await keyagentPullCloudSave(SCHOOL_HOST, data.student.id);",
+   "// 💡 雲端同步：有設定中繼站（sync-client.js 的 CLOUD_RELAY_URL）才顯示按鈕，",
+   "if (typeof CLOUD_RELAY_URL !== \"undefined\" && CLOUD_RELAY_URL) {",
+   "const result = await keyagentCloudSyncNow();",
+   "await keyagentCloudSyncNow();",
+   "if (typeof keyagentGoogleInfo === \"function\" && keyagentGoogleInfo()) {",
+   "try { await keyagentGooglePush(); } catch (e) {}",
+   "keyagentGoogleUnlink();",
+   "// 開著（代表已登入），離開頁面前用 sendBeacon 盡力送一次同步。pagehide 在",
+   "keyagentCloudSyncBeacon();",
+   "if (typeof keyagentGoogleEnabled !== \"function\" || !keyagentGoogleEnabled()) return;",
+   "keyagentGoogleRenderButton(document.getElementById(\"googleBtnLogin\"), async idToken => {",
+   "const r = await keyagentGoogleLogin(idToken, \"\");",
+   "if (typeof keyagentGoogleEnabled !== \"function\" || !keyagentGoogleEnabled()) { box.style.display = \"none\"; return; }",
+   "const info = keyagentGoogleInfo(), me = keyagentGetActiveStudentNumber();",
+   "bk.onclick = async () => { bk.disabled = true; const r = await keyagentGooglePush(); bk.disabled = false;",
+   "un.onclick = () => { if (confirm(\"只會解除這台裝置的連結，雲端備份還在。確定嗎？\")) { keyagentGoogleUnlink(); googleRefreshHub(); } };",
+   "keyagentGoogleRenderButton(linkBox, async idToken => {",
+   "const r = await keyagentGoogleLogin(idToken, me);"
+  ],
+  "look-type.html": [
+   "<script src=\"./sync-client.js\"></script>",
+   "keyagentQueuePendingAttempt(\"lookType\", fullPayload);",
+   "if (typeof keyagentCloudSyncNow === \"function\") keyagentCloudSyncNow();",
+   "// 用 navigator.sendBeacon 而非 fetch：頁面關閉當下 fetch 常來不及送出，",
+   "// sendBeacon 是瀏覽器原生為「頁面卸載時仍要送資料」設計的機制，較可靠。",
+   "fetch(`${target}/submit-look-type`, {",
+   "// 真正的分頁卸載（beforeunload/pagehide/visibilitychange）：sendBeacon 較不會被瀏覽器砍斷",
+   "const ok = navigator.sendBeacon(`${target}/submit-look-type`, blob);",
+   "fetch(`${target}/submit-look-type`, {",
+   "// 分頁切到背景／被瀏覽器凍結時也視為有離開風險，先送一次（sendBeacon 重複送對後端無害，"
+  ],
+  "math/JB1/world-map-teacher.html": [
+   "const SUPABASE_URL = \"https://qkejjznejmxcfiyxviid.supabase.co\";       // 只填到 .supabase.co 為止，後面不要加 /rest/v1/",
+   "const SUPABASE_ANON_KEY = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZWpqem5lam14Y2ZpeXh2aWlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1MjYyODQsImV4cCI6MjEwNjEwMjI4NH0.TBzTQ98emolzRoPaBDDGRpTW8ZkDCGoOstUTfmcrWco\";  // 貼上 anon public key（不是 service_role 那組）",
+   "if(SUPABASE_URL && SUPABASE_ANON_KEY && typeof supabase!=='undefined'){",
+   "sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);"
+  ],
+  "math/JB1/world-map.html": [
+   "const SUPABASE_URL = \"https://qkejjznejmxcfiyxviid.supabase.co\";       // 只填到 .supabase.co 為止，後面不要加 /rest/v1/",
+   "const SUPABASE_ANON_KEY = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZWpqem5lam14Y2ZpeXh2aWlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1MjYyODQsImV4cCI6MjEwNjEwMjI4NH0.TBzTQ98emolzRoPaBDDGRpTW8ZkDCGoOstUTfmcrWco\";  // 貼上 anon public key（不是 service_role 那組）",
+   "if(SUPABASE_URL && SUPABASE_ANON_KEY && typeof supabase!=='undefined'){",
+   "sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);"
+  ],
+  "math/JB2/battle-vol2.html": [
+   "const SUPABASE_URL = \"https://qkejjznejmxcfiyxviid.supabase.co\";",
+   "const SUPABASE_ANON_KEY = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZWpqem5lam14Y2ZpeXh2aWlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1MjYyODQsImV4cCI6MjEwNjEwMjI4NH0.TBzTQ98emolzRoPaBDDGRpTW8ZkDCGoOstUTfmcrWco\";",
+   "try{if(SUPABASE_URL&&SUPABASE_ANON_KEY&&typeof supabase!=='undefined')sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){console.warn('Supabase 初始化失敗，對戰功能停用',e);}",
+   "<script src=\"jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch1/stage1-1-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch1/stage1-1-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch1/stage1-1-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch1/stage1-2-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch1/stage1-2-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch1/stage1-2-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch1/stage1-3-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch1/world-map-vol2ch1.html": [
+   "<script src=\"../../../sync-client.js\"></script>",
+   "<script src=\"../jb2-sync.js\"></script>",
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch2/stage2-1-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch2/stage2-1-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch2/stage2-1-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch2/stage2-2-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch2/stage2-2-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch2/stage2-2-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch2/world-map-vol2ch2.html": [
+   "<script src=\"../../../sync-client.js\"></script>",
+   "<script src=\"../jb2-sync.js\"></script>",
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch3/stage3-1-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch3/stage3-1-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch3/stage3-1-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch3/stage3-2-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch3/stage3-2-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch3/stage3-2-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch3/world-map-vol2ch3.html": [
+   "<script src=\"../../../sync-client.js\"></script>",
+   "<script src=\"../jb2-sync.js\"></script>",
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch4/stage4-1-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch4/stage4-1-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch4/stage4-1-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch4/stage4-2-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch4/stage4-2-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch4/stage4-2-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch4/world-map-vol2ch4.html": [
+   "<script src=\"../../../sync-client.js\"></script>",
+   "<script src=\"../jb2-sync.js\"></script>",
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch5/stage5-1-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch5/stage5-1-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch5/stage5-1-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch5/world-map-vol2ch5.html": [
+   "<script src=\"../../../sync-client.js\"></script>",
+   "<script src=\"../jb2-sync.js\"></script>",
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch6/stage6-1-1.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch6/stage6-1-2.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch6/stage6-1-3.html": [
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/grade7-vol2-ch6/world-map-vol2ch6.html": [
+   "<script src=\"../../../sync-client.js\"></script>",
+   "<script src=\"../jb2-sync.js\"></script>",
+   "<script src=\"../jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/jb2-feedback.js": [
+   "* 引入方式（放在 </body> 前）：<script src=\"…/jb2-feedback.js?v=1\" data-game=\"jb2\"></script>（保衛戰寫 data-game=\"defense\"）",
+   "* 不需要其他檔案；有載入 sync-client.js 時會沿用它的 CLOUD_RELAY_URL，沒有就用下面的預設網址。",
+   "var RELAY_DEFAULT = 'https://script.google.com/macros/s/AKfycbwVsNUmhpicvrNRmqcsZhIl2TMuImIMBwO40P9Oxma0fWPgT_j2sEDu4IPegXjr4K9c/exec';",
+   "function relay() { try { if (typeof CLOUD_RELAY_URL === 'string' && CLOUD_RELAY_URL) return CLOUD_RELAY_URL; } catch (e) {} return RELAY_DEFAULT; }"
+  ],
+  "math/JB2/jb2-friends.js": [
+   "var URL_ = 'https://qkejjznejmxcfiyxviid.supabase.co';"
+  ],
+  "math/JB2/jb2-report.html": [
+   "<div class=\"row\"><label>接收網址</label><input type=\"text\" id=\"url\" placeholder=\"https://script.google.com/macros/s/…/exec\"></div>"
+  ],
+  "math/JB2/jb2-sync.js": [
+   "*  3. push()：用 sync-client.js 的 keyagentUpdateOtherGame('jb2', …) 送出，",
+   "try { if (typeof keyagentGetActiveStudentNumber === 'function') { var a = keyagentGetActiveStudentNumber(); if (a) return String(a); } } catch (e) {}",
+   "keyagentUpdateOtherGame('jb2', function () { return rec; });",
+   "try { if (typeof keyagentInstallPageHideSync === 'function') keyagentInstallPageHideSync(); } catch (e) {}"
+  ],
+  "math/JB2/world-map-vol2-all.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "<script src=\"jb2-sync.js\"></script>",
+   "<script src=\"report.js\"></script>",
+   "<script src=\"jb2-feedback.js?v=1\" data-game=\"jb2\"></script>"
+  ],
+  "math/JB2/world-map-vol2-teacher.html": [
+   "<script src=\"report.js\"></script>"
+  ],
+  "math/math-game-common.js": [
+   "<script src=\"math-game-common.js\"></script>",
+   "// 提供的 keyagentGetActiveStudentNumber()（如果這個頁面有載入 sync-client.js 的話）。",
+   "const num = global.keyagentGetActiveStudentNumber();",
+   "await fetch('/submit-math-game', {",
+   "global.keyagentQueuePendingAttempt(game || 'mathGame', {",
+   "global.keyagentCloudSyncNow();"
+  ],
+  "math/nanyi/fix-lab/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade1-1/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade1-2/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade2-1/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade2-2/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade3-1/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade3-2/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade4-1/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade4-2/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade5-1/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade5-2/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade6-1/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/grade6-2/index.html": [
+   "<script src=\"../../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/index.html": [
+   "<script src=\"../../sync-client.js\"></script>"
+  ],
+  "math/nanyi/shared/platform.js": [
+   "var GAME_KEY = 'math-nanyi';",
+   "function student() { return hasSync ? keyagentGetActiveStudentNumber() : null; }",
+   "keyagentUpdateOtherGame(GAME_KEY, function (prev) {",
+   "if (hasSync) keyagentInstallPageHideSync();"
+  ],
+  "math/乘法勇者傳說.html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "<script src=\"./math-game-common.js\"></script>",
+   "try { studentNumber = hasSyncLib ? keyagentGetActiveStudentNumber() : null; } catch (e) { studentNumber = null; }",
+   "return useStudentSave ? keyagentSaveKeyFor(studentNumber) : LOCAL_SAVE_KEY;",
+   "keyagentQueuePendingAttempt('multiplyHero', {",
+   "keyagentCloudSyncNow();"
+  ],
+  "math/乘法極速跑酷.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/分數加法.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/分數加法_異分母_.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/分數學習.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/分數減法.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/分數減法_異分母_填充_.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/分數減法_異分母_選擇_.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/分數運算大冒險(正).html": [
+   "<script src=\"math-game-common.js\"></script>",
+   "const GAS_URL = \"https://script.google.com/macros/s/AKfycbwVsNUmhpicvrNRmqcsZhIl2TMuImIMBwO40P9Oxma0fWPgT_j2sEDu4IPegXjr4K9c/exec\";",
+   "fetch(GAS_URL, {"
+  ],
+  "math/分數運算大冒險(正負隨機).html": [
+   "<script src=\"math-game-common.js\"></script>",
+   "const GAS_URL = \"https://script.google.com/macros/s/AKfycbwVsNUmhpicvrNRmqcsZhIl2TMuImIMBwO40P9Oxma0fWPgT_j2sEDu4IPegXjr4K9c/exec\";",
+   "fetch(GAS_URL, {"
+  ],
+  "math/分數運算大冒險(負).html": [
+   "<script src=\"math-game-common.js\"></script>",
+   "const GAS_URL = \"https://script.google.com/macros/s/AKfycbwVsNUmhpicvrNRmqcsZhIl2TMuImIMBwO40P9Oxma0fWPgT_j2sEDu4IPegXjr4K9c/exec\";",
+   "fetch(GAS_URL, {"
+  ],
+  "math/加法勇者(負數).html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "? keyagentGetActiveStudentNumber() : null;",
+   "const raw = localStorage.getItem(keyagentSaveKeyFor(studentNumber));",
+   "try { localStorage.setItem(keyagentSaveKeyFor(studentNumber), JSON.stringify(save)); } catch (e) {}",
+   "keyagentQueuePendingAttempt('additionHero', {",
+   "keyagentCloudSyncNow();"
+  ],
+  "math/加法勇者4_0.html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "<script src=\"./math-game-common.js\"></script>",
+   "try { studentNumber = hasSyncLib ? keyagentGetActiveStudentNumber() : null; } catch (e) { studentNumber = null; }",
+   "return useStudentSave ? keyagentSaveKeyFor(studentNumber) : LOCAL_SAVE_KEY;",
+   "keyagentQueuePendingAttempt('additionHero', {",
+   "keyagentCloudSyncNow();"
+  ],
+  "math/四則勇者.html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "<script src=\"./math-game-common.js\"></script>",
+   "try { studentNumber = hasSyncLib ? keyagentGetActiveStudentNumber() : null; } catch (e) { studentNumber = null; }",
+   "return useStudentSave ? keyagentSaveKeyFor(studentNumber) : LOCAL_SAVE_KEY;",
+   "keyagentQueuePendingAttempt('fourOpsHero', {",
+   "keyagentCloudSyncNow();"
+  ],
+  "math/找因數.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/清_除_大師.html": [
+   "<script src=\"math-game-common.js\"></script>"
+  ],
+  "math/減法勇者.html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "<script src=\"./math-game-common.js\"></script>",
+   "const studentNumber = (typeof keyagentGetActiveStudentNumber === 'function') ? keyagentGetActiveStudentNumber() : null;",
+   "try { const raw = localStorage.getItem(keyagentSaveKeyFor(studentNumber)); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; }",
+   "try { localStorage.setItem(keyagentSaveKeyFor(studentNumber), JSON.stringify(save)); } catch (e) {}",
+   "if (typeof keyagentCloudSyncNow === 'function') keyagentCloudSyncNow();"
+  ],
+  "math/負數勇者.html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "let stuNo=null;try{stuNo=hasSync?keyagentGetActiveStudentNumber():null}catch(e){}",
+   "const useStu=!!(hasSync&&stuNo),SAVEKEY=useStu?keyagentSaveKeyFor(stuNo):'negativeHero_local_save_v1';",
+   "function queueCoins(n){if(n<=0||!useStu)return;if(typeof keyagentQueuePendingAttempt==='function')keyagentQueuePendingAttempt('negativeHero',{mode:S.mode,stageId:S.stg.id,tokensEarned:n,attemptedAt:Date.now()});if(typeof keyagentCloudSyncNow==='function')keyagentCloudSyncNow()}",
+   "let sb=null;try{if(typeof supabase!=='undefined')sb=supabase.createClient('https://qkejjznejmxcfiyxviid.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZWpqem5lam14Y2ZpeXh2aWlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1MjYyODQsImV4cCI6MjEwNjEwMjI4NH0.TBzTQ98emolzRoPaBDDGRpTW8ZkDCGoOstUTfmcrWco')}catch(e){console.warn('Supabase 初始化失敗，只能對戰電腦 AI',e)}",
+   "if(useStu&&typeof keyagentCloudSyncNow==='function')keyagentCloudSyncNow();try{hdr()}catch(e){}}"
+  ],
+  "math/除法勇者.html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "<script src=\"./math-game-common.js\"></script>",
+   "try { studentNumber = hasSyncLib ? keyagentGetActiveStudentNumber() : null; } catch (e) { studentNumber = null; }",
+   "return useStudentSave ? keyagentSaveKeyFor(studentNumber) : LOCAL_SAVE_KEY;",
+   "keyagentQueuePendingAttempt('divisionHero', {",
+   "keyagentCloudSyncNow();"
+  ],
+  "my-feedback.html": [
+   "<script src=\"./sync-client.js\"></script>",
+   "if (typeof CLOUD_RELAY_URL === 'undefined' || !CLOUD_RELAY_URL) { say('功能還沒設定好，請告訴老師'); return; }",
+   "fetch(CLOUD_RELAY_URL + '?action=myfeedbacks&code=' + encodeURIComponent(code)).then(function (r) { return r.json(); }).then(function (r) {"
+  ],
+  "pet/pet-engine.js": [
+   "// 花費 GBit：比照 sync-client.js 的 keyagentMergeSaveInto() 用「終身賺取"
+  ],
+  "student.html": [
+   "fetch('/submit-score', {"
+  ],
+  "submissions.html": [
+   "<script src=\"./sync-client.js\"></script>",
+   "$('#url').value = get(LS.url) || (typeof CLOUD_RELAY_URL !== 'undefined' ? CLOUD_RELAY_URL : '');"
+  ],
+  "submit.html": [
+   "<script src=\"./sync-client.js\"></script>",
+   "if (typeof CLOUD_RELAY_URL === 'undefined' || !CLOUD_RELAY_URL) { show('bad', '投稿功能還沒設定好，請告訴老師。'); return; }",
+   "fetch(CLOUD_RELAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })"
+  ],
+  "sync-client.js": [
+   "// ⚠️ 部署設定：把下面 CLOUD_RELAY_URL 換成你自己部署好的 Apps Script Web",
+   "const CLOUD_RELAY_URL = \"https://script.google.com/macros/s/AKfycbwVsNUmhpicvrNRmqcsZhIl2TMuImIMBwO40P9Oxma0fWPgT_j2sEDu4IPegXjr4K9c/exec\"; // 例如 \"https://script.google.com/macros/s/xxxxx/exec\"",
+   "const KEYAGENT_SCHOOL_HOST = \"http://192.168.1.1:3000\";",
+   "function keyagentGetActiveStudentNumber() {",
+   "function keyagentSaveKeyFor(studentNumber) {",
+   "function keyagentQueuePendingAttempt(type, data) {",
+   "function keyagentBuildSyncPayload() {",
+   "const studentNumber = keyagentGetActiveStudentNumber();",
+   "const raw = localStorage.getItem(keyagentSaveKeyFor(studentNumber));",
+   "const other = keyagentGetOtherGames(studentNumber);",
+   "async function keyagentCloudSyncNow() {",
+   "const payload = keyagentBuildSyncPayload();",
+   "return { success: false, reason: keyagentGetActiveStudentNumber() ? \"nothing-to-sync\" : \"not-logged-in\" };",
+   "if (await keyagentPushToSchool(payload)) {",
+   "if (!CLOUD_RELAY_URL) return { success: false, reason: \"network-error\" };",
+   "const res = await fetch(CLOUD_RELAY_URL, {",
+   "// 也會盡力送出」的 navigator.sendBeacon。是 fire-and-forget，沒有回應可讀，",
+   "function keyagentCloudSyncBeacon() {",
+   "if (typeof navigator === \"undefined\" || !navigator.sendBeacon) return false;",
+   "const payload = keyagentBuildSyncPayload();",
+   "try { sentSchool = navigator.sendBeacon(KEYAGENT_SCHOOL_HOST + \"/sync-import\", blob); } catch (e) { /* ignore */ }",
+   "const sent = (CLOUD_RELAY_URL ? navigator.sendBeacon(CLOUD_RELAY_URL, blob) : false) || sentSchool;",
+   "// 樂觀清空待同步佇列：sendBeacon 回傳 true 只代表瀏覽器已接手排入送出，",
+   "async function keyagentPullCloudSave(schoolHost, studentId) {",
+   "const res = await fetch(`${schoolHost}/get-save?studentId=${encodeURIComponent(studentId)}`);",
+   "keyagentMergeSaveInto(keyagentGetActiveStudentNumber(), data.save);",
+   "function keyagentMergeSaveInto(studentNumber, cloudSave) {",
+   "const key = keyagentSaveKeyFor(studentNumber);",
+   "const merged = keyagentMergeProgress(local, cloudSave);",
+   "const localOther = keyagentGetOtherGames(studentNumber);",
+   "JSON.stringify(keyagentMergeOther(localOther || {}, otherCloud, newerIsLocal)));",
+   "function keyagentGetOtherGames(studentNumber) {",
+   "studentNumber = studentNumber || keyagentGetActiveStudentNumber();",
+   "function keyagentUpdateOtherGame(gameKey, updater) {",
+   "const studentNumber = keyagentGetActiveStudentNumber();",
+   "const all = keyagentGetOtherGames(studentNumber) || {};",
+   "keyagentSchedulePush();",
+   "async function keyagentPushToSchool(payload) {",
+   "const res = await fetch(KEYAGENT_SCHOOL_HOST + \"/sync-import\", {",
+   "function keyagentSchedulePush(delayMs) {",
+   "if (!keyagentGetActiveStudentNumber()) return;",
+   "_keyagentPushTimer = setTimeout(() => { keyagentCloudSyncNow(); if (typeof keyagentGoogleBackupSoon === \"function\") keyagentGoogleBackupSoon(); }, delayMs || 2000);",
+   "function keyagentInstallPageHideSync() {",
+   "keyagentCloudSyncBeacon();",
+   "function keyagentIsObj(v){ return v && typeof v === \"object\" && !Array.isArray(v); }",
+   "function keyagentMaxNum(a, b){ return Math.max(Number(a) || 0, Number(b) || 0); }",
+   "function keyagentMergeNumMax(a, b){",
+   "if (typeof x === \"number\" || typeof y === \"number\") out[k] = keyagentMaxNum(x, y);",
+   "function keyagentMergeLevels(a, b){",
+   "stars: keyagentMaxNum(x.stars, y.stars),",
+   "bestWpm: keyagentMaxNum(x.bestWpm, y.bestWpm),",
+   "bestAcc: keyagentMaxNum(x.bestAcc, y.bestAcc),",
+   "bestCombo: keyagentMaxNum(x.bestCombo, y.bestCombo),",
+   "plays: keyagentMaxNum(x.plays, y.plays),",
+   "function keyagentMergeOther(a, b, newerIsA){",
+   "if (!keyagentIsObj(a)) return b;",
+   "if (!keyagentIsObj(b)) return a;",
+   "else if (keyagentIsObj(x) && keyagentIsObj(y)) {",
+   "out[k] = keyagentMergeOther(x, y, nA);",
+   "function keyagentMergeProgress(local, cloud){",
+   "out.storyClearedChapter = keyagentMaxNum(local.storyClearedChapter, cloud.storyClearedChapter);",
+   "chapters[cid] = Object.assign({}, a, b, { levels: keyagentMergeLevels(a.levels, b.levels) });",
+   "out.minigames = keyagentMergeLevels(local.minigames, cloud.minigames);",
+   "bestTime: keyagentMaxNum(le.bestTime, ce.bestTime), bestScore: keyagentMaxNum(le.bestScore, ce.bestScore),",
+   "bestGrade: best.bestGrade || le.bestGrade || ce.bestGrade || null, plays: keyagentMaxNum(le.plays, ce.plays)",
+   "out.stats = keyagentMergeNumMax(local.stats, cloud.stats);",
+   "out.towerResearch = keyagentMergeNumMax(local.towerResearch, cloud.towerResearch);",
+   "const shop = keyagentMergeNumMax(local.shop, cloud.shop);",
+   "const earned = keyagentMaxNum(local.gbitEarnedLifetime, cloud.gbitEarnedLifetime);",
+   "const spent = keyagentMaxNum(local.gbitSpentLifetime, cloud.gbitSpentLifetime);",
+   "out.otherGames = keyagentMergeOther(local.otherGames, cloud.otherGames, (Number((local.otherGames || {}).updatedAt) || 0) >= (Number((cloud.otherGames || {}).updatedAt) || 0));",
+   "function keyagentGoogleEnabled() { return !!(GOOGLE_CLIENT_ID && CLOUD_RELAY_URL); }",
+   "function keyagentGoogleInfo() {",
+   "function keyagentGoogleUnlink() { try { localStorage.removeItem(SYNC_GOOGLE_KEY); } catch (e) {} }",
+   "async function keyagentGoogleCall(body) {",
+   "const res = await fetch(CLOUD_RELAY_URL, { method: \"POST\", headers: { \"Content-Type\": \"text/plain;charset=utf-8\" }, body: JSON.stringify(body) });",
+   "function keyagentGoogleLoadLib() {",
+   "async function keyagentGoogleRenderButton(container, onToken) {",
+   "if (!keyagentGoogleEnabled() || !container) return false;",
+   "await keyagentGoogleLoadLib();",
+   "async function keyagentGoogleLogin(idToken, studentNumber) {",
+   "const r = await keyagentGoogleCall({ action: \"gLogin\", idToken, studentNumber: studentNumber || \"\" });",
+   "if (r.save) keyagentMergeSaveInto(r.studentNumber, r.save);",
+   "keyagentGooglePush();",
+   "async function keyagentGooglePush() {",
+   "const g = keyagentGoogleInfo(), sn = keyagentGetActiveStudentNumber();",
+   "if (!g || !g.session || !sn || g.studentNumber !== sn || !keyagentGoogleEnabled()) return { success: false };",
+   "const pulled = await keyagentGoogleCall({ action: \"gPull\", session: g.session });",
+   "if (pulled && pulled.expired) { keyagentGoogleUnlink(); return { success: false, expired: true }; }",
+   "if (pulled && pulled.save) keyagentMergeSaveInto(sn, pulled.save);",
+   "const p = keyagentBuildSyncPayload();",
+   "const r = await keyagentGoogleCall({ action: \"gPush\", session: g.session, save });",
+   "function keyagentGoogleBackupSoon() {",
+   "if (!keyagentGoogleInfo() || Date.now() - _keyagentGoogleLast < 60000) return;",
+   "keyagentGooglePush();",
+   "//   keyagentSendFeedback(\"chi-g12-34\", { stars: 4, fun: \"很好玩\", reason: \"題目很有趣\" });",
+   "function keyagentSendFeedback(gameKey, fb) {",
+   "if (!CLOUD_RELAY_URL) return Promise.resolve({ success: false });",
+   "return fetch(CLOUD_RELAY_URL, {",
+   "body: JSON.stringify({ action: \"feedback\", gameKey: gameKey, studentNumber: keyagentGetActiveStudentNumber() || \"\","
+  ],
+  "work/g10-chi-123-3d/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g10-123-3d';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "function finish(){try{finishRound({stageId:'3d-'+dif,stageName:'3D大冒險・'+({easy:'簡單',mid:'中級',hard:'高級'}[dif]||dif),score:Math.round(score/qs.length*100),right:score,total:qs.length,stars:score==qs.length?3:score/qs.length>=.6?2:1,types:[{key:'q'+dif,label:'難度'+dif,right:score,total:qs.length}]})}catch(e){}state='result';gems.forEach(g=>g.visible=false);$('hud').classList.add('hidden');$('result').classList.remove('hidden');"
+  ],
+  "work/g10-chi-123-adv/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g10-123-adv';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "try{finishRound({stageId:'adv-'+difficulty,stageName:'大冒險・'+difficulty,score:Math.round(score/questions.length*100),right:score,total:questions.length,stars:score==questions.length?3:score/questions.length>=.6?2:1,types:[{key:'q'+difficulty,label:'難度'+difficulty,right:score,total:questions.length}]})}catch(e){}"
+  ],
+  "work/g10-chi-123-koiquiz/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g10-123-quiz';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "function end(){running=false;clearInterval(timer);try{finishRound({stageId:'quiz',stageName:'錦鯉國文課',score:AN?Math.round(score/AN*100):0,right:score,total:AN,stars:score>=TOT?3:score>=7?2:score>=4?1:0,types:[{key:'q',label:'錦鯉國文課',right:score,total:AN}]})}catch(e){}if(score>best){best=score;$('b').textContent=best;try{localStorage.setItem('koi-quiz-best',best)}catch(e){}}"
+  ],
+  "work/g10-chi-123-park/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "function finishRound(r){",
+   "keyagentUpdateOtherGame(KEY,function(prev){",
+   "try{if(keyagentGetActiveStudentNumber()!==id)localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:id,verified:false}))}catch(e){}",
+   "finishRound(r);",
+   "keyagentInstallPageHideSync();",
+   "try{c.report(keyagentGetActiveStudentNumber(),{stageId:'quiz',stageName:'錦鯉國文課',score:AN?Math.round(score/AN*100):0,right:score,total:AN,stars:score>=TOT?3:score>=7?2:score>=4?1:0,types:[{key:'q',label:'錦鯉國文課',right:score,total:AN}]})}catch(e){}",
+   "var id='';try{id=keyagentGetActiveStudentNumber()||''}catch(e){}",
+   "try{if(keyagentGetActiveStudentNumber()!==id)localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:id,verified:false}))}catch(e){}",
+   "keyagentSendFeedback('chi-g10-123-park',{stars:r.s,fun:String(r.g||'').slice(0,40),reason:('['+(r.tags||[]).join('、')+'] '+(r.c||'')).slice(0,600)});"
+  ],
+  "work/g10-chi-123-yu/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g10-123-yu';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "finishRound({ stageId: 'mode-' + gameMode, stageName: '文心大富翁・' + (gameMode === '3p' ? '三人' : gameMode === '2p' ? '雙人' : '單人') + '對戰',"
+  ],
+  "work/g10-chi-345/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g10-345';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "if(!keyagentGetActiveStudentNumber()){tTake();return}",
+   "finishRound({stageId:\"hero-\"+HERO,stageName:\"大亂鬥・\"+hn,score:pc,right:bt.right,total:bt.tries,stars:done?(pc>=90?3:pc>=70?2:1):0,types:[{key:\"q\",label:\"三課題庫\",right:bt.right,total:bt.tries}]})}catch(e){}}"
+  ],
+  "work/g10-chi-345-ma/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g10-345-ma';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "if(!keyagentGetActiveStudentNumber()){tTake();return}",
+   "finishRound({stageId:'p'+K(),stageName:nm,score:ok?100:0,right:ok?1:0,total:1,stars:ok?S.hp:0,types:[{key:'q',label:nm,right:ok?1:0,total:1}]})}catch(e){}}",
+   "var oB=window.sendFb;window.sendFb=function(){try{if(FB.r||FB.t)keyagentSendFeedback('chi-g10-345-ma',{stars:FB.r||0,fun:'',reason:String(FB.t||'').slice(0,600)})}catch(e){}return oB.apply(this,arguments)};"
+  ],
+  "work/g12-chi-12/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g12-12';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "finishRound({stageId:'L'+(li+1),stageName:'第'+(li+1)+'關 '+nm,score:Math.round(lr/t*100),right:lr,total:t,stars:st,types:[{key:'q',label:nm,right:lr,total:t}]})}else tTake()}catch(e){}return r};"
+  ],
+  "work/g12-chi-123/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g12-123';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "if(!keyagentGetActiveStudentNumber()||run.t<1){tTake();return r}",
+   "finishRound({stageId:'main',stageName:'國文救公主 3D',score:pc,right:run.r,total:run.t,stars:w?(pc>=90?3:pc>=70?2:1):0,types:[{key:'q',label:'國文救公主',right:run.r,total:run.t}]})}}catch(e){}"
+  ],
+  "work/g12-chi-34/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g12-34';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "finishRound({stageId:g[0],stageName:name+'・'+g[1],score:Math.round(right/total*100),right:right,total:total,stars:stars,types:[{key:'q',label:name+'・'+g[1],right:right,total:total}]});"
+  ],
+  "work/g12-chi-345a/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g12-345a';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "try{finishRound({stageId:\"I\"+S.cur+\"-\"+S.lv,stageName:o.n+\"・\"+LN[S.lv],score:Math.round(S.hit/3*100),right:S.hit,total:3,stars:S.hit>=3?3:S.hit>=need?2:S.hit>0?1:0,types:[{key:\"q\"+S.lv,label:\"難度\"+LN[S.lv],right:S.hit,total:3}]})}catch(e){}"
+  ],
+  "work/g12-chi-345b/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g12-345b';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "function _rep(win,st){try{var t=(G.ok||0)+(G.bad||0);finishRound({stageId:\"E-\"+G.lv,stageName:\"密室逃脫・\"+LN[G.lv],score:t?Math.round((G.ok||0)/t*100):0,right:G.ok||0,total:t,stars:win?st:0,types:[{key:\"q\"+G.lv,label:\"難度\"+LN[G.lv],right:G.ok||0,total:t}]})}catch(e){}}"
+  ],
+  "work/g12-chi-345c/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g12-345c';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "function fin(w){g.run=0;try{var _t=g.tot||0;finishRound({stageId:\"Z\"+g.lv,stageName:\"殭屍大作戰・\"+(LV[g.lv]||g.lv),score:_t?Math.round(g.ok/_t*100):0,right:g.ok,total:_t,stars:w?(g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1):0,types:[{key:\"q\",label:\"殭屍題庫\",right:g.ok,total:_t}]})}catch(e){}BEST[g.lv]=Math.max(BEST[g.lv]||0,w?(g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1):0);const s=g.ok>=g.c.n-1?3:g.ok>=g.c.n*.6?2:1,rv=g.wrong.map(q=>`<p class=\"note\">• ${q[0]} <b style=\"color:var(--ok)\">→ ${q[1]}</b></p>`).join(\"\");"
+  ],
+  "work/g12-chi-345d/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g12-345d';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "function finish(w){g.run=false;draw();try{finishRound({stageId:\"R\"+g.lv,stageName:\"蜘蛛絲大逃亡・\"+(LV[g.lv]||g.lv),score:g.qn?Math.round(g.ok/g.qn*100):0,right:g.ok,total:g.qn,stars:w?(g.ok>=9?3:g.ok>=6?2:1):0,types:[{key:\"q\",label:\"填空題\",right:g.ok,total:g.qn}]})}catch(e){}const s=g.ok>=9?3:g.ok>=6?2:1,"
+  ],
+  "work/g12-chi-345e/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g12-345e';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "if(!keyagentGetActiveStudentNumber()){tTake();return r}",
+   "finishRound({stageId:String(sn.lv),stageName:nm,score:pc,right:sn.ok,total:sn.qn,stars:w?(sn.ok>=sn.n-1?3:sn.ok>=sn.n*.6?2:1):0,types:[{key:'q',label:nm,right:sn.ok,total:sn.qn}]})}}catch(e){}"
+  ],
+  "work/g8-math-ch1/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'math-g8-ch1';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "try{act();finishRound({stageId:'L'+(i+1),stageName:(/^第/.test(L[i].n)?L[i].n:'第'+(i+1)+'關 '+L[i].n),score:Math.round(s/3*100),right:s,total:3,stars:s,types:[{key:'q',label:L[i].n,right:s,total:3}]})}catch(e){}return r};",
+   "var t=ta.value.trim();if(t.length<1)return;act();keyagentSendFeedback('math-g8-ch1',{stars:(ta.id==='ftx'&&typeof rt!=='undefined')?rt:0,fun:'',reason:t.slice(0,300)})}catch(x){}},true);"
+  ],
+  "work/g8-math-ch1-yang/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'math-g8-ch1-yang';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "finishRound({stageId:'L'+(S.lv+1)+'-'+(S.i+1),stageName:'【'+S.L.name+'】第'+(S.i+1)+'關・'+S.st.n,score:pc,right:ok,total:total,stars:win?(miss===0?3:miss===1?2:1):0,types:[{key:'q',label:S.st.n,right:ok,total:total}]})}}catch(e){}",
+   "setTimeout(function(){try{if(r&&SV.fb.length>n0){act();keyagentSendFeedback('math-g8-ch1-yang',{stars:r,fun:d>=0?DIFFS[d]:'',reason:x.slice(0,300)})}}catch(e){}},0)}catch(x){}},true);"
+  ],
+  "work/g8-math-ch2-chen/index.html": [
+   "if(!ok&&FEEDBACK_URL)try{await fetch(FEEDBACK_URL,{method:\"POST\",mode:\"no-cors\",headers:{\"Content-Type\":\"text/plain\"},body:JSON.stringify(d)});ok=true}catch(e){}",
+   "function adSheet(){const box=$(\"adx\");box.innerHTML='<h2>📊 反馈后台</h2><input id=\"adk\" type=\"password\" placeholder=\"后台密码\" style=\"margin:8px 0\"><div class=\"row\"><button id=\"adg\" style=\"background:var(--ac);color:#201400\">查看</button><button id=\"adc\" class=\"sec\">关闭</button></div>';$(\"adc\").onclick=closeAd;$(\"adg\").onclick=async()=>{try{const r=await TO(fetch(FEEDBACK_URL+\"?key=\"+encodeURIComponent($(\"adk\").value)));renderAd((await r.json()).filter(x=>x&&+x.ts>0))}catch(e){toast(\"读取失败\")}}}",
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'math-g8-ch2-chen';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "finishRound({stageId:'L'+(lv+1),stageName:'第'+(lv+1)+'关 '+LV[lv].n,score:pc,right:RC.ok,total:RC.total,stars:win?(pc>=90?3:pc>=70?2:1):0,types:[{key:'q'+(lv+1),label:LV[lv].n,right:RC.ok,total:RC.total}]})}catch(e){}}",
+   "try{if(s||x)keyagentSendFeedback('math-g8-ch2-chen',{stars:s,fun:d,reason:x.slice(0,500)})}catch(e){}return r};"
+  ],
+  "work/g8-math-ch2-yang/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'math-g8-ch2-yang';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "try{finishRound({stageId:win?'win':'lose',stageName:win?'打敗所有怪獸':'挑戰失敗',score:rate,right:right,total:tot,stars:win?(rate>=90?3:rate>=70?2:1):0,",
+   "keyagentSendFeedback(GAME_KEY, { stars: Math.min(5, Math.ceil(r * 5 / 6)), fun: ((c && c.value) || '').slice(0, 10), reason: t });"
+  ],
+  "work/g9-chi-123/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g9-123';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "if(!keyagentGetActiveStudentNumber()){tTake();return r}",
+   "finishRound({stageId:sid,stageName:sname,score:G.gain+bonus,right:rt,total:ans,stars:st,types:[{key:\"t\"+sid,label:mx?\"全課混合\":clean(d.name.split(\"　\")[0])+\"・\"+s.t,right:rt,total:ans}]});",
+   "if((FB.r||FB.fav.length||FB.df||FB.bug||FB.sg)&&k!==lastFb){lastFb=k;keyagentSendFeedback(GAME_KEY,{stars:FB.r||0,fun:(FB.fav[0]||\"\").slice(0,10),reason:t.slice(0,600)})}}catch(e){}"
+  ],
+  "work/g9-chi-1234/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g9-1234';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "finishRound({stageId:state.selectedLesson,stageName:nm,score:pc,right:ok,total:t,stars:passed?(pc>=90?3:2):(pc>=50?1:0),types:[{key:'q',label:nm,right:ok,total:t}]})}else tTake()}}catch(e){}"
+  ],
+  "work/g9-chi-345/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'chi-g9-345';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "if(!keyagentGetActiveStudentNumber()||sn.qn<1){tTake();return r}",
+   "finishRound({stageId:'L'+(sn.lv+1),stageName:'第'+(sn.lv+1)+'關 '+sn.nm,score:pc,right:sn.ok,total:sn.qn,stars:w?(sn.ok>=sn.n-1?3:sn.ok>=sn.n*.6?2:1):0,types:[{key:'q',label:sn.nm,right:sn.ok,total:sn.qn}]})}}catch(e){}",
+   "try{var v=(S.records[0]&&S.records[0].feedback)||'';if(v&&keyagentGetActiveStudentNumber()&&v!==window.__lastFb){window.__lastFb=v;keyagentSendFeedback('chi-g9-345',{stars:0,fun:'',reason:String(v).slice(0,600)})}}catch(e){}"
+  ],
+  "work/g9-math-ch1/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'math-g9-ch1';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "finishRound({stageId:'C'+(l+1),stageName:String(L[l][0]).replace(/\\s+/g,' '),score:pc,right:run.r,total:run.t,stars:w?(pc>=90?3:pc>=70?2:1):0,types:[{key:'q',label:L[l][1],right:run.r,total:run.t}]})}catch(e){}}",
+   "try{if(s&&d){act();keyagentSendFeedback('math-g9-ch1',{stars:s,fun:d,reason:x.slice(0,500)})}}catch(e){}return r};"
+  ],
+  "work/g9-math-ch1-liu/index.html": [
+   "<script src=\"../../sync-client.js\"></script>",
+   "const GAME_KEY = 'math-g9-ch1-liu';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
+   "const no = keyagentGetActiveStudentNumber();",
+   "/* 3) 一局結束時呼叫 finishRound({...})，會自動記錄並送到老師的後台 */",
+   "function finishRound(r) {",
+   "keyagentUpdateOtherGame(GAME_KEY, prev => {",
+   "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
+   "function sid(){try{var p=JSON.parse(localStorage.getItem(LS_P)||'null');var s=p&&p.sid?String(p.sid):'';if(/^[A-Za-z0-9_-]{2,12}$/.test(s)){var c=null;try{c=keyagentGetActiveStudentNumber()}catch(e){}if(c!==s)localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:s,verified:false}));return s}}catch(e){}return ''}",
+   "finishRound({stageId:stageId,stageName:nm,score:Math.round(ok/tot*100),right:ok,total:tot,stars:stars,types:[{key:'q'+(fin?4:d+1),label:fin?'最終魔王':dn,right:ok,total:tot}]});",
+   "keyagentSendFeedback('math-g9-ch1-liu',{stars:0,fun:cn.slice(0,40),reason:t.slice(0,600)});"
+  ]
+ },
+ "generated": "2026-12-24T18:32:25.083Z"
+}
