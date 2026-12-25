@@ -48,6 +48,8 @@ a{color:#3d8fb0}
   <p>照順序打字，打對的彩珠會飛過去消掉；打錯的彩珠會擠進列車裡。別讓列車開進山洞！</p>
   <h2>① 選練習內容</h2>
   <div class="row" id="modes"></div>
+  <div id="idRow"><h2>你的學號</h2><input id="sid" maxlength="12" style="padding:8px;border:2px solid #e6dccb;border-radius:10px"> <small id="sidTip">成績會傳給老師</small></div>
+  <div id="mathRow"><h2>② 選題型</h2><div class="row" id="mathsets"></div></div>
   <div id="keyRow"><h2>② 選鍵盤範圍</h2><div class="row" id="keysets"></div></div>
   <div id="artRow"><h2>② 選文章</h2><select id="art"></select></div>
   <h2>③ 選難度（列車速度）</h2>
@@ -76,6 +78,7 @@ a{color:#3d8fb0}
 </section>
 </div>
 
+<script src="../sync-client.js"></script>
 <script src="exam-bank.js"></script>
 <script>
 (function () {
@@ -89,8 +92,12 @@ const KEYSETS = {
   all: ['全鍵盤', LOWER + UPPER + DIGIT + PUNCT + '`~@#$%^&*_=+[]{}\\|<>']
 };
 const MODES = { keys: '⌨️ 鍵盤練習', en: '🔤 英打文章', zh: '✍️ 中打文章' };
+// 數學版先當參考：網址加 ?math=1 才會出現
+if (/[?&]math=1/.test(location.search)) MODES.math = '➗ 數學版';
+const MATHSETS = { add1: '20 以內加減', add2: '100 以內加減', mul: '九九乘法', div: '除法', mix: '四則綜合', neg: '正負數' };
+const MATH_LEVELS = [[6, '🐢 慢'], [10, '🚶 中'], [15, '🐇 快']];
 const LEVELS = [[12, '🐢 慢'], [20, '🚶 中'], [30, '🐇 快']];
-const sel = { mode: 'keys', keyset: 'home', level: 12, time: 180 };
+const sel = { mode: MODES.math ? 'math' : 'keys', keyset: 'home', mathset: 'add1', level: 12, time: 180 };
 
 // ---------- 選單 ----------
 function segs(host, items, key) {
@@ -103,16 +110,21 @@ function segs(host, items, key) {
 }
 const bank = lang => (window.EXAM_BANK || {})[lang] || [];
 function menu() {
-  if (sel.mode === 'keys' && sel.time === 0) sel.time = 180;
+  const typing = sel.mode === 'en' || sel.mode === 'zh';
+  const levels = sel.mode === 'math' ? MATH_LEVELS : LEVELS;
+  if (!typing && sel.time === 0) sel.time = 180;
+  if (!levels.some(l => l[0] === sel.level)) sel.level = levels[0][0];
+  segs($('#mathsets'), Object.entries(MATHSETS), 'mathset');
   segs($('#modes'), Object.entries(MODES), 'mode');
   segs($('#keysets'), Object.entries(KEYSETS).map(([k, v]) => [k, v[0]]), 'keyset');
-  segs($('#levels'), LEVELS.map(([v, n]) => [v, `${n}（WPM ${v}）`]), 'level');
+  segs($('#levels'), levels.map(([v, n]) => [v, sel.mode === 'math' ? `${n}（每分鐘 ${v} 題）` : `${n}（WPM ${v}）`]), 'level');
   const times = [[60, '1 分鐘'], [180, '3 分鐘'], [300, '5 分鐘'], [600, '10 分鐘']];
-  if (sel.mode !== 'keys') times.push([0, '打完全文']);
+  if (typing) times.push([0, '打完全文']);
   segs($('#times'), times, 'time');
   $('#keyRow').style.display = sel.mode === 'keys' ? '' : 'none';
-  $('#artRow').style.display = sel.mode === 'keys' ? 'none' : '';
-  if (sel.mode !== 'keys' && $('#art').dataset.lang !== sel.mode) {
+  $('#artRow').style.display = typing ? '' : 'none';
+  $('#mathRow').style.display = sel.mode === 'math' ? '' : 'none';
+  if (typing && $('#art').dataset.lang !== sel.mode) {
     $('#art').dataset.lang = sel.mode;
     $('#art').innerHTML = '<option value="">🎲 隨機一篇</option>' + bank(sel.mode).map(a => {
       const t = a.text.replace(/\s+/g, ' ').trim();
@@ -152,6 +164,23 @@ function keyTokens(n) {
   return Array.from({ length: n }, () => { let c; do { c = cs[Math.random() * cs.length | 0]; } while (c === last); last = c; return { text: c }; });
 }
 
+// 數學題：彩珠上是算式，打出答案
+function mathQ(kind) {
+  const n = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  if (kind === 'mix') kind = ['add2', 'mul', 'div'][n(0, 2)];
+  if (kind === 'mul') { const a = n(2, 9), b = n(2, 9); return [`${a}×${b}`, a * b]; }
+  if (kind === 'div') { const a = n(2, 9), b = n(2, 9); return [`${a * b}÷${a}`, b]; }
+  if (kind === 'neg') {
+    const a = n(-9, 9), b = n(-9, 9), w = x => x < 0 ? `(${x})` : String(x);
+    return Math.random() < .5 ? [`${a}+${w(b)}`, a + b] : [`${a}-${w(b)}`, a - b];
+  }
+  const max = kind === 'add1' ? 20 : 100;
+  if (Math.random() < .5) { const a = n(1, max - 1), b = n(1, max - a); return [`${a}+${b}`, a + b]; }
+  const a = n(2, max), b = n(1, a - 1); return [`${a}-${b}`, a - b];
+}
+const mathTokens = count => Array.from({ length: count }, () => { const [text, ans] = mathQ(sel.mathset); return { text, ans: String(ans) }; });
+const moreTokens = (mode, count) => mode === 'math' ? mathTokens(count) : keyTokens(count);
+
 // ---------- 軌道 ----------
 const PATH = (() => {
   const pts = [], add = (x, y) => {
@@ -178,25 +207,69 @@ function at(d) {
 let G = null, raf = 0;
 const COLORS = ['#f28b82', '#fbbc4a', '#81c995', '#78b7f0', '#c58af9'];
 const weightOf = (mode, text) => mode === 'en' ? Math.min(text.length, 16) + 1 : 1;
-const unitPx = mode => mode === 'en' ? 13 : 38;
+const unitPx = mode => mode === 'en' ? 13 : mode === 'math' ? 84 : 38;
+
+// ---------- 學號與成績回傳（照「遊戲接入規格」，寄信交給 sync-client.js） ----------
+const hasSync = typeof keyagentUpdateOtherGame === 'function';
+const sid = $('#sid');
+if (hasSync) { sid.value = keyagentGetActiveStudentNumber() || ''; keyagentInstallPageHideSync(); }
+else $('#idRow').style.display = 'none';   // 單機試玩版沒有後台
+function ensureStudent() {
+  if (!hasSync) return true;
+  const v = sid.value.trim();
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(v)) { $('#sidTip').textContent = '⚠️ 請先輸入學號（2～12 個英文或數字）'; show('s-set'); sid.focus(); return false; }
+  if (v !== keyagentGetActiveStudentNumber()) localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));
+  return true;
+}
+function finishRound(gameKey, r) {
+  if (!hasSync) return;
+  keyagentUpdateOtherGame(gameKey, prev => {
+    const stages = Object.assign({}, prev.stages);
+    const s = stages[r.stageId] || {};
+    stages[r.stageId] = {
+      n: r.stageName,
+      bestStars: s.bestStars || 0,
+      bestScore: Math.max(s.bestScore || 0, r.score),
+      plays: (s.plays || 0) + 1,
+      hist: (s.hist || []).concat([{ at: Date.now(), q: r.total, ok: r.right, s: r.secs, st: 0 }]).slice(-30),
+      totalSecs: (s.totalSecs || 0) + r.secs,
+      totalQ: (s.totalQ || 0) + r.total,
+      totalOk: (s.totalOk || 0) + r.right
+    };
+    return {
+      nick: prev.nick || '',
+      totalPlays: (prev.totalPlays || 0) + 1,
+      bestScore: Math.max(prev.bestScore || 0, r.score),
+      totalSecs: (prev.totalSecs || 0) + r.secs,
+      totalQ: (prev.totalQ || 0) + r.total,
+      totalOk: (prev.totalOk || 0) + r.right,
+      lastScore: r.score, lastId: r.stageId, lastName: r.stageName, lastAt: Date.now(),
+      stages
+    };
+  });
+}
 
 function start() {
+  if (!ensureStudent()) return;
   const mode = sel.mode;
   let toks, title, art = null;
-  if (mode === 'keys') { toks = keyTokens(120); title = '鍵盤練習：' + KEYSETS[sel.keyset][0]; }
+  let stage;
+  if (mode === 'keys') { toks = keyTokens(120); title = '鍵盤練習：' + KEYSETS[sel.keyset][0]; stage = 'keys-' + sel.keyset; }
+  else if (mode === 'math') { toks = mathTokens(60); title = '數學：' + MATHSETS[sel.mathset]; stage = 'math-' + sel.mathset; }
   else {
     const list = bank(mode);
     if (!list.length) { alert('題庫沒有載入成功，請重新整理頁面。'); return; }
     art = list.find(a => a.id === $('#art').value) || list[Math.random() * list.length | 0];
     toks = articleTokens(mode, art);
     title = (mode === 'en' ? '英打文章 ' : '中打文章 ') + art.id;
+    stage = mode + '-' + art.id;
   }
   G = { mode, toks, chain: [], head: MIN_HEAD, cursor: 0, afterWrong: false, hits: 0, chars: 0, wrong: 0, streak: 0, secs: 0,
-    started: false, paused: false, over: false, fx: [], wrongList: [], uid: 0, title };
+    started: false, paused: false, over: false, fx: [], wrongList: [], uid: 0, title, stage };
   toks.forEach(addBall);
-  $('#hTitle').textContent = title + '（WPM ' + sel.level + '）';
+  $('#hTitle').textContent = title + (mode === 'math' ? '（每分鐘 ' + sel.level + ' 題）' : '（WPM ' + sel.level + '）');
   $('#pause').textContent = '暫停';
-  show('s-play'); buildKb(); tip(mode === 'en' ? '打完一個單字後按空白鍵發射。打第一個字開始計時。' : mode === 'zh' ? '切換成中文輸入法，選好字就會發射。標點要打全形。' : '直接打鍵盤。打第一個鍵開始計時。');
+  show('s-play'); buildKb(); tip(mode === 'en' ? '打完一個單字後按空白鍵發射。打第一個字開始計時。' : mode === 'zh' ? '切換成中文輸入法，選好字就會發射。標點要打全形。' : mode === 'math' ? '打出最前面那題的答案，按 Enter 或空白鍵發射。' : '直接打鍵盤。打第一個鍵開始計時。');
   const el = $('#tin'); el.value = ''; el.disabled = false; el.focus();
   refresh();
   let last = performance.now();
@@ -206,7 +279,7 @@ function start() {
     if (G.started && !G.paused && !G.over) {
       G.secs += dt;
       // 剛好用目標速度打字時，列車停在原地
-      const perSec = G.mode === 'zh' ? sel.level / 60 : sel.level * 5 / 60;
+      const perSec = G.mode === 'zh' || G.mode === 'math' ? sel.level / 60 : sel.level * 5 / 60;
       G.head += perSec * unitPx(G.mode) * dt;
       if (G.head >= END) finish('列車開進山洞了！');
       else if (sel.time && G.secs >= sel.time) finish('時間到，守住列車了！🎉');
@@ -244,7 +317,7 @@ function submit(typed) {
   G.started = true;
   const p = pending(), exp = expected();
   if (!exp) return;
-  const same = b => b && norm(b.text) === norm(typed);
+  const same = b => b && (G.mode === 'math' ? G.toks[b.ti].ans === norm(typed).replace(/[－−]/g, '-') : norm(b.text) === norm(typed));
   let hit = null;
   if (same(exp)) hit = exp;
   else if (same(p[0])) hit = p[0];
@@ -263,7 +336,7 @@ function correct(b) {
     const j = G.chain.find(x => x.junk);
     if (j) { remove(j); tip('✨ 連續打對 5 個，清掉一顆錯字珠！'); }
   }
-  if (G.mode === 'keys' && pending().length < 40) keyTokens(80).forEach(t => { G.toks.push(t); addBall(t, G.toks.length - 1); });
+  if ((G.mode === 'keys' || G.mode === 'math') && pending().length < 30) moreTokens(G.mode, 60).forEach(t => { G.toks.push(t); addBall(t, G.toks.length - 1); });
 }
 function remove(b) {
   G.chain.splice(G.chain.indexOf(b), 1);
@@ -284,6 +357,7 @@ function similarBall(typed, exp) {
     const py = plainPy(((window.EXAM_PINYIN || {}).def || {})[typed]);
     return (py && seen.find(b => plainPy(G.toks[b.ti].py) === py)) || exp;
   }
+  if (G.mode === 'math') return seen.find(b => G.toks[b.ti].ans === typed) || exp;
   if (G.mode === 'en') {
     const close = seen.map(b => [editDist(typed.toLowerCase(), b.text.toLowerCase()), b]).filter(([d, b]) => d <= Math.min(2, b.text.length - 2));
     close.sort((a, b) => a[0] - b[0]);
@@ -293,7 +367,7 @@ function similarBall(typed, exp) {
 }
 function mistake(typed, exp) {
   G.wrong++; G.streak = 0; G.afterWrong = true;
-  if (G.wrongList.length < 100) G.wrongList.push([exp.text, typed]);
+  if (G.wrongList.length < 100) G.wrongList.push([G.mode === 'math' ? exp.text + ' = ' + G.toks[exp.ti].ans : exp.text, typed]);
   const text = [...typed].slice(0, 14).join('');
   const near = similarBall(typed, exp);
   const b = { id: G.uid++, ti: -1, text, len: weightOf(G.mode, text) * unitPx(G.mode), color: '#8d8798', junk: true };
@@ -301,7 +375,7 @@ function mistake(typed, exp) {
   G.head += b.len;
   const pos = layout().find(x => x[0] === b);
   if (pos) fly(at(Math.max(0, pos[1])), text, b.color, false);
-  tip(`❌ 要打「${exp.text}」，打成「${typed}」`);
+  tip(G.mode === 'math' ? `❌ ${exp.text} 不是 ${typed}，再算一次` : `❌ 要打「${exp.text}」，打成「${typed}」`);
 }
 function fly(to, text, color, good) { G.fx.push({ to, text, color, good, t: 0 }); }
 
@@ -317,7 +391,7 @@ function capsule(c, x, y, ang, len, text, color, ring, junk) {
   c.fillStyle = g; c.fill();
   c.lineWidth = ring ? 5 : 1.5; c.strokeStyle = ring ? '#e8590c' : junk ? '#c0504d' : '#0004'; c.stroke();
   c.fillStyle = junk ? '#fff' : '#222';
-  c.font = 'bold ' + (G.mode === 'en' ? 16 : 21) + 'px Consolas,"Noto Sans TC","Microsoft JhengHei",monospace';
+  c.font = 'bold ' + (G.mode === 'en' ? 16 : G.mode === 'math' ? 18 : 21) + 'px Consolas,"Noto Sans TC","Microsoft JhengHei",monospace';
   c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText(text, 0, 1, w - 4);
   c.restore();
@@ -358,20 +432,22 @@ function draw(dt) {
 }
 function speed() {
   const min = Math.max(G.secs, 1) / 60;
-  return G.mode === 'zh' ? G.chars / min : G.chars / 5 / min;
+  return G.mode === 'math' ? G.hits / min : G.mode === 'zh' ? G.chars / min : G.chars / 5 / min;
 }
 const accuracy = () => G.hits + G.wrong ? Math.floor(G.hits / (G.hits + G.wrong) * 1000) / 10 : 100;
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function hud() {
   $('#hTime').textContent = '⏱ ' + clock(sel.time ? Math.ceil(Math.max(0, sel.time - G.secs)) : G.secs);
-  $('#hSpd').textContent = 'WPM ' + (G.secs < 3 ? '--' : speed().toFixed(1));
+  $('#hSpd').textContent = (G.mode === 'math' ? '每分鐘題數 ' : 'WPM ') + (G.secs < 3 ? '--' : speed().toFixed(1));
   $('#hAcc').textContent = '正確率 ' + accuracy() + '%';
 }
 function refresh() {
   const exp = expected();
   if (!exp) return;
   const left = new Set(pending().map(b => b.ti)), i = exp.ti;
-  if (G.mode === 'keys') {
+  if (G.mode === 'math') {
+    $('#text').innerHTML = '現在這一題：<b>' + esc(exp.text) + '</b> = ？';
+  } else if (G.mode === 'keys') {
     $('#text').innerHTML = '下一個鍵：<b>' + esc(exp.text) + '</b>' + (/[A-Z~!@#$%^&*()_+{}|:"<>?]/.test(exp.text) ? '　（要按住 Shift）' : '');
   } else {
     let html = '';
@@ -403,11 +479,15 @@ function finish(title) {
   G.over = true; cancelAnimationFrame(raf); $('#tin').disabled = true;
   $('#endTitle').textContent = title;
   $('#stats').innerHTML = [
-    ['正確率', accuracy() + '%'], [G.mode === 'zh' ? 'WPM（每分鐘字數）' : 'WPM', G.secs ? speed().toFixed(1) : '0'],
-    [G.mode === 'en' ? '打對單字' : '打對字數', G.hits], ['打錯次數', G.wrong], ['用時', clock(G.secs)]
+    ['正確率', accuracy() + '%'], [G.mode === 'math' ? '每分鐘題數' : G.mode === 'zh' ? 'WPM（每分鐘字數）' : 'WPM', G.secs ? speed().toFixed(1) : '0'],
+    [G.mode === 'math' ? '答對題數' : G.mode === 'en' ? '打對單字' : '打對字數', G.hits], [G.mode === 'math' ? '答錯次數' : '打錯次數', G.wrong], ['用時', clock(G.secs)]
   ].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
-  $('#wrongs').innerHTML = G.wrongList.length ? '<h2>錯字複習</h2><table><tr><th>應該打</th><th>你打了</th></tr>' +
+  $('#wrongs').innerHTML = G.wrongList.length ? (G.mode === 'math' ? '<h2>錯題複習</h2><table><tr><th>正確答案</th><th>你的答案</th></tr>' : '<h2>錯字複習</h2><table><tr><th>應該打</th><th>你打了</th></tr>') +
     G.wrongList.slice(0, 30).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + '</table>' : '';
+  if (G.hits + G.wrong) finishRound(G.mode === 'math' ? 'math-pearltrain' : 'com-pearltrain', {
+    stageId: G.stage, stageName: G.title, score: G.secs ? Math.round(speed()) : 0,
+    right: G.hits, total: G.hits + G.wrong, secs: Math.min(1800, Math.round(G.secs))
+  });
   show('s-end');
 }
 function setPause(p) {
@@ -422,7 +502,7 @@ let composing = false;
 function flush(enter) {
   if (!G || G.over) return;
   if (G.paused) { tin.value = ''; return; }
-  if (G.mode === 'en') {
+  if (G.mode === 'en' || G.mode === 'math') {
     // 按空白鍵或 Enter 才發射；還沒打完的單字留在框裡
     const parts = tin.value.split(/\s+/), rest = enter || /\s$/.test(tin.value) ? '' : parts.pop();
     tin.value = rest;
@@ -438,10 +518,14 @@ function flush(enter) {
     submit(ch);
   }
 }
-tin.addEventListener('compositionstart', () => { composing = true; if (G && G.mode !== 'zh') tip('⚠️ 現在是中文輸入法，請切換成英文'); });
+// 按下第一個鍵（含輸入法組字）列車就開、時間就算
+const begin = () => { if (G && !G.over && !G.paused) G.started = true; };
+tin.addEventListener('compositionstart', () => { begin(); composing = true; if (G && G.mode !== 'zh') tip('⚠️ 現在是中文輸入法，請切換成英文'); });
 tin.addEventListener('compositionupdate', e => { if (G) G.compose = e.data || ''; });
 tin.addEventListener('compositionend', () => { composing = false; if (G) G.compose = ''; flush(); });
 tin.addEventListener('input', e => { if (!composing && !e.isComposing) flush(); });
+tin.addEventListener('keydown', e => { if (e.key.length === 1 || e.keyCode === 229) begin(); });
+tin.addEventListener('input', begin);
 tin.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); flush(true); } });
 tin.addEventListener('paste', e => e.preventDefault());
 tin.addEventListener('drop', e => e.preventDefault());
