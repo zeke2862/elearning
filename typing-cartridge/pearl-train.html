@@ -37,7 +37,6 @@ canvas{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;b
 canvas.withKb{max-height:38vh}
 #kb i.shift{width:74px}
 #kb i{font-style:normal;width:46px;font-size:1.25rem;padding:4px 0;border:1px solid #d8cdb8;border-radius:6px;background:#fff}
-#kb i.hit{background:#ffe27a;border-color:#e07a5f;font-weight:900}
 table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #e6dccb;padding:6px 10px;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .stats div{background:#fff;border:2px solid #e6dccb;border-radius:14px;padding:10px;text-align:center}
@@ -480,7 +479,6 @@ function refresh() {
     $('#text').innerHTML = html;
     const cur = $('#text b'); $('#text').scrollTop = Math.max(0, cur.offsetTop - (G.mode === 'zh' ? 24 : 12));
   }
-  hitKb(exp.text);
 }
 const KB = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const SHIFT = { '~': '`', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0', '_': '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
@@ -490,11 +488,6 @@ function buildKb() {
     const shift = '<i class="shift">Shift</i>';
     return '<div>' + (n === 3 ? shift + keys + shift : keys) + '</div>';
   }).join('');
-}
-function hitKb(ch) {
-  const key = SHIFT[ch] || ch.toLowerCase();
-  const needShift = /[A-Z]/.test(ch) || !!SHIFT[ch];
-  document.querySelectorAll('#kb i').forEach(e => e.classList.toggle('hit', e.classList.contains('shift') ? needShift : e.dataset.k === key));
 }
 function tip(msg) { $('#tip').textContent = msg; }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
