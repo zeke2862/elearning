@@ -20,12 +20,12 @@ select{padding:8px;border:2px solid #e6dccb;border-radius:10px;max-width:100%}
 #hud{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#3b3a4a;color:#fff;border-radius:14px 14px 0 0;padding:8px 14px;font-weight:700}
 #hud span:first-child{flex:1}
 #hud button{min-height:32px;padding:2px 12px;color:#3b3a4a}
-canvas{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;background:#eaf4fb;border:3px solid #3b3a4a;border-top:none}
+canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;background:#eaf4fb;border:3px solid #3b3a4a;border-top:none}
 #inbox{display:flex;gap:8px;align-items:center;margin:8px 0}
 #tin{flex:1;font-size:1.8rem;padding:8px 12px;border:3px solid #3d8fb0;border-radius:12px;min-width:0;background:#fff}
 #tip{min-height:1.5em;color:#c0504d;font-weight:800;font-size:1.2rem}
-#text{background:#fffdf8;border:2px solid #e6dccb;border-radius:14px;padding:10px 14px;font-size:1.8rem;line-height:1.9;height:5.8em;position:relative;overflow:hidden;white-space:pre-wrap}
-#text.zh{line-height:2.3;height:7em}
+#text{background:#fffdf8;border:2px solid #e6dccb;border-radius:14px;padding:10px 14px;font-size:1.8rem;line-height:1.9;height:4em;position:relative;overflow:hidden;white-space:pre-wrap}
+#text.zh{line-height:2.3;height:4.8em}
 #text rt{font-size:.55em;color:#3d6f8a;font-family:system-ui,sans-serif}
 #text ruby{margin:0 1px}
 #text b{background:#ffe27a;border-radius:4px;text-decoration:underline}
@@ -78,7 +78,7 @@ a{color:#3d8fb0}
 <section id="s-play" class="screen">
   <div id="hud"><span id="hTitle"></span><span id="hTime"></span><span id="hSpd"></span><span id="hAcc"></span>
     <button id="kmode" title="切換後這一局重新開始"></button>    <button id="pause">暫停</button><button id="quit">結束看成績</button></div>
-  <div id="stage"><canvas id="cv" width="720" height="340"></canvas><div id="kb"></div></div>
+  <div id="stage"><canvas id="cv" width="960" height="540"></canvas><div id="kb"></div></div>
   <div id="inbox"><input id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
   <div id="tip"></div>
   <div id="text"></div>
@@ -178,12 +178,12 @@ const MIN_HEAD = 600;
 let G = null, raf = 0;
 const COLORS = ['#f28b82', '#fbbc4a', '#81c995', '#78b7f0', '#c58af9'];
 const weightOf = (mode, text) => mode === 'en' ? Math.min(text.length, 16) + 1 : 1;
-const unitPx = mode => mode === 'en' ? 16 : 52;
+const unitPx = mode => mode === 'en' ? 18 : 58;
 const small = matchMedia('(max-width:700px)');
 let view = { w: 960, h: 540, x: 0, y: 0 };
 function fitCanvas() {
   const cv = $('#cv'), dpr = Math.min(3, window.devicePixelRatio || 1);
-  view.w = small.matches ? 420 : 720; view.h = small.matches ? 280 : 340;
+  view.w = 960; view.h = 540;
   cv.width = view.w * dpr; cv.height = view.h * dpr;
   cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
@@ -250,7 +250,7 @@ function start() {
   toks.forEach(addBall);
   $('#hTitle').textContent = title + '・' + mapName + '地圖' + '（WPM ' + sel.level + '）';
   $('#pause').textContent = '暫停';
-  fitCanvas(); view.x = view.y = 0; $('#text').classList.toggle('zh', mode === 'zh');
+  fitCanvas(); $('#text').classList.toggle('zh', mode === 'zh');
   $('#text').classList.toggle('keys', mode === 'keys');
   $('#kmode').style.display = mode === 'keys' ? '' : 'none';
   $('#kmode').textContent = G.exam ? '📝 考試中｜換成練習' : '⌨️ 練習中｜換成考試';
@@ -387,36 +387,28 @@ function capsule(c, x, y, ang, len, text, color, ring, junk, py) {
   if (Math.cos(ang) < -0.01) ang += Math.PI;
   if (G.mode !== 'en' && !junk) ang = 0;
   c.rotate(ang);
-  const w = Math.max(44, len - 3), h = 48;
-  c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 23);
+  const w = Math.max(54, len - 2), h = 56;
+  c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 27);
   const g = c.createLinearGradient(0, -h / 2, 0, h / 2);
   g.addColorStop(0, '#ffffff'); g.addColorStop(.45, color); g.addColorStop(1, color);
   c.fillStyle = g; c.fill();
   c.lineWidth = ring ? 5 : 1.5; c.strokeStyle = ring ? '#e8590c' : junk ? '#c0504d' : '#0004'; c.stroke();
   c.fillStyle = junk ? '#fff' : '#222';
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  if (py) { c.font = '14px system-ui,sans-serif'; c.fillText(py, 0, -13, w - 6); }
-  c.font = 'bold ' + (G.mode === 'en' ? 22 : py ? 25 : 30) + 'px Consolas,"Noto Sans TC","Microsoft JhengHei",monospace';
-  c.fillText(text, 0, py ? 8 : 1, w - 6);
+  if (py) { c.font = '18px system-ui,sans-serif'; c.fillText(py, 0, -15, w - 4); }
+  c.font = 'bold ' + (G.mode === 'en' ? 26 : py ? 33 : 40) + 'px Consolas,"Noto Sans TC","Microsoft JhengHei",monospace';
+  c.fillText(text, 0, py ? 10 : 1, w - 6);
   c.restore();
 }
 function draw(dt) {
   const c = $('#cv').getContext('2d');
   const balls = layout(), exp = expected();
-  // 鏡頭跟著現在要打的那顆彩珠（字才夠大，手機也看得清楚）
-  const focus = balls.find(x => x[0] === exp), fp = at(Math.max(0, focus ? focus[1] : G.head));
-  const clamp = (v, max) => Math.max(0, Math.min(max, v));
-  const k = Math.min(1, dt * 5);
-  view.x += (clamp(fp.x - view.w / 2, 960 - view.w) - view.x) * k;
-  const kb = G.mode === 'keys' && !G.exam;
-  view.y += (clamp(fp.y - view.h * (kb ? .2 : .45), 540 - view.h + (kb ? view.h * .7 : 0)) - view.y) * k;
-  BASE.x = view.x + view.w - 34; BASE.y = view.y + view.h - 34;
   c.clearRect(0, 0, view.w, view.h);
   c.save(); c.translate(-view.x, -view.y);
   c.beginPath(); PATH.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
   c.lineCap = 'round'; c.lineJoin = 'round';
-  c.strokeStyle = '#b7a58c'; c.lineWidth = 60; c.stroke();
-  c.strokeStyle = '#efe3cd'; c.lineWidth = 52; c.stroke();
+  c.strokeStyle = '#b7a58c'; c.lineWidth = 66; c.stroke();
+  c.strokeStyle = '#efe3cd'; c.lineWidth = 58; c.stroke();
   const hole = PATH[PATH.length - 1], hx = hole.x;
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3b3a4a';
   c.beginPath(); c.arc(hx, hole.y, 32, 0, 7); c.fill();
