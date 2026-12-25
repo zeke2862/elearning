@@ -31,19 +31,19 @@ canvas{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;b
 #text b{background:#ffe27a;border-radius:4px;text-decoration:underline}
 #text s{color:#9a94a6;text-decoration:none}
 #text u{background:#ffd5d0;text-decoration:none;border-radius:4px}
-#kb{margin-top:8px;text-align:center;font-family:Consolas,monospace}
+#stage{position:relative}
+#kb{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-family:Consolas,monospace;pointer-events:none}
 #kb div{display:flex;justify-content:center;gap:4px;margin:3px 0}
 #text.keys{height:auto;min-height:0;line-height:1.6}
-canvas.withKb{max-height:38vh}
 #kb i.shift{width:74px}
-#kb i{font-style:normal;width:46px;font-size:1.25rem;padding:4px 0;border:1px solid #d8cdb8;border-radius:6px;background:#fff}
+#kb i{font-style:normal;width:46px;font-size:1.25rem;font-weight:700;padding:2px 0;border:1px solid #3b3a4a66;border-radius:6px;background:#ffffff66}
 table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #e6dccb;padding:6px 10px;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .stats div{background:#fff;border:2px solid #e6dccb;border-radius:14px;padding:10px;text-align:center}
 .stats b{display:block;font-size:2rem}
 a{color:#3d8fb0}
 #s-play.on{display:flex;flex-direction:column}
-#text{order:1;margin-top:8px}#inbox{order:2}#tip{order:3}#kb{order:4}
+#text{order:1;margin-top:8px}#inbox{order:2}#tip{order:3}
 @media (max-width:700px){
   .wrap{padding:6px}
   #hud{gap:8px;padding:4px 8px;font-size:.9rem}#hud span:first-child{flex:1 0 100%}#hud button{min-height:30px;padding:0 10px}
@@ -51,7 +51,7 @@ a{color:#3d8fb0}
   #text.zh{height:4.9em}
   #inbox{margin:6px 0}#tin{font-size:1.5rem}
   #tip{font-size:1rem}
-  #kb div{gap:2px;margin:2px 0}#kb i{width:6.8vw;font-size:1rem;padding:3px 0}#kb i.shift{width:12vw}
+  #kb div{gap:2px;margin:2px 0}#kb i{width:6.3vw;font-size:.95rem;padding:1px 0}#kb i.shift{width:10.5vw;font-size:.75rem}
   #modes button{font-size:1rem;padding:10px 12px}
 }
 </style>
@@ -78,11 +78,10 @@ a{color:#3d8fb0}
 <section id="s-play" class="screen">
   <div id="hud"><span id="hTitle"></span><span id="hTime"></span><span id="hSpd"></span><span id="hAcc"></span>
     <button id="kmode" title="切換後這一局重新開始"></button>    <button id="pause">暫停</button><button id="quit">結束看成績</button></div>
-  <canvas id="cv" width="720" height="340"></canvas>
+  <div id="stage"><canvas id="cv" width="720" height="340"></canvas><div id="kb"></div></div>
   <div id="inbox"><input id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
   <div id="tip"></div>
   <div id="text"></div>
-  <div id="kb"></div>
 </section>
 
 <section id="s-end" class="screen">
@@ -253,7 +252,6 @@ function start() {
   $('#pause').textContent = '暫停';
   fitCanvas(); view.x = view.y = 0; $('#text').classList.toggle('zh', mode === 'zh');
   $('#text').classList.toggle('keys', mode === 'keys');
-  $('#cv').classList.toggle('withKb', mode === 'keys' && !G.exam);
   $('#kmode').style.display = mode === 'keys' ? '' : 'none';
   $('#kmode').textContent = G.exam ? '📝 考試中｜換成練習' : '⌨️ 練習中｜換成考試';
   show('s-play'); buildKb(); tip(mode === 'en' ? '打完一個單字後按空白鍵發射。打第一個字開始計時。' : mode === 'zh' ? '切換成中文輸入法，選好字就會發射。標點要打全形。' : '直接打鍵盤。打第一個鍵開始計時。');
@@ -410,7 +408,8 @@ function draw(dt) {
   const clamp = (v, max) => Math.max(0, Math.min(max, v));
   const k = Math.min(1, dt * 5);
   view.x += (clamp(fp.x - view.w / 2, 960 - view.w) - view.x) * k;
-  view.y += (clamp(fp.y - view.h * .45, 540 - view.h) - view.y) * k;
+  const kb = G.mode === 'keys' && !G.exam;
+  view.y += (clamp(fp.y - view.h * (kb ? .2 : .45), 540 - view.h + (kb ? view.h * .7 : 0)) - view.y) * k;
   BASE.x = view.x + view.w - 34; BASE.y = view.y + view.h - 34;
   c.clearRect(0, 0, view.w, view.h);
   c.save(); c.translate(-view.x, -view.y);
