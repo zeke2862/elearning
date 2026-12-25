@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>彩珠列車｜JB2 國一下數學（參考版）</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#3b3a4a;background:#fbf6ec}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid #e6dccb;background:#fff;border-radius:14px;padding:8px 16px;min-height:44px}
+button.on{border-color:#e07a5f;background:#fdeee6;font-weight:800}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+h2{font-size:1.1rem;margin:16px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.big{background:#e07a5f;border:none;color:#fff;font-weight:900;font-size:1.3rem;padding:12px 40px}
+.screen{display:none}.screen.on{display:block}
+#hud{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#3b3a4a;color:#fff;border-radius:14px 14px 0 0;padding:8px 14px;font-weight:700}
+#hud span:first-child{flex:1}#hud button{min-height:32px;padding:2px 12px;color:#3b3a4a}
+canvas{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain;background:#eaf4fb;border:3px solid #3b3a4a;border-top:none}
+#q{background:#fffdf8;border:2px solid #e6dccb;border-radius:14px;padding:10px 14px;margin-top:8px;font-size:1.15rem;line-height:1.7;text-align:center}
+#q svg{max-width:240px;height:auto}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
+#opts button{font-size:1.1rem;text-align:left}
+#opts b{color:#e07a5f;margin-right:8px}
+#opts svg{max-width:120px;height:auto;vertical-align:middle}
+#tip{min-height:1.5em;font-weight:700;color:#c0504d;margin-top:8px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.stats div{background:#fff;border:2px solid #e6dccb;border-radius:14px;padding:10px;text-align:center}.stats b{display:block;font-size:2rem}
+.wrong{background:#fff;border:2px solid #e6dccb;border-radius:12px;padding:8px 12px;margin:8px 0;line-height:1.6}
+.wrong svg{max-width:200px;height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="s-set" class="screen on">
+  <h1>🚂 彩珠列車｜JB2 國一下數學</h1>
+  <p>答對，最前面的彩珠就飛走；答錯，會多一顆彩珠擠進列車。按鍵盤 <b>1～4</b> 或用滑鼠點答案。</p>
+  <h2>① 選章節</h2><div class="row" id="chs"></div>
+  <h2>② 選小節</h2><div class="row" id="secs"></div>
+  <h2>③ 題目難度</h2><div class="row" id="diffs"></div>
+  <h2>④ 列車速度</h2><div class="row" id="levels"></div>
+  <h2>⑤ 時間</h2><div class="row" id="times"></div>
+  <p><button class="big" id="go">開始遊戲</button></p>
+  <div id="loadTip" style="color:#c0504d;font-weight:700"></div>
+  <p><small>這是參考版：成績不會傳到後台。</small></p>
+</section>
+<section id="s-play" class="screen">
+  <div id="hud"><span id="hTitle"></span><span id="hTime"></span><span id="hScore"></span><button id="pause">暫停</button><button id="quit">結束看成績</button></div>
+  <canvas id="cv" width="960" height="540"></canvas>
+  <div id="q"></div><div id="opts"></div><div id="tip"></div>
+</section>
+<section id="s-end" class="screen">
+  <h1 id="endTitle"></h1><div class="stats" id="stats"></div><div id="wrongs"></div>
+  <p class="row"><button class="big" id="again">再玩一次</button><button id="back">換範圍</button></p>
+</section>
+</div>
+
+<script src="../../typing-cartridge/pearl-maps.js"></script>
+<script>
+(function () {
+const $ = s => document.querySelector(s);
+const CHAPTERS = [
+  ['二元一次聯立方程式', ['1-1-1', '1-1-2', '1-1-3', '1-2-1', '1-2-2', '1-2-3', '1-3-1']],
+  ['平面直角坐標系', ['2-1-1', '2-1-2', '2-1-3', '2-2-1', '2-2-2', '2-2-3']],
+  ['比例', ['3-1-1', '3-1-2', '3-1-3', '3-2-1', '3-2-2', '3-2-3']],
+  ['一元一次不等式', ['4-1-1', '4-1-2', '4-1-3', '4-2-1', '4-2-2', '4-2-3']],
+  ['統計圖表與資料分析', ['5-1-1', '5-1-2', '5-1-3']],
+  ['生活中的幾何圖形', ['6-1-1', '6-1-2', '6-1-3']]
+];
+const sel = { ch: 0, sec: 'all', diff: 'easy', level: 2, time: 300 };
+const STAGES = {};   // 代號 → { name, gen(難度), plan }
+
+// 向原本的關卡頁「借」出題程式：只讀出題那一段，不執行遊戲、不寫任何紀錄
+async function loadStage(id) {
+  if (STAGES[id]) return STAGES[id];
+  const dir = 'grade7-vol2-ch' + id[0] + '/';
+  const res = await fetch(dir + 'stage' + id + '.html');
+  if (!res.ok) throw new Error(id);
+  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const code = [...doc.scripts].find(s => !s.src && s.textContent.includes('function gen(')).textContent;
+  const cut = code.indexOf('const EMB=');
+  if (cut < 0) throw new Error(id);
+  // 有些關卡的出題程式放在外掛檔（例如 1-3-1、第二章的圖）
+  for (const s of doc.querySelectorAll('script[src]')) {
+    const src = s.getAttribute('src');
+    if (/^(gen-|ch2-asura)/.test(src)) await addScript(dir + src);
+  }
+  const api = new Function('var mode="easy",rescue=false;' + code.slice(0, cut) +
+    '\nreturn {plan:PLAN, optPic:typeof optPic==="function"?optPic:null, gen:(t,m)=>{mode=m;return gen(t)}};')();
+  api.name = doc.title.split('｜')[0];
+  return (STAGES[id] = api);
+}
+const scripts = {};
+const addScript = src => scripts[src] || (scripts[src] = new Promise((ok, no) => {
+  const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el);
+}));
+
+function segs(host, items, key) {
+  host.innerHTML = items.map(([v, n]) => `<button data-v="${v}" class="${String(sel[key]) === String(v) ? 'on' : ''}">${n}</button>`).join('');
+  host.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    sel[key] = typeof sel[key] === 'number' ? +b.dataset.v : b.dataset.v;
+    if (key === 'ch') sel.sec = 'all';
+    menu();
+  };
+}
+function menu() {
+  segs($('#chs'), CHAPTERS.map((c, i) => [i, `第${i + 1}章 ${c[0]}`]), 'ch');
+  segs($('#secs'), [['all', '整章混合']].concat(CHAPTERS[sel.ch][1].map(s => [s, s])), 'sec');
+  segs($('#diffs'), [['easy', '練兵'], ['real', '實戰'], ['hard', '修羅']], 'diff');
+  segs($('#levels'), [[2, '🐢 慢（每分鐘 2 題）'], [3, '🚶 中（3 題）'], [4, '🐇 快（4 題）']], 'level');
+  segs($('#times'), [[180, '3 分鐘'], [300, '5 分鐘'], [600, '10 分鐘']], 'time');
+}
+
+let G = null, raf = 0;
+const LEN = 100, MIN_HEAD = 600;
+const COLORS = ['#f28b82', '#fbbc4a', '#81c995', '#78b7f0', '#c58af9'];
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); };
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+
+function newBall() {
+  const id = G.ids[Math.random() * G.ids.length | 0], st = STAGES[id];
+  const type = st.plan[G.made % st.plan.length];
+  G.chain.push({ q: st.gen(type, G.diff), st, label: id, color: COLORS[G.made++ % 5] });
+}
+const front = () => G.chain.find(b => !b.junk);
+
+async function start() {
+  const ids = sel.sec === 'all' ? CHAPTERS[sel.ch][1] : [sel.sec];
+  $('#loadTip').textContent = '載入題目中…';
+  try { await Promise.all(ids.map(loadStage)); }
+  catch (e) { $('#loadTip').textContent = '題目載入失敗，請用網站網址開啟（直接雙擊檔案無法讀題目），或重新整理。'; return; }
+  $('#loadTip').textContent = '';
+  G = { ids, diff: sel.diff, chain: [], made: 0, head: MIN_HEAD, secs: 0, hits: 0, wrong: 0, streak: 0, started: false, paused: false, over: false, fx: [], wrongList: [] };
+  for (let i = 0; i < 12; i++) newBall();
+  const map = pickMap(); [BASE.x, BASE.y] = MAPS[mapNo][2];
+  $('#hTitle').textContent = (sel.sec === 'all' ? `第${sel.ch + 1}章` : STAGES[sel.sec].name) + '・' + map + '地圖';
+  $('#pause').textContent = '暫停'; $('#tip').textContent = '按 1～4 或點答案。第一次作答後列車開始前進。';
+  show('s-play'); ask(); hud();
+  let last = performance.now();
+  cancelAnimationFrame(raf);
+  const loop = now => {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (G.started && !G.paused && !G.over) {
+      G.secs += dt; G.head += sel.level / 60 * LEN * dt;
+      if (G.head >= END) finish('列車開進山洞了！');
+      else if (G.secs >= sel.time) finish('時間到，守住列車了！🎉');
+      hud();
+    }
+    draw(dt);
+    if (!G.over) raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+}
+function ask() {
+  const b = front(), q = b.q;
+  $('#q').innerHTML = q.text + (q.svg || '');
+  b.order = shuffle(q.options.slice());
+  $('#opts').innerHTML = b.order.map((v, i) => `<button data-i="${i}"><b>${i + 1}</b><span></span></button>`).join('');
+  $('#opts').querySelectorAll('span').forEach((el, i) => {
+    if (q.pic && b.st.optPic) el.innerHTML = b.st.optPic(q.pic, b.order[i]); else el.innerHTML = b.order[i];
+  });
+}
+function answer(i) {
+  if (!G || G.over || G.paused) return;
+  const b = front(), v = b.order[i];
+  if (v === undefined) return;
+  G.started = true;
+  const pos = layout().find(x => x[0] === b);
+  if (v === b.q.ans) {
+    G.hits++; G.streak++;
+    G.chain.splice(G.chain.indexOf(b), 1); G.head = Math.max(MIN_HEAD, G.head - LEN);
+    if (pos) G.fx.push({ to: at(Math.max(0, pos[1])), good: true, color: b.color, t: 0 });
+    $('#tip').innerHTML = '';
+    if (G.streak % 5 === 0) {
+      const j = G.chain.findIndex(x => x.junk);
+      if (j >= 0) { G.chain.splice(j, 1); G.head = Math.max(MIN_HEAD, G.head - LEN); $('#tip').textContent = '✨ 連續答對 5 題，清掉一顆錯題珠！'; }
+    }
+    while (G.chain.filter(x => !x.junk).length < 12) newBall();
+  } else {
+    G.wrong++; G.streak = 0;
+    G.wrongList.push(b.q);
+    G.chain.splice(G.chain.indexOf(b) + 1, 0, { junk: true, label: '✗', color: '#8d8798' });
+    G.head += LEN;
+    $('#tip').innerHTML = '❌ 再想一次！' + (b.q.explain || b.q.hint || '');
+  }
+  ask(); hud();
+}
+function layout() {
+  let d = G.head;
+  const out = [];
+  for (const b of G.chain) { const c = d - LEN / 2; if (c < -60) break; out.push([b, c]); d -= LEN; }
+  return out;
+}
+function capsule(c, x, y, ang, text, color, ring) {
+  c.save(); c.translate(x, y);
+  if (Math.cos(ang) < -0.01) ang += Math.PI;
+  c.rotate(ang);
+  c.beginPath(); c.roundRect(-48, -17, 96, 34, 17);
+  const g = c.createLinearGradient(0, -17, 0, 17); g.addColorStop(0, '#fff'); g.addColorStop(.45, color); g.addColorStop(1, color);
+  c.fillStyle = g; c.fill(); c.lineWidth = ring ? 5 : 1.5; c.strokeStyle = ring ? '#e8590c' : '#0004'; c.stroke();
+  c.fillStyle = '#222'; c.font = 'bold 18px "Noto Sans TC",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 0, 1);
+  c.restore();
+}
+function draw(dt) {
+  const c = $('#cv').getContext('2d');
+  c.clearRect(0, 0, 960, 540);
+  c.beginPath(); PATH.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = '#b7a58c'; c.lineWidth = 44; c.stroke(); c.strokeStyle = '#efe3cd'; c.lineWidth = 36; c.stroke();
+  const hole = PATH[PATH.length - 1];
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3b3a4a';
+  c.beginPath(); c.arc(hole.x, hole.y, 32, 0, 7); c.fill(); c.font = '34px serif'; c.fillText('⛰️', hole.x, hole.y - 34);
+  const balls = layout(), f = front();
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const [b, d] = balls[i]; if (d < 0) continue;
+    const p = at(d); capsule(c, p.x, p.y, p.ang, b.label, b.color, b === f);
+  }
+  if (G.head < END) { const p = at(G.head + 22); c.save(); c.translate(p.x, p.y - 4); if (Math.cos(p.ang) > 0) c.scale(-1, 1); c.font = '34px serif'; c.textAlign = 'center'; c.fillText('🚂', 0, 0); c.restore(); }
+  c.fillStyle = '#f2a541'; c.beginPath(); c.arc(BASE.x, BASE.y, 42, 0, 7); c.fill(); c.font = '44px serif'; c.textAlign = 'center'; c.fillText('🐼', BASE.x, BASE.y + 2);
+  G.fx = G.fx.filter(x => (x.t += dt) < .45);
+  for (const x of G.fx) {
+    const k = Math.min(1, x.t / .22);
+    if (k < 1) capsule(c, BASE.x + (x.to.x - BASE.x) * k, BASE.y + (x.to.y - BASE.y) * k, 0, '✓', x.color);
+    else { c.font = '34px serif'; c.textAlign = 'center'; c.fillText('✨', x.to.x, x.to.y); }
+  }
+}
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const acc = () => G.hits + G.wrong ? Math.round(G.hits / (G.hits + G.wrong) * 100) : 100;
+function hud() { $('#hTime').textContent = '⏱ ' + clock(Math.ceil(Math.max(0, sel.time - G.secs))); $('#hScore').textContent = `答對 ${G.hits}　正確率 ${acc()}%`; }
+function finish(title) {
+  if (G.over) return;
+  G.over = true; cancelAnimationFrame(raf);
+  $('#endTitle').textContent = title;
+  $('#stats').innerHTML = [['正確率', acc() + '%'], ['答對題數', G.hits], ['答錯次數', G.wrong], ['用時', clock(G.secs)]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+  $('#wrongs').innerHTML = G.wrongList.length ? '<h2>錯題複習</h2>' + [...new Set(G.wrongList)].slice(0, 20).map(q => `<div class="wrong">${q.text}${q.svg || ''}<br>正解：<b>${q.ans}</b><br>${q.explain || ''}</div>`).join('') : '';
+  show('s-end');
+}
+
+$('#opts').onclick = e => { const b = e.target.closest('button'); if (b) answer(+b.dataset.i); };
+document.addEventListener('keydown', e => { if (/^[1-4]$/.test(e.key) && !e.repeat && $('#s-play').classList.contains('on')) answer(+e.key - 1); });
+$('#go').onclick = start; $('#again').onclick = start; $('#back').onclick = () => show('s-set');
+$('#quit').onclick = () => finish('本次成績');
+$('#pause').onclick = () => { if (!G || G.over) return; G.paused = !G.paused; $('#pause').textContent = G.paused ? '繼續' : '暫停'; $('#q').style.visibility = $('#opts').style.visibility = G.paused ? 'hidden' : ''; };
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.started && !G.over && !G.paused) $('#pause').click(); });
+menu();
+})();
+</script>
+</body>
+</html>
