@@ -963,6 +963,7 @@ googleSetupLogin();
   const existing = loadActiveStudent();
   if (existing && existing.studentNumber) {
     showHub(existing);
+    if (location.hash === "#panelKeys") openSubPanel("panelKeys");
   }
 })();
 
