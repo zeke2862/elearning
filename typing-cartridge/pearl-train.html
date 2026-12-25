@@ -33,7 +33,10 @@ canvas{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;b
 #text u{background:#ffd5d0;text-decoration:none;border-radius:4px}
 #kb{margin-top:8px;text-align:center;font-family:Consolas,monospace}
 #kb div{display:flex;justify-content:center;gap:4px;margin:3px 0}
-#kb i{font-style:normal;width:34px;padding:4px 0;border:1px solid #d8cdb8;border-radius:6px;background:#fff}
+#text.keys{height:auto;min-height:0;line-height:1.6}
+canvas.withKb{max-height:38vh}
+#kb i.shift{width:74px}
+#kb i{font-style:normal;width:46px;font-size:1.25rem;padding:4px 0;border:1px solid #d8cdb8;border-radius:6px;background:#fff}
 #kb i.hit{background:#ffe27a;border-color:#e07a5f;font-weight:900}
 table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #e6dccb;padding:6px 10px;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
@@ -49,7 +52,7 @@ a{color:#3d8fb0}
   #text.zh{height:4.9em}
   #inbox{margin:6px 0}#tin{font-size:1.5rem}
   #tip{font-size:1rem}
-  #kb div{gap:2px;margin:2px 0}#kb i{width:6.8vw;padding:3px 0}
+  #kb div{gap:2px;margin:2px 0}#kb i{width:6.8vw;font-size:1rem;padding:3px 0}#kb i.shift{width:12vw}
   #modes button{font-size:1rem;padding:10px 12px}
 }
 </style>
@@ -75,7 +78,7 @@ a{color:#3d8fb0}
 
 <section id="s-play" class="screen">
   <div id="hud"><span id="hTitle"></span><span id="hTime"></span><span id="hSpd"></span><span id="hAcc"></span>
-    <button id="pause">暫停</button><button id="quit">結束看成績</button></div>
+    <button id="kmode" title="切換後這一局重新開始"></button>    <button id="pause">暫停</button><button id="quit">結束看成績</button></div>
   <canvas id="cv" width="720" height="340"></canvas>
   <div id="inbox"><input id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
   <div id="tip"></div>
@@ -108,7 +111,7 @@ const KEYSETS = {
 };
 const MODES = { keys: '⌨️ 鍵盤練習', en: '🔤 英打文章', zh: '✍️ 中打文章' };
 const LEVELS = [[12, '🐢 慢'], [20, '🚶 中'], [30, '🐇 快']];
-const sel = { mode: 'keys', keyset: 'home', level: 12, time: 180 };
+const sel = { kmode: 'practice', mode: 'keys', keyset: 'home', level: 12, time: 180 };
 
 // ---------- 選單 ----------
 function segs(host, items, key) {
@@ -233,7 +236,8 @@ function start() {
   const mode = sel.mode;
   let toks, title, art = null;
   let stage;
-  if (mode === 'keys') { toks = keyTokens(120); title = '鍵盤練習：' + KEYSETS[sel.keyset][0]; stage = 'keys-' + sel.keyset; }
+  if (mode === 'keys') { toks = keyTokens(120); title = (sel.kmode === 'exam' ? '鍵盤考試：' : '鍵盤練習：') + KEYSETS[sel.keyset][0];
+    stage = 'keys-' + sel.keyset + (sel.kmode === 'exam' ? '-exam' : ''); }
   else {
     const list = bank(mode);
     if (!list.length) { alert('題庫沒有載入成功，請重新整理頁面。'); return; }
@@ -243,12 +247,16 @@ function start() {
     stage = mode + '-' + art.id;
   }
   G = { mode, toks, chain: [], head: MIN_HEAD, cursor: 0, afterWrong: false, hits: 0, chars: 0, wrong: 0, streak: 0, secs: 0,
-    started: false, paused: false, over: false, fx: [], wrongList: [], uid: 0, title, stage };
+    started: false, paused: false, over: false, fx: [], wrongList: [], uid: 0, title, stage, exam: mode === 'keys' && sel.kmode === 'exam' };
   const mapName = pickMap();
   toks.forEach(addBall);
   $('#hTitle').textContent = title + '・' + mapName + '地圖' + '（WPM ' + sel.level + '）';
   $('#pause').textContent = '暫停';
   fitCanvas(); view.x = view.y = 0; $('#text').classList.toggle('zh', mode === 'zh');
+  $('#text').classList.toggle('keys', mode === 'keys');
+  $('#cv').classList.toggle('withKb', mode === 'keys' && !G.exam);
+  $('#kmode').style.display = mode === 'keys' ? '' : 'none';
+  $('#kmode').textContent = G.exam ? '📝 考試中｜換成練習' : '⌨️ 練習中｜換成考試';
   show('s-play'); buildKb(); tip(mode === 'en' ? '打完一個單字後按空白鍵發射。打第一個字開始計時。' : mode === 'zh' ? '切換成中文輸入法，選好字就會發射。標點要打全形。' : '直接打鍵盤。打第一個鍵開始計時。');
   const el = $('#tin'); el.value = ''; el.disabled = false; el.focus();
   refresh();
@@ -477,11 +485,16 @@ function refresh() {
 const KB = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const SHIFT = { '~': '`', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0', '_': '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
 function buildKb() {
-  $('#kb').innerHTML = G.mode !== 'keys' ? '' : KB.map(r => '<div>' + [...r].map(k => `<i data-k="${esc(k)}">${esc(k)}</i>`).join('') + '</div>').join('');
+  $('#kb').innerHTML = G.mode !== 'keys' || G.exam ? '' : KB.map((r, n) => {
+    const keys = [...r].map(k => `<i data-k="${esc(k)}">${esc(k)}</i>`).join('');
+    const shift = '<i class="shift">Shift</i>';
+    return '<div>' + (n === 3 ? shift + keys + shift : keys) + '</div>';
+  }).join('');
 }
 function hitKb(ch) {
   const key = SHIFT[ch] || ch.toLowerCase();
-  document.querySelectorAll('#kb i').forEach(e => e.classList.toggle('hit', e.dataset.k === key));
+  const needShift = /[A-Z]/.test(ch) || !!SHIFT[ch];
+  document.querySelectorAll('#kb i').forEach(e => e.classList.toggle('hit', e.classList.contains('shift') ? needShift : e.dataset.k === key));
 }
 function tip(msg) { $('#tip').textContent = msg; }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
@@ -552,6 +565,8 @@ tin.addEventListener('drop', e => e.preventDefault());
 $('#go').onclick = start;
 $('#again').onclick = start;
 $('#back').onclick = () => show('s-set');
+// 切換考試／練習：這一局重新開始（沒玩完的那局不記成績）
+$('#kmode').onclick = () => { sel.kmode = G.exam ? 'practice' : 'exam'; start(); };
 $('#pause').onclick = () => setPause(!G.paused);
 $('#quit').onclick = () => finish('本次成績');
 $('#cv').onclick = () => tin.focus();
