@@ -182,20 +182,72 @@ const mathTokens = count => Array.from({ length: count }, () => { const [text, a
 const moreTokens = (mode, count) => mode === 'math' ? mathTokens(count) : keyTokens(count);
 
 // ---------- 軌道 ----------
-const PATH = (() => {
-  const pts = [], add = (x, y) => {
+// 自己設計的地圖：每一張都裁成一樣長（難度才公平），每一局隨機換一張
+const TRACK = 2600;
+function makePath(points) {
+  const pts = [];
+  for (const [x, y] of points) {
     const p = pts[pts.length - 1];
-    pts.push({ x, y, d: p ? p.d + Math.hypot(x - p.x, y - p.y) : 0 });
-  };
-  const L = 80, R = 880, ys = [55, 165, 275], r = 55;
-  for (let x = 20; x <= R; x += 10) add(x, ys[0]);
-  for (let a = -90; a <= 90; a += 6) add(R + r * Math.cos(a * Math.PI / 180), ys[0] + r + r * Math.sin(a * Math.PI / 180));
-  for (let x = R; x >= L; x -= 10) add(x, ys[1]);
-  for (let a = 270; a >= 90; a -= 6) add(L + r * Math.cos(a * Math.PI / 180), ys[1] + r + r * Math.sin(a * Math.PI / 180));
-  for (let x = L; x <= 890; x += 10) add(x, ys[2]);
+    if (!p) { pts.push({ x, y, d: 0 }); continue; }
+    const step = Math.hypot(x - p.x, y - p.y), d = p.d + step;
+    if (d >= TRACK) { const k = (TRACK - p.d) / step; pts.push({ x: p.x + (x - p.x) * k, y: p.y + (y - p.y) * k, d: TRACK }); break; }
+    pts.push({ x, y, d });
+  }
   return pts;
-})();
-const END = PATH[PATH.length - 1].d, MIN_HEAD = 600, BASE = { x: 480, y: 385 };
+}
+// 三排來回型；shape(t) 是這一排在 t（0 左邊～1 右邊）的上下偏移
+function snake(shape) {
+  const out = [], L = 80, R = 880, ys = [60, 170, 280], r = 55, rad = a => a * Math.PI / 180;
+  const off = x => shape((x - L) / (R - L));
+  const row = (y, from, to) => {
+    const step = from < to ? 5 : -5;
+    for (let x = from; step > 0 ? x <= to : x >= to; x += step) out.push([x, y + off(x)]);
+  };
+  const turn = (cx, y, a0, a1) => {
+    const s = a1 > a0 ? 6 : -6;
+    for (let a = a0; s > 0 ? a <= a1 : a >= a1; a += s) out.push([cx + r * Math.cos(rad(a)), y + r + r * Math.sin(rad(a)) + off(cx)]);
+  };
+  row(ys[0], 20, R); turn(R, ys[0], -90, 90); row(ys[1], R, L); turn(L, ys[1], 270, 90); row(ys[2], L, 890);
+  return out;
+}
+// 折線型：給轉彎點，轉角修圓
+function corners(c, r = 40) {
+  const out = [c[0]];
+  for (let i = 1; i < c.length - 1; i++) {
+    const near = q => { const dx = q[0] - c[i][0], dy = q[1] - c[i][1], k = r / Math.hypot(dx, dy); return [c[i][0] + dx * k, c[i][1] + dy * k]; };
+    const a = near(c[i - 1]), b = near(c[i + 1]);
+    for (let t = 0; t <= 1.001; t += .1) out.push([0, 1].map(j => (1 - t) * (1 - t) * a[j] + 2 * t * (1 - t) * c[i][j] + t * t * b[j]));
+  }
+  out.push(c[c.length - 1]);
+  return out;
+}
+const mirror = pts => pts.map(([x, y]) => [960 - x, y]);
+const sin = Math.sin, PI = Math.PI, abs = Math.abs;
+const LOOP = corners([[20, 45], [905, 45], [905, 310], [120, 310], [120, 135], [780, 135], [780, 225], [330, 225]]);
+const FOUR = corners([[20, 45], [830, 45], [830, 135], [130, 135], [130, 225], [830, 225], [830, 315], [130, 315]], 44);
+const MAPS = [
+  ['蛇形', snake(() => 0)],
+  ['反向蛇形', mirror(snake(() => 0))],
+  ['波浪', snake(t => 18 * sin(t * PI * 6))],
+  ['大浪', snake(t => 28 * sin(t * PI * 3))],
+  ['彩虹橋', snake(t => -30 * sin(Math.min(1, Math.max(0, t)) * PI))],
+  ['山谷', snake(t => 30 * sin(Math.min(1, Math.max(0, t)) * PI))],
+  ['鋸齒', snake(t => 16 * (2 * abs((t * 5 % 1 + 1) % 1 * 2 - 1) - 1))],
+  ['溜滑梯', snake(t => 50 * (Math.min(1, Math.max(0, t)) - .5))],
+  ['回字形', LOOP],
+  ['反向回字形', mirror(LOOP)],
+  ['四層塔', FOUR],
+  ['反向四層塔', mirror(FOUR)]
+].map(([name, pts]) => [name, makePath(pts)]);
+let PATH = MAPS[0][1], END = TRACK, mapNo = -1;
+function pickMap() {
+  const want = +(location.search.match(/[?&]map=(\d+)/) || [])[1];   // 老師測試用：?map=1～12
+  let n; do { n = Math.random() * MAPS.length | 0; } while (n === mapNo);   // 不連續兩局同一張
+  if (MAPS[want - 1]) n = want - 1;
+  mapNo = n; PATH = MAPS[n][1]; END = PATH[PATH.length - 1].d;
+  return MAPS[n][0];
+}
+const MIN_HEAD = 600, BASE = { x: 480, y: 385 };
 function at(d) {
   let lo = 0, hi = PATH.length - 1;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (PATH[m].d < d) lo = m; else hi = m; }
@@ -266,8 +318,9 @@ function start() {
   }
   G = { mode, toks, chain: [], head: MIN_HEAD, cursor: 0, afterWrong: false, hits: 0, chars: 0, wrong: 0, streak: 0, secs: 0,
     started: false, paused: false, over: false, fx: [], wrongList: [], uid: 0, title, stage };
+  const mapName = pickMap();
   toks.forEach(addBall);
-  $('#hTitle').textContent = title + (mode === 'math' ? '（每分鐘 ' + sel.level + ' 題）' : '（WPM ' + sel.level + '）');
+  $('#hTitle').textContent = title + '・' + mapName + '地圖' + (mode === 'math' ? '（每分鐘 ' + sel.level + ' 題）' : '（WPM ' + sel.level + '）');
   $('#pause').textContent = '暫停';
   show('s-play'); buildKb(); tip(mode === 'en' ? '打完一個單字後按空白鍵發射。打第一個字開始計時。' : mode === 'zh' ? '切換成中文輸入法，選好字就會發射。標點要打全形。' : mode === 'math' ? '打出最前面那題的答案，按 Enter 或空白鍵發射。' : '直接打鍵盤。打第一個鍵開始計時。');
   const el = $('#tin'); el.value = ''; el.disabled = false; el.focus();
@@ -403,10 +456,10 @@ function draw(dt) {
   c.lineCap = 'round'; c.lineJoin = 'round';
   c.strokeStyle = '#b7a58c'; c.lineWidth = 44; c.stroke();
   c.strokeStyle = '#efe3cd'; c.lineWidth = 36; c.stroke();
-  const hole = PATH[PATH.length - 1];
+  const hole = PATH[PATH.length - 1], hx = hole.x + (hole.x > PATH[PATH.length - 2].x ? 30 : -30);
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3b3a4a';
-  c.beginPath(); c.arc(hole.x + 30, hole.y, 32, 0, 7); c.fill();
-  c.font = '34px serif'; c.fillText('⛰️', hole.x + 30, hole.y - 34);
+  c.beginPath(); c.arc(hx, hole.y, 32, 0, 7); c.fill();
+  c.font = '34px serif'; c.fillText('⛰️', hx, hole.y - 34);
   const balls = layout(), exp = expected();
   for (let i = balls.length - 1; i >= 0; i--) {
     const [b, d] = balls[i];
