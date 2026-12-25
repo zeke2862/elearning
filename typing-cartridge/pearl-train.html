@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>彩珠列車｜打字遊戲</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:#3b3a4a;background:#fbf6ec}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid #e6dccb;background:#fff;border-radius:14px;padding:8px 16px;min-height:44px}
+button.on{border-color:#e07a5f;background:#fdeee6;font-weight:800}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+h1{font-size:1.5rem;margin:6px 0}h2{font-size:1.1rem;margin:16px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{background:#e07a5f;border:none;color:#fff;font-weight:900;font-size:1.3rem;padding:12px 40px;box-shadow:0 4px 0 #b95a43}
+#modes button{font-size:1.15rem;font-weight:800;padding:14px 22px}
+select{padding:8px;border:2px solid #e6dccb;border-radius:10px;max-width:100%}
+.screen{display:none}.screen.on{display:block}
+#hud{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#3b3a4a;color:#fff;border-radius:14px 14px 0 0;padding:8px 14px;font-weight:700}
+#hud span:first-child{flex:1}
+#hud button{min-height:32px;padding:2px 12px;color:#3b3a4a}
+canvas{display:block;width:100%;height:auto;background:#eaf4fb;border:3px solid #3b3a4a;border-top:none}
+#inbox{display:flex;gap:8px;align-items:center;margin:8px 0}
+#tin{flex:1;font-size:1.4rem;padding:8px 12px;border:3px solid #3d8fb0;border-radius:12px;min-width:0;background:#fff}
+#tip{min-height:1.5em;color:#c0504d;font-weight:800}
+#text{background:#fffdf8;border:2px solid #e6dccb;border-radius:14px;padding:10px 14px;font-size:1.35rem;line-height:1.9;height:6.2em;overflow:hidden;white-space:pre-wrap}
+#text b{background:#ffe27a;border-radius:4px;text-decoration:underline}
+#text s{color:#9a94a6;text-decoration:none}
+#text u{background:#ffd5d0;text-decoration:none;border-radius:4px}
+#kb{margin-top:8px;text-align:center;font-family:Consolas,monospace}
+#kb div{display:flex;justify-content:center;gap:4px;margin:3px 0}
+#kb i{font-style:normal;width:34px;padding:4px 0;border:1px solid #d8cdb8;border-radius:6px;background:#fff}
+#kb i.hit{background:#ffe27a;border-color:#e07a5f;font-weight:900}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #e6dccb;padding:6px 10px;text-align:left}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.stats div{background:#fff;border:2px solid #e6dccb;border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:2rem}
+a{color:#3d8fb0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="s-set" class="screen on">
+  <a href="index.html">← 回輸入法卡帶</a>
+  <h1>🚂 彩珠列車</h1>
+  <p>照順序打字，打對的彩珠會飛過去消掉；打錯的彩珠會擠進列車裡。別讓列車開進山洞！</p>
+  <h2>① 選練習內容</h2>
+  <div class="row" id="modes"></div>
+  <div id="keyRow"><h2>② 選鍵盤範圍</h2><div class="row" id="keysets"></div></div>
+  <div id="artRow"><h2>② 選文章</h2><select id="art"></select></div>
+  <h2>③ 選難度（列車速度）</h2>
+  <div class="row" id="levels"></div>
+  <h2>④ 選時間</h2>
+  <div class="row" id="times"></div>
+  <p><button class="big" id="go">開始遊戲</button></p>
+</section>
+
+<section id="s-play" class="screen">
+  <div id="hud"><span id="hTitle"></span><span id="hTime"></span><span id="hSpd"></span><span id="hAcc"></span>
+    <button id="pause">暫停</button><button id="quit">結束看成績</button></div>
+  <canvas id="cv" width="960" height="440"></canvas>
+  <div id="inbox"><input id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+  <div id="tip"></div>
+  <div id="text"></div>
+  <div id="kb"></div>
+</section>
+
+<section id="s-end" class="screen">
+  <h1 id="endTitle"></h1>
+  <div class="stats" id="stats"></div>
+  <div id="wrongs"></div>
+  <p class="row"><button class="big" id="again">再玩一次</button><button id="back">換內容</button></p>
+  <p><small>這是練習用的成績，正式檢定請用原本的看打網頁。</small></p>
+</section>
+</div>
+
+<script src="exam-bank.js"></script>
+<script>
+(function () {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const LOWER = 'abcdefghijklmnopqrstuvwxyz', UPPER = LOWER.toUpperCase(), DIGIT = '0123456789', PUNCT = ',.;:\'"?!-()/';
+const KEYSETS = {
+  home: ['中列', 'asdfghjkl;'], top: ['上列', 'qwertyuiop'], bottom: ['下列', 'zxcvbnm,./'],
+  mix: ['綜合', LOWER], case: ['大小寫綜合', LOWER + UPPER], punct: ['標點符號', PUNCT], num: ['數字', DIGIT],
+  all: ['全鍵盤', LOWER + UPPER + DIGIT + PUNCT + '`~@#$%^&*_=+[]{}\\|<>']
+};
+const MODES = { keys: '⌨️ 鍵盤練習', en: '🔤 英打文章', zh: '✍️ 中打文章' };
+const LEVELS = [[12, '🐢 慢'], [20, '🚶 中'], [30, '🐇 快']];
+const sel = { mode: 'keys', keyset: 'home', level: 12, time: 180 };
+
+// ---------- 選單 ----------
+function segs(host, items, key) {
+  host.innerHTML = items.map(([v, label]) => `<button data-v="${v}" class="${String(sel[key]) === String(v) ? 'on' : ''}">${label}</button>`).join('');
+  host.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    sel[key] = typeof sel[key] === 'number' ? +b.dataset.v : b.dataset.v;
+    menu();
+  };
+}
+const bank = lang => (window.EXAM_BANK || {})[lang] || [];
+function menu() {
+  if (sel.mode === 'keys' && sel.time === 0) sel.time = 180;
+  segs($('#modes'), Object.entries(MODES), 'mode');
+  segs($('#keysets'), Object.entries(KEYSETS).map(([k, v]) => [k, v[0]]), 'keyset');
+  segs($('#levels'), LEVELS.map(([v, n]) => [v, `${n}（WPM ${v}）`]), 'level');
+  const times = [[60, '1 分鐘'], [180, '3 分鐘'], [300, '5 分鐘'], [600, '10 分鐘']];
+  if (sel.mode !== 'keys') times.push([0, '打完全文']);
+  segs($('#times'), times, 'time');
+  $('#keyRow').style.display = sel.mode === 'keys' ? '' : 'none';
+  $('#artRow').style.display = sel.mode === 'keys' ? 'none' : '';
+  if (sel.mode !== 'keys' && $('#art').dataset.lang !== sel.mode) {
+    $('#art').dataset.lang = sel.mode;
+    $('#art').innerHTML = '<option value="">🎲 隨機一篇</option>' + bank(sel.mode).map(a => {
+      const t = a.text.replace(/\s+/g, ' ').trim();
+      const head = sel.mode === 'en' ? t.split(' ').slice(0, 6).join(' ') : [...t].slice(0, 12).join('');
+      return `<option value="${a.id}">${a.id}　${esc(head)}…</option>`;
+    }).join('');
+  }
+}
+
+// ---------- 題目 ----------
+// token：一顆彩珠要打的內容。英文＝一個單字（含黏著的標點）；中文＝一個字或一個標點；鍵盤＝一個鍵
+const halfAlnum = s => s.replace(/[０-９Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+const norm = s => halfAlnum(s).replace(/[‘’]/g, "'").replace(/[“”]/g, G && G.mode === 'en' ? '"' : '$&');
+const clean = s => s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '').replace(/\r\n?/g, '\n');
+function articleTokens(lang, a) {
+  const toks = [], pinyin = window.EXAM_PINYIN || { def: {}, exc: {} };
+  let han = 0;
+  clean(a.text).split('\n').forEach(line => {
+    const t = line.trim(); if (!t) return;
+    const newPara = /^[\t \u3000]/.test(line);
+    const parts = lang === 'en' ? t.split(/\s+/) : [...t].filter(c => !/\s/.test(c));
+    parts.forEach((p, i) => {
+      const tok = { text: p, br: i === 0 && newPara };
+      if (lang === 'zh' && /\p{Script=Han}/u.test(p)) tok.py = (pinyin.exc[a.id] || {})[han++] || pinyin.def[p];
+      toks.push(tok);
+    });
+  });
+  // 行尾斷字（su- / pply）接回一個單字
+  if (lang === 'en') for (let i = 0; i < toks.length - 1; i++) {
+    if (/^[A-Za-z]+-$/.test(toks[i].text) && /^[a-z]/.test(toks[i + 1].text)) { toks[i].text = toks[i].text.slice(0, -1) + toks[i + 1].text; toks.splice(i + 1, 1); }
+  }
+  return toks;
+}
+function keyTokens(n) {
+  const cs = [...KEYSETS[sel.keyset][1]];
+  let last = '';
+  return Array.from({ length: n }, () => { let c; do { c = cs[Math.random() * cs.length | 0]; } while (c === last); last = c; return { text: c }; });
+}
+
+// ---------- 軌道 ----------
+const PATH = (() => {
+  const pts = [], add = (x, y) => {
+    const p = pts[pts.length - 1];
+    pts.push({ x, y, d: p ? p.d + Math.hypot(x - p.x, y - p.y) : 0 });
+  };
+  const L = 80, R = 880, ys = [55, 165, 275], r = 55;
+  for (let x = 20; x <= R; x += 10) add(x, ys[0]);
+  for (let a = -90; a <= 90; a += 6) add(R + r * Math.cos(a * Math.PI / 180), ys[0] + r + r * Math.sin(a * Math.PI / 180));
+  for (let x = R; x >= L; x -= 10) add(x, ys[1]);
+  for (let a = 270; a >= 90; a -= 6) add(L + r * Math.cos(a * Math.PI / 180), ys[1] + r + r * Math.sin(a * Math.PI / 180));
+  for (let x = L; x <= 890; x += 10) add(x, ys[2]);
+  return pts;
+})();
+const END = PATH[PATH.length - 1].d, MIN_HEAD = 600, BASE = { x: 480, y: 385 };
+function at(d) {
+  let lo = 0, hi = PATH.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (PATH[m].d < d) lo = m; else hi = m; }
+  const a = PATH[lo], b = PATH[hi], k = (d - a.d) / ((b.d - a.d) || 1);
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, ang: Math.atan2(b.y - a.y, b.x - a.x) };
+}
+
+// ---------- 遊戲 ----------
+let G = null, raf = 0;
+const COLORS = ['#f28b82', '#fbbc4a', '#81c995', '#78b7f0', '#c58af9'];
+const weightOf = (mode, text) => mode === 'en' ? Math.min(text.length, 16) + 1 : 1;
+const unitPx = mode => mode === 'en' ? 13 : 38;
+
+function start() {
+  const mode = sel.mode;
+  let toks, title, art = null;
+  if (mode === 'keys') { toks = keyTokens(120); title = '鍵盤練習：' + KEYSETS[sel.keyset][0]; }
+  else {
+    const list = bank(mode);
+    if (!list.length) { alert('題庫沒有載入成功，請重新整理頁面。'); return; }
+    art = list.find(a => a.id === $('#art').value) || list[Math.random() * list.length | 0];
+    toks = articleTokens(mode, art);
+    title = (mode === 'en' ? '英打文章 ' : '中打文章 ') + art.id;
+  }
+  G = { mode, toks, chain: [], head: MIN_HEAD, cursor: 0, afterWrong: false, hits: 0, chars: 0, wrong: 0, streak: 0, secs: 0,
+    started: false, paused: false, over: false, fx: [], wrongList: [], uid: 0, title };
+  toks.forEach(addBall);
+  $('#hTitle').textContent = title + '（WPM ' + sel.level + '）';
+  $('#pause').textContent = '暫停';
+  show('s-play'); buildKb(); tip(mode === 'en' ? '打完一個單字後按空白鍵發射。打第一個字開始計時。' : mode === 'zh' ? '切換成中文輸入法，選好字就會發射。標點要打全形。' : '直接打鍵盤。打第一個鍵開始計時。');
+  const el = $('#tin'); el.value = ''; el.disabled = false; el.focus();
+  refresh();
+  let last = performance.now();
+  cancelAnimationFrame(raf);
+  const loop = now => {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (G.started && !G.paused && !G.over) {
+      G.secs += dt;
+      // 剛好用目標速度打字時，列車停在原地
+      const perSec = G.mode === 'zh' ? sel.level / 60 : sel.level * 5 / 60;
+      G.head += perSec * unitPx(G.mode) * dt;
+      if (G.head >= END) finish('列車開進山洞了！');
+      else if (sel.time && G.secs >= sel.time) finish('時間到，守住列車了！🎉');
+      hud();
+    }
+    draw(dt);
+    if (!G.over) raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  hud();
+}
+function addBall(tok, i) {
+  G.chain.push({ id: G.uid++, ti: i, text: tok.text, len: weightOf(G.mode, tok.text) * unitPx(G.mode), color: COLORS[i % COLORS.length], junk: false });
+}
+// 每顆彩珠的中心在軌道上的距離
+function layout() {
+  let d = G.head;
+  const out = [];
+  for (const b of G.chain) {
+    const c = d - b.len / 2;
+    if (c < -40) break;
+    out.push([b, c]); d -= b.len;
+  }
+  return out;
+}
+const pending = () => G.chain.filter(b => !b.junk);
+// 現在該打的那一顆：順著文章往下；漏掉的留在前面，最後要回頭補
+function expected() {
+  const p = pending();
+  return p.find(b => b.ti >= G.cursor) || p[0];
+}
+
+function submit(typed) {
+  if (!G || G.over || G.paused || !typed) return;
+  G.started = true;
+  const p = pending(), exp = expected();
+  if (!exp) return;
+  const same = b => b && norm(b.text) === norm(typed);
+  let hit = null;
+  if (same(exp)) hit = exp;
+  else if (same(p[0])) hit = p[0];
+  else if (G.afterWrong) { const i = p.indexOf(exp); hit = [p[i + 1], p[i + 2]].find(same) || null; }
+  if (hit) correct(hit); else mistake(typed, exp);
+  refresh(); hud();
+  if (!pending().length) finish('全部打完了！🎉');
+}
+function correct(b) {
+  const pos = layout().find(x => x[0] === b);
+  G.hits++; G.chars += G.mode === 'en' ? b.text.length + 1 : 1; G.streak++; G.afterWrong = false;
+  if (b.ti >= G.cursor) G.cursor = b.ti + 1;
+  remove(b);
+  if (pos) fly(at(Math.max(0, pos[1])), b.text, b.color, true);
+  if (G.streak % 5 === 0) {
+    const j = G.chain.find(x => x.junk);
+    if (j) { remove(j); tip('✨ 連續打對 5 個，清掉一顆錯字珠！'); }
+  }
+  if (G.mode === 'keys' && pending().length < 40) keyTokens(80).forEach(t => { G.toks.push(t); addBall(t, G.toks.length - 1); });
+}
+function remove(b) {
+  G.chain.splice(G.chain.indexOf(b), 1);
+  G.head = Math.max(MIN_HEAD, G.head - b.len);
+}
+const plainPy = s => s && s.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '');
+function editDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// 錯字珠要擠到哪一顆旁邊：中文找同音字、英文找拼法很像的單字，找不到就擠在該打的那顆後面
+function similarBall(typed, exp) {
+  const seen = layout().map(x => x[0]).filter(b => !b.junk);
+  if (G.mode === 'zh') {
+    const py = plainPy(((window.EXAM_PINYIN || {}).def || {})[typed]);
+    return (py && seen.find(b => plainPy(G.toks[b.ti].py) === py)) || exp;
+  }
+  if (G.mode === 'en') {
+    const close = seen.map(b => [editDist(typed.toLowerCase(), b.text.toLowerCase()), b]).filter(([d, b]) => d <= Math.min(2, b.text.length - 2));
+    close.sort((a, b) => a[0] - b[0]);
+    return close.length ? close[0][1] : exp;
+  }
+  return exp;
+}
+function mistake(typed, exp) {
+  G.wrong++; G.streak = 0; G.afterWrong = true;
+  if (G.wrongList.length < 100) G.wrongList.push([exp.text, typed]);
+  const text = [...typed].slice(0, 14).join('');
+  const near = similarBall(typed, exp);
+  const b = { id: G.uid++, ti: -1, text, len: weightOf(G.mode, text) * unitPx(G.mode), color: '#8d8798', junk: true };
+  G.chain.splice(G.chain.indexOf(near) + 1, 0, b);
+  G.head += b.len;
+  const pos = layout().find(x => x[0] === b);
+  if (pos) fly(at(Math.max(0, pos[1])), text, b.color, false);
+  tip(`❌ 要打「${exp.text}」，打成「${typed}」`);
+}
+function fly(to, text, color, good) { G.fx.push({ to, text, color, good, t: 0 }); }
+
+// ---------- 畫面 ----------
+function capsule(c, x, y, ang, len, text, color, ring, junk) {
+  c.save(); c.translate(x, y);
+  if (Math.cos(ang) < -0.01) ang += Math.PI;
+  c.rotate(ang);
+  const w = Math.max(30, len - 3), h = 34;
+  c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 17);
+  const g = c.createLinearGradient(0, -h / 2, 0, h / 2);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.45, color); g.addColorStop(1, color);
+  c.fillStyle = g; c.fill();
+  c.lineWidth = ring ? 5 : 1.5; c.strokeStyle = ring ? '#e8590c' : junk ? '#c0504d' : '#0004'; c.stroke();
+  c.fillStyle = junk ? '#fff' : '#222';
+  c.font = 'bold ' + (G.mode === 'en' ? 16 : 21) + 'px Consolas,"Noto Sans TC","Microsoft JhengHei",monospace';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(text, 0, 1, w - 4);
+  c.restore();
+}
+function draw(dt) {
+  const c = $('#cv').getContext('2d');
+  c.clearRect(0, 0, 960, 440);
+  c.beginPath(); PATH.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = '#b7a58c'; c.lineWidth = 44; c.stroke();
+  c.strokeStyle = '#efe3cd'; c.lineWidth = 36; c.stroke();
+  const hole = PATH[PATH.length - 1];
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3b3a4a';
+  c.beginPath(); c.arc(hole.x + 30, hole.y, 32, 0, 7); c.fill();
+  c.font = '34px serif'; c.fillText('⛰️', hole.x + 30, hole.y - 34);
+  const balls = layout(), exp = expected();
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const [b, d] = balls[i];
+    if (d < 0) continue;
+    const p = at(d);
+    capsule(c, p.x, p.y, p.ang, b.len, b.text, b.color, b === exp, b.junk);
+  }
+  if (G.head < END) { const p = at(G.head + 22); c.font = '34px serif'; c.textAlign = 'center'; c.save(); c.translate(p.x, p.y - 4); if (Math.cos(p.ang) > 0) c.scale(-1, 1); c.fillText('🚂', 0, 0); c.restore(); }
+  // 發射台
+  const grd = c.createRadialGradient(BASE.x - 12, BASE.y - 12, 4, BASE.x, BASE.y, 46);
+  grd.addColorStop(0, '#fff'); grd.addColorStop(1, '#f2a541');
+  c.fillStyle = grd; c.beginPath(); c.arc(BASE.x, BASE.y, 42, 0, 7); c.fill();
+  c.font = '44px serif'; c.textAlign = 'center'; c.fillText('🐼', BASE.x, BASE.y + 2);
+  if (G.compose) { c.font = 'bold 22px sans-serif'; c.fillStyle = '#3b3a4a'; c.fillText(G.compose, BASE.x + 110, BASE.y); }
+  // 飛行中的彩珠
+  G.fx = G.fx.filter(f => (f.t += dt) < .45);
+  for (const f of G.fx) {
+    const k = Math.min(1, f.t / .22);
+    const x = BASE.x + (f.to.x - BASE.x) * k, y = BASE.y + (f.to.y - BASE.y) * k;
+    if (k < 1) capsule(c, x, y, 0, weightOf(G.mode, f.text) * unitPx(G.mode), f.text, f.color, false, !f.good);
+    else { c.font = '34px serif'; c.textAlign = 'center'; c.fillText(f.good ? '✨' : '💥', x, y); }
+  }
+}
+function speed() {
+  const min = Math.max(G.secs, 1) / 60;
+  return G.mode === 'zh' ? G.chars / min : G.chars / 5 / min;
+}
+const accuracy = () => G.hits + G.wrong ? Math.floor(G.hits / (G.hits + G.wrong) * 1000) / 10 : 100;
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function hud() {
+  $('#hTime').textContent = '⏱ ' + clock(sel.time ? Math.ceil(Math.max(0, sel.time - G.secs)) : G.secs);
+  $('#hSpd').textContent = 'WPM ' + (G.secs < 3 ? '--' : speed().toFixed(1));
+  $('#hAcc').textContent = '正確率 ' + accuracy() + '%';
+}
+function refresh() {
+  const exp = expected();
+  if (!exp) return;
+  const left = new Set(pending().map(b => b.ti)), i = exp.ti;
+  if (G.mode === 'keys') {
+    $('#text').innerHTML = '下一個鍵：<b>' + esc(exp.text) + '</b>' + (/[A-Z~!@#$%^&*()_+{}|:"<>?]/.test(exp.text) ? '　（要按住 Shift）' : '');
+  } else {
+    let html = '';
+    for (let k = Math.max(0, i - (G.mode === 'en' ? 8 : 16)); k < Math.min(G.toks.length, i + 90); k++) {
+      const t = G.toks[k];
+      if (t.br && html) html += '\n';
+      const tag = k === i ? 'b' : !left.has(k) ? 's' : k < i ? 'u' : '';
+      html += (tag ? `<${tag}>${esc(t.text)}</${tag}>` : esc(t.text)) + (G.mode === 'en' ? ' ' : '');
+    }
+    $('#text').innerHTML = html;
+    const cur = $('#text b'); $('#text').scrollTop = Math.max(0, cur.offsetTop - $('#text').offsetTop - 45);
+  }
+  hitKb(exp.text);
+}
+const KB = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
+const SHIFT = { '~': '`', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0', '_': '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
+function buildKb() {
+  $('#kb').innerHTML = G.mode !== 'keys' ? '' : KB.map(r => '<div>' + [...r].map(k => `<i data-k="${esc(k)}">${esc(k)}</i>`).join('') + '</div>').join('');
+}
+function hitKb(ch) {
+  const key = SHIFT[ch] || ch.toLowerCase();
+  document.querySelectorAll('#kb i').forEach(e => e.classList.toggle('hit', e.dataset.k === key));
+}
+function tip(msg) { $('#tip').textContent = msg; }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+
+function finish(title) {
+  if (G.over) return;
+  G.over = true; cancelAnimationFrame(raf); $('#tin').disabled = true;
+  $('#endTitle').textContent = title;
+  $('#stats').innerHTML = [
+    ['正確率', accuracy() + '%'], [G.mode === 'zh' ? 'WPM（每分鐘字數）' : 'WPM', G.secs ? speed().toFixed(1) : '0'],
+    [G.mode === 'en' ? '打對單字' : '打對字數', G.hits], ['打錯次數', G.wrong], ['用時', clock(G.secs)]
+  ].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+  $('#wrongs').innerHTML = G.wrongList.length ? '<h2>錯字複習</h2><table><tr><th>應該打</th><th>你打了</th></tr>' +
+    G.wrongList.slice(0, 30).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + '</table>' : '';
+  show('s-end');
+}
+function setPause(p) {
+  if (!G || G.over) return;
+  G.paused = p; $('#pause').textContent = p ? '繼續' : '暫停';
+  if (p) tip('⏸ 暫停中'); else { tip(''); $('#tin').focus(); }
+}
+
+// ---------- 輸入：中文輸入法要「選好字」才判斷 ----------
+const tin = $('#tin');
+let composing = false;
+function flush(enter) {
+  if (!G || G.over) return;
+  if (G.paused) { tin.value = ''; return; }
+  if (G.mode === 'en') {
+    // 按空白鍵或 Enter 才發射；還沒打完的單字留在框裡
+    const parts = tin.value.split(/\s+/), rest = enter || /\s$/.test(tin.value) ? '' : parts.pop();
+    tin.value = rest;
+    parts.filter(Boolean).forEach(submit);
+    return;
+  }
+  const chars = [...tin.value].filter(c => !/\s/.test(c));
+  tin.value = '';
+  for (const ch of chars) {
+    const exp = G && !G.over && expected();
+    if (!exp) return;
+    if (G.mode === 'zh' && /[A-Za-z]/.test(ch) && !/[A-Za-z]/.test(halfAlnum(exp.text))) { tip('⚠️ 現在是英文，請切換成中文輸入法'); continue; }
+    submit(ch);
+  }
+}
+tin.addEventListener('compositionstart', () => { composing = true; if (G && G.mode !== 'zh') tip('⚠️ 現在是中文輸入法，請切換成英文'); });
+tin.addEventListener('compositionupdate', e => { if (G) G.compose = e.data || ''; });
+tin.addEventListener('compositionend', () => { composing = false; if (G) G.compose = ''; flush(); });
+tin.addEventListener('input', e => { if (!composing && !e.isComposing) flush(); });
+tin.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); flush(true); } });
+tin.addEventListener('paste', e => e.preventDefault());
+tin.addEventListener('drop', e => e.preventDefault());
+
+$('#go').onclick = start;
+$('#again').onclick = start;
+$('#back').onclick = () => show('s-set');
+$('#pause').onclick = () => setPause(!G.paused);
+$('#quit').onclick = () => finish('本次成績');
+$('#cv').onclick = () => tin.focus();
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.started) setPause(true); });
+menu();
+})();
+</script>
+</body>
+</html>
