@@ -206,6 +206,7 @@ small.addEventListener('change', () => { if (G) fitCanvas(); });
 const hasSync = typeof keyagentUpdateOtherGame === 'function';
 const sid = $('#sid');
 if (hasSync) { sid.value = keyagentGetActiveStudentNumber() || ''; keyagentInstallPageHideSync(); }
+if (sid.value) $('#idRow').style.display = 'none';   // 首頁已經登入過學號，就不用再顯示
 else $('#idRow').style.display = 'none';   // 單機試玩版沒有後台
 function ensureStudent() {
   if (!hasSync) return true;
