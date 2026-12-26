@@ -60,13 +60,13 @@ a{color:#3d8fb0}
 #s-play{width:100%;max-width:calc((100vh - 84px) * 16 / 9);margin:0 auto}
 #stage canvas{max-height:none}
 /* 輸入框在貓熊正上方，訊息在貓熊下面；位置跟著每張地圖的發射台 */
-#aim{position:absolute;transform:translateX(-50%);width:32%}
+#aim{position:absolute;transform:translateX(-50%);width:max-content;max-width:90%}
 #inbox{margin:0}
-#tin{width:100%;background:#ffffffd9;text-align:center;font-size:1.6rem;padding:3px 8px}
+#tin{flex:none;width:calc(2em + 24px);max-width:100%;background:#ffffffd9;text-align:center;font-size:1.6rem;padding:3px 8px}
 #tip{position:absolute;transform:translateX(-50%);width:max-content;max-width:40%;min-height:0;font-size:1rem;text-align:center;pointer-events:none}
 #tip:not(:empty){background:#ffffffd9;border-radius:14px;padding:1px 12px}
 #kb{position:absolute;left:0;right:0;bottom:6px}
-@media (max-width:700px){#aim{width:40%}#tin{font-size:16px;padding:1px 4px;border-width:2px}#tip{font-size:.72rem;max-width:60%}}
+@media (max-width:700px){#tin{font-size:16px;padding:1px 4px;border-width:2px}#tip{font-size:.72rem;max-width:60%}}
 </style>
 </head>
 <body>
@@ -274,7 +274,7 @@ function start() {
   Object.assign($('#aim').style, { left: x, bottom: (540 - BASE.y + 30) / 5.4 + '%' });
   Object.assign($('#tip').style, { left: x, top: (BASE.y + 31) / 5.4 + '%' });
   show('s-play'); buildKb(); tip(mode === 'en' ? '打完一個單字後按空白鍵發射。打第一個字開始計時。' : mode === 'zh' ? '切換成中文輸入法，選好字就會發射。標點要打全形。' : '直接打鍵盤。打第一個鍵開始計時。');
-  const el = $('#tin'); el.value = ''; el.disabled = false; el.focus();
+  const el = $('#tin'); el.value = ''; el.style.width = ''; el.disabled = false; el.focus();
   refresh();
   let last = performance.now();
   cancelAnimationFrame(raf);
@@ -527,6 +527,11 @@ function setPause(p) {
 // ---------- 輸入：中文輸入法要「選好字」才判斷 ----------
 const tin = $('#tin');
 let composing = false;
+// 輸入框平常只有 2 個字寬，打的字多了才變寬（組字中的注音／拼音也算）
+function fit() {
+  const units = [...tin.value].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? .62 : 1), 0);
+  tin.style.width = `calc(${Math.max(2, units + .5)}em + 24px)`;
+}
 function flush(enter) {
   if (!G || G.over) return;
   if (G.paused) { tin.value = ''; return; }
@@ -565,6 +570,8 @@ tin.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing &
 tin.addEventListener('paste', e => e.preventDefault());
 tin.addEventListener('drop', e => e.preventDefault());
 
+// 放在最後註冊：送出清空後，框框就縮回原本大小
+['input', 'compositionupdate', 'compositionend', 'keyup', 'focus'].forEach(t => tin.addEventListener(t, fit));
 $('#go').onclick = start;
 $('#again').onclick = start;
 $('#back').onclick = () => show('s-set');
