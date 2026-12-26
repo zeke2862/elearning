@@ -35,8 +35,9 @@ canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;b
 #kb{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-family:Consolas,monospace;pointer-events:none}
 #kb div{display:flex;justify-content:center;gap:4px;margin:3px 0}
 #text.keys{height:auto;min-height:0;line-height:1.6}
-#kb i.shift{width:74px}
-#kb i{font-style:normal;width:46px;font-size:1.25rem;font-weight:700;padding:2px 0;border:1px solid #3b3a4a66;border-radius:6px;background:#ffffff66}
+#kb{--u:46px}
+#kb i{font-style:normal;flex:none;width:calc(var(--u) * var(--w) + (var(--w) - 1) * 4px);font-size:1.25rem;font-weight:700;line-height:1.5;padding:2px 0;border:1px solid #3b3a4a66;border-radius:6px;background:#ffffff66;overflow:hidden;white-space:nowrap}
+#kb i.fn{font-size:.8rem;line-height:2.35}
 table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #e6dccb;padding:6px 10px;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .stats div{background:#fff;border:2px solid #e6dccb;border-radius:14px;padding:10px;text-align:center}
@@ -51,7 +52,7 @@ a{color:#3d8fb0}
   #text.zh{height:4.9em}
   #inbox{margin:6px 0}#tin{font-size:1.5rem}
   #tip{font-size:1rem}
-  #kb div{gap:2px;margin:2px 0}#kb i{width:6.3vw;font-size:.95rem;padding:1px 0}#kb i.shift{width:10.5vw;font-size:.75rem}
+  #kb div{gap:2px;margin:2px 0}#kb{--u:5.2vw}#kb i{font-size:.85rem;padding:1px 0}#kb i.fn{font-size:.42rem}
   #modes button{font-size:1rem;padding:10px 12px}
 }
 /* 遊戲畫面盡量撐滿螢幕高度；輸入框浮在畫面裡 */
@@ -493,12 +494,18 @@ function refresh() {
 }
 const KB = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const SHIFT = { '~': '`', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0', '_': '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
+// 照真實鍵盤排：[字, 寬度]，每一列都是 15 個鍵寬
+const ROWS = [
+  [...KB[0]].map(k => [k, 1]).concat([['⌫ Backspace', 2]]),
+  [['Tab', 1.5]].concat([...KB[1].slice(0, -1)].map(k => [k, 1]), [['\\', 1.5]]),
+  [['Caps Lock', 1.75]].concat([...KB[2]].map(k => [k, 1]), [['Enter ↵', 2.25]]),
+  [['Shift', 2.25]].concat([...KB[3]].map(k => [k, 1]), [['Shift', 2.75]])
+];
+// 每個練習項目只顯示會用到的那幾列
+const KB_SHOW = { home: [2], top: [1], bottom: [3], mix: [1, 2, 3], case: [1, 2, 3], punct: [0, 2, 3], num: [0], all: [0, 1, 2, 3] };
 function buildKb() {
-  $('#kb').innerHTML = G.mode !== 'keys' || G.exam ? '' : KB.map((r, n) => {
-    const keys = [...r].map(k => `<i data-k="${esc(k)}">${esc(k)}</i>`).join('');
-    const shift = '<i class="shift">Shift</i>';
-    return '<div>' + (n === 3 ? shift + keys + shift : keys) + '</div>';
-  }).join('');
+  $('#kb').innerHTML = G.mode !== 'keys' || G.exam ? '' : KB_SHOW[sel.keyset].map(n => '<div>' + ROWS[n].map(([k, w]) =>
+    `<i class="${k.length > 1 ? 'fn' : ''}" style="--w:${w}">${esc(k)}</i>`).join('') + '</div>').join('');
 }
 function tip(msg) { $('#tip').textContent = msg; }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
