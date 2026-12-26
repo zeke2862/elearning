@@ -13,7 +13,7 @@
 | typing-config.js | 老師可調的設定：目標速度 30、每關秒數、血量、過關標準、盲打預設 |
 | content-typing.js | 題庫：英文單字/句子、中文單字/詞語/短句、小店菜單、拼音提示（由原本 wordbank、看打文章資料整理而成） |
 | exam-bank.js | 輸入法檢定題庫：英文看打 42 篇（look-type.html）、中文看打 28 篇（chinese-look-type.html），原文照抄；另附每篇文章的中文讀音（多音字照課文讀法） |
-| pearl-train.html | 彩珠列車：鍵盤練習／英打文章（一顆珠一個單字）／中打文章（含標點），速度 WPM 12／20／30；中文有拼音；鍵盤模式可切換練習（遊戲窗內浮動半透明鍵盤，不亮燈）／考試（沒有）；標點打錯記錯並跳過；整張地圖固定顯示（手機建議橫拿）；12 張地圖每局隨機（?map=1～12 可指定）；文章用 exam-bank.js；成績經 sync-client 回傳，代號 com-pearltrain；地圖在 pearl-maps.js（math/JB2/pearl-train-jb2.html 也用） |
+| pearl-train.html | 彩珠列車：鍵盤練習／英打文章（一顆珠一個單字）／中打文章（含標點），速度 WPM 12／20／30；中文有拼音；鍵盤模式可切換練習（遊戲窗內浮動半透明鍵盤，不亮燈）／考試（沒有）；標點打錯記錯並跳過；整張地圖固定顯示（手機建議橫拿）；不另外顯示原文，輸入框在遊戲窗內；12 張地圖每局隨機（?map=1～12 可指定）；文章用 exam-bank.js；成績經 sync-client 回傳，代號 com-pearltrain；地圖在 pearl-maps.js（math/JB2/pearl-train-jb2.html 也用） |
 | previews/ | 首頁玩法選單用的遊戲畫面截圖（玩法代號.jpg） |
 | scoring-engines.js | 從 look-type.html、chinese-look-type.html 原封不動抽出的看打計分規則 |
 | typing-kit.js | 共用打字核心：螢幕鍵盤＋手指位置、中文選字完成才判斷、速度計算、提示面板 |

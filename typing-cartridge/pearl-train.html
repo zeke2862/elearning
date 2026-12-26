@@ -54,6 +54,18 @@ a{color:#3d8fb0}
   #kb div{gap:2px;margin:2px 0}#kb i{width:6.3vw;font-size:.95rem;padding:1px 0}#kb i.shift{width:10.5vw;font-size:.75rem}
   #modes button{font-size:1rem;padding:10px 12px}
 }
+/* 遊戲畫面盡量撐滿螢幕高度；輸入框浮在畫面裡 */
+.wrap{max-width:1500px}
+#s-set,#s-end{max-width:1000px;margin:0 auto}
+#s-play{width:100%;max-width:calc((100vh - 84px) * 16 / 9);margin:0 auto}
+#stage canvas{max-height:none}
+#dock{position:absolute;left:0;right:0;bottom:6px;pointer-events:none;text-align:center}
+#inbox{justify-content:center;margin:2px 0}
+#tin{flex:0 1 440px;pointer-events:auto;background:#ffffffd9;text-align:center;font-size:1.6rem;padding:4px 10px}
+#tip{min-height:0;font-size:1.05rem}
+#tip:not(:empty){display:inline-block;background:#ffffffd9;border-radius:99px;padding:2px 14px}
+#kb{position:static}
+@media (max-width:700px){#dock{position:static}#tin{flex:1}}
 </style>
 </head>
 <body>
@@ -78,10 +90,10 @@ a{color:#3d8fb0}
 <section id="s-play" class="screen">
   <div id="hud"><span id="hTitle"></span><span id="hTime"></span><span id="hSpd"></span><span id="hAcc"></span>
     <button id="kmode" title="切換後這一局重新開始"></button>    <button id="pause">暫停</button><button id="quit">結束看成績</button></div>
-  <div id="stage"><canvas id="cv" width="960" height="540"></canvas><div id="kb"></div></div>
-  <div id="inbox"><input id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
-  <div id="tip"></div>
-  <div id="text"></div>
+  <div id="stage"><canvas id="cv" width="960" height="540"></canvas>
+    <div id="dock"><div id="tip"></div><div id="inbox"><input id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div id="kb"></div></div>
+  </div>
+  <div id="text" hidden></div>
 </section>
 
 <section id="s-end" class="screen">
@@ -95,7 +107,7 @@ a{color:#3d8fb0}
 
 <script src="../sync-client.js"></script>
 <script src="exam-bank.js"></script>
-<script src="pearl-maps.js"></script>
+<script src="pearl-maps.js?v=20261226"></script>
 <script>
 (function () {
 const $ = s => document.querySelector(s);
@@ -247,6 +259,8 @@ function start() {
   G = { mode, toks, chain: [], head: MIN_HEAD, cursor: 0, afterWrong: false, hits: 0, chars: 0, wrong: 0, streak: 0, secs: 0,
     started: false, paused: false, over: false, fx: [], wrongList: [], uid: 0, title, stage, exam: mode === 'keys' && sel.kmode === 'exam' };
   const mapName = pickMap();
+  // 車頭往左開，後面的字才會由左往右排，照順序唸得通
+  if (at(MIN_HEAD).x > at(0).x) { PATH = PATH.map(p => ({ x: 960 - p.x, y: p.y, d: p.d })); BASE.x = 960 - BASE.x; }
   toks.forEach(addBall);
   $('#hTitle').textContent = title + '・' + mapName + '地圖' + '（WPM ' + sel.level + '）';
   $('#pause').textContent = '暫停';
