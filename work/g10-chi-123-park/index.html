@@ -179,4 +179,5 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fb').classList.contains(
  }catch(e){}});
 })();
 </script>
+<script>/* 後台外掛：沒有學號就先請學生輸入 */(function(){try{var k='keyagent_active_student';var c=null;try{c=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}if(c&&c.studentNumber)return;for(var n=0;n<3;n++){var v=(prompt('請輸入你的學號')||'').trim();if(/^[A-Za-z0-9_-]{2,12}$/.test(v)){localStorage.setItem(k,JSON.stringify({studentNumber:v,verified:false}));return}}}catch(e){}})();</script>
 </body></html>

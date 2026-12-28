@@ -612,5 +612,6 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
  var bk=document.getElementById('back');if(bk)bk.addEventListener('click',function(){rep(false)},true);
 })();
 </script>
+<script>/* 後台外掛：沒有學號就先請學生輸入 */try{ensureStudent(function(){})}catch(e){}</script>
 </body>
 </html>
