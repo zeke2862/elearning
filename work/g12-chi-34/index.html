@@ -1,163 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#142b35">
-<title>國文勇者學院｜3D 森林冒險</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>國文勇者學院</title>
 <style>
-:root{--gold:#ffd875;--ink:#17313a;--glass:rgba(12,29,37,.78);--line:rgba(255,255,255,.2)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142b35;color:#fff;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;outline:none}
-#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(#16343b,#1b4b4a);text-align:center}
-.loadbox{padding:26px 32px;border:1px solid #ffffff30;border-radius:24px;background:#10252bd9;box-shadow:0 20px 60px #0005}
-.loadkitty{font-size:58px}.loadtitle{font-size:25px;font-weight:900;color:var(--gold)}.loadsub{font-size:13px;opacity:.8;margin-top:8px}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-.topbar{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.panel{background:var(--glass);border:1px solid var(--line);border-radius:15px;padding:9px 12px;backdrop-filter:blur(9px);box-shadow:0 8px 24px #0003}
-.brand{font-weight:900;color:var(--gold);font-size:15px;letter-spacing:.5px}.stats{font-size:12px;line-height:1.65}.stats b{color:#ffe29a}
-#quest{position:absolute;top:76px;left:50%;transform:translateX(-50%);min-width:190px;text-align:center;font-size:12px}
-#hint{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);max-width:88%;text-align:center;font-size:13px;white-space:normal}
-#interact{position:absolute;right:18px;bottom:27%;pointer-events:auto;border:0;border-radius:50%;width:66px;height:66px;background:linear-gradient(#ffe59a,#f0a93e);color:#4b2b08;font-size:13px;font-weight:900;box-shadow:0 6px 0 #a45e1a,0 10px 24px #0005;display:none}
-#interact:active{transform:translateY(3px);box-shadow:0 3px 0 #a45e1a}
-.controls{position:absolute;left:13px;bottom:18px;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:5px;pointer-events:auto}
-.ctrl{border:1px solid #ffffff50;background:#142c36bb;color:white;border-radius:14px;font-size:20px;font-weight:800;box-shadow:0 5px 15px #0003;backdrop-filter:blur(8px);touch-action:none}
-.ctrl:active,.ctrl.on{background:#e6a943;color:#39230a}.up{grid-column:2;grid-row:1}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
-.actions{position:absolute;right:15px;bottom:18px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
-.action{width:62px;height:62px;border-radius:50%;border:1px solid #ffffff70;background:#173642cc;color:white;font-size:12px;font-weight:900;backdrop-filter:blur(8px);box-shadow:0 6px 18px #0004;touch-action:none}.action.jump{background:linear-gradient(#ffe49b,#e5a13d);color:#402808}
-#modal{position:fixed;inset:0;z-index:10;background:#06151dcc;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
-.card{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#21454b,#10272f);border:1px solid #ffffff35;border-radius:24px;padding:22px;box-shadow:0 25px 80px #0008}
-.card h1,.card h2{margin:0 0 10px;color:var(--gold)}.card p{line-height:1.6;color:#e1eeee}
-input{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff40;background:#0b2029;color:white;font-size:16px;margin:6px 0 12px}
-.primary,.choice{border:0;border-radius:12px;padding:12px 16px;font-weight:900;background:linear-gradient(#ffe59b,#e9ad4d);color:#3c280b;font-size:15px}
-.secondary{border:1px solid #ffffff45;background:#ffffff12;color:white;border-radius:12px;padding:11px 14px;font-weight:800}
-.rowbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.choice{background:#e8f2ef;color:#18353b;text-align:left}.choice:active{transform:scale(.98)}
-.small{font-size:12px;opacity:.78}.progress{height:8px;border-radius:8px;background:#ffffff20;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#f4c45f,#fff0a8);width:0}
-#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;background:#10272fe8;border:1px solid #ffffff40;padding:12px 20px;border-radius:14px;font-weight:800;display:none;text-align:center}
-@media(min-width:800px){.controls{left:24px;bottom:24px}.actions{right:24px;bottom:24px}.topbar{left:22px;right:22px;top:18px}#quest{top:88px}}
-</style>
-</head>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#11182d;color:#fff;font-family:system-ui,"Noto Sans TC",sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}.panel{position:absolute;background:#10172bdd;border:1px solid #ffffff38;border-radius:16px;padding:13px;backdrop-filter:blur(9px)}
+#start,#end{inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#172d4a,#49305f)}
+.card{width:min(90vw,410px);text-align:center}h1{font-size:28px;margin:4px}p{color:#d8e2fa;font-size:14px}
+input,textarea{width:100%;padding:12px;margin:6px 0;border:0;border-radius:10px;font-size:16px}
+button{border:0;border-radius:11px;padding:10px 13px;background:#f4ce70;color:#302344;font-weight:800;font-size:15px}
+#hud{top:9px;left:9px;right:9px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#hud button{pointer-events:auto}
+#info{left:50%;top:68px;transform:translateX(-50%);width:min(90vw,430px);text-align:center}
+#pad{position:absolute;bottom:15px;left:12px;display:grid;grid-template-columns:repeat(3,49px);grid-template-rows:repeat(2,45px);gap:5px}
+#pad button,#act button{background:#ffffffdf;color:#26304b;padding:3px;font-size:17px}
+#forward{grid-column:2}#left{grid-column:1;grid-row:2}#backward{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#act{position:absolute;bottom:22px;right:13px;display:flex;gap:7px}#act button{width:56px;height:56px;border-radius:50%}
+#msg{left:50%;bottom:98px;transform:translateX(-50%);text-align:center;max-width:85vw}
+.hidden{display:none!important}.choice{display:block;width:100%;margin:7px 0;text-align:left;background:#e9e5ff}
+#end{display:none}#stars button{background:transparent;color:#ffd66a;font-size:26px;padding:2px}
+</style></head>
 <body>
 <div id="game"></div>
-<div id="loading"><div class="loadbox"><div class="loadkitty">🐱🎀</div><div class="loadtitle">國文勇者學院</div><div class="loadsub">正在召喚 3D 森林世界……</div></div></div>
-<div id="hud">
- <div class="topbar">
-  <div class="panel"><div class="brand">✦ 國文勇者學院</div><div class="stats">勇者：<b id="playerName">新手</b><br>等級 <b id="level">1</b>　EXP <b id="exp">0</b>/<b>100</b></div></div>
-  <div class="panel stats" style="text-align:right">🪙 <b id="coins">0</b><br>🏅 <b id="badges">0</b>　🐻 <b id="hints">3</b></div>
- </div>
- <div id="quest" class="panel">探索森林，尋找第一座試煉門</div>
- <div id="hint" class="panel">使用方向鍵移動，靠近試煉門後按「進入」</div>
- <button id="interact">進入<br>試煉</button>
- <div class="controls">
-  <button class="ctrl up" data-key="up">▲</button><button class="ctrl left" data-key="left">◀</button><button class="ctrl down" data-key="down">▼</button><button class="ctrl right" data-key="right">▶</button>
- </div>
- <div class="actions"><button class="action jump" id="jump">跳躍</button><button class="action" id="run">奔跑</button></div>
-</div>
-<div id="modal"><div class="card" id="modalCard"></div></div>
-<div id="toast"></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const mount=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9c4);scene.fog=new THREE.Fog(0x9bc9c4,38,115);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,220);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8ffff,0x42614a,2.0));
-const sun=new THREE.DirectionalLight(0xffedc7,2.5);sun.position.set(-25,38,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
-const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
-const groundMat=mat(0x477b51),pathMat=mat(0xb9a477),wood=mat(0x795039),leaf=mat(0x2f704a),leaf2=mat(0x43875a),stone=mat(0x778b88),gold=mat(0xf4c35c,.45);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function box(parent,w,h,d,material,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function sphere(parent,r,material,x,y,z,scale=[1,1,1]){let m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),material);m.position.set(x,y,z);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m}
-function cylinder(parent,rt,rb,h,material,x,y,z){let m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
-function tree(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);cylinder(g,.25,.38,2.1,wood,0,1,0);sphere(g,1.15,leaf,0,2.55,0,[1,1.15,1]);sphere(g,.72,leaf2,-.55,2.9,.12);sphere(g,.7,leaf2,.55,2.95,-.1);scene.add(g)}
-function house(x,z){let g=new THREE.Group();g.position.set(x,0,z);box(g,5,3.3,4.4,mat(0xe6c99a),0,1.65,0);let roof=new THREE.Mesh(new THREE.ConeGeometry(3.9,2.1,4),mat(0x9a5543));roof.rotation.y=Math.PI/4;roof.position.set(0,4.25,0);roof.scale.z=.85;roof.castShadow=true;g.add(roof);box(g,1.1,2,.12,wood,0,1,2.25);box(g,.8,.9,.1,mat(0x8cc5d1),-1.55,2,2.25);box(g,.8,.9,.1,mat(0x8cc5d1),1.55,2,2.25);scene.add(g)}
-// Main path and branching paths
-function path(x,z,w,d,rot=0){let m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),pathMat);m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,.025,z);m.receiveShadow=true;scene.add(m)}
-path(0,0,10,105);path(0,-37,50,8);path(-24,-14,8,38);path(24,-14,8,38);path(0,32,34,8);
-for(let i=0;i<65;i++){let a=i*2.399;let r=28+(i%5)*5;let x=Math.cos(a)*r,z=Math.sin(a)*r; if(Math.abs(x)<8||Math.abs(z)<9)continue;tree(x,z,.7+(i%4)*.12)}
-house(-14,18);house(15,26);house(-32,-18);house(34,-30);
-// little stream, rocks and flowers
-const stream=new THREE.Mesh(new THREE.PlaneGeometry(5,90),new THREE.MeshStandardMaterial({color:0x4cabb5,roughness:.25,metalness:.1}));stream.rotation.x=-Math.PI/2;stream.position.set(43,.04,0);scene.add(stream);
-for(let i=0;i<28;i++){let x=40+Math.sin(i*2)*2.7,z=-42+i*3.2;sphere(scene,.45,stone,x,.22,z,[1,.55,1])}
-for(let i=0;i<55;i++){let x=(Math.random()-.5)*72,z=(Math.random()-.5)*75;if(Math.abs(x)<7)continue;let flower=sphere(scene,.12,mat(i%2?0xffd77b:0xffa9b8),x,.13,z,[1,.45,1])}
-
-// Kitty character, built from 3D shapes
-function makeKitty(){let g=new THREE.Group();let white=mat(0xfff7e9),blue=mat(0x438fbd),red=mat(0xe94e57),pink=mat(0xf3a9aa),black=mat(0x25323a),yellow=mat(0xf1c44d);
- sphere(g,.65,white,0,1.45,0,[.95,1.05,.8]);sphere(g,.52,white,0,2.28,0,[1,1,.82]);
- // ears
- let earGeo=new THREE.ConeGeometry(.22,.55,4);for(let x of [-.34,.34]){let e=new THREE.Mesh(earGeo,white);e.position.set(x,2.78,0);e.rotation.z=x<0?.18:-.18;g.add(e);sphere(g,.11,pink,x,2.68,.12,[1,.7,.5])}
- // face
- for(let x of [-.2,.2])sphere(g,.045,black,x,2.3,.43,[1,1,.5]);
- sphere(g,.055,pink,0,2.13,.47,[1,.6,.5]);
- // whiskers
- for(let side of [-1,1])for(let j=0;j<2;j++){let w=box(g,.25,.018,.018,black,side*.48,2.16+j*.1,.39);w.rotation.z=side*.12}
- // bow
- sphere(g,.2,red,-.42,2.75,.18,[1,.7,.45]);sphere(g,.2,red,-.12,2.75,.18,[1,.7,.45]);sphere(g,.1,yellow,-.27,2.75,.25);
- // dress and arms
- cylinder(g,.48,.62,.75,blue,0,1.3,0);sphere(g,.16,white,-.68,1.5,0);sphere(g,.16,white,.68,1.5,0);
- // legs
- for(let x of [-.25,.25]){cylinder(g,.12,.13,.48,white,x,.42,0);sphere(g,.17,blue,x,.18,.08,[1,.65,1.25])}
- // tail
- let tail=sphere(g,.22,white,.62,1.12,-.38,[.7,.7,1.8]);tail.rotation.x=-.5;
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
-const kitty=makeKitty();scene.add(kitty);kitty.position.set(0,0,40);
-const bears=[];for(let i=0;i<3;i++){let b=new THREE.Group();sphere(b,.38,mat(0xc88c55),0,.72,0,[.95,1.05,.8]);sphere(b,.31,mat(0xe0b47c),0,1.32,0);for(let x of [-.2,.2])sphere(b,.12,mat(0xc88c55),x,1.57,0);for(let x of [-.11,.11])sphere(b,.035,mat(0x252525),x,1.34,.27);sphere(b,.05,mat(0x5b3425),0,1.22,.29);b.position.set(-1-i*.7,0,43+i);scene.add(b);bears.push(b)}
-// Gate structures
-const gates=[{name:'第一試煉門',pos:[0,5],type:0,desc:'蜘蛛之絲・選擇挑戰'},{name:'第二試煉門',pos:[-20,-13],type:1,desc:'燈下削筆・跳躍答題'},{name:'第三試煉門',pos:[20,-13],type:2,desc:'文字配對・收集挑戰'},{name:'第四試煉門',pos:[0,-38],type:3,desc:'國文冒險・填空挑戰'}];
-function makeGate(data,i){let g=new THREE.Group();g.position.set(data.pos[0],0,data.pos[1]);let frame=mat([0x7e536c,0x4e7d89,0x6c8a56,0x97734c][i]);box(g,1,5,.8,frame,-2.6,2.5,0);box(g,1,5,.8,frame,2.6,2.5,0);box(g,6.2,.9,1,frame,0,5,0);let inner=new THREE.Mesh(new THREE.PlaneGeometry(4.5,4),new THREE.MeshStandardMaterial({color:[0x9e6fbc,0x6ab9cf,0x8bbd75,0xe4b75d][i],emissive:[0x48255b,0x1d5665,0x315b28,0x65451b][i],emissiveIntensity:.8,transparent:true,opacity:.72,side:THREE.DoubleSide}));inner.position.set(0,2.55,-.1);g.add(inner);let orb=sphere(g,.32,gold,0,5.8,0);g.userData.orb=orb;scene.add(g);return g}
-const gateObjects=gates.map(makeGate);
-let secret=makeGate({pos:[-35,-38]},4);secret.position.set(-35,0,-38);secret.scale.setScalar(.82);gateObjects.push(secret);gates.push({name:'秘密之門',pos:[-35,-38],type:4,desc:'隱藏獎勵挑戰'});
-// Rocks / signpost
-function sign(x,z,label){let g=new THREE.Group();g.position.set(x,0,z);cylinder(g,.09,.12,2,wood,0,1,0);box(g,2.6,.65,.18,mat(0x7a5035),0,1.7,0);scene.add(g)}
-sign(5,34);sign(-8,-4);
-// UI state
-let player={name:'新手勇者',id:'',exp:0,level:1,coins:0,badges:0,hints:3,score:0,done:[],stars:0};let currentGate=null,questionIndex=0,correct=0,answered=0,runMode=false,velY=0,onGround=true,walkTime=0;
-const key={up:false,down:false,left:false,right:false};let jumpQueued=false;
-const questions=[
-[{q:'〈蜘蛛之絲〉中，犍陀多曾經做過什麼善事？',a:['放過一隻蜘蛛','幫助一位老人','救了一隻鳥','種下一棵樹'],c:0,e:'犍陀多曾經放過一隻蜘蛛。'},{q:'佛陀為什麼垂下蜘蛛絲？',a:['考驗犍陀多','給他一次得救的機會','裝飾蓮花池','讓他爬上天空'],c:1,e:'佛陀想給犍陀多一次機會。'},{q:'故事中的蜘蛛絲象徵什麼？',a:['財富','希望與救贖','權力','友情'],c:1,e:'蜘蛛絲象徵希望與救贖的機會。'},{q:'犍陀多最後為什麼無法得救？',a:['蜘蛛絲太短','他放棄了','只顧自己，不願別人上來','佛陀忘記他'],c:2,e:'他只顧自己，不願其他人一起上來。'}],
-[{q:'〈燈下削筆〉主要呈現什麼？',a:['面對現實的自省','旅行趣事','自然風景','童年遊戲'],c:0,e:'作品呈現面對現實衝擊時的內心自省。'},{q:'「燈下」營造什麼氣氛？',a:['熱鬧歡樂','安靜沉思','緊張戰鬥','寒冷恐怖'],c:1,e:'燈下的情境帶出安靜沉思的氣氛。'},{q:'作品中的「削筆」可象徵什麼？',a:['整理自己、重新思考','破壞物品','逃避責任','追求名利'],c:0,e:'削筆可聯想到整理與調整自己的心境。'},{q:'詩中呈現外在環境與什麼的對照？',a:['歷史故事','內心世界','天氣變化','人物外貌'],c:1,e:'作品以外在環境和內心世界形成對照。'}],
-[{q:'「犍陀多」是誰？',a:['故事中的罪人','一位國王','一位老師','一隻蜘蛛'],c:0,e:'犍陀多是故事中的人物。'},{q:'「釋迦佛」在故事中代表什麼？',a:['慈悲與觀照','貪心','嫉妒','恐懼'],c:0,e:'釋迦佛慈悲地給予救贖機會。'},{q:'「內心世界」的拼音是？',a:['nèi xīn shì jiè','wài zài huán jìng','dēng xià xiāo bǐ','zhī zhū zhī sī'],c:0,e:'內心世界：nèi xīn shì jiè。'},{q:'「蜘蛛之絲」的拼音是？',a:['zhī zhū zhī sī','zhī zhū zhī shī','zhū zhī sī zhī','zī zhū zhī sī'],c:0,e:'蜘蛛之絲：zhī zhū zhī sī。'}],
-[{q:'佛陀垂下________，讓犍陀多有機會離開地獄。',a:['蜘蛛絲','鐵鍊','繩子','樹枝'],c:0,e:'佛陀垂下蜘蛛絲。'},{q:'〈燈下削筆〉描寫外在環境與________世界。',a:['內心','海洋','動物','城市'],c:0,e:'作品呈現外在環境與內心世界。'},{q:'犍陀多因為只顧自己，最後失去了________的機會。',a:['得救','旅行','讀書','工作'],c:0,e:'自私使他失去得救的機會。'},{q:'「燈下削筆」中的燈光陪伴作者進行________。',a:['自我省思','比賽','旅行','購物'],c:0,e:'燈下的情境帶出自我省思。'}],
-[{q:'秘密寶箱：故事提醒我們要學會？',a:['關心他人','只顧自己','嘲笑別人','放棄努力'],c:0,e:'關心他人、心存善意是重要的提醒。'}]
+<div id="start"><div class="panel card"><h1>國文勇者學院</h1><p>探索奇幻世界，完成四項勇者試煉！</p><input id="name" placeholder="勇者姓名" maxlength="18"><input id="sid" placeholder="請輸入學號" maxlength="24" autocomplete="off" required><button id="begin">開始冒險</button><p>拖曳畫面旋轉視角，使用方向鍵移動。</p></div></div>
+<div id="hud" class="panel hidden"><div><b id="worldName">森林學院</b><br><small id="stats">等級一　經驗零　金幣零</small></div><button id="return">返回學院</button></div>
+<div id="info" class="panel hidden"><b id="heading">森林學院</b><p id="description">尋找傳送門，展開冒險。</p><div id="interaction"></div></div>
+<div id="pad" class="hidden"><button id="forward">▲</button><button id="left">◀</button><button id="backward">▼</button><button id="right">▶</button></div>
+<div id="act" class="hidden"><button id="jump">跳躍</button><button id="dash">奔跑</button><button id="hint">提示</button></div>
+<div id="msg" class="panel hidden"></div>
+<div id="end"><div class="panel card"><h2>勇者冒險紀錄</h2><p id="result"></p><p>請為本次冒險評分</p><div id="stars"></div><textarea id="comment" placeholder="請寫下你的冒險心得"></textarea><button id="save">完成</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const $=x=>document.getElementById(x);
+let scene,camera,renderer,hero,clock,world=0,yaw=0,pitch=.22,keys={},coins=0,xp=0,hints=3,done=[false,false,false,false],busy=false,review=0,player='',sid='',jumpV=0,groundY=0;
+const worldNames=['森林學院','蜘蛛之絲森林','天空跳躍世界','文字魔法圖書館','光影城堡'];
+const qs=[
+{q:'佛陀在故事中看見了什麼？',a:['蜘蛛絲','竹葉','星星','河流'],ok:0,why:'故事以蜘蛛絲作為重要線索。'},
+{q:'犍陀多曾經做過什麼善事？',a:['救助蜘蛛','幫助國王','種植花木','修建橋梁'],ok:0,why:'故事提到他曾對蜘蛛有一念善心。'},
+{q:'「蜘蛛之絲」主要帶出什麼思考？',a:['善念與救贖','金錢與名聲','速度與競爭','旅行與風景'],ok:0,why:'故事引導讀者思考善念與人性。'},
+{q:'「燈下削筆」最重視什麼？',a:['反覆修改與思考','裝飾書桌','旅行見聞','收集文具'],ok:0,why:'透過削筆呈現寫作時的專注與修整。'}
 ];
-function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',1700)}
-function updateHUD(){document.getElementById('playerName').textContent=player.name;document.getElementById('level').textContent=player.level;document.getElementById('exp').textContent=player.exp;document.getElementById('coins').textContent=player.coins;document.getElementById('badges').textContent=player.badges;document.getElementById('hints').textContent=player.hints}
-function openModal(html){document.getElementById('modalCard').innerHTML=html;document.getElementById('modal').style.display='flex'}
-function closeModal(){document.getElementById('modal').style.display='none'}
-function startGame(){openModal(`<h1>🐱🎀 國文勇者學院</h1><p>開始冒險前，請先輸入姓名และรหัสนักเรียน เพื่อบันทึกข้อมูลผู้เล่นในเกมนี้</p><label>姓名（ชื่อ-นามสกุล）</label><input id="nameInput" placeholder="請輸入姓名" maxlength="40" autocomplete="name" required><label>學號（รหัสนักเรียน）</label><input id="idInput" placeholder="請輸入學號" maxlength="20" inputmode="numeric" required><p id="formError" class="small" style="color:#ffb5a9;min-height:18px"></p><p class="small">操作：方向鍵／WASD 移動，空白鍵跳躍，靠近大門開始挑戰。</p><button class="primary" id="startBtn">確認資料並開始冒險 ✨</button>`);document.getElementById('startBtn').onclick=()=>{let n=document.getElementById('nameInput').value.trim(),id=document.getElementById('idInput').value.trim();if(!n||!id){document.getElementById('formError').textContent='請完整輸入姓名和學號！';return}player.name=n;player.id=id;updateHUD();closeModal();toast('資料已登錄，冒險開始！');}}
-function enterGate(i){currentGate=gates[i];questionIndex=0;correct=0;answered=0;showQuestion()}
-function showQuestion(){let list=questions[currentGate.type];let q=list[questionIndex%list.length];let title=gates[currentGate.type].name;openModal(`<div class="small">${title}　${questionIndex+1}/4</div><h2>${gates[currentGate.type].desc}</h2><div class="progress"><span style="width:${questionIndex/4*100}%"></span></div><p style="font-size:18px;font-weight:800">${q.q}</p><div class="choices">${q.a.map((a,i)=>`<button class="choice" data-choice="${i}">${'ABCD'[i]}. ${a}</button>`).join('')}</div><div class="rowbtn"><button class="secondary" id="hintBtn">🐻 使用提示（${player.hints}）</button><button class="secondary" id="leaveBtn">暫時離開</button></div>`);document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>answer(+b.dataset.choice,q));document.getElementById('leaveBtn').onclick=()=>{closeModal();currentGate=null};document.getElementById('hintBtn').onclick=()=>{if(player.hints<=0){toast('提示次數已用完');return}player.hints--;updateHUD();let wrong=q.a.map((_,i)=>i).filter(i=>i!==q.c);let remove=wrong[Math.floor(Math.random()*wrong.length)];toast('🐻 小熊提示：可以排除一個選項！');document.querySelector(`[data-choice="${remove}"]`).style.opacity='.25';document.querySelector(`[data-choice="${remove}"]`).disabled=true;}}
-function answer(i,q){answered++;if(i===q.c){correct++;player.coins+=10;toast('答對了！＋10 金幣 ✨')}else toast('再接再厲！ '+q.e);questionIndex++;if(questionIndex<4){setTimeout(showQuestion,650)}else setTimeout(finishGate,700)}
-function finishGate(){let stars=correct>=4?3:correct>=3?2:correct>=1?1:0;player.exp+=correct*20+20;player.score+=correct*25;player.coins+=25;if(player.exp>=100){player.level++;player.exp-=100;toast('升級了！Lv.'+player.level)}if(!player.done.includes(currentGate.type)){player.done.push(currentGate.type);player.badges++;}updateHUD();let gateName=gates[currentGate.type].name;openModal(`<h1>試煉完成！</h1><h2>${gateName}</h2><div style="font-size:38px;color:#ffd875">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>答對：${correct}/4　　獲得 EXP：${correct*20+20}<br>金幣 +25　　徽章 +${player.done.length===1?1:0}</p><p>${stars===3?'太棒了！完美通關！':stars===2?'做得很好，再努力一點！':stars===1?'成功完成挑戰，繼續加油！':'完成挑戰，記得複習題目喔！'}</p><button class="primary" id="continueBtn">返回森林</button>`);document.getElementById('continueBtn').onclick=()=>{closeModal();currentGate=null;updateHUD()}}
-document.getElementById('interact').onclick=()=>{let g=nearGate();if(g)enterGate(g)};
-function nearGate(){let best=null,dist=999;gates.forEach((g,i)=>{let d=Math.hypot(kitty.position.x-g.pos[0],kitty.position.z-g.pos[1]);if(d<7&&d<dist){best=i;dist=d}});return best}
-function setKey(k,v){key[k]=v;let el=document.querySelector(`[data-key="${k}"]`);if(el)el.classList.toggle('on',v)}
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
-document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jumpQueued=true});
-document.getElementById('run').addEventListener('pointerdown',e=>{e.preventDefault();runMode=true;document.getElementById('run').classList.add('on')});['pointerup','pointercancel','pointerleave'].forEach(ev=>document.getElementById('run').addEventListener(ev,()=>{runMode=false;document.getElementById('run').classList.remove('on')}));
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='w'||k==='arrowup')setKey('up',true);if(k==='s'||k==='arrowdown')setKey('down',true);if(k==='a'||k==='arrowleft')setKey('left',true);if(k==='d'||k==='arrowright')setKey('right',true);if(k===' '){jumpQueued=true;e.preventDefault()}if(k==='shift')runMode=true});
-addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='w'||k==='arrowup')setKey('up',false);if(k==='s'||k==='arrowdown')setKey('down',false);if(k==='a'||k==='arrowleft')setKey('left',false);if(k==='d'||k==='arrowright')setKey('right',false);if(k==='shift')runMode=false});
-function updateBears(dt){bears.forEach((b,i)=>{let target=new THREE.Vector3(kitty.position.x+(i-1)*1.2,0,kitty.position.z+2.2+i*.65);let diff=target.clone().sub(b.position);if(diff.length()>1.2)b.position.add(diff.normalize()*dt*(3.2+i*.15));b.rotation.y=Math.atan2(kitty.position.x-b.position.x,kitty.position.z-b.position.z)})}
-let last=performance.now();
-function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
- let dx=(key.right?1:0)-(key.left?1:0),dz=(key.down?1:0)-(key.up?1:0);let moving=dx!==0||dz!==0;
- if(moving){let len=Math.hypot(dx,dz);dx/=len;dz/=len;let speed=runMode?9:5.5;let nx=kitty.position.x+dx*speed*dt,nz=kitty.position.z+dz*speed*dt;nx=Math.max(-55,Math.min(55,nx));nz=Math.max(-55,Math.min(55,nz));kitty.position.x=nx;kitty.position.z=nz;kitty.rotation.y=Math.atan2(dx,dz);walkTime+=dt*speed*2;kitty.position.y=onGround?Math.abs(Math.sin(walkTime))*0.07:kitty.position.y}
- if(jumpQueued&&onGround){velY=7;onGround=false;jumpQueued=false}
- if(!onGround){kitty.position.y+=velY*dt;velY-=18*dt;if(kitty.position.y<=0){kitty.position.y=0;velY=0;onGround=true}}
- // bear follow, camera smooth
- updateBears(dt);
- let targetCam=new THREE.Vector3(kitty.position.x,kitty.position.y+5.4,kitty.position.z+10.5);camera.position.lerp(targetCam,1-Math.pow(.001,dt));camera.lookAt(kitty.position.x,kitty.position.y+1.45,kitty.position.z-1.3);
- gateObjects.forEach((g,i)=>{g.userData.orb.rotation.y+=dt*1.5;g.userData.orb.position.y=5.8+Math.sin(now*.002+i)*.18});
- let ng=nearGate();let btn=document.getElementById('interact');btn.style.display=ng!==null?'block':'none';if(ng!==null){document.getElementById('hint').textContent='已接近 '+gates[ng].name+'，按下「進入試煉」';}else document.getElementById('hint').textContent='探索森林，靠近發光的試煉門即可開始挑戰';
- document.getElementById('quest').textContent='試煉進度 '+player.done.length+'/4　｜　尋找發光門';
- renderer.render(scene,camera)}
-requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
-document.getElementById('loading').style.display='none';startGame();updateHUD();
-</script>
-<!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
+function mat(c,em=0){return new THREE.MeshStandardMaterial({color:c,roughness:.75,emissive:em?new THREE.Color(c):0,emissiveIntensity:em})}
+function box(x,y,z,a,b,c,col){let m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mat(col));m.position.set(x,y,z);scene.add(m);return m}
+function tree(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.5,7),mat('#76513b'));t.position.set(x,.75,z);scene.add(t);let crown=new THREE.Mesh(new THREE.SphereGeometry(.85,9,8),mat('#3a8b61'));crown.position.set(x,1.8,z);scene.add(crown)}
+function makeHero(){let g=new THREE.Group(),white=mat('#fff7ed'),blue=mat('#397bbd'),red=mat('#e94e60'),dark=mat('#25243a');let body=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),white);body.scale.set(.85,1.1,.7);body.position.y=.72;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.47,16,12),white);head.position.y=1.52;g.add(head);for(let s of [-1,1]){let e=new THREE.Mesh(new THREE.ConeGeometry(.17,.42,4),white);e.position.set(s*.29,1.92,0);e.rotation.z=-s*.22;g.add(e);let eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),dark);eye.position.set(s*.16,1.57,.42);g.add(eye)}let bib=new THREE.Mesh(new THREE.BoxGeometry(.44,.46,.12),blue);bib.position.set(0,.87,.4);g.add(bib);let bow=new THREE.Group();for(let s of [-1,1]){let b=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),red);b.scale.set(1.2,.7,.5);b.position.x=s*.13;bow.add(b)}bow.position.set(.3,1.8,.27);g.add(bow);return g}
+function clear(){for(let i=scene.children.length-1;i>=0;i--){let o=scene.children[i];if(o.userData.keep!==true)scene.remove(o)}}
+function portal(x,z,color,target){let ring=new THREE.Mesh(new THREE.TorusGeometry(.95,.14,10,24),mat(color,.7));ring.position.set(x,1.45,z);ring.userData.target=target;scene.add(ring);return ring}
+let portals=[],collectibles=[],platforms=[],goalZ=-12;
+function setup(w){world=w;clear();portals=[];collectibles=[];platforms=[];scene.background=new THREE.Color(['#8fc9ed','#1b4a45','#679bd5','#34285c','#252342'][w]);scene.fog=new THREE.Fog(scene.background,18,48);let floor=new THREE.Mesh(new THREE.PlaneGeometry(65,65),mat(['#4b8057','#245947','#7aa9db','#51427b','#4c426c'][w]));floor.rotation.x=-Math.PI/2;floor.position.y=-.14;scene.add(floor);
+if(w===0){for(let i=0;i<24;i++)tree((Math.random()-.5)*28,(Math.random()-.5)*26);[-7,-2,3,8].forEach((x,i)=>portals.push(portal(x,-7,['#f4d16c','#f28cba','#8dd6f4','#c6a2ff'][i],i+1)))}
+if(w===1){for(let i=0;i<24;i++)tree((Math.random()-.5)*26,-Math.random()*24);for(let i=0;i<16;i++){let web=new THREE.Mesh(new THREE.TorusGeometry(.5+Math.random(),.025,5,24),mat('#d8f4ef'));web.position.set((Math.random()-.5)*20,1+Math.random()*3,-4-Math.random()*17);scene.add(web)}goalZ=-13}
+if(w===2){for(let i=0;i<9;i++){let x=(i%3-1)*3,z=-i*3;let p=box(x,-.35,z,2.5,.5,2.2,'#d8e8ff');platforms.push(p)}goalZ=-23}
+if(w===3){for(let i=0;i<5;i++){box(-5+i*2.5,1.5,-5,1.6,3,.55,'#9a7256');for(let j=0;j<4;j++)box(-5+i*2.5,1+j*.55,-4.68,1.1,.12,.25,['#e5c46c','#79d0d2','#d88ab6'][j%3])}for(let i=0;i<6;i++){let r=new THREE.Mesh(new THREE.OctahedronGeometry(.35),mat('#f5d76d',.7));r.position.set((i%3-1)*2,1.2,-7-Math.floor(i/3)*3);scene.add(r);collectibles.push(r)}goalZ=-14}
+if(w===4){for(let i=0;i<7;i++)box(-7+i*2.3,2,-8,1.7,4,.8,'#7f72a7');for(let i=0;i<5;i++)box((i-2)*2,2,-4,.15,4,.15,'#f4d46d');goalZ=-16}
+hero.position.set(0,0,3);scene.add(hero);$('worldName').textContent=worldNames[w];$('heading').textContent=worldNames[w];$('interaction').innerHTML='';$('info').classList.remove('hidden');
+let descriptions=['走近四道傳送門，選擇想挑戰的世界。','探索森林，尋找蜘蛛絲線索與知識寶箱。','跳過浮空平台，抵達天空試煉終點。','收集六枚魔法文字符文，完成文字任務。','解開光影機關，尋找城堡深處的守門者。'];$('description').textContent=descriptions[w];update();}
+function update(){let lv=1+Math.floor(xp/100);$('stats').textContent=`等級 ${lv}　經驗 ${xp}　金幣 ${coins}　提示 ${hints}`;}
+function message(t){$('msg').textContent=t;$('msg').classList.remove('hidden');setTimeout(()=>$('msg').classList.add('hidden'),1900)}
+function init(){scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);$('game').appendChild(renderer.domElement);let hemi=new THREE.HemisphereLight('#ffffff','#53627a',2);hemi.userData.keep=true;scene.add(hemi);let sun=new THREE.DirectionalLight('#fff1d1',2);sun.position.set(5,10,5);sun.userData.keep=true;scene.add(sun);hero=makeHero();clock=new THREE.Clock();setup(0);animate();onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}}
+function question(i){if(busy)return;busy=true;let q=qs[i];$('heading').textContent=['森林知識考驗','天空勇者試煉','文字魔法配對','光影城堡謎題'][i];$('description').textContent=q.q;$('interaction').innerHTML='';q.a.forEach((a,n)=>{let b=document.createElement('button');b.className='choice';b.textContent=['甲','乙','丙','丁'][n]+'、'+a;b.onclick=()=>{if(n===q.ok){xp+=50;coins+=20;done[i]=true;update();message('回答正確！獲得經驗與金幣。');busy=false;if(i===3)finish();else setup(0)}else{message('答案不正確，請再試一次。');busy=false}};$('interaction').appendChild(b)})}
+function finish(){let stars=done.filter(Boolean).length>=4?3:1;$('result').textContent=`勇者：${player}　學號：${sid}\n完成試煉：${done.filter(Boolean).length}/4　經驗：${xp}　金幣：${coins}　星級：${stars}`;$('end').style.display='flex'}
+function move(dt){let f=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0),s=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);let d=new THREE.Vector3(s,0,-f).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);if(d.length()){d.normalize();hero.position.addScaledVector(d,(keys.Shift?7:4)*dt);hero.rotation.y=Math.atan2(d.x,d.z)}if(jumpV!==0||hero.position.y>0){hero.position.y+=jumpV*dt;jumpV-=15*dt;if(hero.position.y<0){hero.position.y=0;jumpV=0}}}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(!$('start').classList.contains('hidden')){renderer.render(scene,camera);return}move(dt);camera.position.lerp(new THREE.Vector3(hero.position.x+Math.sin(yaw)*7,hero.position.y+4+pitch*5,hero.position.z+Math.cos(yaw)*7),.12);camera.lookAt(hero.position.x,hero.position.y+1,hero.position.z);
+if(world===0)portals.forEach(p=>{p.rotation.y+=dt*.7;if(hero.position.distanceTo(p.position)<2){$('description').textContent='按下傳送門按鈕，前往新的世界。';$('interaction').innerHTML='';let b=document.createElement('button');b.textContent='進入世界';b.onclick=()=>setup(p.userData.target);$('interaction').appendChild(b)}});
+if(world===1&&hero.position.z<goalZ)question(0);
+if(world===2&&hero.position.z<goalZ)question(1);
+if(world===3){collectibles.forEach(o=>{if(o.parent&&hero.position.distanceTo(o.position)<1.5){scene.remove(o)}});if(collectibles.every(o=>!o.parent))question(2)}
+if(world===4&&hero.position.z<goalZ)question(3);
+renderer.render(scene,camera)}
+$('begin').onclick=()=>{player=$('name').value.trim();sid=$('sid').value.trim();if(!player||!sid){alert('請輸入勇者姓名與學號！');return;}$('start').classList.add('hidden');['hud','info','pad','act'].forEach(x=>$(x).classList.remove('hidden'));init()};
+$('return').onclick=()=>setup(0);$('jump').onclick=()=>{if(hero.position.y===0)jumpV=7};$('dash').onpointerdown=()=>keys.Shift=true;$('dash').onpointerup=$('dash').onpointercancel=()=>keys.Shift=false;$('hint').onclick=()=>{if(hints>0){hints--;update();message('提示：仔細回想課文內容。')}else message('提示次數已用完。')};
+[['forward','ArrowUp'],['backward','ArrowDown'],['left','ArrowLeft'],['right','ArrowRight']].forEach(([id,k])=>{let b=$(id);b.onpointerdown=e=>{e.preventDefault();keys[k]=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[k]=false});
+onkeydown=e=>keys[e.key]=true;onkeyup=e=>keys[e.key]=false;let drag=null;document.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,textarea'))return;drag={x:e.clientX,y:e.clientY}});document.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(-.15,Math.min(.8,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});document.addEventListener('pointerup',()=>drag=null);
+$('stars').onclick=()=>{review=review%5+1;$('stars').innerHTML='';for(let i=1;i<=5;i++){let b=document.createElement('button');b.textContent=i<=review?'★':'☆';$('stars').appendChild(b)}};$('save').onclick=()=>{$('end').style.display='none';setup(0);message('冒險紀錄已完成。')};
+})();
+</script><!-- ===== 【教師後台】以下為學校後台外掛，學生程式原樣未改動 ===== -->
 <script src="../../sync-client.js"></script>
 <script>
 /* ========== 接上教師後台的程式（整段複製，只改最上面的 GAME_KEY） ========== */
@@ -220,40 +138,33 @@ keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次
 /* ========== 以上整段不用改 ========== */
 </script>
 <script>
-/* 3D 森林冒險專用：學生程式是 module（外面碰不到裡面的函式），所以改用「看畫面」的方式記錄，不動學生程式 */
+/* 國文勇者學院（4 道試煉）：學生程式全包在函式裡，改用「看畫面」的方式記錄，不改學生程式 */
 (function(){
- var modal=document.getElementById('modalCard'),started=false,reported=false;
- var G={'第一試煉門':['G0','選擇挑戰'],'第二試煉門':['G1','跳躍答題'],'第三試煉門':['G2','收集配對'],'第四試煉門':['G3','填空冒險'],'秘密之門':['G4','秘密之門・獎勵挑戰']};
- /* 開始畫面：按「確認資料並開始冒險」時，抓學號 */
- document.addEventListener('click',function(e){
-  try{var b=e.target.closest&&e.target.closest('#startBtn');if(!b)return;
-   var v=(document.getElementById('idInput').value||'').trim();
-   if(/^[A-Za-z0-9_-]{2,12}$/.test(v))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:v,verified:false}));
-  }catch(x){}
- },true);
- function scan(){
-  try{
-   /* 看到題目：一座門開始（第 1 題才重新計時；中途離開再進來也重算） */
-   if(modal.querySelector('[data-choice]')){
-    var sm=modal.querySelector('.small');
-    if(sm&&/\b1\/4\s*$/.test(sm.textContent.trim())){tStart();started=true;reported=false}
-    return;
-   }
-   /* 看到「試煉完成！」：一座門打完，回報一局（只報一次） */
-   var h1=modal.querySelector('h1');
-   if(started&&!reported&&h1&&h1.textContent.indexOf('試煉完成')>-1){
-    var h2=modal.querySelector('h2'),name=h2?h2.textContent.trim():'';
-    var m=modal.textContent.match(/答對：\s*(\d+)\s*\/\s*(\d+)/);
-    if(!m)return;
-    var right=+m[1],total=+m[2];if(!(total>0))return;
-    reported=true;started=false;
-    var g=G[name]||['G?',name||'未知試煉門'];
-    var stars=(modal.textContent.match(/★/g)||[]).length;
-    finishRound({stageId:g[0],stageName:name+'・'+g[1],score:Math.round(right/total*100),right:right,total:total,stars:stars,types:[{key:'q',label:name+'・'+g[1],right:right,total:total}]});
-   }
-  }catch(x){}
- }
- new MutationObserver(scan).observe(modal,{childList:true,subtree:true});
+ var $=function(x){return document.getElementById(x)};
+ var ok=0,wrong=0,gate={},rep=false,GN=['森林知識考驗','天空勇者試煉','文字魔法配對','光影城堡謎題'];
+ function act(){try{var v=($('sid').value||'').trim();if(/^[A-Za-z0-9_-]{2,12}$/.test(v))localStorage.setItem('keyagent_active_student',JSON.stringify({studentNumber:v,verified:false}))}catch(e){}}
+ function reset(){ok=0;wrong=0;gate={};rep=false;tStart()}
+ /* 開始冒險：抓學號、開始計時 */
+ document.addEventListener('click',function(e){try{var t=e.target.closest&&e.target.closest('#begin');if(!t)return;act();reset()}catch(x){}},true);
+ /* 每次作答：看「訊息」框顯示的是答對還是答錯（每題可重答，都算一次作答） */
+ new MutationObserver(function(){try{var m=($('msg').textContent||'').trim(),h=($('heading').textContent||'').trim(),g=GN.indexOf(h);
+  var right=m.indexOf('回答正確')===0,bad=m.indexOf('答案不正確')===0;if(!right&&!bad)return;
+  if(right)ok++;else wrong++;
+  if(g>=0){var o=gate[g]||(gate[g]={r:0,t:0});o.t++;if(right)o.r++}
+ }catch(x){}}).observe($('msg'),{childList:true,characterData:true,subtree:true});
+ /* 結尾畫面出現＝完成四項試煉，回報一局（只報一次） */
+ new MutationObserver(function(){try{
+  if($('end').style.display!=='flex'||rep)return;
+  rep=true;act();var total=ok+wrong;if(total<1)return;
+  var pc=Math.round(ok/total*100),types=[];
+  Object.keys(gate).forEach(function(k){types.push({key:'g'+(+k+1),label:GN[k],right:gate[k].r,total:gate[k].t})});
+  finishRound({stageId:'ADV',stageName:'四項勇者試煉',score:pc,right:ok,total:total,stars:pc>=90?3:pc>=70?2:1,types:types})
+ }catch(x){}}).observe($('end'),{attributes:true,attributeFilter:['style']});
+ /* 回饋：按「完成」時，有星級或心得就多送一份到後台（原本流程不動；不送姓名）；再玩一次重新計時 */
+ document.addEventListener('click',function(e){try{var t=e.target.closest&&e.target.closest('#save');if(!t)return;
+  var s=($('stars').textContent.match(/★/g)||[]).length,x=($('comment').value||'').trim();
+  if(s||x){act();keyagentSendFeedback('chi-g12-34',{stars:s,fun:'',reason:x.slice(0,600)})}
+  reset()}catch(x){}},true);
 })();
 </script>
 </body></html>

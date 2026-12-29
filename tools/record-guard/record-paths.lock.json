@@ -573,6 +573,14 @@
    "return fetch(CLOUD_RELAY_URL, {",
    "body: JSON.stringify({ action: \"feedback\", gameKey: gameKey, studentNumber: keyagentGetActiveStudentNumber() || \"\","
   ],
+  "typing-cartridge/pearl-train.html": [
+   "<script src=\"../sync-client.js\"></script>",
+   "if (hasSync) { sid.value = keyagentGetActiveStudentNumber() || ''; keyagentInstallPageHideSync(); }",
+   "if (v !== keyagentGetActiveStudentNumber()) localStorage.setItem('keyagent_active_student', JSON.stringify({ studentNumber: v, verified: false }));",
+   "function finishRound(gameKey, r) {",
+   "keyagentUpdateOtherGame(gameKey, prev => {",
+   "if (G.hits + G.wrong) finishRound('com-pearltrain', {"
+  ],
   "work/g10-chi-123-3d/index.html": [
    "<script src=\"../../sync-client.js\"></script>",
    "const GAME_KEY = 'chi-g10-123-3d';            // 遊戲代號：小寫英文／數字／-／_，建議「科目簡碼-遊戲名」",
@@ -677,7 +685,8 @@
    "function finishRound(r) {",
    "keyagentUpdateOtherGame(GAME_KEY, prev => {",
    "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
-   "finishRound({stageId:g[0],stageName:name+'・'+g[1],score:Math.round(right/total*100),right:right,total:total,stars:stars,types:[{key:'q',label:name+'・'+g[1],right:right,total:total}]});"
+   "finishRound({stageId:'ADV',stageName:'四項勇者試煉',score:pc,right:ok,total:total,stars:pc>=90?3:pc>=70?2:1,types:types})",
+   "if(s||x){act();keyagentSendFeedback('chi-g12-34',{stars:s,fun:'',reason:x.slice(0,600)})}"
   ],
   "work/g12-chi-345a/index.html": [
    "<script src=\"../../sync-client.js\"></script>",
@@ -834,5 +843,5 @@
    "keyagentSendFeedback('math-g9-ch1-liu',{stars:0,fun:cn.slice(0,40),reason:t.slice(0,600)});"
   ]
  },
- "generated": "2026-12-24T18:32:25.083Z"
+ "generated": "2026-12-29T06:19:57.767Z"
 }
