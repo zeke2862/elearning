@@ -589,7 +589,7 @@
    "function finishRound(r) {",
    "keyagentUpdateOtherGame(GAME_KEY, prev => {",
    "keyagentInstallPageHideSync();           // 4) 離開頁面時補寄一次",
-   "function finish(){try{finishRound({stageId:'3d-'+dif,stageName:'3D大冒險・'+({easy:'簡單',mid:'中級',hard:'高級'}[dif]||dif),score:Math.round(score/qs.length*100),right:score,total:qs.length,stars:score==qs.length?3:score/qs.length>=.6?2:1,types:[{key:'q'+dif,label:'難度'+dif,right:score,total:qs.length}]})}catch(e){}state='result';gems.forEach(g=>g.visible=false);$('hud').classList.add('hidden');$('result').classList.remove('hidden');"
+   "finishRound({stageId:'Z'+(i+1),stageName:Z[i].name,score:pc,right:R.r,total:R.t,stars:R.r===R.t?3:pc>=60?2:1,types:[{key:'q',label:Z[i].name,right:R.r,total:R.t}]})}else tTake()}catch(e){}"
   ],
   "work/g10-chi-123-adv/index.html": [
    "<script src=\"../../sync-client.js\"></script>",
@@ -843,5 +843,5 @@
    "keyagentSendFeedback('math-g9-ch1-liu',{stars:0,fun:cn.slice(0,40),reason:t.slice(0,600)});"
   ]
  },
- "generated": "2026-12-29T06:19:57.767Z"
+ "generated": "2026-12-30T12:24:16.987Z"
 }
