@@ -22,7 +22,7 @@ button{border:0;border-radius:11px;padding:10px 13px;background:#f4ce70;color:#3
 </style></head>
 <body>
 <div id="game"></div>
-<div id="start"><div class="panel card"><h1>國文勇者學院</h1><p>探索奇幻世界，完成四項勇者試煉！</p><input id="name" placeholder="勇者姓名" maxlength="18"><input id="sid" placeholder="請輸入學號" maxlength="24" autocomplete="off" required><button id="begin">開始冒險</button><p>拖曳畫面旋轉視角，使用方向鍵移動。</p></div></div>
+<div id="start"><div class="panel card"><h1>國文勇者學院</h1><p>探索奇幻世界，完成四項勇者試煉！</p><input id="name" placeholder="勇者姓名" maxlength="18"><input id="sid" placeholder="學號" maxlength="24"><button id="begin">開始冒險</button><p>拖曳畫面旋轉視角，使用方向鍵移動。</p></div></div>
 <div id="hud" class="panel hidden"><div><b id="worldName">森林學院</b><br><small id="stats">等級一　經驗零　金幣零</small></div><button id="return">返回學院</button></div>
 <div id="info" class="panel hidden"><b id="heading">森林學院</b><p id="description">尋找傳送門，展開冒險。</p><div id="interaction"></div></div>
 <div id="pad" class="hidden"><button id="forward">▲</button><button id="left">◀</button><button id="backward">▼</button><button id="right">▶</button></div>
@@ -69,7 +69,7 @@ if(world===2&&hero.position.z<goalZ)question(1);
 if(world===3){collectibles.forEach(o=>{if(o.parent&&hero.position.distanceTo(o.position)<1.5){scene.remove(o)}});if(collectibles.every(o=>!o.parent))question(2)}
 if(world===4&&hero.position.z<goalZ)question(3);
 renderer.render(scene,camera)}
-$('begin').onclick=()=>{player=$('name').value.trim();sid=$('sid').value.trim();if(!player||!sid){alert('請輸入勇者姓名與學號！');return;}$('start').classList.add('hidden');['hud','info','pad','act'].forEach(x=>$(x).classList.remove('hidden'));init()};
+$('begin').onclick=()=>{player=$('name').value.trim()||'勇者';sid=$('sid').value.trim()||'未填寫';$('start').classList.add('hidden');['hud','info','pad','act'].forEach(x=>$(x).classList.remove('hidden'));init()};
 $('return').onclick=()=>setup(0);$('jump').onclick=()=>{if(hero.position.y===0)jumpV=7};$('dash').onpointerdown=()=>keys.Shift=true;$('dash').onpointerup=$('dash').onpointercancel=()=>keys.Shift=false;$('hint').onclick=()=>{if(hints>0){hints--;update();message('提示：仔細回想課文內容。')}else message('提示次數已用完。')};
 [['forward','ArrowUp'],['backward','ArrowDown'],['left','ArrowLeft'],['right','ArrowRight']].forEach(([id,k])=>{let b=$(id);b.onpointerdown=e=>{e.preventDefault();keys[k]=true};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[k]=false});
 onkeydown=e=>keys[e.key]=true;onkeyup=e=>keys[e.key]=false;let drag=null;document.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,textarea'))return;drag={x:e.clientX,y:e.clientY}});document.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(-.15,Math.min(.8,pitch+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});document.addEventListener('pointerup',()=>drag=null);
