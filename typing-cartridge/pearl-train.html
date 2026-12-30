@@ -38,6 +38,11 @@ canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;b
 #kb{--u:46px}
 #kb i{font-style:normal;flex:none;width:calc(var(--u) * var(--w) + (var(--w) - 1) * 4px);font-size:1.25rem;font-weight:700;line-height:1.5;padding:2px 0;border:1px solid #3b3a4a66;border-radius:6px;background:#ffffff66;overflow:hidden;white-space:nowrap}
 #kb i.fn{font-size:.8rem;line-height:2.35}
+#kb i.on{background:#3d8fb0;border-color:#1f5f7a;color:#fff}
+#kb i.ok{background:#2e9e5b;border-color:#17663a;color:#fff}
+#kb i.no{background:#d9483b;border-color:#8f231a;color:#fff}
+#kbsay{position:absolute;right:10px;bottom:100%;font-size:1.3rem;font-weight:700;padding:0 14px;border-radius:12px;color:#fff;background:#3d8fb0}
+#kbsay:empty{display:none}#kbsay.ok{background:#2e9e5b}#kbsay.no{background:#d9483b}
 table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #e6dccb;padding:6px 10px;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .stats div{background:#fff;border:2px solid #e6dccb;border-radius:14px;padding:10px;text-align:center}
@@ -52,7 +57,7 @@ a{color:#3d8fb0}
   #text.zh{height:4.9em}
   #inbox{margin:6px 0}#tin{font-size:1.5rem}
   #tip{font-size:1rem}
-  #kb div{gap:2px;margin:2px 0}#kb{--u:5.2vw}#kb i{font-size:.85rem;padding:1px 0}#kb i.fn{font-size:.42rem}
+  #kb div{gap:2px;margin:2px 0}#kb{--u:5.2vw}#kb i{font-size:.85rem;padding:1px 0}#kb i.fn{font-size:.42rem}#kbsay{font-size:.85rem;padding:0 8px}
   #modes button{font-size:1rem;padding:10px 12px}
 }
 /* 遊戲畫面盡量撐滿螢幕高度；輸入框浮在畫面裡 */
@@ -324,6 +329,7 @@ function submit(typed) {
   const p = pending(), exp = expected();
   if (!exp) return;
   const same = b => b && norm(b.text) === norm(typed);
+  const before = G.hits;
   let hit = null;
   if (same(exp)) hit = exp;
   else if (same(p[0])) hit = p[0];
@@ -338,6 +344,7 @@ function submit(typed) {
     else skip(exp, typed);
   } else if (G.mode === 'en' && letters(exp.text) && letters(exp.text) === letters(typed)) skip(exp, typed);   // 英文只有標點不同
   else mistake(typed, exp);
+  if (G.mode === 'keys') kbResult(typed, G.hits > before);
   refresh(); hud();
   if (!pending().length) finish('全部打完了！🎉');
 }
@@ -504,8 +511,30 @@ const ROWS = [
 // 每個練習項目只顯示會用到的那幾列
 const KB_SHOW = { home: [2], top: [1], bottom: [3], mix: [1, 2, 3], case: [1, 2, 3], punct: [0, 2, 3], num: [0], all: [0, 1, 2, 3] };
 function buildKb() {
-  $('#kb').innerHTML = G.mode !== 'keys' || G.exam ? '' : KB_SHOW[sel.keyset].map(n => '<div>' + ROWS[n].map(([k, w]) =>
-    `<i class="${k.length > 1 ? 'fn' : ''}" style="--w:${w}">${esc(k)}</i>`).join('') + '</div>').join('');
+  $('#kb').innerHTML = G.mode !== 'keys' || G.exam ? '' : '<span id="kbsay"></span>' + KB_SHOW[sel.keyset].map(n => '<div>' + ROWS[n].map(([k, w], i) => {
+    const id = k === 'Shift' ? (i ? 'ShiftRight' : 'ShiftLeft') : k.startsWith('⌫') ? 'Backspace' : k === 'Caps Lock' ? 'CapsLock' : k.startsWith('Enter') ? 'Enter' : k;
+    return `<i data-k="${esc(id)}" class="${k.length > 1 ? 'fn' : ''}" style="--w:${w}">${esc(k)}</i>`;
+  }).join('') + '</div>').join('');
+}
+// 只顯示學生「自己按了哪一顆」（不提示答案）：按下是藍色，打對變綠、打錯變紅
+const CODE = { Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', NumpadEnter: 'Enter' };
+const codeKey = c => /^Key[A-Z]$/.test(c) ? c[3].toLowerCase() : /^(Digit|Numpad)\d$/.test(c) ? c.slice(-1) : CODE[c] || c;
+let kbTimer, shiftCode = '', physical = false;
+function kbShow(keys, cls, text) {
+  const say = $('#kbsay');
+  if (!say) return;
+  clearTimeout(kbTimer);
+  const clear = () => document.querySelectorAll('#kb i').forEach(el => el.classList.remove('on', 'ok', 'no'));
+  clear();
+  document.querySelectorAll('#kb i').forEach(el => { if (keys.includes(el.dataset.k)) el.classList.add(cls); });
+  say.className = cls; say.textContent = text;
+  kbTimer = setTimeout(() => { clear(); say.textContent = ''; }, 1500);
+}
+function kbResult(typed, ok) {
+  const base = SHIFT[typed] || typed.toLowerCase(), keys = [base];
+  // 手機鍵盤收不到實體按鍵，就用打出來的字推算有沒有按 Shift
+  if (physical ? shiftCode : SHIFT[typed] || typed !== typed.toLowerCase()) keys.push(shiftCode || 'ShiftLeft');
+  kbShow(keys, ok ? 'ok' : 'no', (ok ? '✔ ' : '✘ ') + '你按了 ' + typed);
 }
 function tip(msg) { $('#tip').textContent = msg; }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
@@ -575,6 +604,17 @@ tin.addEventListener('input', e => {
 tin.addEventListener('keydown', e => { if (e.key.length === 1 || e.keyCode === 229) begin(); });
 tin.addEventListener('input', begin);
 tin.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); flush(true); } });
+tin.addEventListener('keydown', e => {
+  if (!G || G.mode !== 'keys' || G.exam) return;
+  if (e.key === 'Tab') e.preventDefault();   // 按到 Tab 不要跳出輸入框
+  physical = !!e.code;
+  if (!physical) return;
+  const isShift = e.code.startsWith('Shift');
+  shiftCode = isShift ? e.code : e.shiftKey ? shiftCode || 'ShiftLeft' : '';
+  const k = codeKey(e.code);
+  const name = isShift ? 'Shift' : e.code === 'Space' ? '空白鍵' : k.length === 1 ? k.toUpperCase() : k;
+  kbShow(shiftCode && !isShift ? [k, shiftCode] : [k], 'on', '你按了 ' + name);
+});
 tin.addEventListener('paste', e => e.preventDefault());
 tin.addEventListener('drop', e => e.preventDefault());
 
